@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// The background of every screen: a flat night with pixel stars, a moon under
 /// the header icons, a few clouds and a strip of ground along the bottom.
@@ -194,7 +195,7 @@ struct AppHeader: View {
 }
 
 /// Keys in your hand and Settings, stacked at the right edge halfway down the
-/// screen: where a right thumb rests. Floats over every main page.
+/// screen: where a right thumb rests. Shown on the home screen only.
 struct ThumbNav: View {
     @EnvironmentObject private var state: AppState
 
@@ -256,13 +257,30 @@ struct NightPage<Content: View>: View {
                 .scrollIndicators(.hidden)
                 .refreshable { await state.refresh() }
             }
-            ThumbNav()
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            // Home only: on the other pages it would float over the rows.
+            if !showsBack {
+                ThumbNav()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
+            }
         }
         .foregroundStyle(Theme.text)
         .font(Theme.body)
         .tint(Theme.accent)
         .toolbar(.hidden, for: .navigationBar)
         .preferredColorScheme(.dark)
+    }
+}
+
+/// Swipe from the left edge to go back. iOS turns that gesture off when the
+/// navigation bar is hidden, as it is on every main page; this turns it back
+/// on whenever there is a page to go back to.
+extension UINavigationController: UIGestureRecognizerDelegate {
+    override open func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+
+    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        viewControllers.count > 1
     }
 }
