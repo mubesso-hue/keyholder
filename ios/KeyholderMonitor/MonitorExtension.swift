@@ -5,11 +5,19 @@ import Foundation
 
 /// Runs without the app. Restores shields when an approved unlock expires,
 /// lifts everything when Break Glass completes, and posts heartbeats.
+///
+/// Each interval starting or ending is also the moment to check Keyholder's
+/// activities are all still there: another Screen Time app, Screen Time access
+/// changing, or iOS can stop them, and they are started again from here
+/// (`ScreenTimeRepair`).
 final class MonitorExtension: DeviceActivityMonitor {
+    /// Callbacks can overlap; deciding what to start again and noting it is done under this.
+    private static let lock = NSLock()
 
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
         SharedStore.note("intervalDidStart \(activity.rawValue)")
+        defer { keepArmed(after: .started(activity.rawValue)) }
         if activity == .heartbeat {
             postHeartbeat()
         }
@@ -75,13 +83,16 @@ final class MonitorExtension: DeviceActivityMonitor {
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
         SharedStore.note("intervalDidEnd \(activity.rawValue)")
+        // After the end is handled, so a block that just finished wants nothing.
+        defer { keepArmed(after: .ended(activity.rawValue)) }
 
         switch activity {
         case .unlockWindow:
-            // A window being replaced or restarted is reported as ended too.
-            // Only act when the given time is really over.
-            if let until = SharedStore.unlockUntil, until.timeIntervalSinceNow > 60 {
-                SharedStore.note("unlockWindow restart ignored")
+            // A window being replaced, restarted or stopped is reported as
+            // ended too. Only act when the given time is really over; a stop
+            // is started again by keepArmed.
+            if let until = SharedStore.unlockUntil, until.timeIntervalSinceNow > ScreenTimeRepair.endTolerance {
+                SharedStore.note("unlockWindow early end")
                 return
             }
             SharedStore.unlockUntil = nil
@@ -95,8 +106,8 @@ final class MonitorExtension: DeviceActivityMonitor {
             // Restarts and stops are reported as ends too. A stop clears the
             // end first; a restart moves it later.
             guard let end = SharedStore.scheduledEnd(for: .credit) else { return }
-            if end.timeIntervalSinceNow > 60 {
-                SharedStore.note("credit restart ignored")
+            if end.timeIntervalSinceNow > ScreenTimeRepair.endTolerance {
+                SharedStore.note("credit early end")
                 return
             }
             // The day's count is over. Count tomorrow's from zero if time is left.
@@ -110,8 +121,8 @@ final class MonitorExtension: DeviceActivityMonitor {
 
         case .breakGlass:
             // Same for Break Glass: never lift the block before the wait is over.
-            guard let endsAt = SharedStore.breakGlassEndsAt, endsAt.timeIntervalSinceNow <= 60 else {
-                SharedStore.note("breakGlass restart ignored")
+            guard let endsAt = SharedStore.breakGlassEndsAt, endsAt.timeIntervalSinceNow <= ScreenTimeRepair.endTolerance else {
+                SharedStore.note("breakGlass early end")
                 return
             }
             ShieldController.clearEverything()
@@ -124,6 +135,90 @@ final class MonitorExtension: DeviceActivityMonitor {
         default:
             break
         }
+    }
+
+    // MARK: Starting again what was stopped
+
+    /// Starts again whatever the block still wants and Screen Time stopped,
+    /// unless Keyholder started something in the last 2 minutes.
+    private func keepArmed(after callback: ScreenTimeRepair.Callback) {
+        let names: Set<String> = Self.lock.withLock {
+            let now = Date()
+            let names = ScreenTimeRepair.toRearm(
+                after: callback,
+                running: Set(DeviceActivityCenter().activities.map(\.rawValue)),
+                wanted: ScreenTimeRepair.wanted(SharedStore.repairState(), now: now),
+                startedAt: SharedStore.startedAt,
+                now: now
+            )
+            // Claimed here, so an overlapping callback doesn't start them too.
+            if !names.isEmpty { SharedStore.noteStarted(names.map { DeviceActivityName($0) }, at: now) }
+            return names
+        }
+        guard !names.isEmpty else { return }
+        SharedStore.note("stopped, starting again: \(names.sorted().joined(separator: ", "))")
+        // The heartbeat first: if the rest fail, it's still there to hear of the next stop.
+        if names.contains(DeviceActivityName.heartbeat.rawValue) { rearmHeartbeat() }
+        if names.contains(DeviceActivityName.allowance.rawValue) || names.contains(DeviceActivityName.allowanceToday.rawValue) {
+            rearmAllowance()
+        }
+        if names.contains(DeviceActivityName.unlockWindow.rawValue) { rearmUnlock() }
+        if names.contains(DeviceActivityName.breakGlass.rawValue) { rearmBreakGlass() }
+        if names.contains(DeviceActivityName.credit.rawValue) { rearmCredit() }
+    }
+
+    private func rearmHeartbeat() {
+        // Still listed after ending early: stopped so it starts afresh.
+        MonitorScheduler.cancel(.heartbeat)
+        MonitorScheduler.ensureDailyHeartbeat()
+    }
+
+    /// Both counts start again, keeping what's used today.
+    private func rearmAllowance() {
+        guard let selection = SharedStore.allowanceSelection else { return }
+        if !MonitorScheduler.restartAllowance(minutes: SharedStore.allowanceMinutes, selection: selection) {
+            // Uncounted allowance apps would stay open all day: block them for today.
+            SharedStore.allowanceExhaustedDay = SharedStore.today
+            shieldAfterFailedRearm("allowance")
+        }
+    }
+
+    private func rearmUnlock() {
+        guard let until = SharedStore.unlockUntil else { return }
+        do {
+            // Forgotten so the same end doesn't read as already running.
+            SharedStore.setScheduledEnd(nil, for: .unlockWindow)
+            try MonitorScheduler.schedule(.unlockWindow, until: until)
+        } catch {
+            // Without the window nothing shields the apps when the time is up.
+            // The app opens them again on its next refresh if it can schedule it.
+            SharedStore.note("unlockWindow restart failed: \(error)")
+            if SharedStore.blockActive { ShieldController.applyStoredShields() }
+        }
+    }
+
+    private func rearmBreakGlass() {
+        guard let endsAt = SharedStore.breakGlassEndsAt else { return }
+        do {
+            SharedStore.setScheduledEnd(nil, for: .breakGlass)
+            try MonitorScheduler.schedule(.breakGlass, until: endsAt)
+        } catch {
+            shieldAfterFailedRearm("breakGlass")
+        }
+    }
+
+    private func rearmCredit() {
+        // Forgotten so ensureCreditCounting starts it afresh rather than trusting it runs.
+        SharedStore.setScheduledEnd(nil, for: .credit)
+        if !MonitorScheduler.ensureCreditCounting() {
+            // It stopped counting, so the apps aren't open any more.
+            shieldAfterFailedRearm("credit")
+        }
+    }
+
+    private func shieldAfterFailedRearm(_ name: String) {
+        SharedStore.note("\(name) restart failed")
+        reapplyShieldsIfLocked()
     }
 
     /// A liveness ping. It deliberately says nothing about Screen Time access:

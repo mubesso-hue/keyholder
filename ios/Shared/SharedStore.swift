@@ -284,6 +284,39 @@ enum SharedStore {
         defaults.set(date, forKey: "scheduledEnd.\(name.rawValue)")
     }
 
+    /// When Keyholder last started each activity, to tell its echoes from a stop
+    /// (`ScreenTimeRepair`). Kept after a block ends, so a late echo is still known.
+    static var startedAt: [String: Date] {
+        (defaults.dictionary(forKey: "activityStartedAt") as? [String: Double] ?? [:])
+            .mapValues(Date.init(timeIntervalSince1970:))
+    }
+
+    /// Noted before stopping or starting: Screen Time's echoes can arrive first.
+    static func noteStarted(_ names: [DeviceActivityName], at date: Date = Date()) {
+        var stored = defaults.dictionary(forKey: "activityStartedAt") as? [String: Double] ?? [:]
+        for name in names { stored[name.rawValue] = date.timeIntervalSince1970 }
+        defaults.set(stored, forKey: "activityStartedAt")
+    }
+
+    static func forgetStarted(_ names: [DeviceActivityName]) {
+        var stored = defaults.dictionary(forKey: "activityStartedAt") as? [String: Double] ?? [:]
+        for name in names { stored[name.rawValue] = nil }
+        defaults.set(stored, forKey: "activityStartedAt")
+    }
+
+    /// The state the repair rules read, from what's stored now.
+    static func repairState() -> ScreenTimeRepair.State {
+        ScreenTimeRepair.State(
+            blockActive: blockActive,
+            unlockUntil: unlockUntil,
+            breakGlassEndsAt: breakGlassEndsAt,
+            creditEnd: isOpenForGivenTime ? scheduledEnd(for: .credit) : nil,
+            allowanceOn: allowanceMinutes > 0 && allowanceSelection.map { !AppChangePlan.isEmpty($0) } == true,
+            allowanceUsedUp: allowanceExhaustedDay == today,
+            allowanceTodayStartedAt: startedAt[DeviceActivityName.allowanceToday.rawValue]
+        )
+    }
+
     static func clearBlockState() {
         blockID = nil
         blockActive = false

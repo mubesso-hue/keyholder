@@ -77,6 +77,20 @@ targets:
         com.apple.developer.applesignin: [Default]
         # Invite links (https://<INVITE_HOST>/invite/CODE) open the app.
         com.apple.developer.associated-domains: ["applinks:$(INVITE_HOST)"]
+    scheme:
+      testTargets: [KeyholderTests]
+
+  KeyholderTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: KeyholderTests
+    dependencies:
+      - target: Keyholder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
+        GENERATE_INFOPLIST_FILE: YES
 
   KeyholderMonitor:
     type: app-extension

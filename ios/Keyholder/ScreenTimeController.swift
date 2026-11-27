@@ -66,8 +66,9 @@ final class ScreenTimeController: ObservableObject {
 
         guard let block, block.isActive else {
             ShieldController.clearEverything()
-            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            // Cleared first: the extension starts again what a block still wants.
             SharedStore.clearBlockState()
+            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
             return
         }
 

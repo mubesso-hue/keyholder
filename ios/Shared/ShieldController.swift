@@ -9,18 +9,19 @@ extension ManagedSettingsStore.Name {
 
 extension DeviceActivityName {
     /// Ends when an approved temporary unlock expires: shields come back.
-    static let unlockWindow = Self("unlockWindow")
+    static let unlockWindow = Self(ScreenTimeRepair.Activity.unlockWindow)
     /// Ends when the Break Glass cooling-off completes: everything is lifted.
-    static let breakGlass = Self("breakGlass")
+    static let breakGlass = Self(ScreenTimeRepair.Activity.breakGlass)
     /// Daily, midnight to midnight: counts the minutes used on allowance apps.
-    static let allowance = Self("allowance")
+    static let allowance = Self(ScreenTimeRepair.Activity.allowance)
     /// Today only, after the allowance changed mid-day: caps today at what's left.
-    static let allowanceToday = Self("allowanceToday")
-    /// Daily schedule whose callbacks give the extension a chance to send a heartbeat.
-    static let heartbeat = Self("heartbeat")
+    static let allowanceToday = Self(ScreenTimeRepair.Activity.allowanceToday)
+    /// Daily schedule whose callbacks give the extension a chance to send a
+    /// heartbeat, and to hear of the others being stopped.
+    static let heartbeat = Self(ScreenTimeRepair.Activity.heartbeat)
     /// While given time lasts on a block of picked apps: counts the minutes
     /// spent in them. Runs to the end of the day, then starts again.
-    static let credit = Self("credit")
+    static let credit = Self(ScreenTimeRepair.Activity.credit)
 }
 
 extension DeviceActivityEvent.Name {
@@ -155,6 +156,7 @@ enum MonitorScheduler {
             return
         }
         // The window is being replaced, not ending: tell the extension first.
+        SharedStore.noteStarted([name])
         SharedStore.setScheduledEnd(end, for: name)
         if center.activities.contains(name) { center.stopMonitoring([name]) }
 
@@ -187,6 +189,8 @@ enum MonitorScheduler {
         let center = DeviceActivityCenter()
         let running = names.filter { center.activities.contains($0) }
         for name in names { SharedStore.setScheduledEnd(nil, for: name) }
+        // Today's cap is kept going on the day it was started; once cancelled it isn't wanted.
+        if names.contains(.allowanceToday) { SharedStore.forgetStarted([.allowanceToday]) }
         guard !running.isEmpty else { return }
         center.stopMonitoring(running)
     }
@@ -195,8 +199,10 @@ enum MonitorScheduler {
     /// resets today's count, so callers only start it when it isn't running.
     static func startAllowance(minutes: Int, selection: FamilyActivitySelection) throws {
         let center = DeviceActivityCenter()
+        let starting = minutes > 0 && !AppChangePlan.isEmpty(selection)
+        if starting { SharedStore.noteStarted([.allowance]) }
         center.stopMonitoring([.allowance])
-        guard minutes > 0, !AppChangePlan.isEmpty(selection) else { return }
+        guard starting else { return }
 
         func event(after m: Int) -> DeviceActivityEvent {
             DeviceActivityEvent(applications: selection.applicationTokens,
@@ -218,30 +224,42 @@ enum MonitorScheduler {
 
     /// Changes the allowance's size or apps mid-day without forgetting what's
     /// already used today. Restarting the daily count would start from zero, so
-    /// a separate today-only count caps today at what's left.
-    static func restartAllowance(minutes: Int, selection: FamilyActivitySelection) {
+    /// a separate today-only count caps today at what's left. Returns false
+    /// if Screen Time refused to count an allowance there is.
+    @discardableResult
+    static func restartAllowance(minutes: Int, selection: FamilyActivitySelection) -> Bool {
         let usedToday = SharedStore.allowanceUsedToday
         SharedStore.allowanceMinutes = minutes
         SharedStore.allowanceSelection = selection
+        guard minutes > 0, !AppChangePlan.isEmpty(selection) else {
+            cancel(.allowance, .allowanceToday)
+            return true
+        }
+        // A restart, not a stop: tell the extension before the stop's echo.
+        SharedStore.noteStarted([.allowance])
         cancel(.allowance, .allowanceToday)
-        guard minutes > 0, !AppChangePlan.isEmpty(selection) else { return }
 
-        try? startAllowance(minutes: minutes, selection: selection)
+        do {
+            try startAllowance(minutes: minutes, selection: selection)
+        } catch {
+            SharedStore.note("allowance counting failed: \(error)")
+            return false
+        }
         let remaining = minutes - usedToday
         if remaining <= 0 {
             SharedStore.allowanceExhaustedDay = SharedStore.today
-            return
+            return true
         }
         if SharedStore.allowanceExhaustedDay == SharedStore.today {
             SharedStore.allowanceExhaustedDay = nil
         }
-        guard usedToday > 0 else { return }
+        guard usedToday > 0 else { return true }
 
         // Today's cap: what's left, counted from now until midnight.
         let calendar = Calendar.current
         let now = Date()
         guard let endOfDay = calendar.date(bySettingHour: 23, minute: 59, second: 0, of: now),
-              endOfDay.timeIntervalSince(now) >= minimumInterval else { return }
+              endOfDay.timeIntervalSince(now) >= minimumInterval else { return true }
         func event(after m: Int) -> DeviceActivityEvent {
             DeviceActivityEvent(applications: selection.applicationTokens,
                                 categories: selection.categoryTokens,
@@ -258,7 +276,10 @@ enum MonitorScheduler {
             intervalEnd: calendar.dateComponents(components, from: endOfDay),
             repeats: false
         )
+        // Noted only when started: the extension keeps it going on the day it was.
+        SharedStore.noteStarted([.allowanceToday])
         try? DeviceActivityCenter().startMonitoring(.allowanceToday, during: schedule, events: events)
+        return true
     }
 
     /// Starts allowance counting if the block has one and it isn't running yet.
@@ -326,6 +347,7 @@ enum MonitorScheduler {
         let end = max(endOfDay, now.addingTimeInterval(minimumInterval))
 
         // A restart is reported as an end: tell the extension first.
+        SharedStore.noteStarted([.credit])
         SharedStore.setScheduledEnd(end, for: .credit)
         SharedStore.creditCountingTotal = total
         SharedStore.creditCountedSelection = selection
@@ -368,15 +390,24 @@ enum MonitorScheduler {
     }
 
     /// A repeating daily interval. intervalDidStart/End give the extension two
-    /// chances a day to post a heartbeat without the app being opened.
-    static func ensureDailyHeartbeat() {
+    /// chances a day to post a heartbeat without the app being opened. Returns
+    /// whether it's running.
+    @discardableResult
+    static func ensureDailyHeartbeat() -> Bool {
         let center = DeviceActivityCenter()
-        guard !center.activities.contains(.heartbeat) else { return }
+        guard !center.activities.contains(.heartbeat) else { return true }
         let schedule = DeviceActivitySchedule(
             intervalStart: DateComponents(hour: 0, minute: 0),
             intervalEnd: DateComponents(hour: 23, minute: 59),
             repeats: true
         )
-        try? center.startMonitoring(.heartbeat, during: schedule)
+        SharedStore.noteStarted([.heartbeat])
+        do {
+            try center.startMonitoring(.heartbeat, during: schedule)
+            return true
+        } catch {
+            SharedStore.note("heartbeat failed: \(error)")
+            return false
+        }
     }
 }
