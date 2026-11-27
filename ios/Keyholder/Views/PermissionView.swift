@@ -10,18 +10,15 @@ struct PermissionView: View {
     var body: some View {
         VStack(spacing: 24) {
             Spacer()
-            Image(systemName: "hourglass")
-                .font(.system(size: 56))
-                .foregroundStyle(.tint)
-            Text("Screen Time access")
-                .font(.title.bold())
+            PixelArt(.bear, scale: 4)
+            TitleText("Screen Time *access*", size: 40)
             VStack(alignment: .leading, spacing: 12) {
                 Label("Keyholder uses Apple's Screen Time to block the apps you choose.", systemImage: "lock.shield")
                 Label("Apple never shows us which apps you picked. We only see counts.", systemImage: "eye.slash")
                 Label("Turning this off later in Settings ends your block and tells your keyholder.", systemImage: "bell")
             }
-            .font(.callout)
-            .padding(.horizontal)
+            .font(Theme.body)
+            .foregroundStyle(Theme.muted)
             Spacer()
 
             Button {
@@ -32,26 +29,33 @@ struct PermissionView: View {
                 }
             } label: {
                 if requesting {
-                    ProgressView().frame(maxWidth: .infinity)
+                    ProgressView().tint(Theme.night)
                 } else {
-                    Text("Allow Screen Time access").frame(maxWidth: .infinity)
+                    Text("Allow Screen Time access")
                 }
             }
-            .buttonStyle(.borderedProminent)
-            .controlSize(.large)
+            .buttonStyle(PrimaryButtonStyle())
+            .disabled(requesting)
 
             Button("I'm only holding keys for now") {
                 state.skippedPermission = true
             }
-            .font(.footnote)
+            .buttonStyle(TextActionStyle(size: 14))
+            .frame(minHeight: 44)
 
             if screenTime.status == .denied {
                 Text("Access was denied. Enable it under Settings › Screen Time › Apps with Screen Time Access.")
-                    .font(.footnote)
-                    .foregroundStyle(.red)
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.danger)
                     .multilineTextAlignment(.center)
             }
         }
         .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(NightSky())
+        .font(Theme.body)
+        .foregroundStyle(Theme.text)
+        .tint(Theme.accent)
+        .preferredColorScheme(.dark)
     }
 }

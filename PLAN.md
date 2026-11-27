@@ -161,14 +161,31 @@ plus `device_event` (service role) and `cron_tick`.
 
 1. **Sign in** — Sign in with Apple.
 2. **Permission** — explain Screen Time access, request it. Skippable for keyholder-only users.
-3. **Home** — your card (status, streak, record, Lock / Request / Break Glass) and
-   a "Keys you hold" list, each with streak, record, pending request, break-glass countdown.
-4. **Lock flow** — pick apps (Apple's picker) → choose cooling-off → confirm.
-5. **Request unlock** sheet — 15 / 30 / 60 min, 2 hours, custom.
-6. **Decide** sheet (keyholder) — 15 / 30 / 60 min, 2 hours, custom, end block, deny.
-7. **Break Glass** — warning screen; countdown with Cancel while pending.
-8. **Invite** — choose mode, share link / code. **Accept** — paste code.
-9. **Settings** — name, cooling-off (lengthen only), resign a key, sign out.
+3. **Home** — title for your state, then **every request waiting for your answer**
+   (time, allowance, app changes) as cards with their answer buttons. Requests are
+   answered here and nowhere else. Below: your allowance bar, the one main action
+   (Lock / Ask for time / Use my time / Lock again), keys in your hand, how long
+   you've been locked, and the emergency unlock sign.
+4. **Keys in your hand** (key icon in the header) — one card per held key, status
+   only, plus Invite someone / Enter a code.
+5. **Profile** (a held key) — their block, daily allowance (Change), this week's
+   history, End their block. Give time and Stop holding sit in the ⋯ menu.
+6. **Lock flow** — how to lock → apps (Apple's picker) → daily allowance → emergency
+   unlock wait → confirm.
+7. **Request unlock** sheet — 15 / 30 / 60 min, 2 hours, custom.
+8. **Decide** sheet (keyholder, "Other" on a request card or Give time) — 15 / 30 /
+   60 min, 2 hours, custom, end block, deny.
+9. **Emergency unlock** (called Break Glass in the code and database) — warning
+   screen; countdown with Cancel while pending.
+10. **Invite** — choose mode, send one link: `https://<site>/invite/CODE` opens the
+    app, or the site's invite page for someone without it (see README § 5).
+    **Accept** — opened by the link, or type the code.
+11. **Settings** (gear icon in the header) — your block (choose your apps, daily
+    allowance), name, Screen Time access, emergency unlock wait (lengthen only),
+    your keyholder, keys in your hand, sign out, diagnostics.
+
+The look is "night pixel": flat night colours, Instrument Serif italic titles,
+DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Theme.swift`.
 
 ## 7. Build order
 

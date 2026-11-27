@@ -1,35 +1,96 @@
 import SwiftUI
+import UIKit
+import CoreText
 
-/// The whole palette: black, white at three opacities, and one orange gradient.
+/// The night pixel look: flat colours, no shadows, no gradients, no borders.
 enum Theme {
-    static let ink = Color(hex: 0x0A0A0A)
-    /// Secondary type. Over the photo backgrounds 60% white washes out on bright
-    /// skies, so this sits at 90% and the label tone at 72%.
-    static let white60 = Color.white.opacity(0.9)
-    static let white40 = Color.white.opacity(0.72)
-    static let white15 = Color.white.opacity(0.15)
-    static let white08 = Color.white.opacity(0.08)
+    // Surfaces
+    static let night = Color(hex: 0x22263F)
+    static let panel = Color(hex: 0x2E3459)
+    static let divider = Color(hex: 0x3A4068)
 
-    /// Break Glass only. The one place red appears.
-    static let breakRed = Color(hex: 0xE5484D)
-    static let breakRedDeep = Color(hex: 0xC4262C)
+    // Type
+    static let text = Color(hex: 0xE6ECFB)
+    static let muted = Color(hex: 0xA6B2D9)
+    static let disabled = Color(hex: 0x7F89B3)
 
-    static let orangeLight = Color(hex: 0xFFB347)
-    static let orangeMid = Color(hex: 0xFF7A00)
-    static let orangeDeep = Color(hex: 0xFF4D00)
+    // Meaning
+    /// Primary buttons (with `night` type on them) and text actions.
+    static let accent = Color(hex: 0xCBC3F0)
+    /// Filled allowance blocks, "Waiting", the request dot.
+    static let allowance = Color(hex: 0xF3C977)
+    static let emergency = Color(hex: 0x9DB8F2)
+    static let success = Color(hex: 0xA8DDB5)
+    static let danger = Color(hex: 0xF2A3A8)
 
-    static var orangeGradient: LinearGradient {
-        LinearGradient(colors: [orangeLight, orangeMid, orangeDeep], startPoint: .topLeading, endPoint: .bottomTrailing)
+    // MARK: Fonts
+
+    /// DM Sans: body, labels, buttons.
+    static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        variable(family: "DM Sans", size: size, weight: weight)
     }
 
-    static func headline(_ size: CGFloat = 46) -> Font {
-        .system(size: size, weight: .bold)
+    /// Instrument Serif Italic: screen titles.
+    static func title(_ size: CGFloat = 48) -> Font {
+        Font(uiTitle(size) as CTFont)
     }
 
-    static let sub = Font.system(size: 17, weight: .medium)
-    static let helper = Font.system(size: 14, weight: .medium)
-    static let label = Font.system(size: 11, weight: .semibold)
-    static let stat = Font.system(size: 30, weight: .light)
+    /// Pixelify Sans: the wordmark and the device id.
+    static func pixel(_ size: CGFloat, _ weight: Font.Weight = .medium) -> Font {
+        variable(family: "Pixelify Sans", size: size, weight: weight)
+    }
+
+    static let body = sans(15)
+    static let label = sans(14)
+    static let small = sans(13)
+    static let button = sans(16, .semibold)
+
+    static func uiSans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> UIFont {
+        uiVariable(family: "DM Sans", size: size, weight: weight)
+    }
+
+    static func uiTitle(_ size: CGFloat) -> UIFont {
+        UIFont(name: "InstrumentSerif-Italic", size: size)
+            ?? UIFont(descriptor: UIFontDescriptor(fontAttributes: [.family: "Instrument Serif"]), size: size)
+    }
+
+    private static func variable(family: String, size: CGFloat, weight: Font.Weight) -> Font {
+        Font(uiVariable(family: family, size: size, weight: weight) as CTFont)
+    }
+
+    /// The bundled sans and pixel fonts are variable fonts: the weight is an axis value.
+    private static func uiVariable(family: String, size: CGFloat, weight: Font.Weight) -> UIFont {
+        let wght: CGFloat
+        switch weight {
+        case .medium: wght = 500
+        case .semibold: wght = 600
+        case .bold, .heavy, .black: wght = 700
+        default: wght = 400
+        }
+        let weightAxis = 0x7767_6874 // 'wght'
+        let descriptor = UIFontDescriptor(fontAttributes: [
+            .family: family,
+            UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [weightAxis: wght],
+        ])
+        return UIFont(descriptor: descriptor, size: size)
+    }
+
+    /// Navigation bars, alerts and pickers that UIKit draws for us.
+    static func applyAppearance() {
+        let bar = UINavigationBarAppearance()
+        bar.configureWithOpaqueBackground()
+        bar.backgroundColor = UIColor(night)
+        bar.shadowColor = .clear
+        bar.titleTextAttributes = [.foregroundColor: UIColor(text), .font: uiSans(16, .semibold)]
+        let buttons = UIBarButtonItemAppearance()
+        buttons.normal.titleTextAttributes = [.foregroundColor: UIColor(accent), .font: uiSans(16, .medium)]
+        bar.buttonAppearance = buttons
+        bar.doneButtonAppearance = buttons
+        UINavigationBar.appearance().standardAppearance = bar
+        UINavigationBar.appearance().scrollEdgeAppearance = bar
+        UINavigationBar.appearance().compactAppearance = bar
+        UINavigationBar.appearance().tintColor = UIColor(accent)
+    }
 }
 
 extension Color {
@@ -42,153 +103,312 @@ extension Color {
     }
 }
 
-/// Small label with wide tracking: "RECORD", "LOCKED", "KEYS YOU HOLD". Callers pass the casing.
-struct TrackedLabel: View {
+// MARK: - Titles
+
+/// A serif italic title. Words wrapped in asterisks are drawn heavier, the way
+/// the designs stroke "down", "up" and "hand": `TitleText("Phone *down*\nLook *up*")`.
+struct TitleText: View {
     let text: String
-    var color: Color = Theme.white40
+    var size: CGFloat = 48
+
+    init(_ text: String, size: CGFloat = 48) {
+        self.text = text
+        self.size = size
+    }
+
+    private struct Word: Identifiable {
+        let id: Int
+        let text: String
+        let heavy: Bool
+    }
+
+    private var lines: [[Word]] {
+        var id = 0
+        return text.components(separatedBy: "\n").map { line in
+            var heavy = false
+            var words: [Word] = []
+            // Asterisks toggle the heavy style; spaces split words.
+            for (index, part) in line.components(separatedBy: "*").enumerated() {
+                heavy = index % 2 == 1
+                for word in part.split(separator: " ") {
+                    words.append(Word(id: id, text: String(word), heavy: heavy))
+                    id += 1
+                }
+            }
+            return words
+        }
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            layout(size)
+            layout(size * 0.86)
+            layout(size * 0.72)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text.replacingOccurrences(of: "*", with: "").replacingOccurrences(of: "\n", with: " "))
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func layout(_ size: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: -size * 0.16) {
+            ForEach(Array(lines.enumerated()), id: \.offset) { _, words in
+                HStack(alignment: .firstTextBaseline, spacing: size * 0.2) {
+                    ForEach(words) { word in
+                        if word.heavy {
+                            HeavyText(text: word.text, font: Theme.title(size), spread: size * 0.022)
+                        } else {
+                            Text(word.text).font(Theme.title(size))
+                        }
+                    }
+                }
+            }
+        }
+        .foregroundStyle(Theme.text)
+        .fixedSize()
+    }
+}
+
+/// The same word drawn nine times a hair apart: a stroke in the text colour.
+private struct HeavyText: View {
+    let text: String
+    let font: Font
+    let spread: CGFloat
+
+    private static let directions: [(CGFloat, CGFloat)] = [
+        (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7),
+    ]
+
+    var body: some View {
+        ZStack {
+            ForEach(0..<Self.directions.count, id: \.self) { i in
+                Text(text)
+                    .font(font)
+                    .offset(x: Self.directions[i].0 * spread, y: Self.directions[i].1 * spread)
+            }
+        }
+    }
+}
+
+// MARK: - Surfaces
+
+/// A card or list container: flat panel colour, rounded corners.
+struct Panel: ViewModifier {
+    var radius: CGFloat = 16
+    var padding: CGFloat = 16
+
+    func body(content: Content) -> some View {
+        content
+            .padding(padding)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.panel))
+    }
+}
+
+extension View {
+    func panel(radius: CGFloat = 16, padding: CGFloat = 16) -> some View {
+        modifier(Panel(radius: radius, padding: padding))
+    }
+}
+
+/// A small label above a panel: "Their block", "This week".
+struct SectionLabel: View {
+    let text: String
+
+    init(_ text: String) { self.text = text }
 
     var body: some View {
         Text(text)
-            .font(Theme.label)
-            .tracking(2)
-            .foregroundStyle(color)
+            .font(Theme.sans(14, .medium))
+            .foregroundStyle(Theme.muted)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
-/// Frosted glass: blur, white at 8%, 1pt border at 15%.
-struct Glass: ViewModifier {
-    var cornerRadius: CGFloat = 18
+/// A hairline between rows inside a panel.
+struct RowDivider: View {
+    var body: some View {
+        Rectangle().fill(Theme.divider).frame(height: 1)
+    }
+}
 
-    func body(content: Content) -> some View {
-        content
-            .background {
-                RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).fill(Theme.white08))
-                    .overlay(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous).stroke(Theme.white15, lineWidth: 1))
+/// A labelled group of rows in one panel, with an optional note underneath.
+struct PanelSection<Content: View>: View {
+    var title: String?
+    var footer: String?
+    @ViewBuilder var content: Content
+
+    init(_ title: String? = nil, footer: String? = nil, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.footer = footer
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let title { SectionLabel(title) }
+            VStack(alignment: .leading, spacing: 0) { content }
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
+            if let footer {
+                Text(footer)
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
             }
+        }
     }
 }
 
-extension View {
-    func glass(cornerRadius: CGFloat = 18) -> some View { modifier(Glass(cornerRadius: cornerRadius)) }
-}
+/// "Label ........ value" inside a panel.
+struct InfoRow: View {
+    let label: String
+    let value: String
 
-/// Secondary action: a frosted pill.
-struct GlassPillStyle: ButtonStyle {
-    var compact = false
-    var fullWidth = false
+    init(_ label: String, _ value: String) {
+        self.label = label
+        self.value = value
+    }
 
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: compact ? 13 : 15, weight: .medium))
-            .foregroundStyle(.white)
-            .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, compact ? 8 : 14)
-            .padding(.horizontal, compact ? 12 : 22)
-            .background {
-                Capsule().fill(.ultraThinMaterial)
-                    .overlay(Capsule().fill(Theme.white08))
-                    .overlay(Capsule().stroke(Theme.white15, lineWidth: 1))
-            }
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(label).font(Theme.body).foregroundStyle(Theme.muted)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(Theme.sans(15, .semibold))
+                .foregroundStyle(Theme.text)
+                .multilineTextAlignment(.trailing)
+        }
+        .padding(.vertical, 14)
+        .frame(minHeight: 48)
     }
 }
 
-/// The main answer on a card: orange, with dark type for contrast.
-struct OrangePillStyle: ButtonStyle {
+// MARK: - Buttons
+
+/// The one main action on a screen: accent fill, night type.
+struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     var fullWidth = true
+    var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 16, weight: .semibold))
-            .foregroundStyle(Theme.ink)
-            .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, 15)
-            .padding(.horizontal, 22)
-            .background(Capsule().fill(Theme.orangeGradient))
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .font(Theme.sans(compact ? 14 : 16, .semibold))
+            .foregroundStyle(Theme.night)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, compact ? 14 : 18)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: compact ? 40 : 44)
+            .background(RoundedRectangle(cornerRadius: compact ? 10 : 12, style: .continuous).fill(Theme.accent))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
     }
 }
 
-/// A quiet destructive action, such as ending someone's block.
-struct DangerOutlinePillStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(Color(hex: 0xFF9A9C))
-            .padding(.vertical, 14)
-            .padding(.horizontal, 28)
-            .background {
-                Capsule().fill(Theme.breakRed.opacity(0.14))
-                    .overlay(Capsule().stroke(Theme.breakRed.opacity(0.55), lineWidth: 1))
-            }
-            .opacity(configuration.isPressed ? 0.7 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
-    }
-}
-
-/// Something waiting for your answer: glass tinted orange.
-struct AttentionCard: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .padding(20)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.orangeMid.opacity(0.16)))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Theme.orangeLight.opacity(0.45), lineWidth: 1))
-            }
-    }
-}
-
-extension View {
-    func attentionCard() -> some View { modifier(AttentionCard()) }
-}
-
-/// Break Glass: a solid red pill, so the way out is always in plain sight.
-struct BreakGlassPillStyle: ButtonStyle {
+/// A second choice: night fill inside a panel, panel fill on the night sky.
+struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
     var fullWidth = false
+    /// True when the button sits directly on the sky rather than inside a panel.
+    var onSky = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 15, weight: .semibold))
-            .foregroundStyle(.white)
-            .frame(maxWidth: fullWidth ? .infinity : nil)
-            .padding(.vertical, 14)
-            .padding(.horizontal, 22)
-            .background {
-                Capsule()
-                    .fill(LinearGradient(colors: [Theme.breakRed, Theme.breakRedDeep],
-                                         startPoint: .top, endPoint: .bottom))
-                    .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
-                    .shadow(color: Theme.breakRedDeep.opacity(0.35), radius: 14, y: 6)
-            }
-            .opacity(configuration.isPressed ? 0.8 : 1)
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .font(Theme.sans(14, .medium))
+            .foregroundStyle(Theme.text)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .padding(.horizontal, 14)
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: onSky ? 44 : 40)
+            .background(RoundedRectangle(cornerRadius: onSky ? 12 : 10, style: .continuous)
+                .fill(onSky ? Theme.panel : Theme.night))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.7 : 1) : 0.45)
+    }
+}
+
+/// Words that act: "Rename", "Say no", "End their block".
+struct TextActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    var color: Color = Theme.accent
+    var size: CGFloat = 15
+    var weight: Font.Weight = .medium
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Theme.sans(size, weight))
+            .foregroundStyle(isEnabled ? color : Theme.disabled)
+            .opacity(configuration.isPressed ? 0.6 : 1)
+            .contentShape(Rectangle())
+    }
+}
+
+/// The emergency unlock itself: the one soft-red button.
+struct DangerButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(Theme.button)
+            .foregroundStyle(Theme.night)
+            .padding(.horizontal, 18)
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.danger))
+            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
+    }
+}
+
+/// A choice in a row of choices: "Off · 15 min · 30 min".
+struct ChoiceChip: View {
+    let label: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .font(Theme.sans(15, selected ? .semibold : .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .foregroundStyle(selected ? Theme.night : Theme.text)
+                .frame(maxWidth: .infinity, minHeight: 48)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(selected ? Theme.accent : Theme.panel))
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? [.isSelected] : [])
+    }
+}
+
+// MARK: - Sheets built from system lists
+
+/// A system form dressed for the night: night background, panel rows.
+struct NightForm<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    init(@ViewBuilder content: () -> Content) { self.content = content() }
+
+    var body: some View {
+        Form {
+            Group { content }
+                .listRowBackground(Theme.panel)
+                .listRowSeparatorTint(Theme.divider)
+        }
+        .scrollContentBackground(.hidden)
+        .background(Theme.night.ignoresSafeArea())
+        .nightSheet()
     }
 }
 
 extension View {
-    /// Hairline shadow so white type holds on the lighter parts of a scene.
-    func legibleOnPhoto() -> some View {
+    /// Type, tint and colour scheme for anything presented as a sheet.
+    func nightSheet() -> some View {
         self
-            .shadow(color: .black.opacity(0.28), radius: 1, y: 1)
-            .shadow(color: .black.opacity(0.22), radius: 12, y: 6)
-    }
-}
-
-/// Shrinks slightly while pressed. Used by the hero Lock button.
-struct PressScaleStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .font(Theme.body)
+            .foregroundStyle(Theme.text)
+            .tint(Theme.accent)
+            .preferredColorScheme(.dark)
+            .presentationBackground(Theme.night)
     }
 }

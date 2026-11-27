@@ -1,0 +1,133 @@
+import SwiftUI
+
+/// Everything waiting for your answer, from everyone whose key you hold.
+/// Requests are answered here on the home screen and nowhere else; tapping a
+/// card's top row opens that person's page.
+struct RequestCards: View {
+    @EnvironmentObject private var state: AppState
+    let held: [HeldKey]
+    let now: Date
+
+    var body: some View {
+        VStack(spacing: 10) {
+            ForEach(held) { item in
+                // Requests only exist while their block is on.
+                if item.block?.isActive == true {
+                    if let request = item.pendingRequest {
+                        timeCard(item, request: request)
+                    }
+                    if let change = item.pendingAppChange {
+                        appChangeCard(item, change: change)
+                    }
+                    if let ask = item.pendingAllowance {
+                        allowanceCard(item, ask: ask)
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: Cards
+
+    private func timeCard(_ item: HeldKey, request: UnlockRequest) -> some View {
+        let name = item.profile.displayName
+        let main = request.requestedMinutes ?? 30
+        let nth = item.requestsThisWeek
+        return card(item,
+                    title: request.requestedMinutes.map { "\(name) is asking for \(UnlockDuration.format(minutes: $0))" }
+                        ?? "\(name) is asking for time",
+                    detail: ago(request.createdAt) + (nth > 1 ? " · \(KeyDetailView.ordinal(nth)) request this week" : "")) {
+            Button("Give \(UnlockDuration.format(minutes: main))") {
+                Task { await state.decide(request, decision: .approvedTimed, duration: .custom(main)) }
+            }
+            .buttonStyle(PrimaryButtonStyle(compact: true))
+            Button("Other") { state.sheet = .decide(item) }
+                .buttonStyle(SecondaryButtonStyle())
+            Button("Say no") { Task { await state.decide(request, decision: .denied) } }
+                .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
+                .padding(.horizontal, 10)
+                .frame(minHeight: 40)
+        }
+    }
+
+    private func appChangeCard(_ item: HeldKey, change: UnlockRequest) -> some View {
+        card(item,
+             title: "\(item.profile.displayName) wants to \(change.change?.request ?? "change their blocked apps")",
+             detail: "\(ago(change.createdAt)) · you see how many apps, not which") {
+            Button("Approve") { Task { await state.decideAppChange(requestID: change.id, approve: true) } }
+                .buttonStyle(PrimaryButtonStyle(compact: true))
+            Button("Say no") { Task { await state.decideAppChange(requestID: change.id, approve: false) } }
+                .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
+                .padding(.horizontal, 10)
+                .frame(minHeight: 40)
+        }
+    }
+
+    private func allowanceCard(_ item: HeldKey, ask: AllowanceRequest) -> some View {
+        let current = item.block?.allowanceMinutes ?? 0
+        return card(item,
+                    title: "\(item.profile.displayName) wants \(UnlockDuration.format(minutes: ask.minutes)) a day",
+                    detail: "\(ago(ask.createdAt)) · "
+                        + (current > 0 ? "now \(UnlockDuration.format(minutes: current)) a day" : "no allowance now")) {
+            Button("Approve") { Task { await state.decideAllowance(requestID: ask.id, approve: true) } }
+                .buttonStyle(PrimaryButtonStyle(compact: true))
+            Button("Say no") { Task { await state.decideAllowance(requestID: ask.id, approve: false) } }
+                .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
+                .padding(.horizontal, 10)
+                .frame(minHeight: 40)
+        }
+    }
+
+    // MARK: Pieces
+
+    /// Avatar, yellow dot, what they ask, when; then the answers in a row.
+    private func card<Answers: View>(_ item: HeldKey, title: String, detail: String,
+                                     @ViewBuilder answers: () -> Answers) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Button {
+                state.path = [.key(item.id)]
+            } label: {
+                HStack(spacing: 10) {
+                    BearAvatar(size: 38)
+                    VStack(alignment: .leading, spacing: 1) {
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Rectangle().fill(Theme.allowance).frame(width: 6, height: 6)
+                                .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }
+                            Text(title)
+                                .font(Theme.sans(14, .semibold))
+                                .foregroundStyle(Theme.text)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Text(detail)
+                            .font(Theme.sans(12))
+                            .foregroundStyle(Theme.muted)
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Opens \(item.profile.displayName)'s page")
+
+            HStack(spacing: 6) { answers() }
+                .disabled(state.busy)
+        }
+        .panel(radius: 16, padding: 14)
+    }
+
+    /// "33 min ago".
+    private func ago(_ date: Date) -> String {
+        let seconds = Int(max(0, now.timeIntervalSince(date)))
+        if seconds < 60 { return "Just now" }
+        if seconds < 3600 { return "\(seconds / 60) min ago" }
+        if seconds < 86_400 { return "\(seconds / 3600) h ago" }
+        return "\(seconds / 86_400) d ago"
+    }
+}

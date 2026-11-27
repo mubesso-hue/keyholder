@@ -18,6 +18,10 @@ enum SharedConfig {
         supabaseURL.appendingPathComponent("functions").appendingPathComponent("v1")
     }
 
+    /// The site invite links live on, e.g. "keyholder.app". A placeholder until
+    /// the site is deployed; see `InviteLink`.
+    static var inviteHost: String { info("INVITE_HOST") }
+
     private static func info(_ key: String) -> String {
         (Bundle.main.object(forInfoDictionaryKey: key) as? String) ?? ""
     }

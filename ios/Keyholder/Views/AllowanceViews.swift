@@ -1,59 +1,61 @@
 import SwiftUI
 import FamilyControls
 
-/// "ALLOWANCE TODAY · 10 of 30 min left" over a thin bar. The orange part is
-/// what's left, so it shrinks as the minutes are used.
+/// "Today's allowance · 20 of 30 min left" over six square blocks. The yellow
+/// blocks are what's left, so they empty as the minutes are used.
 struct AllowanceBar: View {
     let total: Int
     let used: Int
     let available: Bool
+    var title = "Today's allowance"
 
-    private var left: Int { max(0, total - min(used, total)) }
-    private var fraction: CGFloat { total > 0 ? CGFloat(left) / CGFloat(total) : 0 }
-
+    private static let blocks = 6
+    private var left: Int { available ? max(0, total - min(used, total)) : 0 }
+    private var filled: Int {
+        guard total > 0, left > 0 else { return 0 }
+        return max(1, Int((Double(left) / Double(total) * Double(Self.blocks)).rounded()))
+    }
     private var leftText: String {
         if total < 60 { return "\(left) of \(total) min left" }
         return "\(UnlockDuration.format(minutes: left)) of \(UnlockDuration.format(minutes: total)) left"
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                TrackedLabel(text: "ALLOWANCE TODAY")
+                Text(title).font(Theme.label).foregroundStyle(Theme.muted)
                 Spacer()
-                if available {
-                    Text(leftText)
-                        .font(.system(size: 13, weight: .medium))
-                        .foregroundStyle(Theme.white60)
-                        .monospacedDigit()
-                } else {
-                    Text("Used up")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Theme.orangeLight)
-                }
+                Text(available ? leftText : "Used up")
+                    .font(Theme.sans(14, .semibold))
+                    .foregroundStyle(available ? Theme.text : Theme.allowance)
+                    .monospacedDigit()
             }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(Color.white.opacity(0.2))
-                    if available {
-                        Capsule()
-                            .fill(LinearGradient(colors: [Theme.orangeLight, Theme.orangeMid],
-                                                 startPoint: .leading, endPoint: .trailing))
-                            .frame(width: max(6, geo.size.width * fraction))
-                    }
-                }
-            }
-            .frame(height: 6)
+            AllowanceBlocks(filled: filled)
             if !available {
                 Text("Those apps open again at midnight.")
-                    .font(.system(size: 13))
-                    .foregroundStyle(Theme.white60)
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.muted)
             }
         }
-        .frame(maxWidth: 300)
-        .legibleOnPhoto()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(available ? "Daily allowance: \(leftText)" : "Daily allowance used up until midnight")
+    }
+}
+
+/// Six square-cornered blocks; `filled` of them yellow.
+struct AllowanceBlocks: View {
+    let filled: Int
+    var count = 6
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(0..<count, id: \.self) { i in
+                Rectangle()
+                    .fill(i < filled ? Theme.allowance : Theme.divider)
+                    .frame(height: 8)
+            }
+        }
+        .accessibilityHidden(true)
     }
 }
 
@@ -74,7 +76,7 @@ struct AllowanceSheet: View {
         let pending = state.snapshot?.myAllowanceRequest
 
         NavigationStack {
-            List {
+            NightForm {
                 Section {
                     if minutes > 0 {
                         LabeledContent("Each day", value: "\(UnlockDuration.format(minutes: minutes))")
@@ -85,7 +87,7 @@ struct AllowanceSheet: View {
                         }
                     } else {
                         Text("You have no daily allowance. Everything in your block stays blocked all day.")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Theme.muted)
                     }
                 }
 
@@ -142,6 +144,7 @@ struct AllowanceSheet: View {
                 Text("Those apps block right away. Only \(holder) can turn it back on.")
             }
         }
+        .nightSheet()
     }
 
     private func appsSummary(_ s: FamilyActivitySelection) -> String {

@@ -1,0 +1,120 @@
+import SwiftUI
+
+/// "Keys in your hand": one card per person whose key you hold. Status only;
+/// requests are answered on the home screen.
+struct KeysView: View {
+    @EnvironmentObject private var state: AppState
+    @State private var renameTarget: Profile?
+
+    private var held: [HeldKey] { state.snapshot?.held ?? [] }
+
+    var body: some View {
+        NightPage {
+            TitleText("Keys in your *hand*")
+                .padding(.top, 8)
+            Text(held.isEmpty
+                 ? "You aren't holding anyone's key yet.\nInvite someone, or enter their code."
+                 : "Someone trusts you with their time.\nBe kind, be firm.")
+                .font(Theme.body)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
+
+            Spacer(minLength: 32)
+
+            TimelineView(.periodic(from: .now, by: 30)) { context in
+                let now = context.date.addingTimeInterval(state.clockOffset)
+                VStack(spacing: 10) {
+                    ForEach(held) { item in
+                        card(item, now: now)
+                    }
+                }
+            }
+
+            HStack(spacing: 14) {
+                Button("Invite someone") { state.sheet = .invite }
+                Rectangle().fill(Theme.muted).frame(width: 4, height: 4).accessibilityHidden(true)
+                Button("Enter a code") { state.sheet = .accept(code: nil) }
+            }
+            .buttonStyle(TextActionStyle(color: Theme.text, weight: .semibold))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .padding(.top, 20)
+            // Clear of the ground strip.
+            .padding(.bottom, NightSky.groundHeight)
+        }
+        .renameAlert($renameTarget)
+    }
+
+    private func card(_ item: HeldKey, now: Date) -> some View {
+        let block = item.block?.isActive == true ? item.block : nil
+        let allowance = block?.allowanceMinutes ?? 0
+        return Button {
+            state.path.append(.key(item.id))
+        } label: {
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(spacing: 12) {
+                    BearAvatar(size: 44)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.profile.displayName)
+                            .font(Theme.sans(17, .semibold))
+                            .foregroundStyle(Theme.text)
+                            .lineLimit(1)
+                        status(item, block: block, now: now)
+                    }
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                        .accessibilityHidden(true)
+                }
+                if allowance > 0 {
+                    HStack(alignment: .firstTextBaseline) {
+                        Text("Daily allowance").font(Theme.label).foregroundStyle(Theme.muted)
+                        Spacer()
+                        Text("\(UnlockDuration.format(minutes: allowance)) a day")
+                            .font(Theme.sans(14, .semibold))
+                            .foregroundStyle(Theme.text)
+                    }
+                }
+            }
+            .panel(radius: 18, padding: 18)
+            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        }
+        .buttonStyle(.plain)
+        .contextMenu {
+            Button { renameTarget = item.profile } label: { Label("Rename…", systemImage: "pencil") }
+        }
+    }
+
+    /// "Locked", "Using time · until 15:42", "Not locked", or that they're asking.
+    @ViewBuilder
+    private func status(_ item: HeldKey, block: Block?, now: Date) -> some View {
+        let waiting = block != nil
+            && (item.pendingRequest != nil || item.pendingAppChange != nil || item.pendingAllowance != nil)
+        HStack(spacing: 6) {
+            if waiting {
+                Rectangle().fill(Theme.allowance).frame(width: 6, height: 6)
+                Text(item.pendingRequest != nil ? "Asking for time" : "Waiting for your answer")
+                    .foregroundStyle(Theme.allowance)
+            } else if let block {
+                PixelArt(.lock, scale: 1.5)
+                Text(lockText(block, now: now))
+            } else {
+                Text("Not locked")
+            }
+        }
+        .font(Theme.label)
+        .foregroundStyle(Theme.muted)
+    }
+
+    private func lockText(_ block: Block, now: Date) -> String {
+        if block.isTemporarilyUnlocked(at: now), let until = block.unlockUntil {
+            return "Using time · until \(until.shortTime)"
+        }
+        if !block.isAllExcept && block.credit > 0 {
+            return "Apps open · \(UnlockDuration.format(seconds: block.credit)) left"
+        }
+        if block.breakGlassEndsAt != nil { return "Locked · emergency unlock started" }
+        return block.verified ? "Locked" : "Locked · phone quiet"
+    }
+}

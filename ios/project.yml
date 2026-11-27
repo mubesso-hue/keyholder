@@ -59,12 +59,15 @@ targets:
         UIBackgroundModes: [remote-notification, fetch]
         BGTaskSchedulerPermittedIdentifiers: ["$(APP_BUNDLE_ID).heartbeat"]
         ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: [DMSans.ttf, InstrumentSerif-Italic.ttf, PixelifySans.ttf]
+        UIUserInterfaceStyle: Dark
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes: [keyholder]
         APP_GROUP_ID: $(APP_GROUP_ID)
         SUPABASE_URL: $(SUPABASE_URL)
         SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+        INVITE_HOST: $(INVITE_HOST)
     entitlements:
       path: Keyholder/Keyholder.entitlements
       properties:
@@ -72,6 +75,8 @@ targets:
         com.apple.security.application-groups: ["$(APP_GROUP_ID)"]
         aps-environment: development
         com.apple.developer.applesignin: [Default]
+        # Invite links (https://<INVITE_HOST>/invite/CODE) open the app.
+        com.apple.developer.associated-domains: ["applinks:$(INVITE_HOST)"]
 
   KeyholderMonitor:
     type: app-extension

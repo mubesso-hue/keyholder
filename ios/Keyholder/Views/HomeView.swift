@@ -1,299 +1,170 @@
 import SwiftUI
 
-/// Main screen. Full-bleed landscape, one big Lock, everything else steps back.
+/// The app once signed in: the home screen, the pages pushed on top of it,
+/// and every sheet.
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
-    @State private var renameTarget: Profile?
-    /// Keys opened from the home screen, by key id.
-    @State private var path: [UUID] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
-            ZStack {
-                LandscapeBackground()
-
-                ScrollView {
-                    VStack(spacing: 0) {
-                        header
-
-                        if let snapshot = state.snapshot {
-                            HeroView(snapshot: snapshot, compact: !snapshot.held.isEmpty)
-                                .frame(maxWidth: .infinity)
-                                .padding(.top, 18)
-
-                            if !snapshot.held.isEmpty {
-                                VStack(alignment: .leading, spacing: 10) {
-                                    TrackedLabel(text: "KEYS YOU HOLD")
-                                    ForEach(snapshot.held) { held in
-                                        HeldKeyRow(held: held,
-                                                   onRename: { renameTarget = held.profile },
-                                                   onOpen: { path = [held.id] })
-                                    }
-                                }
-                                .padding(.top, 22)
-                            }
-
-                            // With no keyholder the hero already shows Invite / Enter a code.
-                            if snapshot.keyholder != nil {
-                                footerLinks
-                                    .padding(.top, 28)
-                            }
-
-                            Spacer().frame(height: 24)
-                        } else {
-                            ProgressView().tint(.white).padding(.top, 120)
-                        }
+        NavigationStack(path: $state.path) {
+            HomePage()
+                .navigationDestination(for: AppState.Route.self) { route in
+                    switch route {
+                    case .keys: KeysView()
+                    case .key(let keyID): KeyDetailView(keyID: keyID)
+                    case .settings: SettingsView()
                     }
-                    .padding(.horizontal, 24)
                 }
-                .scrollIndicators(.hidden)
-            }
-            .navigationTitle("Keys")
-            .toolbar(.hidden, for: .navigationBar)
-            .refreshable { await state.refresh() }
-            .renameAlert($renameTarget)
-            .navigationDestination(for: UUID.self) { keyID in
-                KeyDetailView(keyID: keyID)
-            }
-            .sheet(item: $state.sheet) { sheet in
-                switch sheet {
-                case .lock: LockFlowView()
-                case .request: RequestUnlockSheet()
-                case .breakGlass: BreakGlassView()
-                case .invite: InviteView()
-                case .settings: SettingsView()
-                case .accept(let code): AcceptInviteView(initialCode: code ?? "")
-                case .decide(let held): DecideRequestSheet(held: held)
-                case .editApps:
-                    let editor = state.appEditorStart()
-                    EditAppsView(mode: editor.mode, current: editor.current, start: editor.start)
-                case .allowance:
-                    AllowanceSheet()
-                }
-            }
         }
+        .tint(Theme.accent)
         .preferredColorScheme(.dark)
-        .onChange(of: state.openKey) { _, keyID in
-            guard let keyID else { return }
-            state.sheet = nil
-            path = [keyID]
-            state.openKey = nil
-        }
-    }
-
-    private var header: some View {
-        HStack {
-            Text("Keyholder")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Theme.white60)
-            if state.isOffline {
-                // Shown instead of an alert: the block and timer keep working offline.
-                Text("Offline")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(Theme.white40)
-                    .padding(.leading, 6)
+        .sheet(item: $state.sheet) { sheet in
+            switch sheet {
+            case .lock: LockFlowView()
+            case .request: RequestUnlockSheet()
+            case .breakGlass: BreakGlassView()
+            case .invite: InviteView()
+            case .accept(let code): AcceptInviteView(initialCode: code ?? "")
+            case .decide(let held): DecideRequestSheet(held: held)
+            case .editApps:
+                let editor = state.appEditorStart()
+                EditAppsView(mode: editor.mode, current: editor.current, start: editor.start)
+            case .allowance:
+                AllowanceSheet()
             }
-            Spacer()
-            Button { state.sheet = .settings } label: {
-                Image(systemName: "gearshape")
-                    .font(.system(size: 21, weight: .light))
-                    .foregroundStyle(Theme.white60)
-            }
-            .accessibilityLabel("Settings")
         }
-        .padding(.top, 10)
-    }
-
-    private var footerLinks: some View {
-        HStack(spacing: 10) {
-            Button("Invite someone") { state.sheet = .invite }
-            Text("·")
-            Button("Enter a code") { state.sheet = .accept(code: nil) }
-        }
-        .font(.system(size: 13, weight: .medium))
-        .foregroundStyle(Theme.white40)
-        .frame(maxWidth: .infinity)
     }
 }
 
-// MARK: - Hero
-
-struct HeroView: View {
+/// Home: who holds your key, anything waiting for your answer, your allowance,
+/// and the one thing you can do right now.
+private struct HomePage: View {
     @EnvironmentObject private var state: AppState
-    let snapshot: Snapshot
-    var compact = false
-
-    private var holderName: String { snapshot.keyholder?.profile.displayName ?? "your keyholder" }
 
     var body: some View {
-        VStack(spacing: 0) {
-            if let block = snapshot.block, block.isActive {
-                locked(block)
-            } else if snapshot.keyholder != nil {
-                readyToLock
+        NightPage(showsBack: false) {
+            if let snapshot = state.snapshot {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    HomeContent(snapshot: snapshot, now: context.date.addingTimeInterval(state.clockOffset))
+                }
             } else {
-                noKeyholder
+                ProgressView()
+                    .tint(Theme.muted)
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 120)
             }
         }
-        .multilineTextAlignment(.center)
     }
+}
 
-    // Locked ------------------------------------------------------------------
+private struct HomeContent: View {
+    @EnvironmentObject private var state: AppState
+    let snapshot: Snapshot
+    let now: Date
 
-    @ViewBuilder
-    private func locked(_ block: Block) -> some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = context.date.addingTimeInterval(state.clockOffset)
-            let unlocked = block.isTemporarilyUnlocked(at: now)
-            // Picked apps: open while Screen Time counts the given time.
-            let counting = !unlocked && !block.isAllExcept && SharedStore.isOpenForGivenTime
-            let open = unlocked || counting
-            let paused = snapshot.streak.isPaused(at: now)
-            let seconds = snapshot.streak.currentSeconds(at: now)
+    private var holderName: String { snapshot.keyholder?.profile.displayName ?? "your keyholder" }
+    private var block: Block? { snapshot.block?.isActive == true ? snapshot.block : nil }
+    /// Everything-except mode, while the clock the keyholder started is running.
+    private var unlocked: Bool { block?.isTemporarilyUnlocked(at: now) ?? false }
+    /// Picked apps: open while Screen Time counts the given time.
+    private var counting: Bool {
+        guard let block else { return false }
+        return !unlocked && !block.isAllExcept && SharedStore.isOpenForGivenTime
+    }
+    private var open: Bool { unlocked || counting }
 
-            VStack(spacing: 0) {
-                VStack(spacing: 0) {
-                    headline(open ? "Back in a moment." : "Phone down.\nLook up.")
-                    subline(counting ? countingLine
-                            : unlocked ? usingLine(block, now: now)
-                            : "\(holderName) holds the key.")
-                }
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TitleText(title)
+                .padding(.top, 44)
+            Text(subline)
+                .font(Theme.body)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 8)
 
-                if !block.verified {
-                    TrackedLabel(text: "UNVERIFIED · PHONE QUIET", color: Theme.orangeLight).padding(.top, 8)
-                }
+            if let block, !block.verified {
+                note("Your phone hasn't checked in for a while. \(holderName) sees your block as unverified.",
+                     color: Theme.allowance)
+                    .padding(.top, 10)
+            }
 
-                SessionRing(seconds: seconds,
-                            label: open ? (paused ? "PAUSED" : "OPEN") : "LOCKED",
-                            labelIsOrange: !open,
-                            dim: open,
-                            size: compact ? 160 : 200)
-                    .padding(.top, compact ? 22 : (block.isBreakingGlass ? 22 : 34))
-                    .padding(.bottom, compact ? 16 : (block.isBreakingGlass ? 14 : 26))
+            RequestCards(held: snapshot.held, now: now)
+                .padding(.top, 28)
 
-                if let endsAt = block.breakGlassEndsAt {
-                    breakGlassPanel(endsAt: endsAt, now: now)
-                        .padding(.top, 4)
-                }
+            if let endsAt = block?.breakGlassEndsAt {
+                emergencyPanel(endsAt: endsAt)
+                    .padding(.top, 12)
+            }
 
+            Spacer(minLength: 28)
+
+            if block != nil {
                 allowanceStatus
-                    .padding(.bottom, 4)
-
-                actions(block, unlocked: unlocked, counting: counting)
-                    .padding(.top, 18)
-
-                RecordStat(seconds: max(snapshot.streak.bestSeconds, seconds))
-                    .padding(.top, block.isBreakingGlass ? 18 : 26)
             }
+            actions
+                .padding(.top, 24)
+            footer
+                .padding(.top, 20)
+                .padding(.bottom, 8)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func breakGlassPanel(endsAt: Date, now: Date) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text("Break Glass ends in \(StreakState.format(max(0, endsAt.timeIntervalSince(now))))")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(.white)
+    // MARK: Title
+
+    private var title: String {
+        if block != nil { return open ? "Back in a *moment*" : "Phone *down*\nLook *up*" }
+        return snapshot.keyholder != nil ? "Be here *now*" : "Nobody holds\nyour key *yet*"
+    }
+
+    private var subline: String {
+        guard let block else {
+            return snapshot.keyholder != nil
+                ? "\(holderName) is ready to keep your key."
+                : "Invite a friend, or enter their code."
+        }
+        if counting {
+            // "18 min left. It only counts while you're in your blocked apps."
+            return "\(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) left. It only counts while you're in your blocked apps."
+        }
+        if unlocked, let until = block.unlockUntil {
+            // "24 min left · locks at 15:42".
+            let left = Int(max(0, until.timeIntervalSince(now)))
+            return "\(UnlockDuration.format(seconds: left)) left · locks at \(until.shortTime)."
+        }
+        return "\(holderName) is keeping your key safe."
+    }
+
+    // MARK: Emergency unlock running
+
+    private func emergencyPanel(endsAt: Date) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Emergency unlock in \(StreakState.format(max(0, endsAt.timeIntervalSince(now))))")
+                    .font(Theme.sans(15, .semibold))
+                    .monospacedDigit()
                 Spacer()
                 Button("Cancel") { Task { await state.cancelBreakGlass() } }
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(Theme.orangeLight)
+                    .buttonStyle(TextActionStyle(weight: .semibold))
                     .disabled(state.busy)
             }
             Text("Your streak resets when it completes. Cancel any time before \(endsAt.shortDateTime) to keep it.")
-                .font(.system(size: 12))
-                .foregroundStyle(Theme.white60)
-                .multilineTextAlignment(.leading)
+                .font(Theme.small)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.vertical, 14)
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .glass()
+        .panel()
     }
 
-    /// "24 min left · locks at 15:42".
-    private func usingLine(_ block: Block, now: Date) -> String {
-        guard let until = block.unlockUntil else { return "" }
-        let left = Int(max(0, until.timeIntervalSince(now)))
-        return "\(UnlockDuration.format(seconds: left)) left · locks at \(until.shortTime)."
-    }
-
-    /// "18 min left. It only counts while you're in your blocked apps."
-    private var countingLine: String {
-        "\(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) left. It only counts while you're in your blocked apps."
-    }
-
-    /// Everything-except, while the clock runs: Lock again. Otherwise ask for
-    /// time (or more), use time saved earlier, and Break Glass in plain sight.
-    /// Change apps sits underneath as a link.
-    private func actions(_ block: Block, unlocked: Bool, counting: Bool) -> some View {
-        VStack(spacing: 10) {
-            if unlocked && block.isAllExcept {
-                Button("Lock again now") { Task { await state.stopCredit() } }
-                    .buttonStyle(GlassPillStyle(fullWidth: true))
-                    .disabled(state.busy)
-                Text("What's left stays yours for later.")
-                    .font(Theme.helper)
-                    .foregroundStyle(Theme.white60)
-                    .legibleOnPhoto()
-            } else if !unlocked && block.isAllExcept && block.credit > 0 {
-                // Time saved with Lock again. New time starts on its own.
-                Button("Use my time · \(UnlockDuration.format(seconds: block.credit))") {
-                    Task { await state.useCredit() }
-                }
-                .buttonStyle(OrangePillStyle())
-                .disabled(state.busy)
-            }
-
-            if unlocked {
-                EmptyView()
-            } else if let pending = snapshot.myPendingRequest {
-                Text(pending.requestedMinutes.map { "Asked \(holderName) for \(UnlockDuration.format(minutes: $0)). Waiting…" } ?? "Asked \(holderName). Waiting…")
-                    .font(.system(size: 15))
-                    .foregroundStyle(Theme.white60)
-                    .padding(.vertical, 12)
-                    .legibleOnPhoto()
-            } else {
-                Button(counting || block.credit > 0 ? "Ask \(holderName) for more" : "Ask \(holderName) for time") { state.sheet = .request }
-                    .buttonStyle(GlassPillStyle(fullWidth: true))
-                    .disabled(state.busy)
-            }
-
-            // While Break Glass runs, the panel above shows the countdown and Cancel instead.
-            if block.breakGlassEndsAt == nil && !unlocked && !counting {
-                Button("Break Glass") { state.sheet = .breakGlass }
-                    .buttonStyle(BreakGlassPillStyle(fullWidth: true))
-                    .disabled(state.busy)
-            }
-
-            HStack(spacing: 10) {
-                Button("Change apps") { state.sheet = .editApps }
-                Text("·")
-                Button("Allowance") { state.sheet = .allowance }
-            }
-            .font(.system(size: 13, weight: .medium))
-            .foregroundStyle(Theme.white60)
-            .padding(.top, 6)
-            .legibleOnPhoto()
-
-            if state.pendingAppChange != nil, let change = snapshot.myAppChange?.change {
-                Text("Waiting for \(holderName) to OK your app change: \(change.request).")
-                    .font(Theme.helper)
-                    .foregroundStyle(Theme.white60)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 2)
-                    .legibleOnPhoto()
-            }
-        }
-        .frame(maxWidth: 300)
-    }
+    // MARK: Allowance
 
     /// The allowance bar, a prompt to choose its apps, and any request waiting.
     @ViewBuilder
     private var allowanceStatus: some View {
         let total = SharedStore.allowanceMinutes
         let hasApps = !(SharedStore.allowanceSelection.map(AppChangePlan.isEmpty) ?? true)
-        VStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 10) {
             if total > 0 && hasApps {
                 AllowanceBar(total: total, used: SharedStore.allowanceUsedToday,
                              available: SharedStore.allowanceAvailableToday)
@@ -301,245 +172,165 @@ struct HeroView: View {
                 Button {
                     state.sheet = .allowance
                 } label: {
-                    Text("\(holderName) gave you \(UnlockDuration.format(minutes: total)) a day. Choose its apps")
-                        .font(Theme.helper)
-                        .foregroundStyle(Theme.orangeLight)
-                        .multilineTextAlignment(.center)
-                        .legibleOnPhoto()
+                    Text("\(holderName) gave you \(UnlockDuration.format(minutes: total)) a day. Choose its apps ›")
+                        .multilineTextAlignment(.leading)
                 }
+                .buttonStyle(TextActionStyle(color: Theme.allowance, size: 14))
             }
             if let asked = snapshot.myAllowanceRequest {
-                Text("Asked \(holderName) for \(UnlockDuration.format(minutes: asked.minutes)) a day. Waiting…")
-                    .font(Theme.helper)
-                    .foregroundStyle(Theme.white60)
-                    .legibleOnPhoto()
+                note("Asked \(holderName) for \(UnlockDuration.format(minutes: asked.minutes)) a day. Waiting…")
             }
         }
-        .frame(maxWidth: 300)
     }
 
-    // Ready to lock -----------------------------------------------------------
+    // MARK: Actions
 
     @ViewBuilder
-    private var readyToLock: some View {
-        VStack(spacing: 0) {
-            headline("Be here now.")
-            subline("\(holderName) holds your key.")
-        }
-
-        LockButton(size: compact ? 132 : 176) { state.sheet = .lock }
-            .padding(.top, compact ? 22 : 34)
-            .padding(.bottom, compact ? 16 : 26)
-
-        if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
-            helper("Streak paused at \(StreakState.format(snapshot.streak.currentSeconds())). Lock before \(graceUntil.shortDateTime) to keep it.", warn: true)
-        } else {
-            helper("Once locked, only \(holderName) can give you time.")
-        }
-
-        RecordStat(seconds: max(snapshot.streak.bestSeconds, snapshot.streak.currentSeconds()))
-            .padding(.top, compact ? 16 : 26)
-    }
-
-    // No keyholder ------------------------------------------------------------
-
-    @ViewBuilder
-    private var noKeyholder: some View {
-        VStack(spacing: 0) {
-            headline("Nobody holds your key yet.")
-            subline("Invite a friend, or enter their code.")
-        }
-
-        LockButton(enabled: false, size: compact ? 132 : 176) {}
-            .padding(.top, compact ? 22 : 34)
-            .padding(.bottom, compact ? 16 : 26)
-
-        if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
-            helper("Streak paused at \(StreakState.format(snapshot.streak.currentSeconds())). Find a keyholder and lock before \(graceUntil.shortDateTime) to keep it.", warn: true)
-        } else {
-            helper("You cannot lock until someone can unlock you.")
-        }
-
-        HStack(spacing: 10) {
-            Button("Invite someone") { state.sheet = .invite }
-            Button("Enter a code") { state.sheet = .accept(code: nil) }
-        }
-        .buttonStyle(GlassPillStyle())
-        .padding(.top, 18)
-
-        RecordStat(seconds: snapshot.streak.bestSeconds)
-            .padding(.top, compact ? 16 : 26)
-    }
-
-    // Pieces -------------------------------------------------------------------
-
-    private func headline(_ text: String) -> some View {
-        Text(text)
-            .font(Theme.headline(compact ? 36 : 46))
-            .tracking(-1)
-            .foregroundStyle(.white)
-            .fixedSize(horizontal: false, vertical: true)
-            .legibleOnPhoto()
-    }
-
-    private func subline(_ text: String) -> some View {
-        Text(text)
-            .font(Theme.sub)
-            .foregroundStyle(Theme.white60)
-            .padding(.top, 12)
-            .legibleOnPhoto()
-    }
-
-    private func helper(_ text: String, warn: Bool = false) -> some View {
-        Text(text)
-            .font(Theme.helper)
-            .foregroundStyle(warn ? Theme.orangeLight : Theme.white60)
-            .fixedSize(horizontal: false, vertical: true)
-            .legibleOnPhoto()
-    }
-}
-
-// MARK: - Someone whose key I hold
-
-struct HeldKeyRow: View {
-    @EnvironmentObject private var state: AppState
-    let held: HeldKey
-    var onRename: () -> Void = {}
-    /// Opens the key detail page. Buttons on the card keep their own actions.
-    var onOpen: () -> Void = {}
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = context.date.addingTimeInterval(state.clockOffset)
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text(held.profile.displayName)
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(.white)
-                    Spacer()
-                    status(now: now)
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Theme.white40)
-                        .padding(.leading, 4)
-                        .accessibilityHidden(true)
+    private var actions: some View {
+        if let block {
+            lockedActions(block)
+        } else if snapshot.keyholder != nil {
+            VStack(alignment: .leading, spacing: 10) {
+                if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
+                    note("Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Lock before \(graceUntil.shortDateTime) to keep it.",
+                         color: Theme.allowance)
+                } else {
+                    note("Once locked, only \(holderName) can give you time.")
                 }
-
-                if let block = held.block, block.isActive {
-                    let seconds = held.streak?.currentSeconds(at: now) ?? 0
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(StreakState.clock(seconds))
-                            .font(.system(size: 24, weight: .light))
-                            .monospacedDigit()
-                            .foregroundStyle(.white)
-                        Spacer()
-                        TrackedLabel(text: "RECORD \(StreakState.format(max(held.streak?.bestSeconds ?? 0, seconds)))")
-                    }
-                    .padding(.top, 8)
-
-                    Text(metaLine(block, now: now))
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.white60)
-                        .padding(.top, 4)
-
-                    if let ask = held.pendingAllowance {
-                        Text("Wants \(UnlockDuration.format(minutes: ask.minutes)) a day of allowance")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(.top, 10)
-                        HStack(spacing: 6) {
-                            Button("Approve") { Task { await state.decideAllowance(requestID: ask.id, approve: true) } }
-                            Button("No") { Task { await state.decideAllowance(requestID: ask.id, approve: false) } }
-                        }
-                        .buttonStyle(GlassPillStyle(compact: true))
-                        .disabled(state.busy)
-                        .padding(.top, 10)
-                    }
-
-                    if let change = held.pendingAppChange {
-                        Text("Wants to \(change.change?.request ?? "change their apps")")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(.top, 10)
-                        HStack(spacing: 6) {
-                            Button("Approve") { Task { await state.decideAppChange(requestID: change.id, approve: true) } }
-                            Button("No") { Task { await state.decideAppChange(requestID: change.id, approve: false) } }
-                        }
-                        .buttonStyle(GlassPillStyle(compact: true))
-                        .disabled(state.busy)
-                        .padding(.top, 10)
-                    }
-
-                    if let request = held.pendingRequest {
-                        Text(request.requestedMinutes.map { "Asking for \(UnlockDuration.format(minutes: $0))" } ?? "Asking for time")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .padding(.top, 10)
-                        HStack(spacing: 6) {
-                            Button("15 min") { Task { await state.decide(request, decision: .approvedTimed, duration: .minutes(15)) } }
-                            Button("1 hour") { Task { await state.decide(request, decision: .approvedTimed, duration: .minutes(60)) } }
-                            Button("More…") { state.sheet = .decide(held) }
-                            Button("No") { Task { await state.decide(request, decision: .denied) } }
-                        }
-                        .buttonStyle(GlassPillStyle(compact: true))
-                        .disabled(state.busy)
-                        .padding(.top, 10)
-                    } else {
-                        Button("Give time…") { state.sheet = .decide(held) }
-                            .buttonStyle(GlassPillStyle(compact: true))
-                            .disabled(state.busy)
-                            .padding(.top, 10)
-                    }
-                } else if let streak = held.streak, streak.bestSeconds > 0 {
-                    Text("Record \(StreakState.format(streak.bestSeconds))")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Theme.white60)
-                        .padding(.top, 4)
-                }
+                Button("Lock my apps") { state.sheet = .lock }
+                    .buttonStyle(PrimaryButtonStyle())
             }
-            .padding(.vertical, 14)
-            .padding(.horizontal, 16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .glass()
-            .contentShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .onTapGesture { onOpen() }
-            .accessibilityAction(named: "Open details") { onOpen() }
-            .contextMenu {
-                Button { onOpen() } label: { Label("Open", systemImage: "chevron.right") }
-                Button { onRename() } label: { Label("Rename…", systemImage: "pencil") }
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
+                    note("Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Find a keyholder and lock before \(graceUntil.shortDateTime) to keep it.",
+                         color: Theme.allowance)
+                } else {
+                    note("You can't lock until someone can unlock you.")
+                }
+                Button("Invite someone") { state.sheet = .invite }
+                    .buttonStyle(PrimaryButtonStyle())
+                Button("Enter a code") { state.sheet = .accept(code: nil) }
+                    .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
             }
         }
     }
 
-    @ViewBuilder
-    private func status(now: Date) -> some View {
-        if let block = held.block, block.isActive {
-            if block.isTemporarilyUnlocked(at: now), let until = block.unlockUntil {
-                Text("Using time · until \(until.shortTime)")
-                    .font(.system(size: 12)).foregroundStyle(Theme.white60)
-            } else if !block.isAllExcept && block.credit > 0 {
-                Text("Apps open · \(UnlockDuration.format(seconds: block.credit)) left")
-                    .font(.system(size: 12)).foregroundStyle(Theme.white60)
+    /// Everything-except, while the clock runs: Lock again. Otherwise use time
+    /// saved earlier, or ask for time (or more).
+    private func lockedActions(_ block: Block) -> some View {
+        let lockAgain = unlocked && block.isAllExcept
+        let useSaved = !unlocked && block.isAllExcept && block.credit > 0
+        return VStack(alignment: .leading, spacing: 10) {
+            if lockAgain {
+                Button("Lock again now") { Task { await state.stopCredit() } }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(state.busy)
+                note("What's left stays yours for later.")
+            } else if useSaved {
+                // Time saved with Lock again. New time starts on its own.
+                Button("Use my time · \(UnlockDuration.format(seconds: block.credit))") {
+                    Task { await state.useCredit() }
+                }
+                .buttonStyle(PrimaryButtonStyle())
+                .disabled(state.busy)
+            }
+
+            if unlocked {
+                EmptyView()
+            } else if let pending = snapshot.myPendingRequest {
+                note(pending.requestedMinutes.map { "Asked \(holderName) for \(UnlockDuration.format(minutes: $0)). Waiting…" }
+                     ?? "Asked \(holderName). Waiting…", color: Theme.allowance)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
+            } else if useSaved || counting {
+                Button("Ask \(holderName) for more") { state.sheet = .request }
+                    .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
+                    .disabled(state.busy)
             } else {
-                HStack(spacing: 6) {
-                    Circle().fill(Theme.orangeGradient).frame(width: 6, height: 6)
-                    Text(block.verified ? "Locked" : "Locked · quiet")
-                        .font(.system(size: 12)).foregroundStyle(Theme.white60)
-                }
+                Button("Ask \(holderName) for a little time") { state.sheet = .request }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .disabled(state.busy)
             }
-        } else {
-            Text("Not locked").font(.system(size: 12)).foregroundStyle(Theme.white60)
+
+            if state.pendingAppChange != nil, let change = snapshot.myAppChange?.change {
+                note("Waiting for \(holderName) to OK your app change: \(change.request).")
+            }
         }
     }
 
-    private func metaLine(_ block: Block, now: Date) -> String {
-        var parts = [block.summary, "\(held.requestsThisWeek) requests this week"]
-        if block.isAllExcept && block.credit >= 60 {
-            parts.append("\(UnlockDuration.format(seconds: block.credit)) saved")
+    // MARK: Footer
+
+    private var footer: some View {
+        HStack(alignment: .bottom) {
+            PixelArt(.bear, scale: 3.5)
+            Spacer(minLength: 12)
+            VStack(alignment: .trailing, spacing: 0) {
+                if !snapshot.held.isEmpty {
+                    Button {
+                        state.path = [.keys]
+                    } label: {
+                        HStack(spacing: 6) {
+                            PixelArt(.key, scale: 2, tint: Theme.text)
+                            Text(snapshot.held.count == 1 ? "1 key in your hand" : "\(snapshot.held.count) keys in your hand")
+                                .font(Theme.sans(14, .semibold))
+                                .foregroundStyle(Theme.text)
+                        }
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                statusLine
+                if let block, block.breakGlassEndsAt == nil, !open {
+                    // The way out stays in plain sight; the countdown panel replaces it once started.
+                    Button {
+                        state.sheet = .breakGlass
+                    } label: {
+                        PixelArt(.emergency, scale: 2)
+                            .frame(width: 44, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .disabled(state.busy)
+                    .padding(.trailing, -8)
+                    .accessibilityLabel("Emergency unlock")
+                }
+            }
+            .padding(.bottom, 14)
         }
-        if let endsAt = block.breakGlassEndsAt {
-            parts.append("Broke the glass, ends in \(StreakState.format(max(0, endsAt.timeIntervalSince(now))))")
+    }
+
+    /// "Locked 24d 11h", "Open 3h 05m", or the record while not locked.
+    @ViewBuilder
+    private var statusLine: some View {
+        if block != nil {
+            let seconds = snapshot.streak.currentSeconds(at: now)
+            let label = open ? (snapshot.streak.isPaused(at: now) ? "Paused" : "Open") : "Locked"
+            HStack(spacing: 6) {
+                PixelArt(.lock, scale: 1.5)
+                Text(label).font(Theme.small).foregroundStyle(Theme.muted)
+                Text(StreakState.format(seconds))
+                    .font(Theme.sans(13, .semibold))
+                    .monospacedDigit()
+            }
+            .accessibilityElement(children: .combine)
+        } else if snapshot.streak.bestSeconds > 0 {
+            HStack(spacing: 6) {
+                Text("Record").font(Theme.small).foregroundStyle(Theme.muted)
+                Text(StreakState.format(max(snapshot.streak.bestSeconds, snapshot.streak.currentSeconds(at: now))))
+                    .font(Theme.sans(13, .semibold))
+                    .monospacedDigit()
+            }
+            .accessibilityElement(children: .combine)
         }
-        return parts.joined(separator: " · ")
+    }
+
+    // MARK: Pieces
+
+    private func note(_ text: String, color: Color = Theme.muted) -> some View {
+        Text(text)
+            .font(Theme.label)
+            .foregroundStyle(color)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }

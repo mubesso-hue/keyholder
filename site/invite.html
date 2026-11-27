@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>You're invited to Keyholder</title>
+<meta property="og:title" content="You're invited to Keyholder">
+<meta property="og:description" content="Block the apps that eat your time. Only a friend can give it back.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=Instrument+Serif:ital@1&amp;family=Pixelify+Sans:wght@500&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/night.css">
+</head>
+<body>
+<main>
+  <a class="wordmark" href="/">keyholder</a>
+  <h1>You're <b>invited</b></h1>
+  <p class="sub">A friend sent you a key on Keyholder: block the apps that eat your time, and only a friend can give it back.</p>
+
+  <section class="panel" aria-label="Your invite">
+    <p class="label">Invite code</p>
+    <p class="code" id="code">······</p>
+    <a class="btn" id="open" href="#">Open in Keyholder</a>
+    <a class="btn second" id="store" href="#" aria-disabled="true">Coming soon to the App Store</a>
+  </section>
+
+  <ol class="steps">
+    <li><span><strong>Have Keyholder?</strong> Tap Open in Keyholder. The invite opens, ready to accept.</span></li>
+    <li><span><strong>New here?</strong> Get the app and sign in, then come back and tap this link again.</span></li>
+    <li><span><strong>Link not opening?</strong> In the app, tap the key icon, then Enter a code, and type the code above.</span></li>
+  </ol>
+
+  <img class="bear" src="/bear.svg" width="102" height="74" alt="A small pixel bear holding a golden key">
+  <p class="foot">Invites are valid for 7 days. <a href="/privacy">Privacy Policy</a></p>
+</main>
+<script src="/config.js"></script>
+<script>
+  // The code is the last part of the address: /invite/ABC123. Letters and digits only.
+  var parts = location.pathname.split("/").filter(Boolean);
+  var raw = parts.length > 1 ? parts[parts.length - 1] : (new URLSearchParams(location.search).get("code") || "");
+  var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
+  var open = document.getElementById("open");
+  if (code) {
+    document.getElementById("code").textContent = code;
+    open.href = "keyholder://invite/" + code;
+  } else {
+    document.getElementById("code").textContent = "No code";
+    open.setAttribute("aria-disabled", "true");
+    open.removeAttribute("href");
+  }
+  var storeUrl = (window.KEYHOLDER && window.KEYHOLDER.appStoreUrl) || "";
+  var store = document.getElementById("store");
+  if (/^https:\/\//.test(storeUrl)) {
+    store.href = storeUrl;
+    store.textContent = "Get Keyholder on the App Store";
+    store.removeAttribute("aria-disabled");
+  } else {
+    store.removeAttribute("href");
+  }
+</script>
+</body>
+</html>

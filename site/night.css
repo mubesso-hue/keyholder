@@ -1,0 +1,44 @@
+/* The night pixel look shared by every page: same colours and fonts as the app. */
+:root {
+  --night:#22263F; --panel:#2E3459; --divider:#3A4068; --text:#E6ECFB; --muted:#A6B2D9;
+  --accent:#CBC3F0; --allowance:#F3C977; --ground:#2C3354;
+}
+* { box-sizing:border-box; }
+html { background:var(--night); }
+body {
+  margin:0; min-height:100vh; min-height:100dvh; color:var(--text); background:var(--night);
+  font:15px/1.5 "DM Sans",system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;
+  position:relative; overflow-x:hidden;
+}
+/* Pixel stars and a strip of ground, like the app's sky. */
+body::before {
+  content:""; position:fixed; inset:0; pointer-events:none; opacity:.55;
+  background-image:
+    radial-gradient(#E9E4F7 1px, transparent 1.2px), radial-gradient(#E9E4F7 1px, transparent 1.2px);
+  background-size:190px 230px, 260px 310px; background-position:28px 60px, 140px 170px;
+}
+body::after { content:""; position:absolute; left:0; right:0; bottom:0; height:28px; background:var(--ground); pointer-events:none; }
+main { position:relative; z-index:1; max-width:440px; margin:0 auto; padding:20px 24px 72px; }
+a { color:var(--accent); }
+.wordmark { font:500 18px "Pixelify Sans",monospace; letter-spacing:.5px; color:var(--text); text-decoration:none; display:inline-block; height:44px; line-height:44px; }
+h1 { margin:40px 0 8px; font:italic 400 48px/1.02 "Instrument Serif",Georgia,serif; letter-spacing:-.5px; }
+h1 b { font-weight:400; -webkit-text-stroke:2.2px currentColor; }
+.sub { margin:0; color:var(--muted); }
+.panel { background:var(--panel); border-radius:16px; padding:18px; margin-top:28px; }
+.label { color:var(--muted); font-size:13px; margin:0 0 4px; }
+.code { font:600 30px "DM Sans",system-ui,sans-serif; letter-spacing:4px; margin:0; word-break:break-all; }
+.btn {
+  display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; padding:0 18px; margin-top:12px;
+  border:none; border-radius:12px; background:var(--accent); color:var(--night);
+  font:600 16px "DM Sans",system-ui,sans-serif; text-decoration:none; cursor:pointer;
+}
+.btn.second { background:var(--panel); color:var(--text); font-weight:500; }
+.panel .btn.second { background:var(--night); }
+.btn[aria-disabled="true"] { opacity:.55; cursor:default; }
+ol.steps { margin:28px 0 0; padding:0; list-style:none; counter-reset:step; }
+ol.steps li { counter-increment:step; display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--divider); color:var(--muted); }
+ol.steps li:first-child { border-top:none; }
+ol.steps li::before { content:counter(step); flex:none; width:22px; height:22px; background:var(--divider); color:var(--text); font:500 13px/22px "Pixelify Sans",monospace; text-align:center; }
+ol.steps li strong { color:var(--text); font-weight:600; }
+.foot { margin-top:32px; font-size:13px; color:var(--muted); }
+.bear { display:block; margin-top:36px; image-rendering:pixelated; }

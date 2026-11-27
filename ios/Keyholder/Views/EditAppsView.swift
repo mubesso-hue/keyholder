@@ -33,29 +33,27 @@ struct EditAppsView: View {
 
                 FamilyActivityPicker(headerText: headerText, footerText: nil, selection: $draft)
 
-                Divider()
-
                 VStack(alignment: .leading, spacing: 12) {
                     summary
-                    Button {
+                    Button(buttonTitle) {
                         Task {
                             if await state.saveAppChange(draft) { dismiss() }
                         }
-                    } label: {
-                        Text(buttonTitle).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(!changed || state.busy)
                 }
-                .padding()
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
             }
+            .background(Theme.night.ignoresSafeArea())
             .navigationTitle(mode == .allExcept ? "What stays open" : "Apps to block")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
+        .nightSheet()
     }
 
     private var headerText: String {
@@ -69,14 +67,13 @@ struct EditAppsView: View {
 
     private func pendingBanner(_ request: UnlockRequest) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "hourglass")
-                .foregroundStyle(Theme.orangeMid)
+            Rectangle().fill(Theme.allowance).frame(width: 6, height: 6).padding(.top, 6)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Waiting for \(holder)")
-                    .font(.subheadline.weight(.semibold))
+                    .font(Theme.sans(14, .semibold))
                 Text("You asked to \(request.change?.request ?? "change your apps"). It's shown below as if approved.")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.muted)
             }
             Spacer(minLength: 0)
             Button("Withdraw") {
@@ -85,11 +82,12 @@ struct EditAppsView: View {
                     dismiss()
                 }
             }
-            .font(.subheadline.weight(.semibold))
+            .buttonStyle(TextActionStyle(weight: .semibold))
             .disabled(state.busy)
         }
-        .padding()
-        .background(Theme.orangeMid.opacity(0.12))
+        .padding(.horizontal, 24)
+        .padding(.vertical, 14)
+        .background(Theme.panel)
     }
 
     @ViewBuilder
@@ -113,8 +111,8 @@ struct EditAppsView: View {
                 }
             }
         }
-        .font(.subheadline)
-        .foregroundStyle(.secondary)
+        .font(Theme.label)
+        .foregroundStyle(Theme.muted)
     }
 
     private var buttonTitle: String {
@@ -122,5 +120,56 @@ struct EditAppsView: View {
         guard plan.opensAnything else { return "Save" }
         if let pending, AppChangePlan.same(pending.opened, plan.opened) { return "Save" }
         return pending == nil ? "Save and ask \(holder)" : "Save and ask \(holder) again"
+    }
+}
+
+/// Choose your apps before locking, from Settings: how you lock and which
+/// apps. The lock steps start from these.
+struct YourAppsSheet: View {
+    @EnvironmentObject private var screenTime: ScreenTimeController
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                HStack(spacing: 8) {
+                    ChoiceChip(label: "Everything except", selected: screenTime.mode == .allExcept) {
+                        screenTime.mode = .allExcept
+                    }
+                    ChoiceChip(label: "Only apps I pick", selected: screenTime.mode == .selected) {
+                        screenTime.mode = .selected
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+
+                Group {
+                    if screenTime.mode == .allExcept {
+                        FamilyActivityPicker(
+                            headerText: "Pick the few apps that stay open, like Phone, Messages, Maps and your bank. Everything else is blocked when you lock.",
+                            footerText: nil,
+                            selection: $screenTime.allowedSelection)
+                    } else {
+                        FamilyActivityPicker(
+                            headerText: "Pick the apps or categories to block when you lock. If a category looks empty, search for the app by name.",
+                            footerText: nil,
+                            selection: $screenTime.selection)
+                    }
+                }
+            }
+            .background(Theme.night.ignoresSafeArea())
+            .navigationTitle("Your apps")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        screenTime.persistSelection()
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .nightSheet()
+        .interactiveDismissDisabled()
     }
 }

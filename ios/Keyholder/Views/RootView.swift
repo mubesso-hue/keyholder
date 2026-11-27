@@ -8,7 +8,10 @@ struct RootView: View {
         Group {
             switch state.phase {
             case .loading:
-                ProgressView("Loading…")
+                ProgressView()
+                    .tint(Theme.muted)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .background(NightSky())
             case .signedOut:
                 SignInView()
             case .signedIn:
@@ -46,51 +49,6 @@ struct Countdown: View {
                 .monospacedDigit()
         }
     }
-}
-
-/// Live streak with the personal record under it.
-struct StreakView: View {
-    let streak: StreakState
-    let offset: TimeInterval
-    var compact = false
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let now = context.date.addingTimeInterval(offset)
-            let current = streak.currentSeconds(at: now)
-            let record = max(streak.bestSeconds, current)
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(StreakState.format(current))
-                        .font(compact ? .title2.weight(.bold) : .system(size: 44, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                    if streak.isPaused(at: now) {
-                        Label("paused", systemImage: "pause.fill")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                Text("Record \(StreakState.format(record))")
-                    .font(compact ? .caption : .subheadline)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
-            }
-        }
-    }
-}
-
-struct CardBackground: ViewModifier {
-    func body(content: Content) -> some View {
-        content
-            .padding(16)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-    }
-}
-
-extension View {
-    func card() -> some View { modifier(CardBackground()) }
 }
 
 extension Date {

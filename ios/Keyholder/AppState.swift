@@ -11,8 +11,17 @@ final class AppState: ObservableObject {
 
     enum Phase: Equatable { case loading, signedOut, signedIn }
 
+    /// Pages pushed on top of the home screen.
+    enum Route: Hashable {
+        /// "Keys in your hand": everyone whose key you hold.
+        case keys
+        /// One person whose key you hold, by key id.
+        case key(UUID)
+        case settings
+    }
+
     enum Sheet: Identifiable {
-        case lock, request, breakGlass, invite, settings, editApps, allowance
+        case lock, request, breakGlass, invite, editApps, allowance
         case accept(code: String?)
         case decide(HeldKey)
 
@@ -22,7 +31,6 @@ final class AppState: ObservableObject {
             case .request: return "request"
             case .breakGlass: return "breakGlass"
             case .invite: return "invite"
-            case .settings: return "settings"
             case .editApps: return "editApps"
             case .allowance: return "allowance"
             case .accept: return "accept"
@@ -38,8 +46,10 @@ final class AppState: ObservableObject {
     /// The last refresh couldn't reach the server. Shown as a quiet label, not an alert.
     @Published private(set) var isOffline = false
     @Published var sheet: Sheet?
-    /// A key to open on the home screen, e.g. after tapping a request notification.
-    @Published var openKey: UUID?
+    /// The pages open on top of the home screen.
+    @Published var path: [Route] = []
+    /// An invite code from a link that arrived before sign-in finished.
+    private var pendingInviteCode: String?
     @Published var busy = false
 
     /// serverTime - localTime at last snapshot. Streak display uses server time.
@@ -69,6 +79,7 @@ final class AppState: ObservableObject {
                     if phase != .signedIn {
                         phase = .signedIn
                         await onSignedIn()
+                        openPendingInvite()
                     }
                 } else {
                     phase = .signedOut
@@ -77,6 +88,8 @@ final class AppState: ObservableObject {
                 phase = .signedOut
                 snapshot = nil
                 channel = nil
+                path = []
+                sheet = nil
             default:
                 break
             }
@@ -616,10 +629,22 @@ final class AppState: ObservableObject {
 
     // MARK: Deep links and notifications
 
+    /// Invite links: `keyholder://invite/CODE` and `https://<site>/invite/CODE`.
     func handle(url: URL) {
-        // keyholder://invite/CODE
-        guard url.scheme == "keyholder", url.host == "invite" else { return }
-        let code = url.pathComponents.dropFirst().first
+        guard let code = InviteLink.code(from: url) else { return }
+        if phase == .signedIn {
+            path = []
+            sheet = .accept(code: code)
+        } else {
+            // Opened from a link before signing in: show it right after.
+            pendingInviteCode = code
+        }
+    }
+
+    /// Opens an invite that arrived while signed out. Called once signed in.
+    private func openPendingInvite() {
+        guard phase == .signedIn, let code = pendingInviteCode else { return }
+        pendingInviteCode = nil
         sheet = .accept(code: code)
     }
 
@@ -644,16 +669,14 @@ final class AppState: ObservableObject {
             if let requestID { await decideAllowance(requestID: requestID, approve: false) }
         default:
             await refresh()
-            // Tapping a request notification opens the decide sheet.
+            // Tapping a request notification lands on the home screen, where
+            // every request waits with its answer buttons.
             let category = userInfo["category"] as? String
             let asksHolder = [PushRegistrar.unlockRequestCategory, PushRegistrar.appChangeRequestCategory,
                               PushRegistrar.allowanceRequestCategory].contains(category ?? "")
-            if asksHolder,
-               let held = snapshot?.held.first(where: {
-                   $0.pendingRequest?.id == requestID || $0.pendingAppChange?.id == requestID
-                       || $0.pendingAllowance?.id == requestID
-               }) {
-                openKey = held.id
+            if asksHolder {
+                sheet = nil
+                path = []
             }
         }
     }

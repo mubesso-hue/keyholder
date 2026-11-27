@@ -13,27 +13,24 @@ struct BreakGlassView: View {
 
         NavigationStack {
             VStack(alignment: .leading, spacing: 24) {
-                HStack {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .font(.system(size: 40))
-                        .foregroundStyle(.red)
-                    Text("Break Glass")
-                        .font(.largeTitle.bold())
+                HStack(spacing: 12) {
+                    PixelArt(.emergency, scale: 4)
+                    TitleText("Emergency *unlock*", size: 40)
                 }
 
                 if let pendingEnd = block?.breakGlassEndsAt {
                     Countdown(until: pendingEnd, offset: state.clockOffset, prefix: "Ends in ")
-                        .font(.title2.weight(.semibold))
+                        .font(Theme.sans(22, .semibold))
                     Text("Already started. \(holder) knows. Cancel to keep your streak.")
+                        .foregroundStyle(Theme.muted)
                     Spacer()
-                    Button("Cancel Break Glass") {
+                    Button("Cancel emergency unlock") {
                         Task {
                             await state.cancelBreakGlass()
                             dismiss()
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(state.busy)
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
@@ -46,21 +43,15 @@ struct BreakGlassView: View {
                             row("person.2", "You are in a mutual pact. Completing this also lifts \(holder)'s block.")
                         }
                     }
-                    .font(.callout)
+                    .font(Theme.body)
 
                     Spacer()
 
-                    Button(role: .destructive) {
-                        confirming = true
-                    } label: {
-                        Text("Break the glass").frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.red)
-                    .controlSize(.large)
-                    .disabled(state.busy)
+                    Button("Start the \(hours) hour wait") { confirming = true }
+                        .buttonStyle(DangerButtonStyle())
+                        .disabled(state.busy)
                     .confirmationDialog("Start the \(hours) hour wait?", isPresented: $confirming, titleVisibility: .visible) {
-                        Button("Break the glass", role: .destructive) {
+                        Button("Start emergency unlock", role: .destructive) {
                             Task {
                                 await state.startBreakGlass()
                                 dismiss()
@@ -72,16 +63,19 @@ struct BreakGlassView: View {
                 }
             }
             .padding(24)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Theme.night.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
             }
         }
+        .nightSheet()
     }
 
     private func row(_ icon: String, _ text: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon).frame(width: 24)
-            Text(text)
+            Image(systemName: icon).frame(width: 24).foregroundStyle(Theme.emergency)
+            Text(text).fixedSize(horizontal: false, vertical: true)
         }
     }
 }

@@ -15,13 +15,14 @@ keyholder/
 ├── scripts/
 │   ├── test_schema.sh                runs the migration + scenario on a scratch Postgres
 │   └── test_scenario.sql
+├── site/                             website: home, privacy, and the invite page (/invite/CODE)
 └── ios/
     ├── project.yml                   XcodeGen spec: app + 3 extensions
     ├── Config.xcconfig               team, bundle id, Supabase URL/key
     ├── Keyholder/                    SwiftUI app
     ├── Shared/                       code compiled into the app and every extension
     ├── KeyholderMonitor/             DeviceActivityMonitor: re-shield / lift / heartbeat
-    ├── KeyholderShield/              custom shield UI ("Blocked. Ask Sarah.")
+    ├── KeyholderShield/              custom shield UI ("Phone down. Look up. Ask Sarah.")
     └── KeyholderShieldAction/        "Ask" button on the shield → unlock request
 ```
 
@@ -103,6 +104,24 @@ the top of that file: your team id, an App Store Connect API key (id, issuer,
 password. Provisioning profiles are created on the fly by Xcode through the API
 key, so nothing else is stored. Family Controls (Distribution) must be enabled on
 the app id and the three extension ids first.
+
+## 5. Invite links
+
+An invite is one link, `https://<your site>/invite/CODE`. On an iPhone with
+Keyholder it opens the app on the accept screen; without the app it opens the
+site's invite page, which shows the code and where to get the app. Until the
+steps below are done, invites are shared by code (and a `keyholder://` link),
+exactly as before.
+
+1. Deploy the `site/` folder (Vercel: import the repo with `site` as the root
+   directory) and attach your domain. Check that
+   `https://<your site>/.well-known/apple-app-site-association` loads; iOS reads
+   it to know the links belong to the app. It names team `JSHZXWR2B4` and bundle
+   id `com.keyholder.app`: edit it if either changes.
+2. Set `INVITE_HOST` in `ios/Config.xcconfig` to that domain (no `https://`).
+3. Apple Developer › Identifiers › the app id: enable **Associated Domains**.
+4. When the app is public, put its App Store address in `site/config.js`
+   (`appStoreUrl`). Until then the pages say "Coming soon to the App Store".
 
 ## What has and has not been verified
 

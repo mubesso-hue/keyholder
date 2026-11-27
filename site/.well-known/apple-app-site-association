@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["JSHZXWR2B4.com.keyholder.app"],
+        "components": [{ "/": "/invite/*", "comment": "Invite links open the app" }]
+      }
+    ]
+  }
+}

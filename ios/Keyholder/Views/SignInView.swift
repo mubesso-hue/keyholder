@@ -10,14 +10,15 @@ struct SignInView: View {
     var body: some View {
         VStack(spacing: 20) {
             Spacer()
-            Image(systemName: "key.fill")
-                .font(.system(size: 64))
-                .foregroundStyle(.tint)
-            Text("Keyholder")
-                .font(.largeTitle.bold())
+            PixelArt(.bear, scale: 5)
+            Text("keyholder")
+                .font(Theme.pixel(28))
+                .tracking(1)
+            TitleText("Phone *down*\nLook *up*", size: 40)
+                .multilineTextAlignment(.center)
             Text("Block the apps that eat your time.\nOnly a friend can give it back.")
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Theme.muted)
             Spacer()
 
             SignInWithAppleButton(.signIn) { request in
@@ -44,15 +45,23 @@ struct SignInView: View {
                     }
                 }
             }
-            .signInWithAppleButtonStyle(.black)
+            .signInWithAppleButtonStyle(.white)
             .frame(height: 50)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
 
             Text("Your keyholder sees your streak, your requests, and whether your block is on. Nothing else.")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+                .font(Theme.small)
+                .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
+                // Clear of the ground strip.
+                .padding(.bottom, NightSky.groundHeight)
         }
         .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(NightSky())
+        .font(Theme.body)
+        .foregroundStyle(Theme.text)
+        .preferredColorScheme(.dark)
     }
 
     /// Apple's own errors read "AuthorizationError error 1000". Say what to do instead.

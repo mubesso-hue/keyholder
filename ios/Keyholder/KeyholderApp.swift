@@ -93,6 +93,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        Theme.applyAppearance()
         UNUserNotificationCenter.current().delegate = self
         PushRegistrar.configureCategories()
 

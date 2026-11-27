@@ -8,7 +8,7 @@ struct RequestUnlockSheet: View {
     var body: some View {
         let holder = state.snapshot?.keyholder?.profile.displayName ?? "your keyholder"
         NavigationStack {
-            List {
+            NightForm {
                 Section {
                     ForEach(UnlockDuration.presets) { duration in
                         Button {
@@ -20,7 +20,7 @@ struct RequestUnlockSheet: View {
                             HStack {
                                 Text(duration.label)
                                 Spacer()
-                                Text("\(duration.minutes(now: state.serverNow)) min").foregroundStyle(.secondary)
+                                Text("\(duration.minutes(now: state.serverNow)) min").foregroundStyle(Theme.muted)
                             }
                         }
                         .disabled(state.busy)
@@ -48,6 +48,7 @@ struct RequestUnlockSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
+        .nightSheet()
     }
 }
 
@@ -63,7 +64,7 @@ struct DecideRequestSheet: View {
 
     var body: some View {
         NavigationStack {
-            List {
+            NightForm {
                 Section {
                     if let request {
                         Text(request.requestedMinutes.map { "\(held.profile.displayName) is asking for \(UnlockDuration.format(minutes: $0))." }
@@ -72,37 +73,13 @@ struct DecideRequestSheet: View {
                         Text("\(held.profile.displayName) has not asked. You can still give time.")
                     }
                     Text("\(held.requestsThisWeek) requests this week.")
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Theme.muted)
                     if let endsAt = held.block?.breakGlassEndsAt {
                         Label {
-                            Countdown(until: endsAt, offset: state.clockOffset, prefix: "Break Glass ends in ")
+                            Countdown(until: endsAt, offset: state.clockOffset, prefix: "Emergency unlock in ")
                         } icon: {
-                            Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.red)
+                            PixelArt(.emergency, scale: 2)
                         }
-                    }
-                }
-
-                if let change = held.pendingAppChange {
-                    Section {
-                        Text("\(held.profile.displayName) wants to \(change.change?.request ?? "change their blocked apps").")
-                        Button("Approve") {
-                            Task {
-                                await state.decideAppChange(requestID: change.id, approve: true)
-                                dismiss()
-                            }
-                        }
-                        .disabled(state.busy)
-                        Button("Say no") {
-                            Task {
-                                await state.decideAppChange(requestID: change.id, approve: false)
-                                dismiss()
-                            }
-                        }
-                        .disabled(state.busy)
-                    } header: {
-                        Text("App change")
-                    } footer: {
-                        Text("Apple keeps their apps private, so you see how many, not which. Blocking more never needs your OK.")
                     }
                 }
 
@@ -163,6 +140,7 @@ struct DecideRequestSheet: View {
                 }
             }
         }
+        .nightSheet()
     }
 
     private func act(_ decision: RequestDecision, duration: UnlockDuration? = nil) async {
@@ -219,13 +197,11 @@ struct CustomDurationPicker: View {
                 }
                 .labelsHidden()
 
-                Button {
+                Button(isValid ? actionTitle(total)
+                       : (total < UnlockDuration.minimumMinutes ? "At least 15 minutes" : "At most 24 hours")) {
                     action(total)
-                } label: {
-                    Text(isValid ? actionTitle(total) : (total < UnlockDuration.minimumMinutes ? "At least 15 minutes" : "At most 24 hours"))
-                        .frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(!isValid || disabled)
             }
             .padding(.vertical, 4)
@@ -236,7 +212,7 @@ struct CustomDurationPicker: View {
                 HStack {
                     Text("Custom…")
                     Spacer()
-                    Image(systemName: "chevron.down").foregroundStyle(.secondary)
+                    Image(systemName: "chevron.down").foregroundStyle(Theme.muted)
                 }
             }
             .disabled(disabled)

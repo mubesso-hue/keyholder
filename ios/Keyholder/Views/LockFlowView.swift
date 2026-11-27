@@ -1,8 +1,8 @@
 import SwiftUI
 import FamilyControls
 
-/// Lock in four steps over the blurred scene: how to lock → which apps →
-/// daily allowance → Break Glass wait, with a summary right above Lock.
+/// Lock in four steps under the night sky: how to lock → which apps →
+/// daily allowance → emergency unlock wait, with a summary right above Lock.
 struct LockFlowView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
@@ -21,14 +21,16 @@ struct LockFlowView: View {
 
     var body: some View {
         ZStack {
-            BlurredLandscape()
+            NightSky()
             if screenTime.isAuthorized {
                 steps
             } else {
                 needsPermission
             }
         }
-        .foregroundStyle(.white)
+        .foregroundStyle(Theme.text)
+        .font(Theme.body)
+        .tint(Theme.accent)
         .preferredColorScheme(.dark)
         .animation(.easeInOut(duration: 0.25), value: step)
         .sheet(isPresented: $choosingAllowanceApps) { allowanceAppsSheet }
@@ -69,10 +71,8 @@ struct LockFlowView: View {
         ZStack {
             HStack(spacing: 6) {
                 ForEach(Step.allCases, id: \.rawValue) { s in
-                    Capsule()
-                        .fill(s == step ? AnyShapeStyle(LinearGradient(colors: [Theme.orangeLight, Theme.orangeMid],
-                                                                         startPoint: .leading, endPoint: .trailing))
-                              : AnyShapeStyle(Color.white.opacity(s.rawValue < step.rawValue ? 0.9 : 0.3)))
+                    Rectangle()
+                        .fill(s == step ? Theme.allowance : (s.rawValue < step.rawValue ? Theme.muted : Theme.divider))
                         .frame(width: s == step ? 18 : 6, height: 6)
                 }
             }
@@ -82,8 +82,7 @@ struct LockFlowView: View {
             HStack {
                 if step == .mode {
                     Button("Cancel") { dismiss() }
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundStyle(Theme.white60)
+                        .buttonStyle(TextActionStyle(color: Theme.muted, size: 16))
                         .frame(minHeight: 44)
                 } else {
                     Button { back() } label: {
@@ -92,7 +91,7 @@ struct LockFlowView: View {
                             .frame(width: 44, height: 44, alignment: .leading)
                     }
                     .accessibilityLabel("Back")
-                    .foregroundStyle(Theme.white60)
+                    .foregroundStyle(Theme.muted)
                 }
                 Spacer()
             }
@@ -105,12 +104,11 @@ struct LockFlowView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title)
-                .font(.system(size: 32, weight: .bold))
-                .tracking(-0.8)
+                .font(Theme.title(38))
                 .fixedSize(horizontal: false, vertical: true)
             Text(subtitle)
-                .font(.system(size: 15))
-                .foregroundStyle(Theme.white60)
+                .font(Theme.body)
+                .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 20)
@@ -121,7 +119,7 @@ struct LockFlowView: View {
         case .mode: return "How do you want to lock?"
         case .apps: return screenTime.mode == .allExcept ? "What stays open" : "Apps to block"
         case .allowance: return "Daily allowance"
-        case .wait: return "Break Glass wait"
+        case .wait: return "Emergency unlock wait"
         }
     }
 
@@ -136,7 +134,7 @@ struct LockFlowView: View {
         case .allowance:
             return "A few minutes a day on apps you choose. Once they're used up, those apps block until midnight."
         case .wait:
-            return "If you ever need out without \(holder), Break Glass ends the block after a wait. Choose it now, while you mean it."
+            return "If you ever need out without \(holder), an emergency unlock ends the block after a wait. Choose it now, while you mean it."
         }
     }
 
@@ -155,20 +153,20 @@ struct LockFlowView: View {
         switch step {
         case .mode:
             Button(screenTime.mode == .allExcept ? "Choose what stays open" : "Choose apps to block") { next() }
-                .buttonStyle(LockFlowButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
         case .apps:
             VStack(spacing: 12) {
                 Text(appsSummary)
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundStyle(Theme.white60)
+                    .font(Theme.sans(14, .medium))
+                    .foregroundStyle(Theme.muted)
                     .multilineTextAlignment(.center)
                 Button("Next") { next() }
-                    .buttonStyle(LockFlowButtonStyle())
+                    .buttonStyle(PrimaryButtonStyle())
                     .disabled(!appsAreValid)
             }
         case .allowance:
             Button("Next") { next() }
-                .buttonStyle(LockFlowButtonStyle())
+                .buttonStyle(PrimaryButtonStyle())
                 .disabled(!allowanceIsValid)
         case .wait:
             Button {
@@ -177,9 +175,9 @@ struct LockFlowView: View {
                     if state.snapshot?.block?.isActive == true { dismiss() }
                 }
             } label: {
-                Label("Lock", systemImage: "lock.fill")
+                Text("Lock")
             }
-            .buttonStyle(LockFlowButtonStyle())
+            .buttonStyle(PrimaryButtonStyle())
             .disabled(state.busy)
         }
     }
@@ -217,46 +215,32 @@ struct LockFlowView: View {
             screenTime.mode = mode
         } label: {
             HStack(alignment: .top, spacing: 14) {
-                ZStack {
-                    Circle().stroke(selected ? Theme.orangeMid : Color.white.opacity(0.5), lineWidth: 2)
-                    if selected {
-                        Circle().fill(LinearGradient(colors: [Theme.orangeLight, Theme.orangeMid],
-                                                     startPoint: .topLeading, endPoint: .bottomTrailing))
-                            .frame(width: 10, height: 10)
-                    }
-                }
-                .frame(width: 22, height: 22)
-                .padding(.top, 1)
+                Rectangle()
+                    .fill(selected ? Theme.allowance : Theme.divider)
+                    .frame(width: 10, height: 10)
+                    .padding(.top, 6)
                 VStack(alignment: .leading, spacing: 6) {
                     HStack(spacing: 8) {
-                        Text(title).font(.system(size: 17, weight: .semibold))
+                        Text(title).font(Theme.sans(17, .semibold))
                         if let badge {
                             Text(badge)
-                                .font(.system(size: 11, weight: .semibold))
-                                .foregroundStyle(Theme.orangeLight)
-                                .padding(.horizontal, 8).padding(.vertical, 2)
-                                .background(Capsule().fill(Theme.orangeMid.opacity(0.22)))
+                                .font(Theme.sans(11, .semibold))
+                                .foregroundStyle(Theme.allowance)
                         }
                     }
                     Text(detail)
-                        .font(.system(size: 14))
-                        .foregroundStyle(Theme.white60)
+                        .font(Theme.label)
+                        .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }
             .multilineTextAlignment(.leading)
             .padding(18)
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .fill(selected ? Theme.orangeMid.opacity(0.14) : Theme.white08))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
-                        .stroke(selected ? Theme.orangeLight.opacity(0.75) : Theme.white15, lineWidth: selected ? 1.5 : 1))
-            }
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(selected ? Theme.divider : Theme.panel))
         }
-        .buttonStyle(PressScaleStyle())
+        .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
     }
 
@@ -272,12 +256,11 @@ struct LockFlowView: View {
                 }
             }
             .frame(maxHeight: .infinity)
-            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 1))
+            .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
 
             Text("Apple's own picker. If a category looks empty, search for the app by name.")
-                .font(.system(size: 13))
-                .foregroundStyle(Theme.white40)
+                .font(Theme.small)
+                .foregroundStyle(Theme.muted)
                 .padding(.horizontal, 4)
         }
     }
@@ -316,7 +299,7 @@ struct LockFlowView: View {
         VStack(alignment: .leading, spacing: 16) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: allowanceChoices.count), spacing: 8) {
                 ForEach(allowanceChoices, id: \.self) { m in
-                    choiceChip(m == 0 ? "Off" : UnlockDuration.format(minutes: m), selected: screenTime.allowanceMinutes == m) {
+                    ChoiceChip(label: m == 0 ? "Off" : UnlockDuration.format(minutes: m), selected: screenTime.allowanceMinutes == m) {
                         screenTime.allowanceMinutes = m
                     }
                 }
@@ -326,34 +309,31 @@ struct LockFlowView: View {
                 Button { choosingAllowanceApps = true } label: {
                     HStack(spacing: 12) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Apps it covers").font(.system(size: 16, weight: .semibold))
-                            Text("Opens Apple's app picker").font(.system(size: 13)).foregroundStyle(Theme.white40)
+                            Text("Apps it covers").font(Theme.sans(16, .semibold))
+                            Text("Opens Apple's app picker").font(Theme.small).foregroundStyle(Theme.muted)
                         }
                         Spacer()
-                        Text(allowanceAppsSummary).font(.system(size: 15)).foregroundStyle(Theme.white60)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.white40)
+                        Text(allowanceAppsSummary).font(Theme.body).foregroundStyle(Theme.muted)
+                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.muted)
                     }
                     .padding(.horizontal, 18)
                     .frame(minHeight: 60)
-                    .glass(cornerRadius: 22)
+                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
                 }
-                .buttonStyle(PressScaleStyle())
+                .buttonStyle(.plain)
 
                 VStack(alignment: .leading, spacing: 12) {
-                    TrackedLabel(text: "ON YOUR HOME SCREEN")
+                    SectionLabel("On your home screen")
                     AllowanceBar(total: screenTime.allowanceMinutes, used: 0, available: true)
                     Text("You can turn it off while locked, or ask \(holder) for more.")
-                        .font(.system(size: 13))
-                        .foregroundStyle(Theme.white40)
+                        .font(Theme.small)
+                        .foregroundStyle(Theme.muted)
                 }
-                .padding(18)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.white.opacity(0.06)))
-                .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Color.white.opacity(0.12), lineWidth: 1))
+                .panel(padding: 18)
             } else {
                 Text("No allowance: your blocked apps stay blocked all day. \(holder) can give you one later.")
-                    .font(.system(size: 14))
-                    .foregroundStyle(Theme.white60)
+                    .font(Theme.label)
+                    .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
             }
         }
@@ -372,15 +352,16 @@ struct LockFlowView: View {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { choosingAllowanceApps = false } }
             }
         }
+        .nightSheet()
     }
 
-    // MARK: 4. Break Glass wait and summary
+    // MARK: 4. Emergency unlock wait and summary
 
     private var waitContent: some View {
         VStack(alignment: .leading, spacing: 18) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: coolingOffChoices.count), spacing: 8) {
                 ForEach(coolingOffChoices, id: \.self) { hours in
-                    choiceChip(hours == 12 ? "12 h" : "\(hours / 24) day\(hours > 24 ? "s" : "")",
+                    ChoiceChip(label: hours == 12 ? "12 h" : "\(hours / 24) day\(hours > 24 ? "s" : "")",
                                selected: coolingOffHours == hours) {
                         coolingOffHours = hours
                     }
@@ -389,25 +370,25 @@ struct LockFlowView: View {
 
             VStack(alignment: .leading, spacing: 10) {
                 rule("arrow.up", "You can make it longer later, never shorter.")
-                rule("bell", "\(holder) is told the moment you break the glass.")
+                rule("bell", "\(holder) is told the moment you start one.")
                 rule("arrow.uturn.backward", "Cancel before it finishes and your streak survives.")
             }
 
             VStack(alignment: .leading, spacing: 0) {
-                TrackedLabel(text: "YOU'RE LOCKING")
+                SectionLabel("You're locking")
                     .padding(.top, 14)
                     .padding(.bottom, 6)
                 summaryRow("Blocking", blockingSummary)
-                Divider().overlay(Color.white.opacity(0.10))
+                RowDivider()
                 summaryRow("Daily allowance", screenTime.allowanceMinutes > 0 && allowanceIsValid
                            ? "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) on \(allowanceAppsSummary)"
                            : "Off")
-                Divider().overlay(Color.white.opacity(0.10))
+                RowDivider()
                 summaryRow("Only unlocked by", holder)
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 4)
-            .glass(cornerRadius: 22)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
         }
     }
 
@@ -424,79 +405,40 @@ struct LockFlowView: View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(Theme.orangeLight)
+                .foregroundStyle(Theme.emergency)
                 .frame(width: 18)
             Text(text)
-                .font(.system(size: 14))
-                .foregroundStyle(Theme.white60)
+                .font(Theme.label)
+                .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func summaryRow(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(label).font(.system(size: 14)).foregroundStyle(Theme.white40)
+            Text(label).font(Theme.label).foregroundStyle(Theme.muted)
             Spacer()
-            Text(value).font(.system(size: 14)).multilineTextAlignment(.trailing)
+            Text(value).font(Theme.sans(14, .semibold)).multilineTextAlignment(.trailing)
         }
         .padding(.vertical, 10)
     }
 
     // MARK: Pieces
 
-    private func choiceChip(_ label: String, selected: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Text(label)
-                .font(.system(size: 15, weight: selected ? .bold : .medium))
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .foregroundStyle(selected ? Theme.ink : .white)
-                .frame(maxWidth: .infinity, minHeight: 52)
-                .background {
-                    if selected {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.orangeGradient)
-                    } else {
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(.ultraThinMaterial)
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.white08))
-                            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.white15, lineWidth: 1))
-                    }
-                }
-        }
-        .buttonStyle(PressScaleStyle())
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
-    }
-
     private var needsPermission: some View {
         VStack(spacing: 18) {
-            Image(systemName: "hourglass").font(.system(size: 44, weight: .light))
+            PixelArt(.bear, scale: 4)
             Text("Keyholder needs Screen Time access to block apps.")
-                .font(Theme.sub)
+                .font(Theme.sans(17, .medium))
                 .multilineTextAlignment(.center)
             Button("Allow Screen Time access") {
                 Task { await screenTime.requestAuthorization() }
             }
-            .buttonStyle(GlassPillStyle())
+            .buttonStyle(PrimaryButtonStyle())
             Button("Cancel") { dismiss() }
-                .font(.system(size: 15, weight: .medium))
-                .foregroundStyle(Theme.white60)
+                .buttonStyle(TextActionStyle(color: Theme.muted))
+                .frame(minHeight: 44)
         }
         .padding(32)
-    }
-}
-
-/// The big orange button at the bottom of each Lock step.
-struct LockFlowButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 17, weight: .semibold))
-            .foregroundStyle(Theme.ink)
-            .frame(maxWidth: .infinity, minHeight: 54)
-            .background(Capsule().fill(Theme.orangeGradient))
-            .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.4)
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
