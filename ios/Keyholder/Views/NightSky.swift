@@ -23,8 +23,86 @@ struct NightSky: View {
     private static let ground = Color(hex: 0x2C3354)
     private static let grass = Color(hex: 0x353D62)
 
+    private static let soil = Color(hex: 0x272D4B)
+    private static let deepSoil = Color(hex: 0x222742)
+
     /// Height of the ground strip above the bottom safe area.
     static let groundHeight: CGFloat = 28
+
+    /// The ground, all the way to the bottom edge of the screen: a grass line
+    /// with tufts, then soil that darkens in pixel steps, with stones and
+    /// specks scattered through it. The scatter is the same on every launch.
+    private static func drawGround(in context: inout GraphicsContext, size: CGSize, top: CGFloat, stretch: CGFloat) {
+        let px: CGFloat = 2
+        let flat = FillStyle(antialiased: false)
+        let height = size.height - top
+        let columns = Int((size.width / px).rounded(.up))
+        let rows = Int((height / px).rounded(.up))
+
+        context.fill(Path(CGRect(x: 0, y: top, width: size.width, height: height)), with: .color(ground), style: flat)
+
+        // Grass: a line along the top, and tufts standing on it.
+        var grassPath = Path(CGRect(x: 0, y: top, width: size.width, height: px))
+        for (x, width, tall) in tufts {
+            grassPath.addRect(CGRect(x: (x * px * stretch).rounded(), y: top - tall * px,
+                                     width: width * px, height: tall * px))
+        }
+
+        // A small fixed-seed generator, so the ground never changes between draws.
+        var seed: UInt64 = 0x4B45_5948
+        func next(_ bound: Int) -> Int {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return Int((seed >> 33) % UInt64(max(1, bound)))
+        }
+
+        // Soil gets darker with depth; each boundary wanders up and down a pixel.
+        var soilPath = Path()
+        var deepPath = Path()
+        let soilRow = max(5, rows * 2 / 5)
+        let deepRow = max(soilRow + 4, rows * 7 / 10)
+        var soilShift = 0
+        var deepShift = 0
+        var column = 0
+        while column < columns {
+            let run = 3 + next(6)
+            soilShift = min(1, max(-1, soilShift + next(3) - 1))
+            deepShift = min(1, max(-1, deepShift + next(3) - 1))
+            let x = CGFloat(column) * px
+            let soilY = top + CGFloat(soilRow + soilShift) * px
+            let deepY = top + CGFloat(deepRow + deepShift) * px
+            soilPath.addRect(CGRect(x: x, y: soilY, width: CGFloat(run) * px, height: size.height - soilY))
+            deepPath.addRect(CGRect(x: x, y: deepY, width: CGFloat(run) * px, height: size.height - deepY))
+            column += run
+        }
+        context.fill(soilPath, with: .color(soil), style: flat)
+        context.fill(deepPath, with: .color(deepSoil), style: flat)
+
+        // Specks of lighter earth, a few stones, and short blades below the grass line.
+        var stones = Path()
+        var shade = Path()
+        let specks = columns * rows / 60
+        for _ in 0..<specks {
+            let x = CGFloat(next(columns)) * px
+            let row = 2 + next(max(1, rows - 3))
+            let y = top + CGFloat(row) * px
+            switch next(6) {
+            case 0:
+                // A stone: two pixels wide with a darker foot.
+                stones.addRect(CGRect(x: x, y: y, width: px * 2, height: px))
+                shade.addRect(CGRect(x: x, y: y + px, width: px * 2, height: px))
+            case 1, 2:
+                grassPath.addRect(CGRect(x: x, y: y, width: px * CGFloat(1 + next(3)), height: px))
+            default:
+                shade.addRect(CGRect(x: x, y: y, width: px * CGFloat(1 + next(2)), height: px))
+            }
+        }
+        for _ in 0..<(columns / 5) {
+            grassPath.addRect(CGRect(x: CGFloat(next(columns)) * px, y: top + px, width: px, height: px))
+        }
+        context.fill(shade, with: .color(deepSoil.opacity(0.7)), style: flat)
+        context.fill(grassPath, with: .color(grass), style: flat)
+        context.fill(stones, with: .color(Theme.divider), style: flat)
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -56,15 +134,8 @@ struct NightSky: View {
                 // The moon keeps its distance from the right edge, under the header icons.
                 PixelArt.draw(.moon, in: &context, at: CGPoint(x: size.width - 90, y: 88), scale: 4, tint: Theme.muted)
 
-                let groundTop = size.height - bottomInset - Self.groundHeight
-                context.fill(Path(CGRect(x: 0, y: groundTop, width: size.width, height: size.height - groundTop)),
-                             with: .color(Self.ground), style: flat)
-                var tufts = Path()
-                for (x, width, height) in Self.tufts {
-                    tufts.addRect(CGRect(x: (x * px * stretch).rounded(), y: groundTop - height * px,
-                                         width: width * px, height: height * px))
-                }
-                context.fill(tufts, with: .color(Self.grass), style: flat)
+                Self.drawGround(in: &context, size: size, top: size.height - bottomInset - Self.groundHeight,
+                                stretch: stretch)
             }
             .ignoresSafeArea()
         }
@@ -73,8 +144,8 @@ struct NightSky: View {
     }
 }
 
-/// The header on every main page: wordmark, key icon (keys in your hand) and
-/// gear icon (settings), with an optional Back row underneath.
+/// The header on every main page: the wordmark, with an optional Back row
+/// underneath. The key and gear icons live in `ThumbNav`.
 struct AppHeader: View {
     @EnvironmentObject private var state: AppState
     var showsBack = false
@@ -97,15 +168,8 @@ struct AppHeader: View {
                         .padding(.leading, 8)
                 }
                 Spacer()
-                iconButton(.key, label: "Keys in your hand", active: state.path.last == .keys) {
-                    if state.path.last != .keys { state.path = [.keys] }
-                }
-                iconButton(.gear, label: "Settings", active: state.path.last == .settings) {
-                    if state.path.last != .settings { state.path = [.settings] }
-                }
             }
             .frame(height: 44)
-            .padding(.trailing, -12)
 
             if showsBack {
                 HStack {
@@ -127,12 +191,33 @@ struct AppHeader: View {
             }
         }
     }
+}
+
+/// Keys in your hand and Settings, stacked at the right edge halfway down the
+/// screen: where a right thumb rests. Floats over every main page.
+struct ThumbNav: View {
+    @EnvironmentObject private var state: AppState
+
+    var body: some View {
+        VStack(spacing: 2) {
+            iconButton(.key, label: "Keys in your hand", active: state.path.last == .keys) {
+                if state.path.last != .keys { state.path = [.keys] }
+            }
+            Rectangle().fill(Theme.night).frame(width: 24, height: 1)
+            iconButton(.gear, label: "Settings", active: state.path.last == .settings) {
+                if state.path.last != .settings { state.path = [.settings] }
+            }
+        }
+        .padding(.vertical, 4)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.divider))
+        .padding(.trailing, 10)
+    }
 
     private func iconButton(_ sprite: PixelSprite, label: String, active: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             PixelArt(sprite, scale: 2.5, tint: active ? Theme.text : Theme.muted)
-                .frame(width: 44, height: 44)
+                .frame(width: 48, height: 48)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -171,6 +256,8 @@ struct NightPage<Content: View>: View {
                 .scrollIndicators(.hidden)
                 .refreshable { await state.refresh() }
             }
+            ThumbNav()
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
         }
         .foregroundStyle(Theme.text)
         .font(Theme.body)
