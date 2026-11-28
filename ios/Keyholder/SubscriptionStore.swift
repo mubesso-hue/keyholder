@@ -29,8 +29,6 @@ final class SubscriptionStore: ObservableObject {
     /// The signed-in account. Purchases are made for it and nothing else.
     private var userID: UUID?
     private var updates: Task<Void, Never>?
-    /// Transactions already sent in this run, by id and expiry.
-    private var sent: Set<String> = []
     private let api = SupabaseService.shared
     /// Called after the server recorded something, so the app reloads its state.
     var onChange: (() async -> Void)?
@@ -59,7 +57,6 @@ final class SubscriptionStore: ObservableObject {
         updates?.cancel()
         updates = nil
         userID = nil
-        sent = []
         ownedByAnotherAccount = false
     }
 
@@ -120,7 +117,10 @@ final class SubscriptionStore: ObservableObject {
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
                   SharedConfig.subscriptionProductIDs.contains(transaction.productID) else { continue }
-            if transaction.appAccountToken != userID {
+            // Bought in the app under another Keyholder account. A purchase
+            // made outside the app (resubscribing in Settings, an offer code)
+            // carries no account and is offered to this one.
+            if let token = transaction.appAccountToken, token != userID {
                 foreign = true
                 continue
             }
@@ -136,17 +136,14 @@ final class SubscriptionStore: ObservableObject {
         // StoreKit checked the signature on the phone; the server checks it again.
         guard case .verified(let transaction) = result,
               SharedConfig.subscriptionProductIDs.contains(transaction.productID),
-              userID != nil, transaction.appAccountToken == userID else { return false }
+              let userID, transaction.appAccountToken == nil || transaction.appAccountToken == userID
+        else { return false }
 
-        let stamp = "\(transaction.id)-\(transaction.expirationDate?.timeIntervalSince1970 ?? 0)-\(transaction.revocationDate != nil)"
-        if sent.contains(stamp) {
-            await transaction.finish()
-            return true
-        }
+        // Sent every time, not only when the transaction is new: cancelling
+        // changes the renewal info without changing the transaction.
         do {
             try await api.verifySubscription(signedTransaction: result.jwsRepresentation,
                                              signedRenewalInfo: await renewalInfo(for: transaction))
-            sent.insert(stamp)
             await transaction.finish()
             if let subscription = products.first?.subscription {
                 eligibleForTrial = await subscription.isEligibleForIntroOffer

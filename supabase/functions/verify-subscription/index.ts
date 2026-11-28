@@ -65,6 +65,10 @@ Deno.serve(async (req) => {
   if (!tx.originalTransactionId) return json({ error: "incomplete transaction" }, 400);
 
   const row = subscriptionRow(tx, renewal);
+  // Bought outside the app (resubscribed in Settings, an offer code): no
+  // account on it, so it goes to the caller. record_subscription still
+  // refuses if that subscription already belongs to someone else.
+  if (row.p_user === null) row.p_user = userId;
   if (row.p_user !== userId) {
     // Bought under another Keyholder account on the same Apple ID.
     return json({ error: "this purchase belongs to another account" }, 409);

@@ -258,7 +258,7 @@ struct PaywallSheet: View {
         NavigationStack {
             ScrollView {
                 PaywallContent(onSubscribed: {
-                    if thenLock && state.snapshot?.keyholder != nil && state.snapshot?.block?.isActive != true {
+                    if thenLock && !state.lockedByAnotherAccount && state.snapshot?.keyholder != nil && state.snapshot?.block?.isActive != true {
                         state.sheet = .lock
                     } else {
                         dismiss()

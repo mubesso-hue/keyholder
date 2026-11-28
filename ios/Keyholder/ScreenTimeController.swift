@@ -54,6 +54,8 @@ final class ScreenTimeController: ObservableObject {
     }
 
     func persistSelection() {
+        // Another account's block is running on this phone: its choices stay.
+        guard !AppState.shared.lockedByAnotherAccount else { return }
         SharedStore.selection = selection
         SharedStore.allowedSelection = allowedSelection
         SharedStore.blockMode = mode

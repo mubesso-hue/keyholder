@@ -8,6 +8,8 @@ enum DeviceAPI {
         case requestUnlock = "request_unlock"
         case breakGlassDone = "break_glass_done"
         case creditUsed = "credit_used"
+        /// Asks whether the device's account still has a block on.
+        case status
     }
 
     @discardableResult
@@ -38,6 +40,28 @@ enum DeviceAPI {
             completion?(ok)
         }.resume()
         return true
+    }
+
+    /// Whether the account this phone's secret belongs to still has a block
+    /// on. False when it has none, or the server no longer knows the device.
+    /// Nil when the server couldn't be asked.
+    static func ownerHasActiveBlock() async -> Bool? {
+        guard let secret = SharedStore.deviceSecret, !secret.isEmpty else { return false }
+        var request = URLRequest(url: SharedConfig.functionsURL.appendingPathComponent("device-event"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = 8
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(SharedConfig.supabaseAnonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(SharedConfig.supabaseAnonKey)", forHTTPHeaderField: "Authorization")
+        request.httpBody = try? JSONSerialization.data(withJSONObject:
+            ["secret": secret, "type": EventType.status.rawValue, "payload": [String: Any]()])
+        guard let (data, response) = try? await URLSession.shared.data(for: request),
+              let http = response as? HTTPURLResponse else { return nil }
+        if http.statusCode == 401 { return false }
+        guard http.statusCode == 200,
+              let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let active = body["active"] as? Bool else { return nil }
+        return active
     }
 
     /// Sends the event and waits for the answer: the HTTP status, or nil when

@@ -29,6 +29,10 @@ begin
   raise exception 'expected error containing "%" but statement succeeded: %', expected, sql;
 end $$;
 
+-- New functions start closed to everyone but their owner (migration 0015);
+-- the helpers above are used under `set role` too.
+grant execute on all functions in schema pg_temp to public;
+
 \set marc  '11111111-1111-1111-1111-111111111111'
 \set sarah '22222222-2222-2222-2222-222222222222'
 \set tom   '33333333-3333-3333-3333-333333333333'
@@ -578,11 +582,31 @@ select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'trial', now
 select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'trial', 'the free week gives access');
 select id as ann_block from public.start_block(24, 3, 0, 'selected', 0) \gset
 -- It ends while locked: the block stays, a new one is refused.
-select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'expired', now() - interval '1 minute', false, 'Sandbox');
+select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'expired', (select expires_at from public.subscriptions where user_id = :'ann'), false, 'Sandbox');
 select pg_temp.ok((select status = 'active' from public.blocks where id = :'ann_block'), 'the block outlives the subscription');
 select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'ended', 'the app is told it ended');
 select pg_temp.assert_raises($$select public.record_subscription('$$ || :'ben' || $$', 'plus.monthly', 'tx-ann', 'active', now() + interval '1 month', true, 'Sandbox')$$, 'another account');
 select pg_temp.ok((public.record_subscription(null, 'p', 'tx-unknown', 'active', now(), true, 'Sandbox') ->> 'ok') = 'false', 'a notification for an unknown purchase is ignored');
+-- Older signed data never undoes newer: a refund stays a refund.
+select (now() + interval '20 days')::text as t20, (now() + interval '50 days')::text as t50 \gset
+select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t20'::timestamptz, true, 'Sandbox');
+select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'revoked', :'t20'::timestamptz, false, 'Sandbox');
+select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t20'::timestamptz, true, 'Sandbox');
+select pg_temp.ok((select status = 'revoked' from public.subscriptions where user_id = :'ann'), 'replaying the pre-refund purchase does not undo the refund');
+select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t50'::timestamptz, true, 'Sandbox');
+select pg_temp.ok((select status = 'active' from public.subscriptions where user_id = :'ann'), 'a later period does count');
+select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t20'::timestamptz, true, 'Sandbox');
+select pg_temp.ok((select expires_at > now() + interval '40 days' from public.subscriptions where user_id = :'ann'), 'an earlier period does not shorten it');
+select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'expired', now() - interval '1 minute', false, 'Sandbox');
+select pg_temp.ok((select status = 'active' from public.subscriptions where user_id = :'ann'), 'nor does a stale expiry');
+update public.subscriptions set status = 'expired', expires_at = now() - interval '1 minute' where user_id = :'ann';
+
+-- The phone's own channel: status, and break glass that the tick already finished.
+select device_secret as ann_secret from public.register_device(null, null) \gset
+select pg_temp.ok((public.device_event(:'ann_secret', 'status') ->> 'active')::boolean, 'status: ann has a block on');
+select pg_temp.assert_raises($$select public.device_event('$$ || :'ann_secret' || $$', 'break_glass_done')$$, 'not due');
+select pg_temp.ok((public.device_event((select device_secret from public.devices where user_id = :'marc' limit 1), 'status') ->> 'ok')::boolean, 'status answers for any known device');
+
 -- A grant works like a subscription.
 insert into public.access_grants (user_id, note) values (:'ben', 'tester');
 select pg_temp.as_user(:'ben');

@@ -86,6 +86,7 @@ final class AppState: ObservableObject {
 
     /// "Lock my apps": the lock flow, or the offer first when it needs one.
     func startLocking() {
+        guard !lockedByAnotherAccount else { return }
         sheet = canLock ? .lock : .paywall
     }
     private var unlockTimer: Task<Void, Never>?
@@ -165,9 +166,9 @@ final class AppState: ObservableObject {
         if notificationStatus == .authorized || notificationStatus == .provisional {
             UIApplication.shared.registerForRemoteNotifications()
         }
-        if SharedStore.deviceSecret == nil || SharedStore.deviceID == nil {
-            await registerDevice(apnsToken: nil)
-        }
+        // Every sign-in: the secret on the phone must belong to this account,
+        // and a device row the server has cleaned up is made again.
+        await registerDevice(apnsToken: nil)
     }
 
     private func onSignedOut() async {
@@ -253,8 +254,11 @@ final class AppState: ObservableObject {
             return false
         }
         tour.forget(userID: userID)
-        SharedStore.deviceID = nil
-        SharedStore.deviceSecret = nil
+        // Another account's running block keeps its device identity.
+        if !lockedByAnotherAccount {
+            SharedStore.deviceID = nil
+            SharedStore.deviceSecret = nil
+        }
         await api.forgetSession()
         if phase != .signedOut { await onSignedOut() }
         return true
@@ -277,51 +281,42 @@ final class AppState: ObservableObject {
 
     // MARK: Refresh and reconcile
 
-    private var refreshInFlight: Task<Void, Never>?
-    private var refreshQueued: Task<Void, Never>?
+    private var refreshLoop: Task<Void, Never>?
+    private var refreshWanted = false
 
     /// Loads the state from the server and makes the phone match it.
     ///
-    /// Only one runs at a time. Calls that arrive meanwhile share a single
-    /// follow-up that starts when the running one ends, so a caller always
-    /// sees a state at least as new as its own change, and a burst of calls
-    /// costs two requests, not one each.
+    /// Only one request runs at a time. A call that arrives while one is
+    /// running asks for one more after it and waits for that, so every caller
+    /// sees a state at least as new as its own change, responses never land
+    /// out of order, and a burst of calls costs two requests, not one each.
     func refresh() async {
         guard phase == .signedIn else { return }
-        guard let running = refreshInFlight else {
-            await runRefresh()
-            return
+        refreshWanted = true
+        if refreshLoop == nil {
+            refreshLoop = Task { [weak self] in
+                while let self, self.refreshWanted {
+                    self.refreshWanted = false
+                    await self.performRefresh()
+                }
+                self?.refreshLoop = nil
+            }
         }
-        if let queued = refreshQueued {
-            await queued.value
-            return
-        }
-        let queued = Task { [weak self] in
-            await running.value
-            guard let self else { return }
-            self.refreshQueued = nil
-            await self.runRefresh()
-        }
-        refreshQueued = queued
-        await queued.value
-    }
-
-    private func runRefresh() async {
-        let task = Task { await performRefresh() }
-        refreshInFlight = task
-        await task.value
-        if refreshInFlight == task { refreshInFlight = nil }
+        await refreshLoop?.value
     }
 
     private func performRefresh() async {
         do {
             let snap = try await fetchSnapshot()
+            // Signed out, or signed in as someone else, while it was on its way.
+            guard phase == .signedIn, api.currentUserID.map({ $0 == snap.me.id }) ?? true else { return }
             markOnline()
             apply(snap)
             scheduleLocalTimers(for: snap.block)
             await reportCreditUse(block: snap.block)
             await checkAuthorizationAndHeartbeat(block: snap.block)
         } catch let error where error.isCancellation {
+            showSignUpOffer = false
             return
         } catch let error where error.isConnectionProblem {
             // The block lives on the phone and keeps working; the path monitor
@@ -337,12 +332,22 @@ final class AppState: ObservableObject {
     /// Takes a fresh snapshot: the published state, the clock, and the phone's shields.
     private func apply(_ snap: Snapshot) {
         snapshot = snap
-        // The offer on the sign-up page is only for accounts it applies to.
-        if showSignUpOffer && !needsSubscription { showSignUpOffer = false }
+        // The offer on the sign-up page is for accounts it applies to, once each.
+        if showSignUpOffer {
+            let key = "offerSeen.\(snap.me.id.uuidString.lowercased())"
+            if !needsSubscription || UserDefaults.standard.bool(forKey: key) {
+                showSignUpOffer = false
+            } else {
+                UserDefaults.standard.set(true, forKey: key)
+            }
+        }
         clockOffset = snap.serverTime.timeIntervalSinceNow
         let me = snap.me.id.uuidString
         lockedByAnotherAccount = SharedStore.isLockedByAnotherAccount(than: me)
-        guard !lockedByAnotherAccount else { return }
+        guard !lockedByAnotherAccount else {
+            checkLeftoverBlock()
+            return
+        }
         settlePendingAppChange(snap)
         settleAllowance(snap)
         screenTime.reconcile(block: snap.block, holderName: snap.keyholder?.profile.displayName,
@@ -368,6 +373,29 @@ final class AppState: ObservableObject {
     private var offlineRetry: Task<Void, Never>?
     private var needsDeviceRegistration = false
     private var unsentAPNsToken: String?
+
+    private var leftoverCheck: Task<Void, Never>?
+
+    /// The phone holds a block from another account. If that block has since
+    /// ended on the server, or its account is gone, nobody could ever sign in
+    /// to clear it: ask the server with the phone's own secret, which belongs
+    /// to the block's owner, and clear it here when there is nothing left to
+    /// enforce. A block that is still on is left exactly as it is.
+    private func checkLeftoverBlock() {
+        guard leftoverCheck == nil else { return }
+        leftoverCheck = Task { [weak self] in
+            let active = await DeviceAPI.ownerHasActiveBlock()
+            guard let self else { return }
+            self.leftoverCheck = nil
+            guard active == false, self.lockedByAnotherAccount else { return }
+            ShieldController.clearEverything()
+            SharedStore.clearBlockState()
+            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            self.lockedByAnotherAccount = false
+            await self.registerDevice(apnsToken: nil)
+            await self.refresh()
+        }
+    }
 
     /// Offline: the path monitor refreshes when the network returns. One
     /// slower retry covers a network that is up but wasn't answering.
@@ -557,6 +585,10 @@ final class AppState: ObservableObject {
     // MARK: Actions
 
     func lock(coolingOffHours: Int) async {
+        guard !lockedByAnotherAccount else {
+            errorMessage = "This iPhone is locked under another Keyholder account. Its block has to end first."
+            return
+        }
         let mode = screenTime.mode
         let counts = screenTime.selectionCounts
         let allowedCount = screenTime.allowedCount
@@ -606,6 +638,7 @@ final class AppState: ObservableObject {
     /// Picks which apps the allowance covers. The minutes stay the same, and
     /// what's already used today still counts.
     func setAllowanceApps(_ selection: FamilyActivitySelection) {
+        guard !lockedByAnotherAccount else { return }
         MonitorScheduler.restartAllowance(minutes: SharedStore.allowanceMinutes, selection: selection)
         screenTime.allowanceSelection = selection
         reapplyShieldsUnlessUnlocked()
@@ -839,6 +872,7 @@ final class AppState: ObservableObject {
     func handle(url: URL) {
         guard let code = InviteLink.code(from: url) else { return }
         if phase == .signedIn {
+            tour.stop()
             path = []
             sheet = .accept(code: code)
         } else {
@@ -881,6 +915,7 @@ final class AppState: ObservableObject {
             let asksHolder = [PushRegistrar.unlockRequestCategory, PushRegistrar.appChangeRequestCategory,
                               PushRegistrar.allowanceRequestCategory].contains(category ?? "")
             if asksHolder {
+                tour.stop()
                 sheet = nil
                 path = []
             }

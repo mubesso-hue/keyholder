@@ -132,6 +132,14 @@ final class TourController: ObservableObject {
             return
         }
         targetFrame = frames[anchor]
+        awaitTarget(step)
+    }
+
+    /// Moves on if the step's target isn't on screen within a moment. Also
+    /// used when a target disappears mid-step (its page was closed, its card
+    /// went away), so the dim never stays up with nothing to point at.
+    private func awaitTarget(_ step: TourStep) {
+        waiting?.cancel()
         waiting = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             guard let self, !Task.isCancelled, self.current == step, self.targetFrame == nil else { return }
@@ -155,7 +163,15 @@ final class TourController: ObservableObject {
 
     func gone(_ anchor: TourAnchor) {
         frames[anchor] = nil
-        if currentAnchor == anchor { targetFrame = nil }
+        guard currentAnchor == anchor, let step = current else { return }
+        targetFrame = nil
+        if steps.count == 1 {
+            // A tip whose subject is gone has nothing left to say.
+            stop()
+        } else {
+            if AppState.shared.path != step.route { AppState.shared.path = step.route }
+            awaitTarget(step)
+        }
     }
 
     // MARK: Tips
@@ -286,8 +302,12 @@ struct TourOverlay: View {
                     }
                     .fill(Self.dim, style: FillStyle(eoFill: true))
                     // Swallows taps: the page underneath waits until the tour is done.
+                    // With no bubble up (the target hasn't been found), a tap ends
+                    // the tour rather than leaving the screen dimmed.
                     .contentShape(Rectangle())
-                    .onTapGesture {}
+                    .onTapGesture {
+                        if step.anchor != nil && hole == nil { tour.stop() }
+                    }
                     .accessibilityHidden(true)
 
                     // Shown once the target is found, or straight away with no target.

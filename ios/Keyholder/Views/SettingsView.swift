@@ -116,7 +116,15 @@ struct SettingsView: View {
     /// lock. Locked: blocking more works right away, opening up needs an OK.
     @ViewBuilder
     private var yourBlock: some View {
-        if screenTime.isAuthorized {
+        if state.lockedByAnotherAccount {
+            PanelSection("Your block", footer: "This iPhone is locked under another Keyholder account. You can choose your own apps once that block has ended.") {
+                Text("Not available right now")
+                    .font(Theme.sans(16))
+                    .foregroundStyle(Theme.disabled)
+                    .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
+            }
+            .tourAnchor(.yourBlock)
+        } else if screenTime.isAuthorized {
             PanelSection("Your block", footer: isLocked
                          ? "Blocking more works right away. Opening anything up needs \(holder)'s OK."
                          : "These are blocked the next time you lock. Apple keeps your choices on this phone.") {

@@ -127,7 +127,15 @@ begin
    -- on a phone that still remembers a lapsed purchase).
    where not (s.original_transaction_id <> excluded.original_transaction_id
               and s.status in ('trial', 'active', 'grace') and s.expires_at > now()
-              and excluded.status in ('expired', 'revoked'));
+              and excluded.status in ('expired', 'revoked'))
+     -- For the same subscription, older signed data never replaces newer: a
+     -- transaction from before a refund can't undo the refund, and a late
+     -- copy of an earlier period can't shorten the current one.
+     and not (s.original_transaction_id = excluded.original_transaction_id
+              and excluded.status <> 'revoked'
+              and (coalesce(excluded.expires_at, '-infinity') < coalesce(s.expires_at, '-infinity')
+                   or (s.status = 'revoked'
+                       and coalesce(excluded.expires_at, '-infinity') <= coalesce(s.expires_at, '-infinity'))));
 
   perform public._event(v_user, null, 'subscription', jsonb_build_object(
     'status', p_status, 'product_id', p_product_id, 'expires_at', p_expires_at));

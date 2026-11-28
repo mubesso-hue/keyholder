@@ -391,6 +391,45 @@ begin
                             'expired_requests', expired, 'nudged', nudged);
 end $$;
 
+-- device_event, as in 0013, with two changes for the monitor extension:
+--   * 'break_glass_done' when the block is already over (the minute tick got
+--     there first) answers ok instead of failing, so the phone lifts its
+--     shields. A block that is on and not yet due still refuses.
+--   * 'status' says whether the device's account has a block on.
+create or replace function public.device_event(p_secret text, p_type text, p_payload jsonb default '{}'::jsonb)
+returns jsonb language plpgsql security definer set search_path = public as $$
+declare d public.devices; r public.unlock_requests; v_block uuid;
+begin
+  select * into d from public.devices where device_secret = p_secret;
+  if d.id is null then raise exception 'unknown device' using errcode = '42501'; end if;
+  update public.devices set last_heartbeat_at = now(), updated_at = now() where id = d.id;
+  select id into v_block from public.blocks where user_id = d.user_id and status = 'active';
+
+  if p_type = 'status' then
+    return jsonb_build_object('ok', true, 'active', v_block is not null);
+  elsif p_type = 'heartbeat' then
+    perform public._event(d.user_id, v_block, 'extension_heartbeat', p_payload);
+    perform public._heartbeat(d.user_id, true, coalesce((p_payload ->> 'shielded')::boolean, true));
+    return jsonb_build_object('ok', true);
+  elsif p_type = 'request_unlock' then
+    r := public._request_unlock(d.user_id, (p_payload ->> 'minutes')::int, 'shield');
+    return jsonb_build_object('ok', true, 'request_id', r.id);
+  elsif p_type = 'revoked' then
+    perform public._report_revocation(d.user_id);
+    return jsonb_build_object('ok', true);
+  elsif p_type = 'break_glass_done' then
+    if v_block is null then
+      return jsonb_build_object('ok', true, 'already_ended', true);
+    end if;
+    perform public._complete_break_glass(v_block);
+    return jsonb_build_object('ok', true);
+  elsif p_type = 'credit_used' then
+    perform public._credit_used(d.user_id, (p_payload ->> 'block_id')::uuid, (p_payload ->> 'used_seconds')::int);
+    return jsonb_build_object('ok', true);
+  end if;
+  raise exception 'unknown event type %', p_type;
+end $$;
+
 -- ---------------------------------------------------------------------------
 -- 8. Who may call what
 -- ---------------------------------------------------------------------------
@@ -418,6 +457,7 @@ end $$;
 grant execute on function public.prepare_account_deletion(uuid), public.cron_tick(),
   public.device_event(text, text, jsonb) to service_role;
 
--- Functions added later start closed too.
-alter default privileges in schema public revoke execute on functions from public;
+-- Functions added later start closed too. (Without IN SCHEMA: a per-schema
+-- rule can't take away PostgreSQL's built-in grant to PUBLIC.)
+alter default privileges revoke execute on functions from public;
 alter default privileges in schema public revoke execute on functions from anon;
