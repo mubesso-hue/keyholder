@@ -1,6 +1,22 @@
 import SwiftUI
 import UIKit
 
+/// How far the sky has moved sideways. The welcome sequence flies through it;
+/// everywhere else it stands still, which is what the default describes.
+struct SkyTravel {
+    /// Points travelled to the right. Stars, clouds and the ground slide left
+    /// by a share of this: the nearer they are, the more.
+    var x: CGFloat = 0
+    /// Points per second. Fast travel pulls the stars out into short streaks.
+    var speed: CGFloat = 0
+    /// Adds fainter stars, so there is more to fly past.
+    var deepField = false
+    /// How far the moon has slid left, and the distance after which it is
+    /// back where it started. A loop of zero leaves the moon where it is.
+    var moonShift: CGFloat = 0
+    var moonLoop: CGFloat = 0
+}
+
 /// The background of every screen: a flat night with pixel stars, a moon under
 /// the header icons, a few clouds and a strip of ground along the bottom.
 /// Drawn at 2 points per pixel, from the coordinates in the designs.
@@ -20,6 +36,36 @@ struct NightSky: View {
         (0, 6, 2), (14, 4, 3), (40, 8, 2), (70, 3, 4), (96, 10, 2), (130, 4, 3), (158, 6, 2), (184, 11, 4),
     ]
 
+    /// Fainter stars that only show while travelling: across and down as
+    /// fractions of the screen, then how near they are. The same every launch.
+    private static let deepField: [(CGFloat, CGFloat, CGFloat)] = {
+        var seed: UInt64 = 0x5354_4152
+        func next() -> CGFloat {
+            seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
+            return CGFloat((seed >> 33) % 10_000) / 10_000
+        }
+        var stars: [(CGFloat, CGFloat, CGFloat)] = []
+        for _ in 0..<46 {
+            let across = next()
+            let down = next()
+            let near = 0.1 + next() * 0.42
+            stars.append((across, down, near))
+        }
+        return stars
+    }()
+
+    /// Keeps a position on screen by bringing it back in on the other side.
+    private static func wrap(_ value: CGFloat, _ span: CGFloat) -> CGFloat {
+        guard span > 0 else { return value }
+        return value - (value / span).rounded(.down) * span
+    }
+
+    /// How long a star's streak is at this speed. Nearer stars streak further.
+    private static func streak(_ speed: CGFloat, near: CGFloat) -> CGFloat {
+        let steps = (abs(speed) * near / 130).rounded(.down)
+        return min(18, steps) * 3
+    }
+
     private static let star = Color(hex: 0xE9E4F7)
     private static let ground = Color(hex: 0x2C3354)
     private static let grass = Color(hex: 0x353D62)
@@ -33,20 +79,36 @@ struct NightSky: View {
     /// The ground, all the way to the bottom edge of the screen: a grass line
     /// with tufts, then soil that darkens in pixel steps, with stones and
     /// specks scattered through it. The scatter is the same on every launch.
-    private static func drawGround(in context: inout GraphicsContext, size: CGSize, top: CGFloat, stretch: CGFloat) {
+    private static func drawGround(in context: inout GraphicsContext, size: CGSize, top: CGFloat, stretch: CGFloat,
+                                   shift: CGFloat = 0) {
         let px: CGFloat = 2
         let flat = FillStyle(antialiased: false)
         let height = size.height - top
         let columns = Int((size.width / px).rounded(.up))
         let rows = Int((height / px).rounded(.up))
 
+        // The ground repeats once per screen width, so it can slide for ever.
+        // At rest nothing slides and every piece sits where it always has.
+        let period = CGFloat(columns) * px
+        let slide = wrap(shift, period)
+        func add(_ path: inout Path, _ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) {
+            guard slide > 0 else {
+                path.addRect(CGRect(x: x, y: y, width: width, height: height))
+                return
+            }
+            let left = wrap(x - slide, period).rounded()
+            path.addRect(CGRect(x: left, y: y, width: width, height: height))
+            if left + width > period {
+                path.addRect(CGRect(x: left - period, y: y, width: width, height: height))
+            }
+        }
+
         context.fill(Path(CGRect(x: 0, y: top, width: size.width, height: height)), with: .color(ground), style: flat)
 
         // Grass: a line along the top, and tufts standing on it.
         var grassPath = Path(CGRect(x: 0, y: top, width: size.width, height: px))
         for (x, width, tall) in tufts {
-            grassPath.addRect(CGRect(x: (x * px * stretch).rounded(), y: top - tall * px,
-                                     width: width * px, height: tall * px))
+            add(&grassPath, (x * px * stretch).rounded(), top - tall * px, width * px, tall * px)
         }
 
         // A small fixed-seed generator, so the ground never changes between draws.
@@ -71,8 +133,10 @@ struct NightSky: View {
             let x = CGFloat(column) * px
             let soilY = top + CGFloat(soilRow + soilShift) * px
             let deepY = top + CGFloat(deepRow + deepShift) * px
-            soilPath.addRect(CGRect(x: x, y: soilY, width: CGFloat(run) * px, height: size.height - soilY))
-            deepPath.addRect(CGRect(x: x, y: deepY, width: CGFloat(run) * px, height: size.height - deepY))
+            // The last run stops at the edge, so the pattern meets itself cleanly.
+            let runWidth = CGFloat(min(run, columns - column)) * px
+            add(&soilPath, x, soilY, runWidth, size.height - soilY)
+            add(&deepPath, x, deepY, runWidth, size.height - deepY)
             column += run
         }
         context.fill(soilPath, with: .color(soil), style: flat)
@@ -89,54 +153,94 @@ struct NightSky: View {
             switch next(6) {
             case 0:
                 // A stone: two pixels wide with a darker foot.
-                stones.addRect(CGRect(x: x, y: y, width: px * 2, height: px))
-                shade.addRect(CGRect(x: x, y: y + px, width: px * 2, height: px))
+                add(&stones, x, y, px * 2, px)
+                add(&shade, x, y + px, px * 2, px)
             case 1, 2:
-                grassPath.addRect(CGRect(x: x, y: y, width: px * CGFloat(1 + next(3)), height: px))
+                add(&grassPath, x, y, px * CGFloat(1 + next(3)), px)
             default:
-                shade.addRect(CGRect(x: x, y: y, width: px * CGFloat(1 + next(2)), height: px))
+                add(&shade, x, y, px * CGFloat(1 + next(2)), px)
             }
         }
         for _ in 0..<(columns / 5) {
-            grassPath.addRect(CGRect(x: CGFloat(next(columns)) * px, y: top + px, width: px, height: px))
+            add(&grassPath, CGFloat(next(columns)) * px, top + px, px, px)
         }
         context.fill(shade, with: .color(deepSoil.opacity(0.7)), style: flat)
         context.fill(grassPath, with: .color(grass), style: flat)
         context.fill(stones, with: .color(Theme.divider), style: flat)
     }
 
+    /// Draws the whole sky. `travel` slides it sideways; left alone, it is the still sky.
+    static func paint(in context: inout GraphicsContext, size: CGSize, bottomInset: CGFloat,
+                      travel: SkyTravel = SkyTravel()) {
+        let px: CGFloat = 2
+        // The designs are 195 pixels wide; wider phones spread the sky out.
+        let stretch = max(1, size.width / 390)
+        let flat = FillStyle(antialiased: false)
+        let width = size.width
+        // A streak trails behind a star: to its right when the sky slides left.
+        let trailsRight = travel.speed >= 0
+
+        if travel.deepField {
+            var faint = Path()
+            var faintTails = Path()
+            for (across, down, near) in Self.deepField {
+                let left = wrap(across * width - travel.x * near, width).rounded()
+                let y = (down * size.height / px).rounded() * px
+                faint.addRect(CGRect(x: left, y: y, width: px, height: px))
+                let length = streak(travel.speed, near: near)
+                if length > 0 {
+                    faintTails.addRect(CGRect(x: trailsRight ? left + px : left - length, y: y, width: length, height: px))
+                }
+            }
+            context.fill(faint, with: .color(Self.star.opacity(0.3)), style: flat)
+            context.fill(faintTails, with: .color(Self.star.opacity(0.12)), style: flat)
+        }
+
+        var dots = Path()
+        var tails = Path()
+        let dotStreak = streak(travel.speed, near: 0.3)
+        for (x, y) in Self.dots {
+            let left = wrap(x * px * stretch - travel.x * 0.3, width).rounded()
+            dots.addRect(CGRect(x: left, y: y * px, width: px, height: px))
+            if dotStreak > 0 {
+                tails.addRect(CGRect(x: trailsRight ? left + px : left - dotStreak, y: y * px, width: dotStreak, height: px))
+            }
+        }
+        context.fill(dots, with: .color(Self.star.opacity(0.55)), style: flat)
+
+        let sparkleStreak = streak(travel.speed, near: 0.62)
+        for (x, y) in Self.sparkles {
+            let left = wrap(x * px * stretch - travel.x * 0.62, width).rounded()
+            PixelArt.draw(.star, in: &context, at: CGPoint(x: left, y: y * px), scale: px, tint: Self.star)
+            if sparkleStreak > 0 {
+                tails.addRect(CGRect(x: trailsRight ? left + px * 3 : left - sparkleStreak, y: (y + 1) * px,
+                                     width: sparkleStreak, height: px))
+            }
+        }
+        context.fill(tails, with: .color(Self.star.opacity(0.22)), style: flat)
+
+        for (x, y, scale) in Self.clouds {
+            let left = wrap(x * px * stretch - travel.x * 0.6 + 80, width + 160) - 80
+            PixelArt.draw(.cloud, in: &context, at: CGPoint(x: left.rounded(), y: y * px),
+                          scale: scale * px, tint: Theme.muted)
+        }
+
+        // The moon keeps its distance from the right edge, under the header icons.
+        var moonLeft = size.width - 90
+        if travel.moonLoop > 0 {
+            moonLeft = (wrap(moonLeft - travel.moonShift + 60, travel.moonLoop) - 60).rounded()
+        }
+        PixelArt.draw(.moon, in: &context, at: CGPoint(x: moonLeft, y: 88), scale: 4, tint: Theme.muted)
+
+        Self.drawGround(in: &context, size: size, top: size.height - bottomInset - Self.groundHeight,
+                        stretch: stretch, shift: travel.x)
+    }
+
     var body: some View {
         GeometryReader { geo in
             let bottomInset = geo.safeAreaInsets.bottom
             Canvas { context, size in
-                let px: CGFloat = 2
-                // The designs are 195 pixels wide; wider phones spread the sky out.
-                let stretch = max(1, size.width / 390)
-                let flat = FillStyle(antialiased: false)
-
-                var dots = Path()
-                for (x, y) in Self.dots {
-                    dots.addRect(CGRect(x: (x * px * stretch).rounded(), y: y * px, width: px, height: px))
-                }
-                context.fill(dots, with: .color(Self.star.opacity(0.55)), style: flat)
-
-                for (x, y) in Self.sparkles {
-                    PixelArt.draw(.star, in: &context,
-                                  at: CGPoint(x: (x * px * stretch).rounded(), y: y * px),
-                                  scale: px, tint: Self.star)
-                }
-
-                for (x, y, scale) in Self.clouds {
-                    PixelArt.draw(.cloud, in: &context,
-                                  at: CGPoint(x: (x * px * stretch).rounded(), y: y * px),
-                                  scale: scale * px, tint: Theme.muted)
-                }
-
-                // The moon keeps its distance from the right edge, under the header icons.
-                PixelArt.draw(.moon, in: &context, at: CGPoint(x: size.width - 90, y: 88), scale: 4, tint: Theme.muted)
-
-                Self.drawGround(in: &context, size: size, top: size.height - bottomInset - Self.groundHeight,
-                                stretch: stretch)
+                Self.paint(in: &context, size: size, bottomInset: bottomInset)
             }
             .ignoresSafeArea()
         }
