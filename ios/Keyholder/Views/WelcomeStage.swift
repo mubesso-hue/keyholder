@@ -468,6 +468,11 @@ final class WelcomeStage: ObservableObject {
             script.bear.move(to: first.bear, at: now, over: 0.8, curve: .out, delay: 0.06)
         }
         play(0)
+        #if DEBUG
+        // While working on one scene: launch with "-welcomeBeat 4" to fly straight to that beat.
+        let opening = UserDefaults.standard.integer(forKey: "welcomeBeat")
+        if opening > 0 { go(opening) }
+        #endif
     }
 
     func setCalm(_ calm: Bool) {

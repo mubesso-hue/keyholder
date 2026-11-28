@@ -104,3 +104,104 @@ jobs:
         with:
           name: xcodebuild-log
           path: ios/build.log
+
+  # TEMPORARY, to be removed: runs the app in a simulator and saves a picture of
+  # each welcome beat to the ci-logs branch, so the layout can be checked.
+  screens:
+    name: Welcome screenshots (simulator, temporary)
+    needs: build
+    if: always()
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Cache SwiftPM
+        uses: actions/cache@v4
+        with:
+          path: ios/DerivedData/SourcePackages
+          key: spm-${{ runner.os }}-${{ hashFiles('ios/project.yml') }}
+
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          set +e
+          mkdir -p shots
+          xcrun simctl list devices available > shots/devices.txt 2>&1
+          head -60 shots/devices.txt
+          pick() { grep -E "$1" shots/devices.txt | head -1 | grep -oE "[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}"; }
+          BIG="$(pick 'iPhone 1[5-9] \(')"
+          [ -n "$BIG" ] || BIG="$(pick 'iPhone')"
+          SMALL="$(pick 'iPhone SE')"
+          echo "BIG=$BIG" >> "$GITHUB_ENV"
+          echo "SMALL=$SMALL" >> "$GITHUB_ENV"
+          echo "big=$BIG small=$SMALL"
+          xcodebuild build -project Keyholder.xcodeproj -scheme Keyholder \
+            -destination "platform=iOS Simulator,id=$BIG" -derivedDataPath DerivedData > sim.log 2>&1
+          status=$?
+          grep -E "error:" sim.log | sort -u | head -20 | tee shots/sim-errors.txt
+          tail -5 sim.log | tee -a shots/sim-errors.txt
+          exit $status
+
+      - name: Take the pictures
+        working-directory: ios
+        run: |
+          set +e
+          APP=DerivedData/Build/Products/Debug-iphonesimulator/Keyholder.app
+          shoot() {
+            dev="$1"; label="$2"; shift 2
+            [ -n "$dev" ] || return 0
+            xcrun simctl boot "$dev"
+            xcrun simctl bootstatus "$dev" -b
+            xcrun simctl install "$dev" "$APP" 2>&1 | tee -a shots/run.txt
+            # A first launch to warm up, so later ones start quickly.
+            xcrun simctl launch "$dev" com.keyholder.app 2>&1 | tee -a shots/run.txt
+            sleep 10
+            xcrun simctl terminate "$dev" com.keyholder.app
+            for beat in "$@"; do
+              xcrun simctl launch "$dev" com.keyholder.app -welcomeBeat "$beat" 2>&1 | tee -a shots/run.txt
+              sleep 4
+              xcrun simctl io "$dev" screenshot "shots/$label-beat$beat-a.png"
+              sleep 3
+              xcrun simctl io "$dev" screenshot "shots/$label-beat$beat-b.png"
+              xcrun simctl terminate "$dev" com.keyholder.app
+            done
+            xcrun simctl shutdown "$dev"
+          }
+          shoot "$BIG" big 0 1 2 3 4 5 6 7 8
+          shoot "$SMALL" small 0 2 6
+          sips -Z 1000 shots/*.png > /dev/null 2>&1
+          ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i keyholder | tee -a shots/run.txt
+          for f in ~/Library/Logs/DiagnosticReports/*eyholder*; do
+            [ -f "$f" ] && head -c 20000 "$f" > "shots/crash-$(basename "$f").txt"
+          done
+          ls -la shots
+
+      - name: Save the pictures to the ci-logs branch
+        if: always()
+        working-directory: ios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --depth 1 --branch ci-logs "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/ci-logs"
+          rm -rf "$RUNNER_TEMP/ci-logs/welcome-shots"
+          mkdir -p "$RUNNER_TEMP/ci-logs/welcome-shots"
+          cp shots/* "$RUNNER_TEMP/ci-logs/welcome-shots/" 2>/dev/null || true
+          echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA  $(date -u +%FT%TZ)" > "$RUNNER_TEMP/ci-logs/welcome-shots/run-id.txt"
+          cd "$RUNNER_TEMP/ci-logs"
+          git add -A welcome-shots
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "welcome screenshots $GITHUB_RUN_ID"
+          git push -q origin HEAD:ci-logs
