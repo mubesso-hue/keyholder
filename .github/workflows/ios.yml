@@ -53,7 +53,7 @@ jobs:
         working-directory: ios
         run: |
           set +e
-          xcodebuild build \
+          xcodebuild build-for-testing \
             -project Keyholder.xcodeproj \
             -scheme Keyholder \
             -destination 'generic/platform=iOS' \
