@@ -109,8 +109,6 @@ jobs:
   # each welcome beat to the ci-logs branch, so the layout can be checked.
   screens:
     name: Welcome screenshots (simulator, temporary)
-    needs: build
-    if: always()
     runs-on: macos-15
     timeout-minutes: 30
     steps:
@@ -181,8 +179,25 @@ jobs:
             done
             xcrun simctl shutdown "$dev"
           }
-          shoot "$BIG" big 0 1 2 3 4 5 6 7 8
-          shoot "$SMALL" small 0 2 6
+          # A run of quick pictures straight after launch, to catch the flight between beats.
+          burst() {
+            dev="$1"; beat="$2"
+            xcrun simctl launch "$dev" com.keyholder.app -welcomeBeat "$beat" 2>&1 | tee -a shots/run.txt
+            for i in 00 01 02 03 04 05 06 07 08 09 10 11 12 13; do
+              xcrun simctl io "$dev" screenshot "shots/flight$beat-$i.png" > /dev/null 2>&1
+              date +%s.%N >> shots/run.txt
+            done
+            xcrun simctl terminate "$dev" com.keyholder.app
+          }
+          xcrun simctl boot "$BIG"
+          xcrun simctl bootstatus "$BIG" -b
+          xcrun simctl install "$BIG" "$APP" 2>&1 | tee -a shots/run.txt
+          xcrun simctl launch "$BIG" com.keyholder.app 2>&1 | tee -a shots/run.txt
+          sleep 10
+          xcrun simctl terminate "$BIG" com.keyholder.app
+          burst "$BIG" 1
+          burst "$BIG" 3
+          xcrun simctl shutdown "$BIG"
           sips -Z 1000 shots/*.png > /dev/null 2>&1
           ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i keyholder | tee -a shots/run.txt
           for f in ~/Library/Logs/DiagnosticReports/*eyholder*; do
