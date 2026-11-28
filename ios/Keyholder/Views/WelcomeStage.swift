@@ -340,8 +340,8 @@ struct WelcomeScript {
         return p >= 0 && p < 1 ? p : nil
     }
 
-    /// How far ahead of their places the bears are: they dip back, shoot
-    /// ahead, and settle as the sky catches up.
+    /// How far ahead of their places the bears are: they hold back for a
+    /// moment, shoot ahead, and settle as the sky catches up.
     func lead(at now: Date) -> Double {
         let since = max(0, now.timeIntervalSince(legStart))
         var ahead = carried * exp(-since / 0.12)
