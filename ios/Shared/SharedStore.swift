@@ -250,11 +250,56 @@ enum SharedStore {
     }
 
     /// Secret issued by register_device(). Lets extensions talk to the backend
-    /// without a user session. v1 keeps it in the App Group defaults; move to a
-    /// shared Keychain item if you ship widely.
+    /// without a user session. Kept in the Keychain, shared with the
+    /// extensions through the App Group; readable after the first unlock so
+    /// the monitor can report while the phone is locked.
     static var deviceSecret: String? {
-        get { defaults.string(forKey: Key.deviceSecret) }
-        set { defaults.set(newValue, forKey: Key.deviceSecret) }
+        get {
+            if let secret = SharedKeychain.read(Key.deviceSecret) { return secret }
+            // Stored by an earlier build in the App Group defaults: move it.
+            guard let old = defaults.string(forKey: Key.deviceSecret) else { return nil }
+            if SharedKeychain.write(old, for: Key.deviceSecret) { defaults.removeObject(forKey: Key.deviceSecret) }
+            return old
+        }
+        set {
+            if SharedKeychain.write(newValue, for: Key.deviceSecret) {
+                defaults.removeObject(forKey: Key.deviceSecret)
+            } else {
+                // No Keychain (a misconfigured build): better stored than lost.
+                defaults.set(newValue, forKey: Key.deviceSecret)
+            }
+        }
+    }
+
+    // MARK: Whose block this is
+
+    /// The account the running block belongs to. Another account signing in
+    /// on this phone must not lift it.
+    static var blockOwnerID: String? {
+        get { defaults.string(forKey: "blockOwnerID") }
+        set { defaults.set(newValue, forKey: "blockOwnerID") }
+    }
+
+    /// True when a block is on that belongs to someone other than `userID`.
+    static func isLockedByAnotherAccount(than userID: String?) -> Bool {
+        guard blockActive, let owner = blockOwnerID, let userID else { return false }
+        return owner.lowercased() != userID.lowercased()
+    }
+
+    // MARK: A clock that the Settings app can't move
+
+    /// The server's time at the last refresh, with the device's continuous
+    /// clock at that moment. The continuous clock keeps running through sleep
+    /// and ignores changes to the date in Settings; it restarts on reboot.
+    static func setTimeAnchor(serverNow: Date, continuous: TimeInterval = TrustedClock.continuousSeconds()) {
+        defaults.set(serverNow.timeIntervalSince1970, forKey: "anchorServerTime")
+        defaults.set(continuous, forKey: "anchorContinuous")
+    }
+
+    static var timeAnchor: TrustedClock.Anchor? {
+        guard defaults.object(forKey: "anchorServerTime") != nil else { return nil }
+        return TrustedClock.Anchor(serverTime: Date(timeIntervalSince1970: defaults.double(forKey: "anchorServerTime")),
+                                   continuous: defaults.double(forKey: "anchorContinuous"))
     }
 
     // MARK: Shield UI state
@@ -320,6 +365,7 @@ enum SharedStore {
     static func clearBlockState() {
         blockID = nil
         blockActive = false
+        blockOwnerID = nil
         unlockUntil = nil
         breakGlassEndsAt = nil
         pendingShieldRequestAt = nil

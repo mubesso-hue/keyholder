@@ -40,17 +40,27 @@ enum Theme {
         variable(family: "Pixelify Sans", size: size, weight: weight)
     }
 
-    static let body = sans(15)
-    static let label = sans(14)
-    static let small = sans(13)
-    static let button = sans(16, .semibold)
+    // Computed, so they follow the text size chosen in Settings.
+    static var body: Font { sans(15) }
+    static var label: Font { sans(14) }
+    static var small: Font { sans(13) }
+    static var button: Font { sans(16, .semibold) }
+
+    /// A size scaled by the iPhone's text-size setting. Capped: the layouts
+    /// are built around the designs' sizes, and the larger accessibility
+    /// sizes would push buttons off the screen. Titles grow less than text.
+    static func scaled(_ size: CGFloat, limit: CGFloat = 1.3) -> CGFloat {
+        let scaled = UIFontMetrics.default.scaledValue(for: size)
+        return min(max(scaled, size * 0.9), size * limit).rounded()
+    }
 
     static func uiSans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> UIFont {
         uiVariable(family: "DM Sans", size: size, weight: weight)
     }
 
     static func uiTitle(_ size: CGFloat) -> UIFont {
-        UIFont(name: "InstrumentSerif-Italic", size: size)
+        let size = scaled(size, limit: 1.12)
+        return UIFont(name: "InstrumentSerif-Italic", size: size)
             ?? UIFont(descriptor: UIFontDescriptor(fontAttributes: [.family: "Instrument Serif"]), size: size)
     }
 
@@ -72,7 +82,8 @@ enum Theme {
             .family: family,
             UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [weightAxis: wght],
         ])
-        return UIFont(descriptor: descriptor, size: size)
+        // The pixel wordmark keeps its size; everything in DM Sans scales.
+        return UIFont(descriptor: descriptor, size: family == "DM Sans" ? scaled(size) : size)
     }
 
     /// Navigation bars, alerts and pickers that UIKit draws for us.

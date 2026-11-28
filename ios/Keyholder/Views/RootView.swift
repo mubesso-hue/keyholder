@@ -2,25 +2,33 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var state: AppState
-    @EnvironmentObject private var screenTime: ScreenTimeController
+    /// The welcome pages are shown once per phone.
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
 
     var body: some View {
         Group {
             switch state.phase {
             case .loading:
-                ProgressView()
-                    .tint(Theme.muted)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(NightSky())
+                loading
             case .signedOut:
-                SignInView()
+                // Someone who tapped an invite link already knows why they're here.
+                if !hasSeenWelcome && state.pendingInviteCode == nil {
+                    WelcomeView { hasSeenWelcome = true }
+                } else {
+                    SignInView()
+                }
             case .signedIn:
-                if !screenTime.isAuthorized && !state.skippedPermission {
-                    PermissionView()
+                if state.showSignUpOffer {
+                    // Just signed up: the offer, once, with "Not now".
+                    if state.snapshot == nil { loading } else { SignUpOfferView() }
                 } else {
                     HomeView()
                 }
             }
+        }
+        .onChange(of: state.phase) { _, phase in
+            // Having signed in once, the welcome pages have done their job.
+            if phase == .signedIn { hasSeenWelcome = true }
         }
         .alert("Something went wrong", isPresented: Binding(
             get: { state.errorMessage != nil },
@@ -30,6 +38,13 @@ struct RootView: View {
         } message: {
             Text(state.errorMessage ?? "")
         }
+    }
+
+    private var loading: some View {
+        ProgressView()
+            .tint(Theme.muted)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(NightSky())
     }
 }
 
@@ -52,17 +67,20 @@ struct Countdown: View {
 }
 
 extension Date {
-    var shortTime: String {
+    private static let timeFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateStyle = .none
         f.timeStyle = .short
-        return f.string(from: self)
-    }
+        return f
+    }()
 
-    var shortDateTime: String {
+    private static let dateTimeFormatter: DateFormatter = {
         let f = DateFormatter()
         f.dateStyle = .short
         f.timeStyle = .short
-        return f.string(from: self)
-    }
+        return f
+    }()
+
+    var shortTime: String { Self.timeFormatter.string(from: self) }
+    var shortDateTime: String { Self.dateTimeFormatter.string(from: self) }
 }

@@ -19,3 +19,6 @@ SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 // checks before opening links in the app). While this ends in .invalid the app
 // treats it as "not set" and invites are shared by code.
 INVITE_HOST = keyholder.invalid
+
+// Where "Contact support" in the app writes to. Empty hides the row.
+SUPPORT_EMAIL =

@@ -204,10 +204,12 @@ struct ThumbNav: View {
             iconButton(.key, label: "Keys in your hand", active: state.path.last == .keys) {
                 if state.path.last != .keys { state.path = [.keys] }
             }
+            .tourAnchor(.keysButton)
             Rectangle().fill(Theme.night).frame(width: 24, height: 1)
             iconButton(.gear, label: "Settings", active: state.path.last == .settings) {
                 if state.path.last != .settings { state.path = [.settings] }
             }
+            .tourAnchor(.settingsButton)
         }
         .padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.divider))
@@ -230,6 +232,8 @@ struct ThumbNav: View {
 /// has to and otherwise fills the screen (so things can sit at the bottom).
 struct NightPage<Content: View>: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var tour: TourController
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var showsBack = true
     var trailing: AnyView?
     @ViewBuilder var content: Content
@@ -244,18 +248,31 @@ struct NightPage<Content: View>: View {
         ZStack {
             NightSky()
             GeometryReader { geo in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        AppHeader(showsBack: showsBack, trailing: trailing)
-                        content
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: 0) {
+                            AppHeader(showsBack: showsBack, trailing: trailing)
+                            content
+                        }
+                        .padding(.horizontal, 24)
+                        .padding(.top, 4)
+                        .padding(.bottom, 16)
+                        .frame(minHeight: geo.size.height, alignment: .top)
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.top, 4)
-                    .padding(.bottom, 16)
-                    .frame(minHeight: geo.size.height, alignment: .top)
+                    .scrollIndicators(.hidden)
+                    .refreshable { await state.refresh() }
+                    // The tour's next target may be further down the page.
+                    .onChange(of: tour.currentAnchor) { _, anchor in
+                        guard let anchor else { return }
+                        Task {
+                            // Let a page that was just pushed lay out first.
+                            try? await Task.sleep(nanoseconds: 450_000_000)
+                            withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
+                                proxy.scrollTo(anchor, anchor: .center)
+                            }
+                        }
+                    }
                 }
-                .scrollIndicators(.hidden)
-                .refreshable { await state.refresh() }
             }
             // Home only: on the other pages it would float over the rows.
             if !showsBack {

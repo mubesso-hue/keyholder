@@ -14,7 +14,9 @@ struct KeyholderApp: App {
             RootView()
                 .environmentObject(state)
                 .environmentObject(state.screenTime)
-                .task { await state.bootstrap() }
+                .environmentObject(state.subscriptions)
+                .environmentObject(state.tour)
+                .task { state.start() }
                 .onOpenURL { url in state.handle(url: url) }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
@@ -96,10 +98,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         Theme.applyAppearance()
         UNUserNotificationCenter.current().delegate = self
         PushRegistrar.configureCategories()
+        // Also for background launches (a push, a background refresh), where no view appears.
+        Task { @MainActor in AppState.shared.start() }
 
         BGTaskScheduler.shared.register(forTaskWithIdentifier: PushRegistrar.heartbeatTaskID, using: nil) { task in
             PushRegistrar.scheduleBackgroundHeartbeat()
             let work = Task { @MainActor in
+                // Launched in the background, nothing has loaded the session yet.
+                await AppState.shared.waitUntilReady()
                 await AppState.shared.refresh()
                 task.setTaskCompleted(success: true)
             }
@@ -124,6 +130,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                      didReceiveRemoteNotification userInfo: [AnyHashable: Any],
                      fetchCompletionHandler completionHandler: @escaping (UIBackgroundFetchResult) -> Void) {
         Task { @MainActor in
+            await AppState.shared.waitUntilReady()
             await AppState.shared.refresh()
             completionHandler(.newData)
         }
@@ -133,7 +140,8 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification,
                                 withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        Task { @MainActor in await AppState.shared.refresh() }
+        // The same change usually arrives over realtime too: one refresh for both.
+        Task { @MainActor in AppState.shared.refreshSoon() }
         completionHandler([.banner, .sound, .list])
     }
 

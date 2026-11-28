@@ -37,6 +37,47 @@ final class SupabaseService {
         try await client.auth.signOut()
     }
 
+    /// Forgets the session on this phone without asking the server. For after
+    /// the account was deleted, when the server no longer knows the session.
+    func forgetSession() async {
+        try? await client.auth.signOut(scope: .local)
+    }
+
+    // MARK: Edge functions
+
+    private struct FunctionReply: Decodable {
+        let ok: Bool?
+    }
+
+    /// Hands Apple's one-time sign-in code to the server, which keeps what it
+    /// needs to revoke the Apple sign-in when the account is deleted.
+    func linkApple(authorizationCode: String) async {
+        do {
+            let _: FunctionReply = try await client.functions.invoke(
+                "apple-link", options: FunctionInvokeOptions(body: ["authorizationCode": authorizationCode]))
+        } catch {
+            // Only needed for deleting the account later; sign-in goes on without it.
+        }
+    }
+
+    /// Records a StoreKit transaction after the server has checked Apple's signature.
+    func verifySubscription(signedTransaction: String, signedRenewalInfo: String?) async throws {
+        var body = ["signedTransaction": signedTransaction]
+        if let signedRenewalInfo { body["signedRenewalInfo"] = signedRenewalInfo }
+        let _: FunctionReply = try await client.functions.invoke(
+            "verify-subscription", options: FunctionInvokeOptions(body: body))
+    }
+
+    func deleteAccount() async throws {
+        let _: FunctionReply = try await client.functions.invoke(
+            "delete-account", options: FunctionInvokeOptions(body: [String: String]()))
+    }
+
+    /// Everything stored for this account, as JSON.
+    func exportData() async throws -> Data {
+        try await client.rpc("export_my_data").execute().data
+    }
+
     // MARK: Snapshot
 
     func snapshot() async throws -> Snapshot {
@@ -49,13 +90,17 @@ final class SupabaseService {
         try await client.rpc("create_invite", params: ["p_mode": mode.rawValue]).execute().value
     }
 
-    func getInvite(code: String) async throws -> InvitePreview {
+    /// Nil when there is no usable invite for the code.
+    func getInvite(code: String) async throws -> InvitePreview? {
         try await client.rpc("get_invite", params: ["p_code": code]).execute().value
     }
 
     @discardableResult
     func acceptInvite(code: String) async throws -> [Key] {
-        try await client.rpc("accept_invite", params: ["p_code": code]).execute().value
+        let keys: [Key] = try await client.rpc("accept_invite", params: ["p_code": code]).execute().value
+        // The server answers a wrong code with no keys, so the guess is counted.
+        if keys.isEmpty { throw KeyholderError.noSuchInvite }
+        return keys
     }
 
     @discardableResult
@@ -314,19 +359,41 @@ final class SupabaseService {
 
     /// Fires `onChange` whenever a row the user can see changes in the tables
     /// that drive the home screen. RLS scopes what is delivered.
-    func subscribeToChanges(onChange: @escaping @Sendable () -> Void) async -> RealtimeChannelV2 {
+    func subscribeToChanges(onChange: @escaping @Sendable () -> Void) async -> RealtimeSubscription {
         let channel = client.channel("home")
-        let streams = ["unlock_requests", "blocks", "keys", "streaks"].map { table in
+        let streams = ["unlock_requests", "blocks", "keys", "streaks", "allowance_requests"].map { table in
             channel.postgresChange(AnyAction.self, schema: "public", table: table)
         }
-        for stream in streams {
+        let listeners = streams.map { stream in
             Task {
                 for await _ in stream { onChange() }
             }
         }
         // Realtime is a nicety; pushes and pull-to-refresh still work if this fails.
         try? await channel.subscribe()
-        return channel
+        return RealtimeSubscription(channel: channel, listeners: listeners)
+    }
+}
+
+/// The open realtime channel and the tasks listening to it, so both can be
+/// stopped at sign-out.
+struct RealtimeSubscription {
+    let channel: RealtimeChannelV2
+    let listeners: [Task<Void, Never>]
+
+    func stop() async {
+        listeners.forEach { $0.cancel() }
+        await channel.unsubscribe()
+    }
+}
+
+enum KeyholderError: LocalizedError {
+    case noSuchInvite
+
+    var errorDescription: String? {
+        switch self {
+        case .noSuchInvite: return "No invite found for that code. Check it and try again."
+        }
     }
 }
 
@@ -334,12 +401,37 @@ extension Error {
     /// Postgres `raise exception` messages come back wrapped; surface the useful part.
     var userMessage: String {
         if let pg = self as? PostgrestError {
-            return pg.message
+            return Self.plain(pg.message)
+        }
+        // Edge functions answer errors as { "error": "..." }.
+        if case let FunctionsError.httpError(_, data) = self,
+           let body = try? JSONDecoder().decode([String: String].self, from: data),
+           let message = body["error"] {
+            return Self.plain(message)
         }
         if isConnectionProblem {
             return "No connection. Check your signal and try again."
         }
         return localizedDescription
+    }
+
+    /// The server's short reasons, as sentences for a person.
+    private static func plain(_ message: String) -> String {
+        let known: [(String, String)] = [
+            ("subscription required", "Locking needs a subscription. Start your free week first."),
+            ("too many wrong codes", "Too many wrong codes. Try again in an hour."),
+            ("too many invites", "That's a lot of invites for one day. Try again tomorrow."),
+            ("while locked", "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock."),
+            ("another account", "This Apple subscription is already tied to another Keyholder account."),
+            ("someone already holds that key", "Someone already holds that key."),
+            ("invite already used", "That invite was already used. Ask for a new one."),
+            ("invite expired", "That invite has expired. Ask for a new one."),
+            ("own invite", "That's your own invite. Send it to someone else."),
+            ("not authenticated", "You're signed out. Sign in again."),
+        ]
+        for (needle, sentence) in known where message.localizedCaseInsensitiveContains(needle) { return sentence }
+        guard let first = message.first else { return "Something went wrong. Try again." }
+        return first.uppercased() + message.dropFirst() + (message.hasSuffix(".") ? "" : ".")
     }
 
     /// The request was cancelled, e.g. a pull-to-refresh that was let go.

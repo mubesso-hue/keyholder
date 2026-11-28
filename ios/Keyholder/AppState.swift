@@ -2,6 +2,8 @@ import Foundation
 import SwiftUI
 import FamilyControls
 import Supabase
+import Network
+import UserNotifications
 
 /// Single source of truth for the UI. Talks to SupabaseService, keeps the
 /// device reconciled through ScreenTimeController.
@@ -18,10 +20,14 @@ final class AppState: ObservableObject {
         /// One person whose key you hold, by key id.
         case key(UUID)
         case settings
+        /// Your account: name, data, sign out, delete.
+        case account
     }
 
     enum Sheet: Identifiable {
         case lock, request, breakGlass, invite, editApps, allowance
+        /// The subscription offer. Shown when locking needs one.
+        case paywall
         case accept(code: String?)
         case decide(HeldKey)
 
@@ -33,6 +39,7 @@ final class AppState: ObservableObject {
             case .invite: return "invite"
             case .editApps: return "editApps"
             case .allowance: return "allowance"
+            case .paywall: return "paywall"
             case .accept: return "accept"
             case .decide(let held): return "decide-\(held.id)"
             }
@@ -41,7 +48,6 @@ final class AppState: ObservableObject {
 
     @Published private(set) var phase: Phase = .loading
     @Published private(set) var snapshot: Snapshot?
-    @Published private(set) var isRefreshing = false
     @Published var errorMessage: String?
     /// The last refresh couldn't reach the server. Shown as a quiet label, not an alert.
     @Published private(set) var isOffline = false
@@ -49,20 +55,39 @@ final class AppState: ObservableObject {
     /// The pages open on top of the home screen.
     @Published var path: [Route] = []
     /// An invite code from a link that arrived before sign-in finished.
-    private var pendingInviteCode: String?
+    @Published private(set) var pendingInviteCode: String?
+    /// Just signed up on this phone: the sign-up page still has its offer to show.
+    @Published var showSignUpOffer = false
+    /// Whether iOS has been asked about notifications, and the answer.
+    @Published private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
+    /// This phone is locked under a different account than the one signed in.
+    @Published private(set) var lockedByAnotherAccount = false
     @Published var busy = false
 
     /// serverTime - localTime at last snapshot. Streak display uses server time.
     @Published private(set) var clockOffset: TimeInterval = 0
 
-    /// Keyholder-only users skip the Screen Time prompt. Persisted so it stays skipped.
-    @Published var skippedPermission: Bool = UserDefaults.standard.bool(forKey: "skippedPermission") {
-        didSet { UserDefaults.standard.set(skippedPermission, forKey: "skippedPermission") }
-    }
-
     let screenTime = ScreenTimeController()
+    let subscriptions = SubscriptionStore()
+    let tour = TourController()
     private let api = SupabaseService.shared
-    private var channel: RealtimeChannelV2?
+    private var channel: RealtimeSubscription?
+    private var bootstrapTask: Task<Void, Never>?
+    private var pendingAppleCode: String?
+    private let pathMonitor = NWPathMonitor()
+
+    /// The signed-in account, once the first snapshot is in.
+    var userID: UUID? { snapshot?.me.id ?? api.currentUserID }
+
+    /// Whether this account may start a block. The server decides.
+    var canLock: Bool { snapshot?.access?.canLock ?? true }
+    /// Whether the subscription offer applies to this account right now.
+    var needsSubscription: Bool { snapshot?.access.map { $0.enforced && !$0.hasAccess } ?? false }
+
+    /// "Lock my apps": the lock flow, or the offer first when it needs one.
+    func startLocking() {
+        sheet = canLock ? .lock : .paywall
+    }
     private var unlockTimer: Task<Void, Never>?
     private var pendingAppleName: String?
 
@@ -70,7 +95,32 @@ final class AppState: ObservableObject {
 
     // MARK: Lifecycle
 
-    func bootstrap() async {
+    /// Starts listening for sign-in changes. Called from the app delegate, so
+    /// it also runs when iOS launches the app in the background, and from the
+    /// first view. Runs once.
+    func start() {
+        guard bootstrapTask == nil else { return }
+        subscriptions.onChange = { [weak self] in await self?.refresh() }
+        pathMonitor.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            Task { @MainActor in
+                guard let self, self.isOffline else { return }
+                await self.refresh()
+            }
+        }
+        pathMonitor.start(queue: DispatchQueue(label: "keyholder.path"))
+        bootstrapTask = Task { [weak self] in await self?.bootstrap() }
+    }
+
+    /// For background launches: gives the stored session a moment to load.
+    func waitUntilReady() async {
+        start()
+        for _ in 0..<40 where phase == .loading {
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+    }
+
+    private func bootstrap() async {
         screenTime.refreshStatus()
         for await (event, session) in api.client.auth.authStateChanges {
             switch event {
@@ -85,11 +135,7 @@ final class AppState: ObservableObject {
                     phase = .signedOut
                 }
             case .signedOut, .userDeleted:
-                phase = .signedOut
-                snapshot = nil
-                channel = nil
-                path = []
-                sheet = nil
+                await onSignedOut()
             default:
                 break
             }
@@ -101,52 +147,195 @@ final class AppState: ObservableObject {
             pendingAppleName = nil
             _ = try? await api.updateDisplayName(name)
         }
+        if let code = pendingAppleCode {
+            pendingAppleCode = nil
+            Task { await api.linkApple(authorizationCode: code) }
+        }
         await refresh()
-        await registerDevice(apnsToken: nil)
+        if let userID { subscriptions.start(userID: userID) }
         channel = await api.subscribeToChanges { [weak self] in
             Task { @MainActor in self?.refreshSoon() }
         }
-        await PushRegistrar.requestPermissionAndRegister()
+        // Notifications are asked for when they first matter, not here. If
+        // they were allowed before, registering gets this phone its token.
+        await refreshNotificationStatus()
+        if notificationStatus == .authorized || notificationStatus == .provisional {
+            UIApplication.shared.registerForRemoteNotifications()
+        }
+        if SharedStore.deviceSecret == nil || SharedStore.deviceID == nil {
+            await registerDevice(apnsToken: nil)
+        }
     }
 
-    func signIn(idToken: String, nonce: String, fullName: String?) async {
-        pendingAppleName = fullName
-        await run { try await self.api.signInWithApple(idToken: idToken, nonce: nonce) }
+    private func onSignedOut() async {
+        phase = .signedOut
+        snapshot = nil
+        path = []
+        sheet = nil
+        showSignUpOffer = false
+        lockedByAnotherAccount = false
+        isOffline = false
+        offlineRetry?.cancel()
+        offlineRetry = nil
+        pendingRealtimeRefresh?.cancel()
+        unlockTimer?.cancel()
+        subscriptions.stop()
+        tour.stop()
+        let old = channel
+        channel = nil
+        await old?.stop()
     }
+
+    // MARK: Notifications permission
+
+    func refreshNotificationStatus() async {
+        notificationStatus = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
+    }
+
+    /// Whether to offer turning notifications on: iOS hasn't been asked yet,
+    /// and there is someone to hear from.
+    var shouldOfferNotifications: Bool {
+        guard notificationStatus == .notDetermined, let snapshot else { return false }
+        return snapshot.keyholder != nil || !snapshot.held.isEmpty
+    }
+
+    func askForNotifications() async {
+        await PushRegistrar.requestPermissionAndRegister()
+        await refreshNotificationStatus()
+    }
+
+    func signIn(idToken: String, nonce: String, fullName: String?, authorizationCode: String?) async {
+        pendingAppleName = fullName
+        pendingAppleCode = authorizationCode
+        // Someone arriving by invite goes straight to it; everyone else sees the offer once.
+        showSignUpOffer = pendingInviteCode == nil
+        await run { try await self.api.signInWithApple(idToken: idToken, nonce: nonce) }
+        if phase != .signedIn { showSignUpOffer = false }
+    }
+
+    /// Whether a block is on, by the server or by what this phone remembers.
+    /// The phone's memory covers the moments the server can't be asked.
+    var isLockedHere: Bool { snapshot?.block?.isActive == true || SharedStore.blockActive }
 
     func signOut() async {
-        guard snapshot?.block?.isActive != true else {
-            errorMessage = "You cannot sign out while locked. Ask your keyholder to end the block first."
+        guard !isLockedHere else {
+            errorMessage = "You can't sign out while your apps are locked. Ask your keyholder to end the block first."
             return
         }
         await run { try await self.api.signOut() }
     }
 
+    // MARK: Account
+
+    /// Deletes the account and everything stored for it. Refused by the server
+    /// while locked. True when it's gone.
+    func deleteAccount() async -> Bool {
+        guard !isLockedHere else {
+            errorMessage = "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock."
+            return false
+        }
+        busy = true
+        defer { busy = false }
+        do {
+            try await api.deleteAccount()
+        } catch {
+            errorMessage = error.isConnectionProblem ? "No connection. Your account was not deleted." : error.userMessage
+            return false
+        }
+        tour.forget(userID: userID)
+        SharedStore.deviceID = nil
+        SharedStore.deviceSecret = nil
+        await api.forgetSession()
+        if phase != .signedOut { await onSignedOut() }
+        return true
+    }
+
+    /// Writes everything stored for this account to a file to share.
+    func exportData() async -> URL? {
+        busy = true
+        defer { busy = false }
+        do {
+            let data = try await api.exportData()
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("keyholder-my-data.json")
+            try data.write(to: url, options: .atomic)
+            return url
+        } catch {
+            errorMessage = error.userMessage
+            return nil
+        }
+    }
+
     // MARK: Refresh and reconcile
 
+    private var refreshInFlight: Task<Void, Never>?
+    private var refreshQueued: Task<Void, Never>?
+
+    /// Loads the state from the server and makes the phone match it.
+    ///
+    /// Only one runs at a time. Calls that arrive meanwhile share a single
+    /// follow-up that starts when the running one ends, so a caller always
+    /// sees a state at least as new as its own change, and a burst of calls
+    /// costs two requests, not one each.
     func refresh() async {
         guard phase == .signedIn else { return }
-        isRefreshing = true
-        defer { isRefreshing = false }
+        guard let running = refreshInFlight else {
+            await runRefresh()
+            return
+        }
+        if let queued = refreshQueued {
+            await queued.value
+            return
+        }
+        let queued = Task { [weak self] in
+            await running.value
+            guard let self else { return }
+            self.refreshQueued = nil
+            await self.runRefresh()
+        }
+        refreshQueued = queued
+        await queued.value
+    }
+
+    private func runRefresh() async {
+        let task = Task { await performRefresh() }
+        refreshInFlight = task
+        await task.value
+        if refreshInFlight == task { refreshInFlight = nil }
+    }
+
+    private func performRefresh() async {
         do {
             let snap = try await fetchSnapshot()
             markOnline()
-            snapshot = snap
-            clockOffset = snap.serverTime.timeIntervalSinceNow
-            settlePendingAppChange(snap)
-            settleAllowance(snap)
-            screenTime.reconcile(block: snap.block, holderName: snap.keyholder?.profile.displayName, now: serverNow)
+            apply(snap)
             scheduleLocalTimers(for: snap.block)
             await reportCreditUse(block: snap.block)
             await checkAuthorizationAndHeartbeat(block: snap.block)
         } catch let error where error.isCancellation {
             return
         } catch let error where error.isConnectionProblem {
-            // The block lives on the phone and keeps working; just try again soon.
+            // The block lives on the phone and keeps working; the path monitor
+            // tries again when the network is back.
             markOffline()
         } catch {
             errorMessage = error.userMessage
         }
+    }
+
+    /// Takes a fresh snapshot: the published state, the clock, and the phone's shields.
+    private func apply(_ snap: Snapshot) {
+        snapshot = snap
+        // The offer on the sign-up page is only for accounts it applies to.
+        if showSignUpOffer && !needsSubscription { showSignUpOffer = false }
+        clockOffset = snap.serverTime.timeIntervalSinceNow
+        let me = snap.me.id.uuidString
+        lockedByAnotherAccount = SharedStore.isLockedByAnotherAccount(than: me)
+        guard !lockedByAnotherAccount else { return }
+        settlePendingAppChange(snap)
+        settleAllowance(snap)
+        screenTime.reconcile(block: snap.block, holderName: snap.keyholder?.profile.displayName,
+                             userID: me, now: serverNow)
+        tour.snapshotChanged(snap, userID: snap.me.id)
     }
 
     /// iOS closes the app's connections while it's in the background, so the
@@ -168,14 +357,16 @@ final class AppState: ObservableObject {
     private var needsDeviceRegistration = false
     private var unsentAPNsToken: String?
 
+    /// Offline: the path monitor refreshes when the network returns. One
+    /// slower retry covers a network that is up but wasn't answering.
     private func markOffline() {
         isOffline = true
         guard offlineRetry == nil else { return }
         offlineRetry = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 15_000_000_000)
+            try? await Task.sleep(nanoseconds: 60_000_000_000)
             guard let self, !Task.isCancelled else { return }
             self.offlineRetry = nil
-            await self.refresh()
+            if self.isOffline { await self.refresh() }
         }
     }
 
@@ -250,8 +441,9 @@ final class AppState: ObservableObject {
     private var lastHeartbeatAt: Date?
     private var pendingRealtimeRefresh: Task<Void, Never>?
 
-    /// Realtime changes arrive in bursts; refresh once they settle.
-    private func refreshSoon() {
+    /// Realtime changes and pushes arrive in bursts, often for the same
+    /// change; refresh once they settle.
+    func refreshSoon() {
         pendingRealtimeRefresh?.cancel()
         pendingRealtimeRefresh = Task { [weak self] in
             try? await Task.sleep(nanoseconds: 700_000_000)
@@ -320,17 +512,12 @@ final class AppState: ObservableObject {
     }
 
     private func refreshSilently() async {
-        if let snap = try? await fetchSnapshot() {
-            snapshot = snap
-            clockOffset = snap.serverTime.timeIntervalSinceNow
-            settlePendingAppChange(snap)
-            settleAllowance(snap)
-            screenTime.reconcile(block: snap.block, holderName: snap.keyholder?.profile.displayName, now: serverNow)
-        }
+        if let snap = try? await fetchSnapshot() { apply(snap) }
     }
 
     func onForeground() async {
         guard phase == .signedIn else { return }
+        await refreshNotificationStatus()
         await refresh()
     }
 
@@ -338,6 +525,9 @@ final class AppState: ObservableObject {
 
     func registerDevice(apnsToken: String?) async {
         guard phase == .signedIn else { return }
+        // The secret on this phone belongs to the account whose block is
+        // running; registering for another account would replace it.
+        guard !SharedStore.isLockedByAnotherAccount(than: userID?.uuidString) else { return }
         do {
             let device = try await api.registerDevice(apnsToken: apnsToken, deviceID: SharedStore.deviceID)
             SharedStore.deviceID = device.id.uuidString
@@ -601,9 +791,13 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// The invite for a code, or nil when there is none (or it was used, or
+    /// has expired). Only real failures raise the alert.
     func previewInvite(code: String) async -> InvitePreview? {
         do {
             return try await api.getInvite(code: code)
+        } catch let error where error.isCancellation {
+            return nil
         } catch {
             errorMessage = error.userMessage
             return nil

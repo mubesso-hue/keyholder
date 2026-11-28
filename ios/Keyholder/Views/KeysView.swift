@@ -38,6 +38,7 @@ struct KeysView: View {
             }
             .buttonStyle(TextActionStyle(color: Theme.text, weight: .semibold))
             .frame(maxWidth: .infinity, minHeight: 44)
+            .tourAnchor(.invite)
             .padding(.top, 20)
             // Clear of the ground strip.
             .padding(.bottom, NightSky.groundHeight)

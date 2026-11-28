@@ -125,9 +125,7 @@ final class MonitorExtension: DeviceActivityMonitor {
                 SharedStore.note("breakGlass early end")
                 return
             }
-            ShieldController.clearEverything()
-            SharedStore.clearBlockState()
-            DeviceAPI.post(.breakGlassDone)
+            finishBreakGlass(endsAt: endsAt)
 
         case .heartbeat:
             postHeartbeat()
@@ -135,6 +133,28 @@ final class MonitorExtension: DeviceActivityMonitor {
         default:
             break
         }
+    }
+
+    /// The emergency unlock wait is over by the phone's clock. That clock can
+    /// be set forward in Settings, so the block is only lifted when a clock
+    /// that can't be moved agrees, or when the server does. Otherwise it stays
+    /// on and this is tried again in a quarter of an hour.
+    private func finishBreakGlass(endsAt: Date) {
+        if TrustedClock.hasPassed(endsAt, anchor: SharedStore.timeAnchor, tolerance: ScreenTimeRepair.endTolerance) {
+            ShieldController.clearEverything()
+            SharedStore.clearBlockState()
+            DeviceAPI.post(.breakGlassDone)
+            return
+        }
+        let status = DeviceAPI.postAndWait(.breakGlassDone)
+        if let status, (200..<300).contains(status) {
+            SharedStore.note("breakGlass confirmed by server")
+            ShieldController.clearEverything()
+            SharedStore.clearBlockState()
+            return
+        }
+        SharedStore.note("breakGlass not confirmed (\(status.map(String.init) ?? "offline")), trying again")
+        try? MonitorScheduler.schedule(.breakGlass, until: Date().addingTimeInterval(MonitorScheduler.minimumInterval))
     }
 
     // MARK: Starting again what was stopped

@@ -61,7 +61,13 @@ final class ScreenTimeController: ObservableObject {
     }
 
     /// Make the device match the server. Safe to call often.
-    func reconcile(block: Block?, holderName: String?, now: Date = Date()) {
+    ///
+    /// `userID` is the signed-in account. A block that another account started
+    /// on this phone is left exactly as it is: signing in as someone else is
+    /// not a way out.
+    func reconcile(block: Block?, holderName: String?, userID: String?, now: Date = Date()) {
+        SharedStore.setTimeAnchor(serverNow: now)
+        if SharedStore.isLockedByAnotherAccount(than: userID) { return }
         SharedStore.holderName = holderName
 
         guard let block, block.isActive else {
@@ -74,6 +80,7 @@ final class ScreenTimeController: ObservableObject {
 
         SharedStore.blockID = block.id.uuidString
         SharedStore.blockActive = true
+        SharedStore.blockOwnerID = userID
         SharedStore.creditSeconds = block.credit
         syncCredit(block)
         // Given time on picked apps: open while Screen Time counts it. If it

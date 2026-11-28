@@ -8,6 +8,8 @@ struct Profile: Codable, Identifiable, Equatable {
     var displayName: String
     /// Their own name, when it differs from what you see (snapshot profiles only).
     var realName: String?
+    /// When the account was made (your own profile only).
+    var createdAt: Date?
 
     var hasNickname: Bool { realName != nil && realName != displayName }
 }
@@ -36,7 +38,8 @@ enum BlockEndReason: String, Codable {
 struct Block: Codable, Identifiable, Equatable {
     let id: UUID
     let userId: UUID
-    let keyId: UUID
+    /// Nil in old history once the keyholder's account is gone.
+    let keyId: UUID?
     let status: BlockStatus
     let coolingOffHours: Int
     let appCount: Int
@@ -205,6 +208,48 @@ struct Snapshot: Codable, Equatable {
     /// My pending request for a bigger daily allowance.
     let myAllowanceRequest: AllowanceRequest?
     let held: [HeldKey]
+    /// Whether locking is open to this account. Nil from servers that don't send it yet.
+    let access: AccessState?
+}
+
+/// Subscription state, as the server sees it. Only locking your own apps
+/// needs access; holding a key never does.
+struct AccessState: Codable, Equatable {
+    enum Kind: String, Codable {
+        case trial, active, grace, grant, ended, none
+        init(from decoder: Decoder) throws {
+            self = Kind(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .none
+        }
+    }
+
+    /// False while the server isn't asking for a subscription yet.
+    let enforced: Bool
+    let hasAccess: Bool
+    let kind: Kind
+    let productId: String?
+    let expiresAt: Date?
+    let autoRenew: Bool
+
+    /// Whether this account may start a block.
+    var canLock: Bool { !enforced || hasAccess }
+
+    /// "Free week · ends 4 Dec", "Monthly · renews 4 Jan", ...
+    var summary: String {
+        let date = expiresAt.map { $0.formatted(.dateTime.day().month(.abbreviated)) }
+        let plan = productId.map { $0.hasSuffix("yearly") ? "Yearly" : "Monthly" } ?? "Subscribed"
+        switch kind {
+        case .trial:
+            guard let date else { return "Free week" }
+            return autoRenew ? "Free week · ends \(date)" : "Free week · stops \(date)"
+        case .active:
+            guard let date else { return plan }
+            return autoRenew ? "\(plan) · renews \(date)" : "\(plan) · ends \(date)"
+        case .grace: return "\(plan) · payment problem"
+        case .grant: return date.map { "Free access · until \($0)" } ?? "Free access"
+        case .ended: return "Ended"
+        case .none: return "Not subscribed"
+        }
+    }
 }
 
 /// A week under one key, for the key detail page. From `key_history()`.

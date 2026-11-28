@@ -8,7 +8,19 @@ struct RequestCards: View {
     let held: [HeldKey]
     let now: Date
 
+    /// Whether anything is waiting, so the tour's tip has something to point at.
+    private var hasRequests: Bool {
+        held.contains { $0.block?.isActive == true
+            && ($0.pendingRequest != nil || $0.pendingAppChange != nil || $0.pendingAllowance != nil) }
+    }
+
     var body: some View {
+        if hasRequests {
+            cards.tourAnchor(.requestCard)
+        }
+    }
+
+    private var cards: some View {
         VStack(spacing: 10) {
             ForEach(held) { item in
                 // Requests only exist while their block is on.

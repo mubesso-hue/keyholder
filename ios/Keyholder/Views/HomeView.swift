@@ -13,11 +13,14 @@ struct HomeView: View {
                     case .keys: KeysView()
                     case .key(let keyID): KeyDetailView(keyID: keyID)
                     case .settings: SettingsView()
+                    case .account: AccountView()
                     }
                 }
         }
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
+        // Above every page, below the sheets: the tour never covers a sheet.
+        .overlay { TourOverlay() }
         .sheet(item: $state.sheet) { sheet in
             switch sheet {
             case .lock: LockFlowView()
@@ -31,6 +34,8 @@ struct HomeView: View {
                 EditAppsView(mode: editor.mode, current: editor.current, start: editor.start)
             case .allowance:
                 AllowanceSheet()
+            case .paywall:
+                PaywallSheet()
             }
         }
     }
@@ -40,6 +45,12 @@ struct HomeView: View {
 /// and the one thing you can do right now.
 private struct HomePage: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var tour: TourController
+
+    /// The tour starts on a quiet home screen: loaded, nothing open on top.
+    private var readyForTour: Bool {
+        tour.firstRunPending && state.snapshot != nil && state.sheet == nil && state.path.isEmpty
+    }
 
     var body: some View {
         NightPage(showsBack: false) {
@@ -53,6 +64,12 @@ private struct HomePage: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, 120)
             }
+        }
+        .task(id: readyForTour) {
+            guard readyForTour else { return }
+            try? await Task.sleep(nanoseconds: 900_000_000)
+            guard !Task.isCancelled, readyForTour, let snapshot = state.snapshot else { return }
+            tour.startFirstRun(snapshot: snapshot, showSubscription: snapshot.access?.enforced == true)
         }
     }
 }
@@ -83,6 +100,12 @@ private struct HomeContent: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
 
+            if state.lockedByAnotherAccount {
+                note("This iPhone is locked under another Keyholder account. Its block stays on, whoever is signed in. Sign in with that account to manage it.",
+                     color: Theme.allowance)
+                    .padding(.top, 10)
+            }
+
             if let block, !block.verified {
                 note("Your phone hasn't checked in for a while. \(holderName) sees your block as unverified.",
                      color: Theme.allowance)
@@ -91,6 +114,15 @@ private struct HomeContent: View {
 
             RequestCards(held: snapshot.held, now: now)
                 .padding(.top, 28)
+
+            if state.shouldOfferNotifications {
+                notificationsPanel
+                    .padding(.top, 12)
+            }
+            if let ending = trialEnding {
+                note(ending, color: Theme.allowance)
+                    .padding(.top, 12)
+            }
 
             if let endsAt = block?.breakGlassEndsAt {
                 emergencyPanel(endsAt: endsAt)
@@ -103,6 +135,7 @@ private struct HomeContent: View {
                 allowanceStatus
             }
             actions
+                .tourAnchor(.homeAction)
                 .padding(.top, 24)
             footer
                 .padding(.top, 20)
@@ -134,6 +167,38 @@ private struct HomeContent: View {
             return "\(UnlockDuration.format(seconds: left)) left · locks at \(until.shortTime)."
         }
         return "\(holderName) is keeping your key safe."
+    }
+
+    // MARK: Notifications and trial
+
+    /// Asked for where it makes sense: once there is someone to hear from.
+    private var notificationsPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(snapshot.held.isEmpty
+                 ? "Hear when \(holderName) answers"
+                 : "Hear when someone asks you for time")
+                .font(Theme.sans(15, .semibold))
+            Text("Keyholder only notifies you about requests, answers and your block. Nothing else.")
+                .font(Theme.small)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Turn on notifications") { Task { await state.askForNotifications() } }
+                .buttonStyle(SecondaryButtonStyle())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+    }
+
+    /// "Your free week ends in 2 days…", from two days before the first charge.
+    private var trialEnding: String? {
+        guard let access = snapshot.access, access.enforced, access.kind == .trial,
+              let ends = access.expiresAt else { return nil }
+        let left = ends.timeIntervalSince(now)
+        guard left > 0, left < 2 * 86_400 else { return nil }
+        let when = left < 86_400 ? "today" : "tomorrow"
+        return access.autoRenew
+            ? "Your free week ends \(when). Your subscription starts then; manage it in Settings."
+            : "Your free week ends \(when). After that you can't start a new block without subscribing."
     }
 
     // MARK: Emergency unlock running
@@ -168,6 +233,7 @@ private struct HomeContent: View {
             if total > 0 && hasApps {
                 AllowanceBar(total: total, used: SharedStore.allowanceUsedToday,
                              available: SharedStore.allowanceAvailableToday)
+                    .tourAnchor(.allowance)
             } else if total > 0 {
                 Button {
                     state.sheet = .allowance
@@ -197,8 +263,12 @@ private struct HomeContent: View {
                 } else {
                     note("Once locked, only \(holderName) can give you time.")
                 }
-                Button("Lock my apps") { state.sheet = .lock }
+                if state.needsSubscription && snapshot.access?.kind == .ended {
+                    note("Your subscription has ended. Locking again needs a new one.", color: Theme.allowance)
+                }
+                Button("Lock my apps") { state.startLocking() }
                     .buttonStyle(PrimaryButtonStyle())
+                    .disabled(state.lockedByAnotherAccount)
             }
         } else {
             VStack(alignment: .leading, spacing: 10) {
@@ -294,6 +364,7 @@ private struct HomeContent: View {
                     .disabled(state.busy)
                     .padding(.trailing, -8)
                     .accessibilityLabel("Emergency unlock")
+                    .tourAnchor(.emergency)
                 }
             }
             .padding(.bottom, 14)
