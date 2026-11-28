@@ -127,6 +127,9 @@ final class AppState: ObservableObject {
             case .initialSession, .signedIn, .tokenRefreshed:
                 if session != nil {
                     if phase != .signedIn {
+                        // Before the phase changes, so home never flashes first.
+                        showSignUpOffer = offerAfterSignIn && event == .signedIn
+                        offerAfterSignIn = false
                         phase = .signedIn
                         await onSignedIn()
                         openPendingInvite()
@@ -207,15 +210,22 @@ final class AppState: ObservableObject {
     func signIn(idToken: String, nonce: String, fullName: String?, authorizationCode: String?) async {
         pendingAppleName = fullName
         pendingAppleCode = authorizationCode
-        // Someone arriving by invite goes straight to it; everyone else sees the offer once.
-        showSignUpOffer = pendingInviteCode == nil
+        // Someone arriving by invite goes straight to it; everyone else sees
+        // the offer once, when the sign-in comes through.
+        offerAfterSignIn = pendingInviteCode == nil
         await run { try await self.api.signInWithApple(idToken: idToken, nonce: nonce) }
-        if phase != .signedIn { showSignUpOffer = false }
     }
+
+    /// Set by a sign-in made on this phone; a session restored at launch never shows the offer.
+    private var offerAfterSignIn = false
 
     /// Whether a block is on, by the server or by what this phone remembers.
     /// The phone's memory covers the moments the server can't be asked.
-    var isLockedHere: Bool { snapshot?.block?.isActive == true || SharedStore.blockActive }
+    /// A block that belongs to another account doesn't hold this one here:
+    /// they have to be able to sign out so its owner can sign in.
+    var isLockedHere: Bool {
+        snapshot?.block?.isActive == true || (SharedStore.blockActive && !lockedByAnotherAccount)
+    }
 
     func signOut() async {
         guard !isLockedHere else {
@@ -317,8 +327,10 @@ final class AppState: ObservableObject {
             // The block lives on the phone and keeps working; the path monitor
             // tries again when the network is back.
             markOffline()
+            showSignUpOffer = false
         } catch {
             errorMessage = error.userMessage
+            showSignUpOffer = false
         }
     }
 

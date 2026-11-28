@@ -71,14 +71,6 @@ enum ShieldController {
         store.application.denyAppRemoval = true
     }
 
-    /// Everything is shielded except the allowed apps. Keyholder itself is never
-    /// shielded: apps cannot shield themselves through their own store.
-    static func applyShields(allowing allowed: FamilyActivitySelection) {
-        store.shield.applications = nil
-        store.shield.applicationCategories = .all(except: allowed.applicationTokens)
-        store.application.denyAppRemoval = true
-    }
-
     /// Re-applies whatever the user chose at Lock time, from the App Group.
     /// Used by the app and by the monitor extension when an unlock window ends
     /// or the daily allowance runs out or starts again.
@@ -383,10 +375,6 @@ enum MonitorScheduler {
     private static func sameApps(_ a: FamilyActivitySelection, _ b: FamilyActivitySelection) -> Bool {
         a.applicationTokens == b.applicationTokens && a.categoryTokens == b.categoryTokens
             && a.webDomainTokens == b.webDomainTokens
-    }
-
-    static func cancelAll() {
-        DeviceActivityCenter().stopMonitoring()
     }
 
     /// A repeating daily interval. intervalDidStart/End give the extension two

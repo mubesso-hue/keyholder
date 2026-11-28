@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 /// The app once signed in: the home screen, the pages pushed on top of it,
 /// and every sheet.
@@ -46,6 +47,16 @@ struct HomeView: View {
 private struct HomePage: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var tour: TourController
+    @Environment(\.requestReview) private var requestReview
+    @AppStorage("askedForRating") private var askedForRating = false
+
+    /// A week locked is the moment to ask for a rating: once, and only on a
+    /// calm home screen. iOS decides whether the prompt actually shows.
+    private var readyForRating: Bool {
+        guard !askedForRating, !tour.isActive, !tour.firstRunPending, state.sheet == nil, state.path.isEmpty,
+              let snapshot = state.snapshot, snapshot.block?.isActive == true else { return false }
+        return snapshot.streak.currentSeconds(at: state.serverNow) >= 7 * 86_400
+    }
 
     /// The tour starts on a quiet home screen: loaded, nothing open on top.
     private var readyForTour: Bool {
@@ -70,6 +81,13 @@ private struct HomePage: View {
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard !Task.isCancelled, readyForTour, let snapshot = state.snapshot else { return }
             tour.startFirstRun(snapshot: snapshot, showSubscription: snapshot.access?.enforced == true)
+        }
+        .task(id: readyForRating) {
+            guard readyForRating else { return }
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            guard !Task.isCancelled, readyForRating else { return }
+            askedForRating = true
+            requestReview()
         }
     }
 }

@@ -18,7 +18,6 @@ final class ScreenTimeController: ObservableObject {
     @Published var allowanceMinutes: Int = UserDefaults.standard.integer(forKey: "lastAllowanceMinutes")
     @Published var allowanceSelection: FamilyActivitySelection =
         SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
-    @Published private(set) var lastError: String?
 
     var isAuthorized: Bool { status == .approved }
 
@@ -34,7 +33,7 @@ final class ScreenTimeController: ObservableObject {
         do {
             try await AuthorizationCenter.shared.requestAuthorization(for: .individual)
         } catch {
-            lastError = error.localizedDescription
+            // Denied or unavailable: `status` says which.
         }
         refreshStatus()
     }
