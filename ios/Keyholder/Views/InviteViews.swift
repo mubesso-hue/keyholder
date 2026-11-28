@@ -251,7 +251,7 @@ struct AcceptInviteView: View {
                                 .buttonStyle(PrimaryButtonStyle())
                                 .disabled(state.busy)
                             } else {
-                                Text("This invite can't be used any more. Ask them for a new one.")
+                                Text("This is your own invite. Send it to the person you want to invite.")
                                     .foregroundStyle(Theme.danger)
                                     .fixedSize(horizontal: false, vertical: true)
                             }

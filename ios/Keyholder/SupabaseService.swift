@@ -404,7 +404,7 @@ extension Error {
             return Self.plain(pg.message)
         }
         // Edge functions answer errors as { "error": "..." }.
-        if case let FunctionsError.httpError(_, data) = self,
+        if let failure = self as? FunctionsError, case let .httpError(_, data) = failure,
            let body = try? JSONDecoder().decode([String: String].self, from: data),
            let message = body["error"] {
             return Self.plain(message)

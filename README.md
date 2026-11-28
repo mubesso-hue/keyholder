@@ -123,6 +123,71 @@ exactly as before.
 4. When the app is public, put its App Store address in `site/config.js`
    (`appStoreUrl`). Until then the pages say "Coming soon to the App Store".
 
+## 6. Releasing on the App Store
+
+What has to exist before the paid app can ship. The code for all of it is in
+the repo; these are the steps only the account owner can do.
+
+**Supabase (once, before the build with the paywall reaches anyone)**
+
+1. Apply migrations `0014_subscriptions.sql` and `0015_release_hardening.sql`.
+2. Deploy the functions: `verify-subscription`, `appstore-notifications`,
+   `delete-account`, `apple-link`, and the updated `device-event` and `send-push`.
+   Only `appstore-notifications`, `device-event` and `send-push` run without JWT
+   verification (see `supabase/config.toml`).
+3. Function secrets: `APP_BUNDLE_ID` (the app's bundle id). For revoking Sign in
+   with Apple on account deletion also `APPLE_SIWA_KEY_ID` and
+   `APPLE_SIWA_PRIVATE_KEY` (a key with Sign in with Apple enabled, Apple
+   Developer › Keys); without them deletion still works, minus the revoke.
+4. Give current testers free access, so nothing changes for them:
+   `insert into public.access_grants (user_id, note) select id, 'tester' from public.profiles on conflict do nothing;`
+5. Push webhook secret (optional but recommended): set `PUSH_WEBHOOK_SECRET` on
+   `send-push` and the same value in the database:
+   `insert into public.app_settings (key, value) values ('push_webhook_secret', '"<value>"') on conflict (key) do update set value = excluded.value;`
+
+**App Store Connect**
+
+1. Agreements, Tax and Banking: accept the Paid Apps agreement and fill in bank
+   and tax details. Subscriptions can't be sold or tested in TestFlight without it.
+2. Subscriptions: one group ("Keyholder"), two auto-renewable subscriptions with
+   these exact product ids, each with a 7-day free introductory offer:
+   `<bundle id>.plus.monthly` (1 € a month) and `<bundle id>.plus.yearly` (10 € a year).
+3. App Information › App Store Server Notifications, version 2, for Production
+   and Sandbox: `https://<project>.supabase.co/functions/v1/appstore-notifications`.
+4. App Privacy: data linked to the person, none used for tracking: name, user
+   id, device id, purchase history, product interaction. Matches
+   `ios/Shared/PrivacyInfo.xcprivacy`.
+5. Privacy Policy URL, Terms of Use (EULA) URL and Support URL: the site's
+   `/privacy`, `/terms` and `/support`. So the site has to be live first
+   (section 5), with `publisher` and `supportEmail` filled in `site/config.js`
+   and `SUPPORT_EMAIL` in `ios/Config.xcconfig`.
+
+**Switching the subscription on**
+
+The server only asks for a subscription once this is set, so builds without a
+paywall keep working until then:
+
+`update public.app_settings set value = 'true' where key = 'billing_enforced';`
+
+Until then the app shows no offer anywhere.
+
+**App Review**
+
+Reviewers have one phone and no friend to hold their key. Create a spare account
+to act as the keyholder (sign in once on any iPhone, name it e.g. "Keyholder
+Bear"), then:
+
+```sql
+insert into public.app_settings (key, value) values
+  ('demo_holder_id', '"<that account's user id>"'),
+  ('demo_code', '"<a code of your choice>"')
+on conflict (key) do update set value = excluded.value;
+```
+
+Anyone who enters that code under "Enter a code" gets this keyholder, which
+answers every request within a minute, and 30 days of free access. Put the code
+in the review notes, with: sign in with Apple, tap Enter a code, lock, ask for time.
+
 ## What has and has not been verified
 
 - The SQL schema, every RPC, RLS and the cron tick are exercised end to end by

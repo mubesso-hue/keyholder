@@ -209,6 +209,30 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
 - Add a **Database Webhook** on `notifications` insert → `send-push`.
 - Enable **pg_cron** and schedule `cron_tick()` every minute (in the migration, needs the extension enabled on the project).
 
+## 8b. Release rules (added for the App Store)
+
+- **Who pays.** Only locking your own apps needs a subscription: 7 days free,
+  then monthly or yearly. Holding a key is free. In a mutual pact both lock, so
+  both subscribe.
+- **When it ends while locked.** The block carries on under its rules. Starting
+  a new one is refused until there is a subscription again. Cancelling is never
+  a way out.
+- **The server decides.** The app sends each StoreKit transaction to the
+  server, which checks Apple's signature; Apple's server notifications keep it
+  current. `start_block` refuses without access once `billing_enforced` is on.
+- **First run.** Three welcome pages, then sign up, then the offer once (with
+  "Not now"), then a tour of the real screens. The offer returns at the first
+  "Lock my apps". Someone arriving by invite link skips the welcome and the offer.
+- **Permissions when they matter.** Screen Time is asked in the lock flow;
+  notifications once there is someone to hear from.
+- **Account.** Settings › Account: download my data, delete account. Deletion
+  is refused while locked; people whose key you hold are released and told.
+- **One phone, one block owner.** A block started by one account is not lifted
+  by signing in as another. The emergency unlock wait is measured on a clock
+  the Settings app can't move, or confirmed by the server.
+- **A key that has ended opens nothing.** A former keyholder no longer sees the
+  person's blocks, streak or history.
+
 ## 9. Not in v1
 
 Websites, multiple keyholders, key transfer, standing auto-approve rules, shared
