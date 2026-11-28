@@ -160,6 +160,8 @@ private struct WelcomeDashes: View {
                         Rectangle()
                             .fill(Theme.allowance)
                             .scaleEffect(x: index <= filled ? 1 : 0, y: 1, anchor: .leading)
+                            // A beat left before its dash had filled is full at once, not still filling.
+                            .id(index < beat ? 1 : 0)
                     }
                     .frame(height: 4)
                     .frame(maxWidth: .infinity, minHeight: 24)
