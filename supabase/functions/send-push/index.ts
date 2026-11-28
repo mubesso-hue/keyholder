@@ -3,9 +3,10 @@
 // Triggered by a pg_net call from the database (see migrations/0002_push_webhook.sql)
 // with body { record: { id } }. The function never trusts the payload beyond the id:
 // it loads the row with the service role and only sends rows that are still unsent.
-// That makes the endpoint safe to expose without a shared secret: the worst an
-// outsider can do is deliver a notification that was going to be delivered anyway.
-// Set PUSH_WEBHOOK_SECRET to additionally require an `x-webhook-secret` header.
+// So the worst an outsider can do is deliver a notification that was going to be
+// delivered anyway. For release, also set PUSH_WEBHOOK_SECRET here and the same
+// value in app_settings.push_webhook_secret (migration 0015): the database then
+// sends it as `x-webhook-secret` and every other caller is refused.
 //
 // Required function secrets:
 //   APNS_TEAM_ID        Apple developer team id
@@ -136,23 +137,23 @@ Deno.serve(async (req) => {
     return json({ error: "invalid json" }, 400);
   }
 
-  // Health check: { "check": "apns" } reports whether the secrets are present and
-  // the private key signs a token. Nothing is sent and nothing is revealed.
+  // Health check: { "check": "apns" } says whether push is set up and the key
+  // signs a token. It reports a yes or no only: which secrets exist and why
+  // signing failed are for the function logs, not for whoever asks.
   if (payload && typeof payload === "object" && (payload as Record<string, unknown>).check === "apns") {
-    const present = Object.fromEntries(
-      ["APNS_TEAM_ID", "APNS_KEY_ID", "APNS_PRIVATE_KEY", "APNS_BUNDLE_ID", "APNS_ENV"].map((k) => [k, !!Deno.env.get(k)]),
-    );
-    let jwtOk = false, jwtError: string | undefined;
+    let ok = false;
     if (apnsConfigured()) {
       try {
         cachedJwt = null;
         await apnsJwt();
-        jwtOk = true;
+        ok = true;
       } catch (e) {
-        jwtError = e instanceof Error ? e.message : String(e);
+        console.error("apns key does not sign:", e instanceof Error ? e.message : String(e));
       }
+    } else {
+      console.error("apns secrets missing");
     }
-    return json({ present, jwt_ok: jwtOk, jwt_error: jwtError, host: apnsHost() });
+    return json({ ok });
   }
 
   const id = extractId(payload);

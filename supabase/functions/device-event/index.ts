@@ -16,8 +16,29 @@ const json = (body: unknown, status = 200) =>
 
 const ALLOWED = new Set(["heartbeat", "request_unlock", "revoked", "break_glass_done", "credit_used"]);
 
+// A phone sends a handful of events an hour. Anything far beyond that from one
+// secret or one address is refused. Per function instance, so it is a brake on
+// guessing and loops, not an exact quota.
+const WINDOW_MS = 60_000;
+const LIMIT = 60;
+const seen = new Map<string, { count: number; start: number }>();
+
+function overLimit(key: string): boolean {
+  const now = Date.now();
+  if (seen.size > 5000) seen.clear();
+  const entry = seen.get(key);
+  if (!entry || now - entry.start > WINDOW_MS) {
+    seen.set(key, { count: 1, start: now });
+    return false;
+  }
+  entry.count += 1;
+  return entry.count > LIMIT;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
+  const address = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  if (overLimit("ip:" + address)) return json({ error: "too many requests" }, 429);
 
   let body: { secret?: unknown; type?: unknown; payload?: unknown };
   try {
@@ -31,6 +52,7 @@ Deno.serve(async (req) => {
   const payload = body.payload && typeof body.payload === "object" ? body.payload : {};
 
   if (!secret || !ALLOWED.has(type)) return json({ error: "secret and a known type are required" }, 400);
+  if (overLimit("device:" + secret)) return json({ error: "too many requests" }, 429);
 
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
@@ -45,8 +67,13 @@ Deno.serve(async (req) => {
   });
 
   if (error) {
-    const unauthorized = error.message.includes("unknown device");
-    return json({ error: error.message }, unauthorized ? 401 : 400);
+    // The reason stays in the logs. The caller learns only whether the device
+    // was recognised; "not due" is spelled out because the monitor extension
+    // acts on it (it keeps the block on).
+    console.error("device_event failed:", type, error.message);
+    if (error.message.includes("unknown device")) return json({ error: "unauthorized" }, 401);
+    if (error.message.includes("not due")) return json({ error: "not due" }, 409);
+    return json({ error: "refused" }, 400);
   }
   return json(data);
 });

@@ -8,3 +8,10 @@ verify_jwt = false
 [functions.send-push]
 # Called by a Database Webhook; authenticated with the x-webhook-secret header.
 verify_jwt = false
+
+[functions.appstore-notifications]
+# Called by Apple; the credential is Apple's signature on the payload.
+verify_jwt = false
+
+# verify-subscription, apple-link and delete-account keep the default
+# (verify_jwt = true): they act for the signed-in user.

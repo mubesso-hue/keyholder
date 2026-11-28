@@ -520,8 +520,12 @@ select pg_temp.assert_raises('select public.start_break_glass()', 'not authentic
 set role authenticated;
 select pg_temp.as_user(:'tom');
 select pg_temp.ok((select count(*) from public.blocks where user_id = :'marc') = 0, 'rls: stranger cannot read marc');
-select pg_temp.ok((select count(*) from public.blocks where user_id = :'sarah') = 2, 'rls: former holder still sees sarah history');
-select pg_temp.ok((select count(*) from public.profiles) = 3, 'rls: self plus related only (sarah, marc)');
+select pg_temp.ok((select count(*) from public.blocks where user_id = :'sarah') = 0, 'rls: a former holder no longer sees sarah');
+select pg_temp.ok((select count(*) from public.profiles) = 2, 'rls: self plus people tied to you now (marc)');
+select pg_temp.assert_raises($$select public.key_history('$$ || :'sarah' || $$')$$, 'do not hold that key');
+select pg_temp.assert_raises($$select public.record_subscription(null, 'p', 't', 'active', now(), true, 'Sandbox')$$, 'permission denied');
+select pg_temp.assert_raises($$select public.prepare_account_deletion('$$ || :'tom' || $$')$$, 'permission denied');
+select pg_temp.assert_raises($$select public._has_access('$$ || :'tom' || $$')$$, 'permission denied');
 select pg_temp.ok((select count(*) from public.nicknames) = 0, 'rls: nicknames are private to who set them');
 select pg_temp.assert_raises('select public.cron_tick()', 'permission denied');
 select pg_temp.assert_raises($$select public.device_event('x', 'heartbeat', '{}')$$, 'permission denied');
@@ -530,6 +534,106 @@ select pg_temp.assert_raises($$select public._fmt_opened('selected', 1, 0)$$, 'p
 select pg_temp.as_user(:'marc');
 select pg_temp.ok((select count(*) from public.unlock_requests where kind = 'apps' and requester_id = :'tom') = 3, 'rls: holder reads app changes');
 select public.cancel_app_change();
+reset role;
+
+-- =============================================================================
+-- Release hardening (0014, 0015)
+-- =============================================================================
+\set ann  'a4444444-4444-4444-4444-444444444444'
+\set ben  'a5555555-5555-5555-5555-555555555555'
+\set cleo 'a6666666-6666-6666-6666-666666666666'
+\set demo 'a7777777-7777-7777-7777-777777777777'
+insert into auth.users (id, raw_user_meta_data) values
+  (:'ann', '{"full_name":"Ann"}'), (:'ben', '{"full_name":"Ben"}'),
+  (:'cleo', '{"full_name":"Cleo"}'), (:'demo', '{"full_name":"Keyholder Bear"}');
+
+-- Invites: strong codes, wrong guesses counted, used codes say nothing.
+select pg_temp.as_user(:'ann');
+select public.create_invite('mutual') as acode \gset
+select pg_temp.ok(:'acode' ~ '^[A-HJ-NP-Z2-9]{8}$', 'invite code is 8 characters from the alphabet');
+select pg_temp.as_user(:'ben');
+select pg_temp.ok(public.get_invite('NOPE2222') is null, 'unknown code previews as nothing');
+select pg_temp.ok((select count(*) from public.accept_invite('NOPE2222')) = 0, 'unknown code accepts nothing');
+select pg_temp.ok((select count(*) from public.invite_attempts where user_id = :'ben') = 2, 'wrong guesses are counted');
+select pg_temp.ok((public.get_invite(:'acode') ->> 'usable')::boolean, 'a good code previews');
+select count(*) as n from public.accept_invite(:'acode') \gset
+select pg_temp.ok(:n = 2, 'ann and ben hold each other''s keys');
+select pg_temp.ok(public.get_invite(:'acode') is null, 'a used code previews as nothing');
+insert into public.invite_attempts (user_id) select :'ben' from generate_series(1, 8);
+select pg_temp.assert_raises($$select public.get_invite('NOPE3333')$$, 'too many wrong codes');
+select pg_temp.assert_raises($$select public.accept_invite('NOPE3333')$$, 'too many wrong codes');
+delete from public.invite_attempts;
+
+-- Subscription gate: off by default, then on.
+select pg_temp.as_user(:'ann');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'enforced') = 'false', 'billing is not enforced by default');
+select id as ann_block from public.start_block(24, 3, 0, 'selected', 0) \gset
+select pg_temp.as_user(:'ben');
+select public.holder_unlock(:'ann', 'approved_end', null);
+update public.app_settings set value = 'true' where key = 'billing_enforced';
+select pg_temp.as_user(:'ann');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access') = 'false', 'no access without a subscription');
+select pg_temp.assert_raises($$select public.start_block(24, 3, 0, 'selected', 0)$$, 'subscription required');
+select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'trial', now() + interval '7 days', true, 'Sandbox');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'trial', 'the free week gives access');
+select id as ann_block from public.start_block(24, 3, 0, 'selected', 0) \gset
+-- It ends while locked: the block stays, a new one is refused.
+select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'expired', now() - interval '1 minute', false, 'Sandbox');
+select pg_temp.ok((select status = 'active' from public.blocks where id = :'ann_block'), 'the block outlives the subscription');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'ended', 'the app is told it ended');
+select pg_temp.assert_raises($$select public.record_subscription('$$ || :'ben' || $$', 'plus.monthly', 'tx-ann', 'active', now() + interval '1 month', true, 'Sandbox')$$, 'another account');
+select pg_temp.ok((public.record_subscription(null, 'p', 'tx-unknown', 'active', now(), true, 'Sandbox') ->> 'ok') = 'false', 'a notification for an unknown purchase is ignored');
+-- A grant works like a subscription.
+insert into public.access_grants (user_id, note) values (:'ben', 'tester');
+select pg_temp.as_user(:'ben');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'grant', 'a grant gives access');
+select id as ben_block from public.start_block(24, 1, 0, 'selected', 0) \gset
+
+-- A request left for an hour gets one nudge.
+select pg_temp.as_user(:'ann');
+select id as ann_req from public.request_unlock(30) \gset
+update public.unlock_requests set created_at = now() - interval '2 hours' where id = :'ann_req';
+select public.cron_tick();
+select public.cron_tick();
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ben' and title like '%still waiting%') = 1, 'one nudge, not two');
+
+-- Download my data.
+select pg_temp.ok(jsonb_array_length(public.export_my_data() -> 'blocks') = 2, 'export has my blocks');
+select pg_temp.ok(public.export_my_data()::text not like '%tx-ann%', 'export leaves out the Apple transaction id');
+
+-- Deleting an account: refused while locked; otherwise the people tied to you are released and told.
+select pg_temp.assert_raises($$select public.prepare_account_deletion('$$ || :'ann' || $$')$$, 'while locked');
+select pg_temp.ok((public.prepare_account_deletion(:'cleo') ->> 'ok')::boolean, 'someone with no ties can go');
+delete from auth.users where id = :'cleo';
+select pg_temp.as_user(:'ben');
+select public.holder_unlock(:'ann', 'approved_end', null);
+select pg_temp.ok((public.prepare_account_deletion(:'ann') ->> 'released')::int = 1, 'ben, whose key ann holds, is released');
+select pg_temp.ok((select status = 'ended' and ended_reason = 'orphaned' from public.blocks where id = :'ben_block'), 'his block was lifted');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ben' and body like '%deleted their account%') = 1, 'and he was told');
+delete from auth.users where id = :'ann';
+select pg_temp.ok((select count(*) from public.profiles where id = :'ann') = 0, 'the account is gone');
+select pg_temp.ok((select key_id is null from public.blocks where id = :'ben_block'), 'his history stays, without the key');
+select pg_temp.ok((select count(*) from public.subscriptions where user_id = :'ann') = 0, 'her subscription row went with her');
+
+-- Demo keyholder: a code pairs you with it, and it answers by itself.
+insert into public.app_settings (key, value) values ('demo_holder_id', to_jsonb(:'demo'::text)), ('demo_code', '"REVIEW22"');
+delete from public.access_grants where user_id = :'ben';
+select pg_temp.as_user(:'ben');
+select pg_temp.ok((public.get_invite('review22') ->> 'inviter_name') = 'Keyholder Bear', 'the demo code previews the demo keyholder');
+select pg_temp.ok((select count(*) from public.accept_invite('REVIEW22')) = 1, 'the demo keyholder takes the key');
+select id as ben_block2 from public.start_block(24, 1, 0, 'selected', 0) \gset
+select public.request_unlock(15);
+select public.request_allowance(30);
+select public.cron_tick();
+select pg_temp.as_user(:'ben');
+select pg_temp.ok((select unlock_until > now() from public.blocks where id = :'ben_block2'), 'the demo keyholder gave the time');
+select pg_temp.ok((select allowance_minutes = 30 from public.blocks where id = :'ben_block2'), 'and approved the allowance');
+update public.app_settings set value = 'false' where key = 'billing_enforced';
+
+-- Nothing is callable without signing in.
+set role anon;
+select pg_temp.assert_raises('select public.me_snapshot()', 'permission denied');
+select pg_temp.assert_raises($$select public.get_invite('X')$$, 'permission denied');
 reset role;
 
 select 'scenario ok';
