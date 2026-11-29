@@ -159,6 +159,7 @@ struct ShieldPageTests {
         let text = ShieldPage.asked(at: now).text(holder: "Sarah", notice: "No answer yet. Checked at 14:07.", emergencyEnds: "30/11, 14:00")
         #expect(text.subtitle.hasPrefix("No answer yet. Checked at 14:07."))
         #expect(text.subtitle.contains("emergency unlock ends 30/11, 14:00"))
+        #expect(ShieldPage.asked(at: now).text(holder: "Sarah", notice: "No answer yet.").subtitle == "No answer yet.")
     }
 
     @Test("Minutes read naturally")

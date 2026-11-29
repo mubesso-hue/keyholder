@@ -35,7 +35,7 @@ enum ShieldPage: Equatable {
     func text(holder: String, notice: String? = nil, emergencyEnds: String? = nil) -> Text {
         let title: String
         var lead: String
-        let help: String
+        let help: String?
         let primary: String
         switch self {
         case .timeReady(let seconds, let saved):
@@ -49,7 +49,7 @@ enum ShieldPage: Equatable {
         case .asked(let at):
             title = "Waiting for \(holder)"
             lead = "You asked at \(Self.clock(at))."
-            help = "Check for an answer opens this app if \(holder) has given you time."
+            help = nil    // the buttons say it
             primary = "Check for an answer"
         case .locked:
             title = "Phone down. Look up."
@@ -58,7 +58,7 @@ enum ShieldPage: Equatable {
             primary = "Ask \(holder)"
         }
         if let notice { lead = notice }
-        var subtitle = "\(lead)\n\n\(help) Close takes you back to your home screen."
+        var subtitle = help.map { "\(lead)\n\n\($0) Close takes you back to your home screen." } ?? lead
         if let emergencyEnds { subtitle += "\n\nYour emergency unlock ends \(emergencyEnds)." }
         return Text(title: title, subtitle: subtitle, primary: primary, secondary: "Close")
     }
