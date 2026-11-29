@@ -1,8 +1,9 @@
 import ManagedSettings
 import Foundation
 
-/// Handles the buttons on the shield. "Ask <name>" sends an unlock request
-/// straight from the shield so the user never has to open the app to beg.
+/// Handles the buttons on the page over a locked app. The main button does
+/// the whole job from there: it sends the request, looks for the answer, or
+/// starts the time, so nobody has to open Keyholder and come back.
 final class ShieldActionExtension: ShieldActionDelegate {
 
     override func handle(action: ShieldAction, for application: ApplicationToken,
@@ -21,35 +22,78 @@ final class ShieldActionExtension: ShieldActionDelegate {
     }
 
     private func handle(_ action: ShieldAction, _ completion: @escaping (ShieldActionResponse) -> Void) {
-        switch action {
-        case .primaryButtonPressed:
-            // Already asked recently: just close.
-            if let at = SharedStore.pendingShieldRequestAt, Date().timeIntervalSince(at) < 3600 {
-                completion(.close)
-                return
-            }
-            SharedStore.pendingShieldRequestAt = Date()
-            SharedStore.note("shield ask tapped")
-
-            // Give the network a few seconds, then close regardless. The server
-            // call is idempotent, and the app re-syncs on next open.
-            let lock = NSLock()
-            var finished = false
-            let finish: () -> Void = {
-                lock.lock(); defer { lock.unlock() }
-                guard !finished else { return }
-                finished = true
-                completion(.close)
-            }
-            let started = DeviceAPI.post(.requestUnlock, payload: [:]) { _ in finish() }
-            if !started { finish(); return }
-            DispatchQueue.global().asyncAfter(deadline: .now() + 4, execute: finish)
-
-        case .secondaryButtonPressed:
+        guard action == .primaryButtonPressed else {
             completion(.close)
-
-        @unknown default:
-            completion(.close)
+            return
         }
+        DispatchQueue.global(qos: .userInitiated).async {
+            // Opened: the shields are gone and the app shows. Otherwise the
+            // page is drawn again with what happened.
+            completion(self.primaryPressed() ? .none : .defer)
+        }
+    }
+
+    /// True when the apps were opened.
+    private func primaryPressed() -> Bool {
+        let holder = SharedStore.holderName ?? "your keyholder"
+        let page = ShieldPage.current
+        SharedStore.note("page button: \(page)")
+
+        switch page {
+        case .timeReady(_, saved: false):
+            if ShieldUnlock.useKnownTime() { return true }
+            SharedStore.shieldNotice = "Couldn't start your time from here. Open Keyholder once and it starts."
+            return false
+
+        case .timeReady(_, saved: true):
+            if let answer = DeviceAPI.answer(to: .useTime), ShieldUnlock.apply(answer) == true { return true }
+            SharedStore.shieldNotice = "Couldn't start your time from here. Open Keyholder and tap Use my time."
+            return false
+
+        case .asked:
+            return checkForAnswer(holder: holder, asking: false)
+
+        case .locked:
+            return checkForAnswer(holder: holder, asking: true)
+        }
+    }
+
+    /// Looks for time the keyholder has given since this phone last heard.
+    /// With `asking`, sends a request when there is none.
+    private func checkForAnswer(holder: String, asking: Bool) -> Bool {
+        let answer = DeviceAPI.answer(to: .status)
+        let opened = answer.flatMap { ShieldUnlock.apply($0) }
+        if opened == true { return true }
+
+        if case .timeReady = ShieldPage.current {
+            // Saved time turned up that only its own button starts; the page now shows it.
+            SharedStore.shieldNotice = nil
+            return false
+        }
+        if asking {
+            if DeviceAPI.answer(to: .requestUnlock) != nil {
+                SharedStore.pendingShieldRequestAt = Date()
+                SharedStore.shieldNotice = "Sent. \(holder) has been asked."
+            } else {
+                SharedStore.shieldNotice = "Couldn't send. Check your connection and try again."
+            }
+            return false
+        }
+
+        guard let answer else {
+            SharedStore.shieldNotice = "Couldn't check. Look at your connection and try again."
+            return false
+        }
+        if opened == nil {
+            // A server that can't tell this page about time yet.
+            SharedStore.shieldNotice = "Open Keyholder to see if \(holder) has answered."
+        } else if answer["waiting"] as? Bool == false {
+            // Answered with no, or it ran out.
+            SharedStore.pendingShieldRequestAt = nil
+            SharedStore.shieldNotice = "No time was given for that request. You can ask again."
+        } else {
+            SharedStore.shieldNotice = "No answer yet. Checked at \(ShieldPage.clock(Date()))."
+        }
+        return false
     }
 }

@@ -310,6 +310,20 @@ enum SharedStore {
         set { defaults.set(newValue, forKey: Key.pendingShieldRequestAt) }
     }
 
+    /// What the last button press on the locked-app page came to, shown on
+    /// the page for a couple of minutes.
+    static var shieldNotice: String? {
+        get {
+            guard let at = defaults.object(forKey: "shieldNoticeAt") as? Date,
+                  Date().timeIntervalSince(at) < 120 else { return nil }
+            return defaults.string(forKey: "shieldNotice")
+        }
+        set {
+            defaults.set(newValue, forKey: "shieldNotice")
+            defaults.set(newValue == nil ? nil : Date(), forKey: "shieldNoticeAt")
+        }
+    }
+
     /// Debug breadcrumb from the extensions, visible in Settings.
     static var lastExtensionEvent: String? {
         get { defaults.string(forKey: Key.lastExtensionEvent) }
@@ -369,6 +383,7 @@ enum SharedStore {
         unlockUntil = nil
         breakGlassEndsAt = nil
         pendingShieldRequestAt = nil
+        shieldNotice = nil
         pendingAppChange = nil
         allowanceMinutes = 0
         allowanceExhaustedDay = nil

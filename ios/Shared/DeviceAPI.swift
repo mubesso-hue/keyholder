@@ -10,6 +10,8 @@ enum DeviceAPI {
         case creditUsed = "credit_used"
         /// Asks whether the device's account still has a block on.
         case status
+        /// Starts time saved earlier, from the locked-app page.
+        case useTime = "use_time"
     }
 
     @discardableResult
@@ -62,6 +64,32 @@ enum DeviceAPI {
               let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let active = body["active"] as? Bool else { return nil }
         return active
+    }
+
+    /// Sends the event and waits for the server's answer. Nil when it couldn't
+    /// be reached in time or refused.
+    static func answer(to type: EventType, payload: [String: Any] = [:], timeout: TimeInterval = 4) -> [String: Any]? {
+        guard let secret = SharedStore.deviceSecret, !secret.isEmpty else { return nil }
+        var request = URLRequest(url: SharedConfig.functionsURL.appendingPathComponent("device-event"))
+        request.httpMethod = "POST"
+        request.timeoutInterval = timeout
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue(SharedConfig.supabaseAnonKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(SharedConfig.supabaseAnonKey)", forHTTPHeaderField: "Authorization")
+        let body: [String: Any] = ["secret": secret, "type": type.rawValue, "payload": payload]
+        guard let data = try? JSONSerialization.data(withJSONObject: body) else { return nil }
+        request.httpBody = data
+
+        let done = DispatchSemaphore(value: 0)
+        var result: [String: Any]?
+        URLSession.shared.dataTask(with: request) { data, response, _ in
+            if let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), let data {
+                result = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+            }
+            done.signal()
+        }.resume()
+        _ = done.wait(timeout: .now() + timeout + 1)
+        return result
     }
 
     /// Sends the event and waits for the answer: the HTTP status, or nil when

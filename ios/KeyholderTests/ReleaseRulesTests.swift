@@ -115,3 +115,56 @@ struct InviteLinkTests {
         #expect(InviteLink.clean("ABCDEFGHJKLMNPQRSTUVWXYZ").count == 16)
     }
 }
+
+@Suite("The page over a locked app")
+struct ShieldPageTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    @Test("Time to use comes before anything else")
+    func timeFirst() {
+        #expect(ShieldPage.current(mode: .selected, creditLeft: 720, savedCredit: 0, askedAt: now, now: now)
+                == .timeReady(seconds: 720, saved: false))
+        #expect(ShieldPage.current(mode: .allExcept, creditLeft: 0, savedCredit: 600, askedAt: nil, now: now)
+                == .timeReady(seconds: 600, saved: true))
+    }
+
+    @Test("Less than a minute is not offered")
+    func scraps() {
+        #expect(ShieldPage.current(mode: .selected, creditLeft: 40, savedCredit: 40, askedAt: nil, now: now) == .locked)
+    }
+
+    @Test("A request shows as waiting for an hour")
+    func waiting() {
+        let asked = now.addingTimeInterval(-600)
+        #expect(ShieldPage.current(mode: .selected, creditLeft: 0, savedCredit: 0, askedAt: asked, now: now) == .asked(at: asked))
+        #expect(ShieldPage.current(mode: .selected, creditLeft: 0, savedCredit: 0,
+                                   askedAt: now.addingTimeInterval(-3700), now: now) == .locked)
+    }
+
+    @Test("The words say what each button does")
+    func words() {
+        let locked = ShieldPage.locked.text(holder: "Sarah")
+        #expect(locked.primary == "Ask Sarah")
+        #expect(locked.subtitle.contains("Ask Sarah sends a request"))
+        #expect(locked.subtitle.contains("Close takes you back"))
+
+        let ready = ShieldPage.timeReady(seconds: 720, saved: false).text(holder: "Sarah")
+        #expect(ready.title == "You have 12 min")
+        #expect(ready.primary == "Use my time")
+        #expect(!ready.subtitle.contains("Open Keyholder"))
+    }
+
+    @Test("What the last press came to replaces the first line")
+    func notice() {
+        let text = ShieldPage.asked(at: now).text(holder: "Sarah", notice: "No answer yet. Checked at 14:07.", emergencyEnds: "30/11, 14:00")
+        #expect(text.subtitle.hasPrefix("No answer yet. Checked at 14:07."))
+        #expect(text.subtitle.contains("emergency unlock ends 30/11, 14:00"))
+    }
+
+    @Test("Minutes read naturally")
+    func minutes() {
+        #expect(ShieldPage.minutes(59) == "1 min")
+        #expect(ShieldPage.minutes(3600) == "1 h")
+        #expect(ShieldPage.minutes(3900) == "1 h 5 min")
+    }
+}

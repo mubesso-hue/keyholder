@@ -1,7 +1,7 @@
 // device-event: entry point for the iOS extensions, which have no user JWT.
 // They authenticate with the per-device secret issued by register_device().
 //
-// POST { secret: string, type: "heartbeat" | "request_unlock" | "revoked" | "break_glass_done" | "credit_used" | "status", payload?: object }
+// POST { secret: string, type: "heartbeat" | "request_unlock" | "revoked" | "break_glass_done" | "credit_used" | "status" | "use_time", payload?: object }
 //
 // Deploy with JWT verification off (see supabase/config.toml); the device
 // secret is the credential here.
@@ -14,7 +14,7 @@ const json = (body: unknown, status = 200) =>
     headers: { "content-type": "application/json" },
   });
 
-const ALLOWED = new Set(["heartbeat", "request_unlock", "revoked", "break_glass_done", "credit_used", "status"]);
+const ALLOWED = new Set(["heartbeat", "request_unlock", "revoked", "break_glass_done", "credit_used", "status", "use_time"]);
 
 // A phone sends a handful of events an hour. Anything far beyond that from one
 // secret or one address is refused. Per function instance, so it is a brake on

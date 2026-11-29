@@ -395,18 +395,35 @@ end $$;
 --   * 'break_glass_done' when the block is already over (the minute tick got
 --     there first) answers ok instead of failing, so the phone lifts its
 --     shields. A block that is on and not yet due still refuses.
---   * 'status' says whether the device's account has a block on.
+--   * 'status' says whether the device's account has a block on, and what
+--     time the keyholder has given, so the locked-app page can open the apps
+--     itself instead of sending people to the app first.
+--   * 'use_time' starts time saved earlier (everything-except blocks), from
+--     the button on the locked-app page.
 create or replace function public.device_event(p_secret text, p_type text, p_payload jsonb default '{}'::jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
-declare d public.devices; r public.unlock_requests; v_block uuid;
+declare d public.devices; r public.unlock_requests; v_block uuid; b public.blocks;
 begin
   select * into d from public.devices where device_secret = p_secret;
   if d.id is null then raise exception 'unknown device' using errcode = '42501'; end if;
   update public.devices set last_heartbeat_at = now(), updated_at = now() where id = d.id;
   select id into v_block from public.blocks where user_id = d.user_id and status = 'active';
 
-  if p_type = 'status' then
-    return jsonb_build_object('ok', true, 'active', v_block is not null);
+  if p_type = 'use_time' then
+    if v_block is null then raise exception 'not locked'; end if;
+    perform set_config('request.jwt.claim.sub', d.user_id::text, true);
+    perform public.use_credit();
+    perform set_config('request.jwt.claim.sub', '', true);
+  end if;
+  if p_type in ('status', 'use_time') then
+    select * into b from public.blocks where id = v_block;
+    return jsonb_build_object(
+      'ok', true, 'active', v_block is not null, 'server_time', now(),
+      'block_id', b.id, 'mode', b.mode,
+      'credit_seconds', b.credit_seconds, 'credit_used_seconds', b.credit_used_seconds,
+      'unlock_until', extract(epoch from b.unlock_until),
+      'waiting', exists (select 1 from public.unlock_requests u
+                          where u.requester_id = d.user_id and u.status = 'pending' and u.kind = 'time'));
   elsif p_type = 'heartbeat' then
     perform public._event(d.user_id, v_block, 'extension_heartbeat', p_payload);
     perform public._heartbeat(d.user_id, true, coalesce((p_payload ->> 'shielded')::boolean, true));

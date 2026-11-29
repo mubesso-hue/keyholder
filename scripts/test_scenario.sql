@@ -471,6 +471,16 @@ select pg_temp.ok((select credit_seconds = 0 from public.blocks where id = :'tom
 select pg_temp.assert_raises('select public.use_credit()', 'already using time');
 select credit_seconds as left2 from public.stop_credit() \gset
 
+-- The locked-app page can do the same through the phone's own channel.
+select device_secret as tom_secret from public.register_device(null, null) \gset
+select pg_temp.ok((public.device_event(:'tom_secret', 'status') ->> 'credit_seconds')::int = :left2
+                  and public.device_event(:'tom_secret', 'status') ->> 'unlock_until' is null,
+                  'status tells the phone what time is saved');
+select pg_temp.ok((public.device_event(:'tom_secret', 'use_time') ->> 'unlock_until') is not null, 'use_time from the locked page starts the saved time');
+select pg_temp.ok((select unlock_until > now() and credit_seconds = 0 from public.blocks where id = :'tom_block'), 'and the apps are open');
+select pg_temp.as_user(:'tom');
+select credit_seconds as left2 from public.stop_credit() \gset
+
 -- Time given while locked starts by itself, with what was saved, and answers a request.
 select id as tom_ask from public.request_unlock(30) \gset
 select pg_temp.as_user(:'marc');

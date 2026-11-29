@@ -2,52 +2,69 @@ import ManagedSettings
 import ManagedSettingsUI
 import UIKit
 
-/// The screen shown when a blocked app is opened: "Blocked. Ask Sarah."
+/// The page shown over a locked app. iOS draws it: one icon, a title, a
+/// subtitle and two buttons are all it takes, so the subtitle also says what
+/// the buttons do. The wording lives in `ShieldPage`.
 final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     private func configuration() -> ShieldConfiguration {
         let holder = SharedStore.holderName ?? "your keyholder"
-
-        // "Asked" for an hour after the shield button was used, so a tap-happy
-        // user does not think nothing happened.
-        let recentlyAsked = SharedStore.pendingShieldRequestAt.map { Date().timeIntervalSince($0) < 3600 } ?? false
-
-        let subtitle: String
-        let primary: String
+        var emergency: String?
         if let until = SharedStore.breakGlassEndsAt {
             let formatter = DateFormatter()
             formatter.dateStyle = .short
             formatter.timeStyle = .short
-            subtitle = "Your emergency unlock ends \(formatter.string(from: until)). Until then, ask \(holder)."
-            primary = recentlyAsked ? "Asked" : "Ask \(holder)"
-        } else if SharedStore.creditSeconds >= 60 {
-            subtitle = "You have \(SharedStore.creditSeconds / 60) min from \(holder). Open Keyholder and tap Use my time."
-            primary = recentlyAsked ? "Asked" : "Ask \(holder) for more"
-        } else if recentlyAsked {
-            subtitle = "You asked \(holder). Waiting for an answer."
-            primary = "Asked"
-        } else {
-            subtitle = "Ask \(holder) for time."
-            primary = "Ask \(holder)"
+            emergency = formatter.string(from: until)
         }
+        let page = ShieldPage.current
+        let words = page.text(holder: holder, notice: SharedStore.shieldNotice, emergencyEnds: emergency)
 
         // The night pixel palette, as in the app's Theme.
         let night = UIColor(red: 0x22 / 255, green: 0x26 / 255, blue: 0x3F / 255, alpha: 1)
         let text = UIColor(red: 0xE6 / 255, green: 0xEC / 255, blue: 0xFB / 255, alpha: 1)
         let muted = UIColor(red: 0xA6 / 255, green: 0xB2 / 255, blue: 0xD9 / 255, alpha: 1)
         let accent = UIColor(red: 0xCB / 255, green: 0xC3 / 255, blue: 0xF0 / 255, alpha: 1)
+        let gold = UIColor(red: 0xF3 / 255, green: 0xC9 / 255, blue: 0x77 / 255, alpha: 1)
+
+        // Gold when there is time to use, as time is everywhere in the app.
+        var ready = false
+        if case .timeReady = page { ready = true }
 
         return ShieldConfiguration(
             backgroundBlurStyle: .systemUltraThinMaterialDark,
-            backgroundColor: night.withAlphaComponent(0.94),
-            icon: UIImage(systemName: "lock.fill")?.withTintColor(accent, renderingMode: .alwaysOriginal),
-            title: ShieldConfiguration.Label(text: "Phone down. Look up.", color: text),
-            subtitle: ShieldConfiguration.Label(text: subtitle, color: muted),
-            primaryButtonLabel: ShieldConfiguration.Label(text: primary, color: night),
-            primaryButtonBackgroundColor: accent,
-            secondaryButtonLabel: ShieldConfiguration.Label(text: "Not now", color: muted)
+            backgroundColor: night.withAlphaComponent(0.96),
+            icon: Self.pixelKey,
+            title: ShieldConfiguration.Label(text: words.title, color: text),
+            subtitle: ShieldConfiguration.Label(text: words.subtitle, color: muted),
+            primaryButtonLabel: ShieldConfiguration.Label(text: words.primary, color: night),
+            primaryButtonBackgroundColor: ready ? gold : accent,
+            secondaryButtonLabel: ShieldConfiguration.Label(text: words.secondary, color: muted)
         )
     }
+
+    /// The app icon's key, drawn pixel by pixel: (x, y, width, height, colour).
+    private static let pixelKey: UIImage = {
+        let outline = UIColor(red: 0x15 / 255, green: 0x18 / 255, blue: 0x2C / 255, alpha: 1)
+        let body = UIColor(red: 0xFF / 255, green: 0xD8 / 255, blue: 0x4D / 255, alpha: 1)
+        let light = UIColor(red: 0xFF / 255, green: 0xF6 / 255, blue: 0xC2 / 255, alpha: 1)
+        let shade = UIColor(red: 0xE8 / 255, green: 0xA9 / 255, blue: 0x2A / 255, alpha: 1)
+        // A 16 x 10 key lying flat: ring on the left, two teeth on the right.
+        let pixels: [(Int, Int, Int, Int, UIColor)] = [
+            (1, 0, 6, 10, outline), (0, 1, 8, 8, outline), (7, 3, 9, 4, outline), (11, 6, 2, 3, outline), (14, 6, 2, 3, outline),
+            (2, 1, 4, 8, body), (1, 2, 6, 6, body), (7, 4, 8, 2, body), (12, 6, 1, 2, body), (14, 6, 1, 2, body),
+            (2, 1, 4, 1, light), (1, 2, 1, 2, light), (7, 4, 8, 1, light),
+            (2, 8, 4, 1, shade), (6, 6, 1, 2, shade), (12, 7, 1, 1, shade), (14, 7, 1, 1, shade),
+            (3, 4, 2, 2, outline),
+        ]
+        let unit: CGFloat = 6
+        let size = CGSize(width: 16 * unit, height: 16 * unit)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            for (x, y, w, h, color) in pixels {
+                color.setFill()
+                context.fill(CGRect(x: CGFloat(x) * unit, y: CGFloat(y + 3) * unit, width: CGFloat(w) * unit, height: CGFloat(h) * unit))
+            }
+        }
+    }()
 
     override func configuration(shielding application: Application) -> ShieldConfiguration {
         configuration()
