@@ -34,31 +34,23 @@ enum ShieldPage: Equatable {
     /// emergency unlock is over.
     func text(holder: String, notice: String? = nil, emergencyEnds: String? = nil) -> Text {
         let title: String
-        var lead: String
-        let help: String?
+        var subtitle: String
         let primary: String
         switch self {
-        case .timeReady(let seconds, let saved):
-            let minutes = Self.minutes(seconds)
-            title = "You have \(minutes)"
-            lead = "\(holder) gave you time."
-            help = saved
-                ? "Use my time opens your apps for \(minutes) in a row. Lock again in Keyholder to keep what's left."
-                : "Use my time opens your locked apps. Only the minutes you spend in them count."
+        case .timeReady(let seconds, _):
+            title = "You have \(Self.minutes(seconds))"
+            subtitle = "\(holder) gave you time."
             primary = "Use my time"
         case .asked(let at):
             title = "Waiting for \(holder)"
-            lead = "You asked at \(Self.clock(at))."
-            help = nil    // the buttons say it
+            subtitle = "You asked at \(Self.clock(at))."
             primary = "Check for an answer"
         case .locked:
             title = "Phone down. Look up."
-            lead = "\(holder) holds the key to this app."
-            help = "Ask \(holder) sends a request for time."
+            subtitle = "\(holder) holds the key to this app."
             primary = "Ask \(holder)"
         }
-        if let notice { lead = notice }
-        var subtitle = help.map { "\(lead)\n\n\($0) Close takes you back to your home screen." } ?? lead
+        if let notice { subtitle = notice }
         if let emergencyEnds { subtitle += "\n\nYour emergency unlock ends \(emergencyEnds)." }
         return Text(title: title, subtitle: subtitle, primary: primary, secondary: "Close")
     }

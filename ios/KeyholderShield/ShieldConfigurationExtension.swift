@@ -3,8 +3,7 @@ import ManagedSettingsUI
 import UIKit
 
 /// The page shown over a locked app. iOS draws it: one icon, a title, a
-/// subtitle and two buttons are all it takes, so the subtitle also says what
-/// the buttons do. The wording lives in `ShieldPage`.
+/// subtitle and two buttons are all it takes. The wording lives in `ShieldPage`.
 final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     private func configuration() -> ShieldConfiguration {

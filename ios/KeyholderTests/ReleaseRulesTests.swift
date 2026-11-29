@@ -141,20 +141,19 @@ struct ShieldPageTests {
                                    askedAt: now.addingTimeInterval(-3700), now: now) == .locked)
     }
 
-    @Test("The words say what each button does")
+    @Test("Title, one line and the buttons: nothing else")
     func words() {
         let locked = ShieldPage.locked.text(holder: "Sarah")
         #expect(locked.primary == "Ask Sarah")
-        #expect(locked.subtitle.contains("Ask Sarah sends a request"))
-        #expect(locked.subtitle.contains("Close takes you back"))
+        #expect(locked.subtitle == "Sarah holds the key to this app.")
 
         let ready = ShieldPage.timeReady(seconds: 720, saved: false).text(holder: "Sarah")
         #expect(ready.title == "You have 12 min")
+        #expect(ready.subtitle == "Sarah gave you time.")
         #expect(ready.primary == "Use my time")
-        #expect(!ready.subtitle.contains("Open Keyholder"))
     }
 
-    @Test("What the last press came to replaces the first line")
+    @Test("What the last press came to replaces the line")
     func notice() {
         let text = ShieldPage.asked(at: now).text(holder: "Sarah", notice: "No answer yet. Checked at 14:07.", emergencyEnds: "30/11, 14:00")
         #expect(text.subtitle.hasPrefix("No answer yet. Checked at 14:07."))
