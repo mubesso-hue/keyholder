@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Applies the migration to a scratch Postgres database with a stubbed Supabase
-# auth schema, then runs scripts/test_scenario.sql.
+# auth schema, then runs scripts/test_scenario.sql and scripts/test_billing.sql.
 #
 # Usage: PGHOST=/tmp PGPORT=5433 PGUSER=postgres scripts/test_schema.sh
 set -euo pipefail
@@ -31,4 +31,6 @@ done
 
 echo "== running scenario"
 psql -v ON_ERROR_STOP=1 -d "$DB" -q -f scripts/test_scenario.sql
+echo "== running billing scenario"
+psql -v ON_ERROR_STOP=1 -d "$DB" -q -f scripts/test_billing.sql
 echo "== all assertions passed"
