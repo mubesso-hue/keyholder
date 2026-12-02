@@ -156,7 +156,8 @@ All client writes go through `security definer` RPCs so invariants hold:
 `give_credit`, `use_credit`, `stop_credit`, `report_credit_used` (the time balance, migrations 0012–0013),
 `start_break_glass`, `cancel_break_glass`, `complete_break_glass`, `report_revocation`, `end_key`,
 `lengthen_cooling_off`, `heartbeat`, `register_device`, `update_display_name`, `me_snapshot`,
-plus `device_event` (service role) and `cron_tick`.
+`log_event`, `pact_cta_event` (section 10),
+plus `device_event`, `apply_billing_event`, `apply_billing_snapshot` (service role) and `cron_tick`.
 
 ## 6. Screens
 
