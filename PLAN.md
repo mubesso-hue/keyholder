@@ -302,8 +302,8 @@ revocation reports, and every keyholder action.
   your key." Dismiss hides it for good; so does tapping it.
 - Tapping opens the normal invite, preset to *hold my key*. From there it is the
   ordinary path: pair, pick apps, Lock, paywall. No new pairing mechanics.
-- State lives on the profile (`pact_cta_shown_at`, `_tapped_at`,
-  `_dismissed_at`), so it survives a reinstall.
+- State lives on the server (`pact_cta`: shown, tapped, dismissed), so it
+  survives a reinstall.
 
 **Not built**
 - Any lapse policy other than `keep_running`. Family Sharing of the plan.
