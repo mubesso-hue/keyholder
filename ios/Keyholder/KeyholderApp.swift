@@ -14,6 +14,7 @@ struct KeyholderApp: App {
             RootView()
                 .environmentObject(state)
                 .environmentObject(state.screenTime)
+                .environmentObject(state.entitlements)
                 .task { await state.bootstrap() }
                 .onOpenURL { url in state.handle(url: url) }
                 .onChange(of: scenePhase) { _, phase in

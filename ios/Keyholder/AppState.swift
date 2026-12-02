@@ -41,6 +41,10 @@ final class AppState: ObservableObject {
     /// A key to open on the home screen, e.g. after tapping a request notification.
     @Published var openKey: UUID?
     @Published var busy = false
+    /// A paywall to show, and where it was asked for. Each screen presents its own.
+    @Published var paywall: PaywallSource?
+    /// The kind of invite to open with, set by the pact card.
+    var invitePreset: InviteMode?
 
     /// serverTime - localTime at last snapshot. Streak display uses server time.
     @Published private(set) var clockOffset: TimeInterval = 0
@@ -51,6 +55,9 @@ final class AppState: ObservableObject {
     }
 
     let screenTime = ScreenTimeController()
+    /// This person's own plan. Only the actions that start or tighten their own
+    /// lock ask it anything; nothing a keyholder does goes near it.
+    let entitlements = EntitlementManager()
     private let api = SupabaseService.shared
     private var channel: RealtimeChannelV2?
     private var unlockTimer: Task<Void, Never>?
@@ -62,6 +69,7 @@ final class AppState: ObservableObject {
 
     func bootstrap() async {
         screenTime.refreshStatus()
+        entitlements.refreshServer = { [weak self] in await self?.refresh() }
         for await (event, session) in api.client.auth.authStateChanges {
             switch event {
             case .initialSession, .signedIn, .tokenRefreshed:
@@ -77,6 +85,8 @@ final class AppState: ObservableObject {
                 phase = .signedOut
                 snapshot = nil
                 channel = nil
+                paywall = nil
+                await entitlements.signedOut()
             default:
                 break
             }
@@ -88,6 +98,7 @@ final class AppState: ObservableObject {
             pendingAppleName = nil
             _ = try? await api.updateDisplayName(name)
         }
+        if let id = api.currentUserID { await entitlements.signedIn(userID: id) }
         await refresh()
         await registerDevice(apnsToken: nil)
         channel = await api.subscribeToChanges { [weak self] in
@@ -119,6 +130,7 @@ final class AppState: ObservableObject {
             let snap = try await fetchSnapshot()
             markOnline()
             snapshot = snap
+            entitlements.update(from: snap)
             clockOffset = snap.serverTime.timeIntervalSinceNow
             settlePendingAppChange(snap)
             settleAllowance(snap)
@@ -309,6 +321,7 @@ final class AppState: ObservableObject {
     private func refreshSilently() async {
         if let snap = try? await fetchSnapshot() {
             snapshot = snap
+            entitlements.update(from: snap)
             clockOffset = snap.serverTime.timeIntervalSinceNow
             settlePendingAppChange(snap)
             settleAllowance(snap)
@@ -318,6 +331,37 @@ final class AppState: ObservableObject {
 
     func onForeground() async {
         guard phase == .signedIn else { return }
+        await refresh()
+        await entitlements.onForeground()
+    }
+
+    // MARK: Plan
+
+    /// Starting or tightening your own lock needs a plan. Without one this
+    /// opens the paywall and answers false. Called before anything on the phone
+    /// changes, so a refusal leaves no shields or settings behind. The server
+    /// checks again inside the RPC.
+    private func requirePlan(_ source: PaywallSource) -> Bool {
+        if entitlements.canStartLock { return true }
+        paywall = source
+        return false
+    }
+
+    // MARK: Pact card
+
+    func pactCardShown() async {
+        try? await api.pactCardEvent("shown")
+    }
+
+    func pactCardDismissed() async {
+        await run { try await self.api.pactCardEvent("dismissed") }
+    }
+
+    /// Into the ordinary path: invite this friend to hold my key, then Lock.
+    func pactCardTapped() async {
+        try? await api.pactCardEvent("tapped")
+        invitePreset = .holdMine
+        sheet = .invite
         await refresh()
     }
 
@@ -342,6 +386,7 @@ final class AppState: ObservableObject {
     // MARK: Actions
 
     func lock(coolingOffHours: Int) async {
+        guard requirePlan(.lock) else { return }
         let mode = screenTime.mode
         let counts = screenTime.selectionCounts
         let allowedCount = screenTime.allowedCount
@@ -363,7 +408,7 @@ final class AppState: ObservableObject {
         SharedStore.allowanceSetAt = serverNow
         MonitorScheduler.cancel(.allowance, .allowanceToday)
 
-        await run {
+        await run(plan: .lock) {
             _ = try await self.api.startBlock(coolingOffHours: coolingOffHours, mode: mode,
                                               appCount: counts.apps, categoryCount: counts.categories,
                                               allowedCount: allowedCount)
@@ -382,10 +427,11 @@ final class AppState: ObservableObject {
     /// Ends the daily allowance for this block: its apps block right away.
     /// Turning it back on is the keyholder's call, so it stays off until the block ends.
     func turnOffAllowance() async {
+        guard requirePlan(.allowance) else { return }
         SharedStore.allowanceSetAt = serverNow
         MonitorScheduler.restartAllowance(minutes: 0, selection: SharedStore.allowanceSelection ?? FamilyActivitySelection())
         reapplyShieldsUnlessUnlocked()
-        await run { _ = try await self.api.setBlockAllowance(minutes: 0) }
+        await run(plan: .allowance) { _ = try await self.api.setBlockAllowance(minutes: 0) }
     }
 
     /// Picks which apps the allowance covers. The minutes stay the same, and
@@ -514,6 +560,8 @@ final class AppState: ObservableObject {
         let mode = SharedStore.blockMode
         let plan = AppChangePlan(mode: mode, current: SharedStore.selection(for: mode), draft: draft)
         let pending = pendingAppChange
+        // Blocking more needs a plan. Checked before the phone changes anything.
+        if plan.tightensAnything, !requirePlan(.apps) { return false }
 
         busy = true
         defer { busy = false }
@@ -547,8 +595,8 @@ final class AppState: ObservableObject {
             await refresh()
             return true
         } catch {
-            errorMessage = error.userMessage
             await refresh()
+            if error.needsPlan { paywall = .apps } else { errorMessage = error.userMessage }
             return false
         }
     }
@@ -574,7 +622,8 @@ final class AppState: ObservableObject {
     }
 
     func lengthenCoolingOff(hours: Int) async {
-        await run { _ = try await self.api.lengthenCoolingOff(hours: hours) }
+        guard requirePlan(.settings) else { return }
+        await run(plan: .settings) { _ = try await self.api.lengthenCoolingOff(hours: hours) }
     }
 
     func createInvite(mode: InviteMode) async -> String? {
@@ -660,7 +709,9 @@ final class AppState: ObservableObject {
 
     // MARK: Helpers
 
-    private func run(_ work: @escaping () async throws -> Void) async {
+    /// `plan`: where to open the paywall if the server says a plan is needed
+    /// (this phone's idea of the plan was out of date).
+    private func run(plan: PaywallSource? = nil, _ work: @escaping () async throws -> Void) async {
         busy = true
         defer { busy = false }
         do {
@@ -668,6 +719,9 @@ final class AppState: ObservableObject {
             await refresh()
         } catch let error where error.isCancellation {
             return
+        } catch let error where error.needsPlan && plan != nil {
+            await refresh()
+            paywall = plan
         } catch let error where error.isConnectionProblem {
             // The request may or may not have reached the server: show what's true now.
             await refresh()

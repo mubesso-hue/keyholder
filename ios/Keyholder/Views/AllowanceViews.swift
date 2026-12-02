@@ -131,6 +131,7 @@ struct AllowanceSheet: View {
                     }
                 }
             }
+            .paywall(.allowance)
             .navigationTitle("Daily allowance")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

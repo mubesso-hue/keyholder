@@ -50,6 +50,7 @@ struct EditAppsView: View {
                 }
                 .padding()
             }
+            .paywall(.apps)
             .navigationTitle(mode == .allExcept ? "What stays open" : "Apps to block")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

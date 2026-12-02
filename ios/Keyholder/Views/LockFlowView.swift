@@ -32,6 +32,8 @@ struct LockFlowView: View {
         .preferredColorScheme(.dark)
         .animation(.easeInOut(duration: 0.25), value: step)
         .sheet(isPresented: $choosingAllowanceApps) { allowanceAppsSheet }
+        // No plan yet: Lock opens the paywall, and a purchase carries on to the lock.
+        .paywall(.lock) { lock() }
     }
 
     // MARK: Chrome
@@ -172,15 +174,19 @@ struct LockFlowView: View {
                 .disabled(!allowanceIsValid)
         case .wait:
             Button {
-                Task {
-                    await state.lock(coolingOffHours: coolingOffHours)
-                    if state.snapshot?.block?.isActive == true { dismiss() }
-                }
+                lock()
             } label: {
                 Label("Lock", systemImage: "lock.fill")
             }
             .buttonStyle(LockFlowButtonStyle())
             .disabled(state.busy)
+        }
+    }
+
+    private func lock() {
+        Task {
+            await state.lock(coolingOffHours: coolingOffHours)
+            if state.snapshot?.block?.isActive == true { dismiss() }
         }
     }
 
