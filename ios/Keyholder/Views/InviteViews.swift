@@ -63,7 +63,14 @@ struct InviteView: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
             }
-            .onAppear { if hasKeyholder { mode = .iHoldYours } }
+            .onAppear {
+                if hasKeyholder {
+                    mode = .iHoldYours
+                } else if let preset = state.invitePreset {
+                    mode = preset
+                }
+                state.invitePreset = nil
+            }
         }
     }
 

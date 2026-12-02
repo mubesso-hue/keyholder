@@ -1,14 +1,17 @@
 import SwiftUI
+import StoreKit
 
 struct SettingsView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
+    @EnvironmentObject private var entitlements: EntitlementManager
     @Environment(\.dismiss) private var dismiss
 
     @State private var name = ""
     @State private var coolingOff = 24
     @State private var confirmSignOut = false
     @State private var renameTarget: Profile?
+    @State private var managingSubscription = false
 
     private var block: Block? { state.snapshot?.block }
     private var isLocked: Bool { block?.isActive == true }
@@ -51,6 +54,8 @@ struct SettingsView: View {
                         Text("Currently \(block.coolingOffHours) hours. It can only get longer while locked.")
                     }
                 }
+
+                planSection
 
                 if let keyholder = state.snapshot?.keyholder {
                     Section {
@@ -105,12 +110,19 @@ struct SettingsView: View {
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .renameAlert($renameTarget)
+            .paywall(.settings)
+            .manageSubscriptionsSheet(isPresented: $managingSubscription)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
             }
             .onAppear {
+                entitlements.message = nil
                 name = state.snapshot?.me.displayName ?? ""
                 coolingOff = block?.coolingOffHours ?? 24
+            }
+            .onChange(of: managingSubscription) { _, showing in
+                // Back from the App Store's sheet: the plan may have changed.
+                if !showing { Task { await state.refresh() } }
             }
             .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
                 Button("Sign out", role: .destructive) {
@@ -118,6 +130,34 @@ struct SettingsView: View {
                         await state.signOut()
                         dismiss()
                     }
+                }
+            }
+        }
+    }
+
+    /// Your own plan. Hidden until the server enforces plans at all.
+    @ViewBuilder
+    private var planSection: some View {
+        if let plan = entitlements.entitlement, plan.enforced {
+            Section {
+                LabeledContent("Plan", value: plan.summary)
+                if plan.hasSubscription {
+                    Button("Manage subscription") { managingSubscription = true }
+                }
+                if !plan.canStartLock {
+                    Button("See plans") { state.paywall = .settings }
+                }
+                Button("Restore Purchases") { Task { _ = await entitlements.restore() } }
+                    .disabled(entitlements.working)
+            } header: {
+                Text(Billing.planName)
+            } footer: {
+                if let message = entitlements.message {
+                    Text(message)
+                } else if plan.hasLapsed && isLocked {
+                    Text("Your lock stays on until your keyholder lifts it. You can't start a new lock or block more until you pick a plan. Holding a key is always free.")
+                } else {
+                    Text("A plan is for locking your own apps. Holding a key is always free.")
                 }
             }
         }

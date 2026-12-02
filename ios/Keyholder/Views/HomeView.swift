@@ -21,6 +21,12 @@ struct HomeView: View {
                                 .frame(maxWidth: .infinity)
                                 .padding(.top, 18)
 
+                            // The plan ended while a lock is running. Said once, plainly.
+                            if snapshot.entitlement?.hasLapsed == true, snapshot.block?.isActive == true {
+                                PlanEndedCard(holder: snapshot.keyholder?.profile.displayName ?? "your keyholder")
+                                    .padding(.top, 22)
+                            }
+
                             if !snapshot.held.isEmpty {
                                 VStack(alignment: .leading, spacing: 10) {
                                     TrackedLabel(text: "KEYS YOU HOLD")
@@ -31,6 +37,11 @@ struct HomeView: View {
                                     }
                                 }
                                 .padding(.top, 22)
+                            }
+
+                            if let card = snapshot.pactCta {
+                                PactCardView(friend: card.friend.displayName)
+                                    .padding(.top, 22)
                             }
 
                             // With no keyholder the hero already shows Invite / Enter a code.
@@ -52,6 +63,7 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .refreshable { await state.refresh() }
             .renameAlert($renameTarget)
+            .paywall(.home)
             .navigationDestination(for: UUID.self) { keyID in
                 KeyDetailView(keyID: keyID)
             }
@@ -113,6 +125,69 @@ struct HomeView: View {
         .font(.system(size: 13, weight: .medium))
         .foregroundStyle(Theme.white40)
         .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Plan and pact cards
+
+/// Shown while a lock is running and the plan behind it has ended. The lock is
+/// untouched; this only says what changes. No timer, nothing to hurry.
+struct PlanEndedCard: View {
+    @EnvironmentObject private var state: AppState
+    let holder: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Your plan has ended")
+                .font(.system(size: 16, weight: .semibold))
+            Text("This lock stays on until \(holder) lifts it. You can't start a new lock or block more until you pick a plan.")
+                .font(Theme.helper)
+                .foregroundStyle(Theme.white60)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("See plans") { state.paywall = .home }
+                .buttonStyle(GlassPillStyle(compact: true))
+                .padding(.top, 4)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass(cornerRadius: 20)
+    }
+}
+
+/// For a keyholder who has approved a request: one invitation to lock their
+/// own apps too. Shown until it is tapped or dismissed, then never again.
+struct PactCardView: View {
+    @EnvironmentObject private var state: AppState
+    let friend: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .top) {
+                Text("Want a pact?")
+                    .font(.system(size: 16, weight: .semibold))
+                Spacer()
+                Button {
+                    Task { await state.pactCardDismissed() }
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.white40)
+                        .padding(6)
+                }
+                .accessibilityLabel("Dismiss")
+            }
+            Text("Lock your own apps and \(friend) holds your key.")
+                .font(Theme.helper)
+                .foregroundStyle(Theme.white60)
+                .fixedSize(horizontal: false, vertical: true)
+            Button("Invite \(friend)") { Task { await state.pactCardTapped() } }
+                .buttonStyle(GlassPillStyle(compact: true))
+                .padding(.top, 4)
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glass(cornerRadius: 20)
+        .task { await state.pactCardShown() }
     }
 }
 
