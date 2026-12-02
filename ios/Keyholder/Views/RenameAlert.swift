@@ -1,30 +1,71 @@
 import SwiftUI
 
 /// Give someone you're tied to a name only you see.
-struct RenameAlert: ViewModifier {
+///
+/// A sheet with its own text state. It used to be an alert with a text field
+/// bound to state in the modifier; from Settings that sent an empty name,
+/// which the server reads as "clear the nickname", so renaming did nothing.
+struct RenameSheet: View {
     @EnvironmentObject private var state: AppState
-    @Binding var target: Profile?
-    @State private var text = ""
+    @Environment(\.dismiss) private var dismiss
+    @FocusState private var focused: Bool
 
-    func body(content: Content) -> some View {
-        content
-            .alert("Rename", isPresented: Binding(get: { target != nil }, set: { if !$0 { target = nil } }),
-                   presenting: target) { profile in
-                TextField(profile.realName ?? profile.displayName, text: $text)
-                Button("Save") { Task { await state.rename(profile, to: text) } }
-                if profile.hasNickname {
-                    Button("Use their own name") { Task { await state.rename(profile, to: "") } }
+    let profile: Profile
+    @State private var text: String
+
+    init(profile: Profile) {
+        self.profile = profile
+        _text = State(initialValue: profile.displayName)
+    }
+
+    private var ownName: String { profile.realName ?? profile.displayName }
+    private var trimmed: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    TextField(ownName, text: $text)
+                        .focused($focused)
+                        .submitLabel(.done)
+                        .onSubmit { save() }
+                } footer: {
+                    Text("Only you see this name. Their own name is \(ownName).")
                 }
-                Button("Cancel", role: .cancel) {}
-            } message: { profile in
-                Text("Only you see this name. Their own name is \(profile.realName ?? profile.displayName).")
+                if profile.hasNickname {
+                    Section {
+                        Button("Use their own name") { finish(with: "") }
+                    }
+                }
             }
-            .onChange(of: target) { _, newValue in
-                text = newValue?.displayName ?? ""
+            .navigationTitle("Rename")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(trimmed.isEmpty || trimmed == profile.displayName)
+                }
             }
+            .onAppear { focused = true }
+        }
+        .presentationDetents([.medium])
+    }
+
+    /// An empty name is never sent from here: clearing has its own button.
+    private func save() {
+        guard !trimmed.isEmpty, trimmed != profile.displayName else { return }
+        finish(with: String(trimmed.prefix(40)))
+    }
+
+    private func finish(with name: String) {
+        dismiss()
+        Task { await state.rename(profile, to: name) }
     }
 }
 
 extension View {
-    func renameAlert(_ target: Binding<Profile?>) -> some View { modifier(RenameAlert(target: target)) }
+    func renameAlert(_ target: Binding<Profile?>) -> some View {
+        sheet(item: target) { profile in RenameSheet(profile: profile) }
+    }
 }
