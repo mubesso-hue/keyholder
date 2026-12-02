@@ -205,6 +205,46 @@ struct Snapshot: Codable, Equatable {
     /// My pending request for a bigger daily allowance.
     let myAllowanceRequest: AllowanceRequest?
     let held: [HeldKey]
+    /// My own plan. Nil from a server without migration 0014: then anyone may lock.
+    let entitlement: Entitlement?
+    /// The one-time "Want a pact?" card, when it should show.
+    let pactCta: PactCard?
+}
+
+// MARK: - Plan (PLAN.md section 10)
+
+enum EntitlementStatus: String, Codable {
+    case none, trialing, active, lifetime, expired
+    case billingIssue = "billing_issue"
+
+    /// A status this build doesn't know reads as no plan; the server still decides.
+    init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        self = EntitlementStatus(rawValue: raw) ?? .none
+    }
+}
+
+/// The signed-in person's own plan, as the server sees it. Only ever about
+/// locking your own apps: holding a key needs no plan.
+struct Entitlement: Codable, Equatable {
+    let status: EntitlementStatus
+    let productId: String?
+    let expiresAt: Date?
+    let willRenew: Bool?
+    /// The server's answer to "may this person start or tighten a lock right now".
+    let canStartLock: Bool
+    /// False while the server lets everyone lock (before launch). No paywall then.
+    let enforced: Bool
+    /// What happens to a running lock when the plan ends. "keep_running".
+    let lapsePolicy: String?
+
+    /// Had a plan, and it is over.
+    var hasLapsed: Bool { enforced && !canStartLock && status == .expired }
+}
+
+struct PactCard: Codable, Equatable {
+    /// The person whose request I approved, who would hold my key.
+    let friend: Profile
 }
 
 /// A week under one key, for the key detail page. From `key_history()`.

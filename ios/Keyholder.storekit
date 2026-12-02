@@ -1,0 +1,91 @@
+{
+  "identifier": "4B455948",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "39.99",
+      "familyShareable": false,
+      "internalID": "6700000003",
+      "localizations": [
+        {
+          "description": "Lock your own apps, for good. One payment.",
+          "displayName": "Keyholder+ Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "keyholder.lifetime.a",
+      "referenceName": "Lifetime (set A)",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "en_US",
+    "_storefront": "USA"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "21500001",
+      "localizations": [],
+      "name": "Keyholder+",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "19.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6700000002",
+          "introductoryOffer": {
+            "internalID": "6700000012",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Lock your own apps. Billed yearly.",
+              "displayName": "Keyholder+ Yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "keyholder.plus.annual.a",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "Annual (set A)",
+          "subscriptionGroupID": "21500001",
+          "type": "RecurringSubscription"
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "1.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "6700000001",
+          "introductoryOffer": {
+            "internalID": "6700000011",
+            "numberOfPeriods": 1,
+            "paymentMode": "free",
+            "subscriptionPeriod": "P1W"
+          },
+          "localizations": [
+            {
+              "description": "Lock your own apps. Billed monthly.",
+              "displayName": "Keyholder+ Monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "keyholder.plus.monthly.a",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "Monthly (set A)",
+          "subscriptionGroupID": "21500001",
+          "type": "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

@@ -18,6 +18,16 @@ enum SharedConfig {
         supabaseURL.appendingPathComponent("functions").appendingPathComponent("v1")
     }
 
+    /// RevenueCat public SDK key (app target only). Empty means purchases are
+    /// not set up in this build.
+    static var revenueCatKey: String { info("REVENUECAT_PUBLIC_KEY") }
+
+    /// A link from Config.xcconfig, or nil when it isn't set.
+    static func url(_ key: String) -> URL? {
+        guard let url = URL(string: info(key)), url.host != nil else { return nil }
+        return url
+    }
+
     private static func info(_ key: String) -> String {
         (Bundle.main.object(forInfoDictionaryKey: key) as? String) ?? ""
     }

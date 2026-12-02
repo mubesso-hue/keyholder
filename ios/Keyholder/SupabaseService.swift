@@ -310,13 +310,47 @@ final class SupabaseService {
         try await client.rpc("update_display_name", params: ["p_name": name]).execute().value
     }
 
+    // MARK: Plan and analytics
+
+    private struct LogEventParams: Encodable {
+        let pName: String
+        let pProps: [String: String]
+    }
+
+    /// Client-side analytics: "paywall_viewed", "restore". Purchases are logged by the server.
+    func logEvent(_ name: String, props: [String: String] = [:]) async {
+        _ = try? await client.rpc("log_event", params: LogEventParams(pName: name, pProps: props)).execute()
+    }
+
+    /// "shown", "tapped" or "dismissed". The server records each once.
+    func pactCardEvent(_ action: String) async throws {
+        try await client.rpc("pact_cta_event", params: ["p_action": action]).execute()
+    }
+
+    /// Asks the server to re-read this person's plan from the store, so a
+    /// purchase unlocks without waiting for the store's own notification.
+    func syncPlan() async throws {
+        let token = try await client.auth.session.accessToken
+        var request = URLRequest(url: SharedConfig.functionsURL.appendingPathComponent("billing-sync"))
+        request.httpMethod = "POST"
+        request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        request.setValue(SharedConfig.supabaseAnonKey, forHTTPHeaderField: "apikey")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data("{}".utf8)
+        request.timeoutInterval = 20
+        let (_, response) = try await URLSession.shared.data(for: request)
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw URLError(.badServerResponse)
+        }
+    }
+
     // MARK: Realtime
 
     /// Fires `onChange` whenever a row the user can see changes in the tables
     /// that drive the home screen. RLS scopes what is delivered.
     func subscribeToChanges(onChange: @escaping @Sendable () -> Void) async -> RealtimeChannelV2 {
         let channel = client.channel("home")
-        let streams = ["unlock_requests", "blocks", "keys", "streaks"].map { table in
+        let streams = ["unlock_requests", "blocks", "keys", "streaks", "entitlements"].map { table in
             channel.postgresChange(AnyAction.self, schema: "public", table: table)
         }
         for stream in streams {
@@ -333,6 +367,9 @@ final class SupabaseService {
 extension Error {
     /// Postgres `raise exception` messages come back wrapped; surface the useful part.
     var userMessage: String {
+        if needsPlan {
+            return "You need a plan to do that. Holding a key is always free."
+        }
         if let pg = self as? PostgrestError {
             return pg.message
         }
@@ -340,6 +377,11 @@ extension Error {
             return "No connection. Check your signal and try again."
         }
         return localizedDescription
+    }
+
+    /// The server refused because locking needs a plan (migration 0014).
+    var needsPlan: Bool {
+        (self as? PostgrestError)?.message.contains("needs_entitlement") ?? false
     }
 
     /// The request was cancelled, e.g. a pull-to-refresh that was let go.

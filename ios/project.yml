@@ -27,18 +27,29 @@ packages:
   Supabase:
     url: https://github.com/supabase/supabase-swift
     from: "2.0.0"
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios-spm
+    from: "5.0.0"
+
+# Local products for testing purchases in the simulator (see README).
+fileGroups:
+  - Keyholder.storekit
 
 targets:
 
   Keyholder:
     type: application
     platform: iOS
+    scheme:
+      storeKitConfiguration: Keyholder.storekit
     sources:
       - path: Keyholder
       - path: Shared
     dependencies:
       - package: Supabase
         product: Supabase
+      - package: RevenueCat
+        product: RevenueCat
       - target: KeyholderMonitor
         embed: true
       - target: KeyholderShield
@@ -65,6 +76,9 @@ targets:
         APP_GROUP_ID: $(APP_GROUP_ID)
         SUPABASE_URL: $(SUPABASE_URL)
         SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+        REVENUECAT_PUBLIC_KEY: $(REVENUECAT_PUBLIC_KEY)
+        TERMS_URL: $(TERMS_URL)
+        PRIVACY_URL: $(PRIVACY_URL)
     entitlements:
       path: Keyholder/Keyholder.entitlements
       properties:
