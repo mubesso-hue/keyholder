@@ -8,3 +8,11 @@ verify_jwt = false
 [functions.send-push]
 # Called by a Database Webhook; authenticated with the x-webhook-secret header.
 verify_jwt = false
+
+[functions.revenuecat-webhook]
+# Called by RevenueCat; authenticated with the shared secret in the Authorization header.
+verify_jwt = false
+
+[functions.billing-sync]
+# Called by the signed-in app. The function reads the user id from the verified JWT.
+verify_jwt = true
