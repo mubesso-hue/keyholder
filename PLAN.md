@@ -44,7 +44,7 @@ Decisions already made:
 
 **Keys**
 - Invite link carries a mode: *hold my key*, *I'll hold yours*, or *mutual*.
-- Lock is disabled until someone holds your key.
+- Lock is disabled until someone holds your key. Locking also needs a plan (section 10); holding a key never does.
 - Tightening (blocking more apps) applies instantly, even while locked.
   Opening apps up while locked (*Change apps…* in the ··· menu) is sent to the
   keyholder as a request, like asking for time: they approve or say no, and see
@@ -148,6 +148,7 @@ server's `blocks` row on every launch, push, realtime change, and extension call
 | `unlock_requests` | requester, holder, requested/approved minutes, decision |
 | `events` | append-only history (lock, request, approve, break_glass_*, revoked, …) |
 | `notifications` | outbox; insert → webhook → `send-push` |
+| `entitlements`, `billing_events`, `analytics_events`, `app_config` | billing, see section 10 |
 
 All client writes go through `security definer` RPCs so invariants hold:
 `create_invite`, `get_invite`, `accept_invite`, `start_block`, `request_unlock`, `decide_unlock`,
@@ -196,3 +197,115 @@ plus `device_event` (service role) and `cron_tick`.
 
 Websites, multiple keyholders, key transfer, standing auto-approve rules, shared
 pact streak, escalating cooling-off, Android.
+
+## 10. Monetization
+
+This section is the single source of truth for billing. Code and tests follow it.
+
+**Who pays**
+- **Holding a key is always free.** A keyholder never sees a paywall. No
+  keyholder-side action (receiving, approving, denying, giving time, changing an
+  allowance, ending a block, resigning) checks entitlement, on the phone or on
+  the server. CI asserts that the keyholder RPCs never mention it.
+- **Locking your own apps needs an entitlement:** a trial, a paid subscription,
+  or the lifetime purchase.
+- **Entitlement is per user.** There is no pact billing. A mutual pact is two
+  one-way keys, so each person's plan is checked only when *they* start or
+  tighten *their own* lock. One partner's plan ending never changes what the
+  other can do, as keyholder or as locked person.
+
+**When the trial starts**
+- Sign-in, pairing and choosing apps are free. The paywall appears when a paired
+  person taps the final Lock button without an entitlement.
+- The 7-day trial is the store's introductory offer on both subscriptions, so it
+  starts at that first lock, once per Apple ID. Lifetime has no trial.
+
+**What needs an entitlement** (server-enforced, in the RPC itself)
+
+| Action | RPC | Rule |
+| --- | --- | --- |
+| Start a lock | `start_block` | Refused without entitlement |
+| Block more apps while locked | `update_block_apps` | Refused only when the change is stricter. Applying an opening the keyholder approved always works |
+| Lengthen the Break Glass wait | `lengthen_cooling_off` | Refused |
+| Turn your own allowance down or off | `set_block_allowance` | Refused only when lowering |
+
+Everything else is free for everyone, entitled or not: asking for time, asking
+for an app change or more allowance, using given time, Break Glass, heartbeats,
+revocation reports, and every keyholder action.
+
+**Lapse policy** (`app_config.lapse_policy`, default and only value `keep_running`)
+- When entitlement ends, a lock that is already running **keeps running**. It
+  ends the way any lock ends: the keyholder ends it, Break Glass completes,
+  Screen Time access is revoked, or it is orphaned. There are no scheduled locks.
+- The person cannot start a new lock or make the running one stricter until
+  they have a plan again. The app says so plainly, once, without urgency.
+- A lock never drops because of billing. Nothing in cron, the webhook or the app
+  ends a block for a billing reason.
+- Consequence, accepted: someone can start a trial, lock, cancel, and stay
+  locked for as long as their keyholder keeps the key.
+- Orphan grace is unchanged: after a partner's Break Glass you have 24 h to
+  re-lock and keep your streak. Re-locking needs an entitlement like any lock,
+  so a lapsed person keeps the streak only by renewing inside those 24 h.
+
+**Rollout switch** (`app_config.enforce_entitlements`, default `false`)
+- While `false` the server lets everyone lock, so the migration can go live
+  before the paywall build. Set it to `true` at launch:
+  `update app_config set value = 'true' where key = 'enforce_entitlements';`
+
+**Products** (created in App Store Connect; ids are placeholders)
+
+| | Set A (launch, offering `default`) | Set B (offering `set_b`) |
+| --- | --- | --- |
+| Monthly, 7-day trial | `keyholder.plus.monthly.a` $1.99 | `keyholder.plus.monthly.b` $3.99 |
+| Annual, 7-day trial | `keyholder.plus.annual.a` $19.99 | `keyholder.plus.annual.b` $24.99 |
+| Lifetime, non-consumable | `keyholder.lifetime.a` $39 (nearest price point) | `keyholder.lifetime.b` $59.99 |
+
+- All four subscriptions are in one group, **Keyholder+**. Every product unlocks
+  the one RevenueCat entitlement, `plus`.
+- The app never names a product or a price. It shows whatever the current
+  RevenueCat offering contains, with the store's localized price strings, and
+  computes "save X%" as `1 − annual / (12 × monthly)` from live prices. Changing
+  which offering is current, or running an experiment, needs no app update.
+- Paywall: annual emphasized, monthly secondary, lifetime a quiet line. Price,
+  period, trial length, auto-renew terms, Restore Purchases, Terms and Privacy
+  are always visible. No countdowns, no urgency, no guilt.
+
+**Server**
+- RevenueCat is the billing provider. Its app user id is the Supabase auth user
+  id, set at sign-in and cleared at sign-out, so purchases never attach to an
+  anonymous id. Events for ids that are not a Keyholder user are logged and ignored.
+- `entitlements` (one row per user): `status` (`none`, `trialing`, `active`,
+  `lifetime`, `expired`, `billing_issue`), `product_id`, `expires_at`,
+  `original_transaction_id`, `environment`, `will_renew`, `last_event_at`,
+  `updated_at`. A user reads only their own row; only the service role writes.
+- A user may lock when the row is `lifetime`, or `trialing` / `active` /
+  `billing_issue` with `expires_at` in the future. The date is checked on every
+  call, so a missed expiration event cannot grant access.
+- `revenuecat-webhook` (edge function) checks the shared secret and hands each
+  event to `apply_billing_event` (SQL). Rules: an event id is applied once;
+  an event older than the last one applied is recorded but not applied; lifetime
+  is never downgraded by a subscription event, only by its own refund; a
+  transfer moves the row to the new user.
+- `billing-sync` (edge function, user JWT) reads the caller's current state from
+  RevenueCat and writes it, so a purchase unlocks at once instead of waiting for
+  the webhook. It is also the repair path for any event the rules above drop.
+- Sandbox and production events are both honoured (App Review and TestFlight
+  buy in sandbox); `environment` records which.
+- `billing_events` keeps every event received. `analytics_events` holds
+  `paywall_viewed`, `trial_started`, `subscribed`, `restore`,
+  `keyholder_cta_shown / tapped / dismissed`. Neither is readable by clients,
+  and billing never writes to `events`, which keyholders can read.
+
+**Keyholder → pact card**
+- After a keyholder has approved a request, and while nobody holds their own
+  key, Home shows one card: "Want a pact? Lock your own apps and *Sarah* holds
+  your key." Dismiss hides it for good; so does tapping it.
+- Tapping opens the normal invite, preset to *hold my key*. From there it is the
+  ordinary path: pair, pick apps, Lock, paywall. No new pairing mechanics.
+- State lives on the profile (`pact_cta_shown_at`, `_tapped_at`,
+  `_dismissed_at`), so it survives a reinstall.
+
+**Not built**
+- Any lapse policy other than `keep_running`. Family Sharing of the plan.
+  Promo codes and offer codes. Win-back offers. A one-tap "ask this friend to
+  hold my key".
