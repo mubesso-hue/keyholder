@@ -146,10 +146,12 @@ struct NightSky: View {
 }
 
 /// The header on every main page: the wordmark, with an optional Back row
-/// underneath. The key and gear icons live in `ThumbNav`.
+/// underneath. On the home screen the key and gear icons sit at its right end.
 struct AppHeader: View {
     @EnvironmentObject private var state: AppState
     var showsBack = false
+    /// Home only: Keys in your hand and Settings, opposite the wordmark.
+    var showsNav = false
     /// Extra control at the right end of the Back row, such as the profile's ⋯ menu.
     var trailing: AnyView?
 
@@ -169,6 +171,7 @@ struct AppHeader: View {
                         .padding(.leading, 8)
                 }
                 Spacer()
+                if showsNav { HeaderNav() }
             }
             .frame(height: 44)
 
@@ -194,33 +197,34 @@ struct AppHeader: View {
     }
 }
 
-/// Keys in your hand and Settings, stacked at the right edge halfway down the
-/// screen: where a right thumb rests. Shown on the home screen only.
-struct ThumbNav: View {
+/// Keys in your hand and Settings, side by side at the right end of the home
+/// header. They are part of the page, so nothing can end up underneath them.
+/// (They used to float at the right edge halfway down the screen, where they
+/// covered the request cards.)
+struct HeaderNav: View {
     @EnvironmentObject private var state: AppState
 
     var body: some View {
-        VStack(spacing: 2) {
+        HStack(spacing: 4) {
             iconButton(.key, label: "Keys in your hand", active: state.path.last == .keys) {
                 if state.path.last != .keys { state.path = [.keys] }
             }
             .tourAnchor(.keysButton)
-            Rectangle().fill(Theme.night).frame(width: 24, height: 1)
             iconButton(.gear, label: "Settings", active: state.path.last == .settings) {
                 if state.path.last != .settings { state.path = [.settings] }
             }
             .tourAnchor(.settingsButton)
         }
-        .padding(.vertical, 4)
-        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.divider))
-        .padding(.trailing, 10)
+        // The icons are smaller than their 44 pt targets; pull the row out so
+        // the gear lines up with the right edge of the content below.
+        .padding(.trailing, -8)
     }
 
     private func iconButton(_ sprite: PixelSprite, label: String, active: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             PixelArt(sprite, scale: 2.5, tint: active ? Theme.text : Theme.muted)
-                .frame(width: 48, height: 48)
+                .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -251,7 +255,7 @@ struct NightPage<Content: View>: View {
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 0) {
-                            AppHeader(showsBack: showsBack, trailing: trailing)
+                            AppHeader(showsBack: showsBack, showsNav: !showsBack, trailing: trailing)
                             content
                         }
                         .padding(.horizontal, 24)
@@ -273,11 +277,6 @@ struct NightPage<Content: View>: View {
                         }
                     }
                 }
-            }
-            // Home only: on the other pages it would float over the rows.
-            if !showsBack {
-                ThumbNav()
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .trailing)
             }
         }
         .foregroundStyle(Theme.text)
