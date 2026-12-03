@@ -98,12 +98,25 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres scripts/test_schema.sh
 ## 4. TestFlight
 
 `.github/workflows/testflight.yml` archives, signs and uploads on demand
-(Actions › TestFlight › Run workflow). It needs six repository secrets, listed at
-the top of that file: your team id, an App Store Connect API key (id, issuer,
-.p8 contents) and an Apple Distribution certificate as a base64 .p12 with its
-password. Provisioning profiles are created on the fly by Xcode through the API
-key, so nothing else is stored. Family Controls (Distribution) must be enabled on
-the app id and the three extension ids first.
+(Actions › TestFlight › Run workflow). It needs one App Store Connect API key,
+stored as three repository secrets:
+
+1. App Store Connect › Users and Access › Integrations › App Store Connect API:
+   create a **team key** with **Admin** access and download its `.p8` file
+   (Apple lets you download it once).
+2. GitHub › Settings › Secrets and variables › Actions, add `ASC_KEY_ID` (the
+   key's id), `ASC_ISSUER_ID` (shown above the list of keys) and `ASC_KEY_P8`
+   (the whole contents of the `.p8` file).
+
+With that key Xcode creates the provisioning profiles on the fly and signs the
+upload with a certificate Apple keeps, so nothing else is stored. The team id
+comes from `ios/Config.xcconfig`. A distribution certificate can still be
+supplied as a `.p12` if the key cannot have Admin access; the optional secrets
+are listed at the top of the workflow file.
+
+The app must already exist in App Store Connect, and Family Controls
+(Distribution) must be enabled on the app id and the three extension ids. The
+workflow checks the key and the app record first and says plainly what is missing.
 
 ## 5. Invite links
 

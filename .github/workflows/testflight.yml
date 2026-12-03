@@ -1,17 +1,27 @@
 # Archive, sign and upload to TestFlight. Manual trigger only.
 #
-# Repository secrets required (Settings › Secrets and variables › Actions):
-#   APPLE_TEAM_ID              your 10-character team id
-#   ASC_KEY_ID                 App Store Connect API key id
-#   ASC_ISSUER_ID              App Store Connect issuer id
-#   ASC_KEY_P8                 contents of the AuthKey_XXXX.p8 file
+# Repository secrets (Settings › Secrets and variables › Actions).
+#
+# Required: one App Store Connect API key. Create a team key with Admin access
+# under App Store Connect › Users and Access › Integrations › App Store Connect API.
+#   ASC_KEY_ID                 the key's id, from the list of keys
+#   ASC_ISSUER_ID              the issuer id, shown above that list
+#   ASC_KEY_P8                 contents of the AuthKey_XXXX.p8 file (downloadable once)
+#
+# Optional:
+#   APPLE_TEAM_ID              replaces DEVELOPMENT_TEAM from ios/Config.xcconfig
 #   DIST_CERT_P12_BASE64       Apple Distribution certificate + private key, .p12, base64-encoded
 #   DIST_CERT_PASSWORD         password of that .p12
 #
-# The API key lets Xcode create and download App Store provisioning profiles
-# for the app and its three extensions on the fly (-allowProvisioningUpdates),
-# so no profiles are stored here. Family Controls (Distribution) must already be
-# enabled on all four identifiers in the developer portal.
+# The key lets Xcode create and download App Store provisioning profiles for the
+# app and its three extensions on the fly (-allowProvisioningUpdates), so no
+# profiles are stored here. With Admin access it also lets Xcode sign the upload
+# with a certificate Apple keeps (cloud signing), so no certificate has to be
+# stored either; supply the .p12 only if the key cannot have Admin access.
+#
+# Before the first upload the app must exist in App Store Connect, and Family
+# Controls (Distribution) must be enabled on all four identifiers in the
+# developer portal.
 
 name: TestFlight
 
@@ -22,22 +32,53 @@ on:
         description: Build number (defaults to the run number)
         required: false
 
+concurrency: testflight
+
+permissions:
+  contents: read
+
 jobs:
+  # A Mac can take a long time to become free. Find out first, in seconds,
+  # whether the upload has what it needs.
+  preflight:
+    name: Check the App Store Connect key
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the key and the app record
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          export BUNDLE_ID="$(sed -n 's/^APP_BUNDLE_ID = //p' ios/Config.xcconfig | head -1)"
+          node scripts/testflight_preflight.js
+
   upload:
+    name: Archive and upload
+    needs: preflight
     runs-on: macos-15
     timeout-minutes: 60
+    env:
+      HAS_CERTIFICATE: ${{ secrets.DIST_CERT_P12_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
       - name: Select Xcode
         run: |
-          sudo xcode-select -s /Applications/Xcode_16.2.app || sudo xcode-select -s "$(ls -d /Applications/Xcode_16*.app | tail -1)"
+          # App Store Connect only accepts builds made with a current Xcode,
+          # so take the newest one on the image, as the build check does.
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
           xcodebuild -version
 
       - name: Install XcodeGen
         run: brew install xcodegen
 
       - name: Import distribution certificate
+        if: env.HAS_CERTIFICATE == 'true'
         env:
           P12_BASE64: ${{ secrets.DIST_CERT_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.DIST_CERT_PASSWORD }}
@@ -64,7 +105,9 @@ jobs:
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          sed -i '' "s/^DEVELOPMENT_TEAM = .*/DEVELOPMENT_TEAM = $APPLE_TEAM_ID/" Config.xcconfig
+          if [ -n "$APPLE_TEAM_ID" ]; then
+            sed -i '' "s/^DEVELOPMENT_TEAM = .*/DEVELOPMENT_TEAM = $APPLE_TEAM_ID/" Config.xcconfig
+          fi
           xcodegen generate
 
       - name: Archive
@@ -74,6 +117,7 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           BUILD_NUMBER: ${{ github.event.inputs.build_number || github.run_number }}
         run: |
+          set +e
           xcodebuild archive \
             -project Keyholder.xcodeproj \
             -scheme Keyholder \
@@ -84,27 +128,36 @@ jobs:
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUMBER" \
-            | tail -40
+            > archive.log 2>&1
+          status=$?
+          # The whole log is thousands of lines; show what went wrong and how it ended.
+          grep -E "error:" archive.log | sed -E 's#/Users/runner/work/keyholder/keyholder/##g' | sort -u > archive-errors.log
+          echo "== errors (unique)"; cat archive-errors.log
+          echo "== last lines"; tail -40 archive.log
+          head -10 archive-errors.log | while IFS= read -r line; do echo "::error::$line"; done
+          exit $status
 
       - name: Export and upload
         working-directory: ios
         env:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number || github.run_number }}
         run: |
+          TEAM_ID="$(sed -n 's/^DEVELOPMENT_TEAM = //p' Config.xcconfig | head -1)"
           cat > build/ExportOptions.plist <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
             <key>destination</key><string>upload</string>
-            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>teamID</key><string>$TEAM_ID</string>
             <key>signingStyle</key><string>automatic</string>
             <key>uploadSymbols</key><true/>
             <key>manageAppVersionAndBuildNumber</key><true/>
           </dict></plist>
           EOF
+          set +e
           xcodebuild -exportArchive \
             -archivePath build/Keyholder.xcarchive \
             -exportOptionsPlist build/ExportOptions.plist \
@@ -113,4 +166,13 @@ jobs:
             -authenticationKeyPath ~/.appstoreconnect/private_keys/AuthKey_$ASC_KEY_ID.p8 \
             -authenticationKeyID "$ASC_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
-            | tail -40
+            > export.log 2>&1
+          status=$?
+          grep -E "error:" export.log | sort -u > export-errors.log
+          echo "== errors (unique)"; cat export-errors.log
+          echo "== last lines"; tail -40 export.log
+          head -10 export-errors.log | while IFS= read -r line; do echo "::error::$line"; done
+          if [ $status -eq 0 ]; then
+            echo "::notice::Uploaded build $BUILD_NUMBER. It shows up in TestFlight once Apple has finished processing it."
+          fi
+          exit $status
