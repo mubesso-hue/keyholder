@@ -5,6 +5,12 @@ import UIKit
 /// the header icons, a few clouds and a strip of ground along the bottom.
 /// Drawn at 2 points per pixel, from the coordinates in the designs.
 struct NightSky: View {
+    /// Home only: the tree on the left, standing behind the ground. Its leaves
+    /// and the owl in it move, so they are drawn by `HomeScenery` on top.
+    var tree = false
+
+    @Environment(\.displayScale) private var displayScale
+
     /// Dots at 55% opacity, in pixels from the top-left.
     private static let dots: [(CGFloat, CGFloat)] = [
         (14, 30), (40, 12), (66, 44), (100, 22), (120, 60), (176, 70), (24, 92), (88, 104), (160, 118),
@@ -107,6 +113,7 @@ struct NightSky: View {
 
     var body: some View {
         GeometryReader { geo in
+            let topInset = geo.safeAreaInsets.top
             let bottomInset = geo.safeAreaInsets.bottom
             Canvas { context, size in
                 let px: CGFloat = 2
@@ -133,7 +140,17 @@ struct NightSky: View {
                 }
 
                 // The moon keeps its distance from the right edge, under the header icons.
-                PixelArt.draw(.moon, in: &context, at: CGPoint(x: size.width - 90, y: 88), scale: 4, tint: Theme.muted)
+                // The header starts below the status area, which is taller on phones
+                // with a Dynamic Island: there the moon moves down with it, instead
+                // of touching the key icon. (The designs' 88 is a 47-point status area.)
+                PixelArt.draw(.moon, in: &context, at: CGPoint(x: size.width - 90, y: max(88, topInset + 41)),
+                              scale: 4, tint: Theme.muted)
+
+                if tree {
+                    HomeScene.drawWood(in: &context,
+                                       layout: HomeScene.Layout(size: size, topInset: topInset,
+                                                                bottomInset: bottomInset, displayScale: displayScale))
+                }
 
                 Self.drawGround(in: &context, size: size, top: size.height - bottomInset - Self.groundHeight,
                                 stretch: stretch)
@@ -232,6 +249,29 @@ struct HeaderNav: View {
     }
 }
 
+/// Names and measurements a page's content can use to tell where it is: the
+/// home screen's bear needs to know when the page has carried him off the ground.
+enum NightPageSpace {
+    /// The part of the screen a page scrolls in.
+    static let viewport = "nightPage.viewport"
+    /// The scrolling content itself.
+    static let content = "nightPage.content"
+    /// Padding under the content, above the bottom of the page.
+    static let bottomPadding: CGFloat = 16
+}
+
+private struct NightPageHeightKey: EnvironmentKey {
+    static let defaultValue: CGFloat = 0
+}
+
+extension EnvironmentValues {
+    /// The height of the part of the screen a `NightPage` scrolls in; 0 outside one.
+    var nightPageHeight: CGFloat {
+        get { self[NightPageHeightKey.self] }
+        set { self[NightPageHeightKey.self] = newValue }
+    }
+}
+
 /// A full page over the night sky: header, then content that scrolls when it
 /// has to and otherwise fills the screen (so things can sit at the bottom).
 struct NightPage<Content: View>: View {
@@ -240,17 +280,24 @@ struct NightPage<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     var showsBack = true
     var trailing: AnyView?
+    /// Home only: the tree, the owl and the birds, between the sky and the page.
+    var scene: HomeScene?
     @ViewBuilder var content: Content
 
-    init(showsBack: Bool = true, trailing: AnyView? = nil, @ViewBuilder content: () -> Content) {
+    init(showsBack: Bool = true, trailing: AnyView? = nil, scene: HomeScene? = nil,
+         @ViewBuilder content: () -> Content) {
         self.showsBack = showsBack
         self.trailing = trailing
+        self.scene = scene
         self.content = content()
     }
 
     var body: some View {
         ZStack {
-            NightSky()
+            NightSky(tree: scene != nil)
+            if let scene = scene {
+                HomeScenery(scene: scene)
+            }
             GeometryReader { geo in
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -260,8 +307,10 @@ struct NightPage<Content: View>: View {
                         }
                         .padding(.horizontal, 24)
                         .padding(.top, 4)
-                        .padding(.bottom, 16)
+                        .padding(.bottom, NightPageSpace.bottomPadding)
                         .frame(minHeight: geo.size.height, alignment: .top)
+                        .coordinateSpace(name: NightPageSpace.content)
+                        .environment(\.nightPageHeight, geo.size.height)
                     }
                     .scrollIndicators(.hidden)
                     .refreshable { await state.refresh() }
@@ -278,6 +327,7 @@ struct NightPage<Content: View>: View {
                     }
                 }
             }
+            .coordinateSpace(name: NightPageSpace.viewport)
         }
         .foregroundStyle(Theme.text)
         .font(Theme.body)

@@ -49,6 +49,8 @@ private struct HomePage: View {
     @EnvironmentObject private var tour: TourController
     @Environment(\.requestReview) private var requestReview
     @AppStorage("askedForRating") private var askedForRating = false
+    /// The bear, the owl in its tree and the birds: everything that moves here.
+    @StateObject private var scene = HomeScene()
 
     /// A week locked is the moment to ask for a rating: once, and only on a
     /// calm home screen. iOS decides whether the prompt actually shows.
@@ -64,10 +66,11 @@ private struct HomePage: View {
     }
 
     var body: some View {
-        NightPage(showsBack: false) {
+        NightPage(showsBack: false, scene: scene) {
             if let snapshot = state.snapshot {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    HomeContent(snapshot: snapshot, now: context.date.addingTimeInterval(state.clockOffset))
+                    HomeContent(snapshot: snapshot, now: context.date.addingTimeInterval(state.clockOffset),
+                                scene: scene)
                 }
             } else {
                 ProgressView()
@@ -96,6 +99,7 @@ private struct HomeContent: View {
     @EnvironmentObject private var state: AppState
     let snapshot: Snapshot
     let now: Date
+    let scene: HomeScene
 
     private var holderName: String { snapshot.keyholder?.profile.displayName ?? "your keyholder" }
     private var block: Block? { snapshot.block?.isActive == true ? snapshot.block : nil }
@@ -147,7 +151,10 @@ private struct HomeContent: View {
                     .padding(.top, 12)
             }
 
+            // The open sky in the middle of the page, where the owl's branch is.
+            OpenSkyMarker(scene: scene, top: true)
             Spacer(minLength: 28)
+            OpenSkyMarker(scene: scene, top: false)
 
             if block != nil {
                 allowanceStatus
@@ -157,10 +164,12 @@ private struct HomeContent: View {
                 .padding(.top, 24)
             footer
                 .padding(.top, 20)
-                .padding(.bottom, 8)
+                .padding(.bottom, Self.footerBottomPadding)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    private static let footerBottomPadding: CGFloat = 8
 
     // MARK: Title
 
@@ -349,9 +358,10 @@ private struct HomeContent: View {
     // MARK: Footer
 
     private var footer: some View {
-        HStack(alignment: .bottom) {
-            PixelArt(.bear, scale: 3.5)
-            Spacer(minLength: 12)
+        HStack(alignment: .bottom, spacing: 0) {
+            // The bear, with the rest of the row's width to walk in. The page's
+            // own padding and the footer's are what is left below him.
+            BearStage(scene: scene, bottomGap: NightPageSpace.bottomPadding + Self.footerBottomPadding)
             VStack(alignment: .trailing, spacing: 0) {
                 if !snapshot.held.isEmpty {
                     Button {
@@ -386,6 +396,7 @@ private struct HomeContent: View {
                 }
             }
             .padding(.bottom, 14)
+            .padding(.leading, 12)
         }
     }
 
