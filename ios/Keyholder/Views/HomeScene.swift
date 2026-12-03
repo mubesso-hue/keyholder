@@ -40,7 +40,7 @@ final class HomeScene: ObservableObject {
             self.size = size
             self.topInset = topInset
             self.displayScale = displayScale
-            groundTop = size.height - bottomInset - NightSky.groundHeight
+            groundTop = size.height - bottomInset - NightGround.height
             // The tree stands 161 pixels tall and has to end below the title
             // and its line of text, which take about 247 points under the status bar.
             let fit = (groundTop - topInset - 247) / 161
@@ -347,7 +347,8 @@ final class HomeScene: ObservableObject {
         var busy = !birds.isEmpty || !bits.isEmpty
         busy = busy || bear.mode != .idle || bear.lift > 0 || bear.shift > 0 || bear.blink > 0
         busy = busy || (owl.state != .perched && owl.state != .away)
-        busy = busy || owl.crouch > 0 || owl.blink > 0 || owl.startled > 0
+        // Its blinks only run down on the branch, so they only count there.
+        busy = busy || owl.crouch > 0 || (owl.state == .perched && (owl.blink > 0 || owl.startled > 0))
         busy = busy || leafShake.contains { $0 > 0 }
         if busy { calm = 0 } else { calm += dt }
         want(busy || calm < 0.4)
@@ -528,7 +529,8 @@ final class HomeScene: ObservableObject {
 
     private func stepBear(_ dt: CGFloat) {
         let unit = stage.unit
-        bear.lift = stage.known ? max(0, stage.lift) : 0
+        // On the ground the measured lift is only about zero.
+        bear.lift = stage.known && stage.lift > 0.5 ? stage.lift : 0
         bear.t += dt
 
         if bear.lift > Self.wiggle && bear.mode != .air {

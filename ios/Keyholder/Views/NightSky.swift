@@ -34,7 +34,7 @@ struct NightSky: View {
     private static let deepSoil = Color(hex: 0x222742)
 
     /// Height of the ground strip above the bottom safe area.
-    static let groundHeight: CGFloat = 28
+    static let groundHeight: CGFloat = NightGround.height
 
     /// The ground, all the way to the bottom edge of the screen: a grass line
     /// with tufts, then soil that darkens in pixel steps, with stones and
@@ -247,6 +247,11 @@ struct HeaderNav: View {
         .buttonStyle(.plain)
         .accessibilityLabel(label)
     }
+}
+
+/// The strip of grass along the bottom of every night page.
+enum NightGround {
+    static let height: CGFloat = 28
 }
 
 /// Names and measurements a page's content can use to tell where it is: the

@@ -397,6 +397,8 @@ private struct HomeContent: View {
             }
             .padding(.bottom, 14)
             .padding(.leading, 12)
+            // The words come first; the bear walks in whatever is left.
+            .layoutPriority(1)
         }
     }
 
