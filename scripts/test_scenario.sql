@@ -246,6 +246,7 @@ select public.cron_tick() as tick3 \gset
 select pg_temp.ok(((:'tick2'::jsonb) ->> 'flagged_heartbeats')::int = 1, 'quiet phone flagged');
 select pg_temp.ok(((:'tick3'::jsonb) ->> 'flagged_heartbeats')::int = 0, 'alerted only once');
 select pg_temp.ok((select not verified from public.blocks where id = :'sarah_block2'), 'block unverified');
+select pg_temp.ok(not exists (select 1 from public.notifications where category = 'HEARTBEAT_MISSED'), 'nobody is notified of a quiet phone');
 
 -- Device secret path (extensions) ----------------------------------------------
 select pg_temp.as_user(:'sarah');
@@ -448,6 +449,40 @@ select pg_temp.as_user(:'tom');
 select allowance_minutes as tom_down from public.set_block_allowance(30) \gset
 select pg_temp.ok(:tom_down = 30, 'locked person can turn it down');
 select pg_temp.assert_raises('select public.set_block_allowance(60)', 'only your keyholder');
+select pg_temp.as_user(:'marc');
+
+-- A different allowance on different days (Monday first) ------------------------------
+select public.holder_set_allowance_days(:'tom', array[30,30,30,30,30,120,120]);
+select pg_temp.ok((select allowance_days = array[30,30,30,30,30,120,120] and allowance_minutes = 120
+                     from public.blocks where id = :'tom_block'), 'keyholder sets a week; minutes holds the biggest day');
+select pg_temp.ok((select body = 'It''s now 30 min on weekdays, 2 h at weekends.' from public.notifications
+                    where category = 'ALLOWANCE_CHANGED' order by id desc limit 1), 'locked person told of the week');
+select pg_temp.assert_raises($$select public.holder_set_allowance_days('$$ || :'tom' || $$', array[30,30])$$, 'seven amounts');
+select pg_temp.assert_raises($$select public.holder_set_allowance_days('$$ || :'tom' || $$', array[30,30,30,30,30,30,500])$$, 'seven amounts');
+
+select pg_temp.as_user(:'tom');
+select pg_temp.ok((public.me_snapshot() -> 'block' -> 'allowance_days') = '[30,30,30,30,30,120,120]'::jsonb, 'snapshot shows the week');
+select pg_temp.assert_raises('select public.set_block_allowance_days(array[45,30,30,30,30,120,120])', 'only your keyholder');
+select pg_temp.assert_raises('select public.set_block_allowance(60)', 'only your keyholder');
+select public.set_block_allowance_days(array[30,30,30,30,30,60,120]);
+select pg_temp.ok((select allowance_days = array[30,30,30,30,30,60,120] from public.blocks where id = :'tom_block'), 'locked person lowers one day');
+select pg_temp.assert_raises('select public.request_allowance_days(array[30,30,30,30,30,60,60])', 'more than you have now');
+select id as week_req1 from public.request_allowance_days(array[30,30,30,30,30,90,120]) \gset
+select pg_temp.ok((select body = 'They are asking for up to 2 h a day, set day by day. Now: up to 2 h a day, set day by day.'
+                     from public.notifications where category = 'ALLOWANCE_REQUEST' order by id desc limit 1), 'keyholder asked for a bigger week');
+select pg_temp.as_user(:'marc');
+select public.decide_allowance(:'week_req1', true);
+select pg_temp.ok((select allowance_days = array[30,30,30,30,30,90,120] from public.blocks where id = :'tom_block'), 'approval applies the week asked for');
+
+select pg_temp.as_user(:'tom');
+select id as week_req2 from public.request_allowance_days(array[60,60,60,60,60,90,120]) \gset
+select pg_temp.as_user(:'marc');
+select public.holder_set_allowance_days(:'tom', array[60,60,60,60,60,60,60]);
+select pg_temp.ok((select status = 'cancelled' from public.allowance_requests where id = :'week_req2'), 'a setting that gives less on some day does not approve the request');
+select pg_temp.ok((select allowance_days is null and allowance_minutes = 60 from public.blocks where id = :'tom_block'), 'the same every day is stored as one amount');
+select pg_temp.as_user(:'tom');
+select allowance_minutes as tom_back from public.set_block_allowance(30) \gset
+select pg_temp.ok(:tom_back = 30, 'back to 30 min a day');
 select pg_temp.as_user(:'marc');
 
 -- Time is a balance ------------------------------------------------------------------

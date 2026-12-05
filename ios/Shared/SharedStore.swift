@@ -24,6 +24,7 @@ enum SharedStore {
         static let allowedSelection = "allowedSelection"
         static let pendingAppChange = "pendingAppChange"
         static let allowanceMinutes = "allowanceMinutes"
+        static let allowanceDays = "allowanceDays"
         static let allowanceSelection = "allowanceSelection"
         static let allowanceExhaustedDay = "allowanceExhaustedDay"
         static let allowanceUsedDay = "allowanceUsedDay"
@@ -95,10 +96,32 @@ enum SharedStore {
 
     // MARK: Daily allowance
 
-    /// Minutes a day the current block allows on `allowanceSelection`. 0 = none.
+    /// Minutes the current block allows today on `allowanceSelection`, as
+    /// Screen Time is counting them. 0 = none today.
     static var allowanceMinutes: Int {
         get { defaults.integer(forKey: Key.allowanceMinutes) }
         set { defaults.set(newValue, forKey: Key.allowanceMinutes) }
+    }
+
+    /// The allowance for each day, Monday first, when the days differ. Empty
+    /// when it's `allowanceMinutes` every day.
+    static var allowanceDays: [Int]? {
+        get {
+            guard let days = defaults.array(forKey: Key.allowanceDays) as? [Int], days.count == 7 else { return nil }
+            return days
+        }
+        set {
+            if let newValue, newValue.count == 7 {
+                defaults.set(newValue, forKey: Key.allowanceDays)
+            } else {
+                defaults.removeObject(forKey: Key.allowanceDays)
+            }
+        }
+    }
+
+    /// The whole week as this phone has it.
+    static var allowanceSchedule: AllowanceSchedule {
+        AllowanceSchedule(minutes: allowanceMinutes, days: allowanceDays)
     }
 
     /// The apps the allowance covers. Remembered between locks.
@@ -386,6 +409,7 @@ enum SharedStore {
         shieldNotice = nil
         pendingAppChange = nil
         allowanceMinutes = 0
+        allowanceDays = nil
         allowanceExhaustedDay = nil
         allowanceSetAt = nil
         creditSeconds = 0

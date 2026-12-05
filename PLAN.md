@@ -59,6 +59,12 @@ Decisions already made:
   locked person can turn it down or off, and can ask for more; the keyholder
   approves or says no.
 - A change mid-day keeps the minutes already used today.
+- It can differ by day: the same every day, one amount for weekdays and one for
+  the weekend, or each day by itself (`blocks.allowance_days`, Monday first;
+  empty when every day is alike). The same rule holds day by day: the keyholder
+  sets anything, the locked person lowers any day alone and asks for anything
+  bigger. The locked phone picks today's amount by its own calendar, at midnight
+  or the next time the app or the monitor extension wakes.
 - A keyholder may resign only when the person they guard has no active block.
 
 **Time balance**
@@ -78,8 +84,10 @@ Decisions already made:
 - Time spent using the balance **pauses** the clock. Those minutes are subtracted.
 - *End block* by keyholder, Break Glass completion, and detected revocation
   **reset** to zero. The record is kept.
-- A missed heartbeat marks the streak *unverified*, not broken. On next launch
-  the app checks Screen Time authorization; if revoked, reset and tell the keyholder.
+- A missed heartbeat (12 hours without one) marks the streak *unverified*, not
+  broken. The keyholder sees that on the key's page; no notification is sent.
+  On next launch the app checks Screen Time authorization; if revoked, reset
+  and tell the keyholder.
 - Orphaned by a partner's Break Glass: block lifts, streak pauses with a 24 h grace.
 
 **Break Glass**

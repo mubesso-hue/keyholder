@@ -274,8 +274,37 @@ enum MonitorScheduler {
         return true
     }
 
+    /// Puts a week of allowances in force: remembers it, and if today's amount
+    /// isn't what Screen Time is counting, counts today's instead (keeping what's
+    /// used today). Returns false if Screen Time refused to count.
+    @discardableResult
+    static func applyAllowance(_ schedule: AllowanceSchedule, now: Date = Date()) -> Bool {
+        SharedStore.allowanceDays = schedule.storedDays
+        let today = schedule.minutes(on: now)
+        guard today != SharedStore.allowanceMinutes else { return true }
+        let selection = SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
+        return restartAllowance(minutes: today, selection: selection)
+    }
+
+    /// A new day can have a different allowance. Called whenever the app or
+    /// the extension wakes; does nothing unless today's amount has changed.
+    /// Returns whether it changed anything.
+    @discardableResult
+    static func rollAllowanceDay(now: Date = Date()) -> Bool {
+        guard SharedStore.blockActive, let days = SharedStore.allowanceDays else { return false }
+        let schedule = AllowanceSchedule(minutes: 0, days: days)
+        guard schedule.minutes(on: now) != SharedStore.allowanceMinutes else { return false }
+        SharedStore.note("allowance: today is \(schedule.minutes(on: now)) min")
+        if !applyAllowance(schedule, now: now) {
+            // Uncounted allowance apps would stay open all day: block them for today.
+            SharedStore.allowanceExhaustedDay = SharedStore.today
+        }
+        return true
+    }
+
     /// Starts allowance counting if the block has one and it isn't running yet.
     static func ensureAllowance() {
+        rollAllowanceDay()
         guard SharedStore.allowanceMinutes > 0, let selection = SharedStore.allowanceSelection,
               !AppChangePlan.isEmpty(selection) else {
             cancel(.allowance, .allowanceToday)

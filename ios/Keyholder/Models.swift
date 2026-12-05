@@ -57,6 +57,9 @@ struct Block: Codable, Identifiable, Equatable {
     let allowedCount: Int?
     /// Minutes a day on chosen apps before they block. Optional for older rows.
     let allowanceMinutes: Int?
+    /// The allowance for each day, Monday first, when the days differ.
+    /// `allowanceMinutes` is then the biggest day.
+    let allowanceDays: [Int]?
     /// When the allowance was last changed, by either side.
     let allowanceSetAt: Date?
     /// Time given by the keyholder and not used yet. On picked apps it goes
@@ -71,6 +74,9 @@ struct Block: Codable, Identifiable, Equatable {
 
     var isActive: Bool { status == .active }
 
+    /// The allowance for each day of the week.
+    var allowance: AllowanceSchedule { AllowanceSchedule(minutes: allowanceMinutes ?? 0, days: allowanceDays) }
+
     var isAllExcept: Bool { mode == BlockMode.allExcept.rawValue }
 
     /// "Everything except 6 apps · 30 min a day allowed" or "5 apps, 1 category".
@@ -82,8 +88,8 @@ struct Block: Codable, Identifiable, Equatable {
         } else {
             text = "\(appCount) \(appCount == 1 ? "app" : "apps"), \(categoryCount) \(categoryCount == 1 ? "category" : "categories")"
         }
-        if let m = allowanceMinutes, m > 0 {
-            text += " · \(UnlockDuration.format(minutes: m)) a day allowed"
+        if !allowance.isOff {
+            text += " · \(allowance.summary) allowed"
         }
         return text
     }
@@ -174,9 +180,26 @@ struct AllowanceRequest: Codable, Identifiable, Equatable {
     let requesterId: UUID
     let holderId: UUID
     let minutes: Int
+    /// The week asked for, Monday first, when the days differ.
+    let days: [Int]?
     let status: RequestStatus
     let createdAt: Date
     let decidedAt: Date?
+
+    var schedule: AllowanceSchedule { AllowanceSchedule(minutes: minutes, days: days) }
+}
+
+extension AllowanceSchedule {
+    /// "30 min a day", "30 min weekdays, 2 h weekends", "15 min to 2 h a day", "Off".
+    var summary: String {
+        func amount(_ m: Int) -> String { m == 0 ? "none" : UnlockDuration.format(minutes: m) }
+        if isOff { return "Off" }
+        if isUniform { return "\(UnlockDuration.format(minutes: biggest)) a day" }
+        if isWeekdaysAndWeekend { return "\(amount(days[0])) weekdays, \(amount(days[5])) weekends" }
+        return smallest == 0
+            ? "up to \(UnlockDuration.format(minutes: biggest)) a day"
+            : "\(UnlockDuration.format(minutes: smallest)) to \(UnlockDuration.format(minutes: biggest)) a day"
+    }
 }
 
 /// One person whose key I hold.

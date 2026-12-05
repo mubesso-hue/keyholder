@@ -48,7 +48,7 @@ struct KeysView: View {
 
     private func card(_ item: HeldKey, now: Date) -> some View {
         let block = item.block?.isActive == true ? item.block : nil
-        let allowance = block?.allowanceMinutes ?? 0
+        let allowance = block?.allowance ?? AllowanceSchedule(minutes: 0)
         return Button {
             state.path.append(.key(item.id))
         } label: {
@@ -68,11 +68,11 @@ struct KeysView: View {
                         .foregroundStyle(Theme.muted)
                         .accessibilityHidden(true)
                 }
-                if allowance > 0 {
+                if !allowance.isOff {
                     HStack(alignment: .firstTextBaseline) {
                         Text("Daily allowance").font(Theme.label).foregroundStyle(Theme.muted)
                         Spacer()
-                        Text("\(UnlockDuration.format(minutes: allowance)) a day")
+                        Text(allowance.summary)
                             .font(Theme.sans(14, .semibold))
                             .foregroundStyle(Theme.text)
                     }

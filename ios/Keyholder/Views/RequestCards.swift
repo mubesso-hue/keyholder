@@ -76,11 +76,11 @@ struct RequestCards: View {
     }
 
     private func allowanceCard(_ item: HeldKey, ask: AllowanceRequest) -> some View {
-        let current = item.block?.allowanceMinutes ?? 0
+        let current = item.block?.allowance ?? AllowanceSchedule(minutes: 0)
         return card(item,
-                    title: "\(item.profile.displayName) wants \(UnlockDuration.format(minutes: ask.minutes)) a day",
+                    title: "\(item.profile.displayName) wants \(ask.schedule.summary.lowercasedFirst)",
                     detail: "\(ago(ask.createdAt)) · "
-                        + (current > 0 ? "now \(UnlockDuration.format(minutes: current)) a day" : "no allowance now")) {
+                        + (current.isOff ? "no allowance now" : "now \(current.summary.lowercasedFirst)")) {
             Button("Approve") { Task { await state.decideAllowance(requestID: ask.id, approve: true) } }
                 .buttonStyle(PrimaryButtonStyle(compact: true))
             Button("Say no") { Task { await state.decideAllowance(requestID: ask.id, approve: false) } }

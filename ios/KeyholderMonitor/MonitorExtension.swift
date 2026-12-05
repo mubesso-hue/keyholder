@@ -18,6 +18,7 @@ final class MonitorExtension: DeviceActivityMonitor {
         super.intervalDidStart(for: activity)
         SharedStore.note("intervalDidStart \(activity.rawValue)")
         defer { keepArmed(after: .started(activity.rawValue)) }
+        rollAllowanceDay()
         if activity == .heartbeat {
             postHeartbeat()
         }
@@ -49,6 +50,18 @@ final class MonitorExtension: DeviceActivityMonitor {
         } else if let minutes = event.allowanceUsedMinutes {
             SharedStore.setAllowanceUsed(max(SharedStore.allowanceUsedToday, minutes))
         }
+    }
+
+    /// Today may have a different allowance from yesterday (more at weekends,
+    /// say). The daily intervals start at midnight, so this is where the new
+    /// day's amount takes over; the shields and given time follow.
+    private func rollAllowanceDay() {
+        let changed = Self.lock.withLock { MonitorScheduler.rollAllowanceDay() }
+        guard changed else { return }
+        if SharedStore.isOpenForGivenTime, !MonitorScheduler.ensureCreditCounting() {
+            SharedStore.note("credit recount failed")
+        }
+        reapplyShieldsIfLocked()
     }
 
     /// Shields follow the allowance, except during time the keyholder gave.
@@ -85,6 +98,7 @@ final class MonitorExtension: DeviceActivityMonitor {
         SharedStore.note("intervalDidEnd \(activity.rawValue)")
         // After the end is handled, so a block that just finished wants nothing.
         defer { keepArmed(after: .ended(activity.rawValue)) }
+        rollAllowanceDay()
 
         switch activity {
         case .unlockWindow:

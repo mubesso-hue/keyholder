@@ -498,21 +498,20 @@ final class AppState: ObservableObject {
     /// missed it, the server is told again.
     private func settleAllowance(_ snap: Snapshot) {
         guard let block = snap.block, block.isActive else { return }
-        let server = block.allowanceMinutes ?? 0
-        let local = SharedStore.allowanceMinutes
+        let server = block.allowance
+        let local = SharedStore.allowanceSchedule
         let serverAt = block.allowanceSetAt ?? .distantPast
         let localAt = SharedStore.allowanceSetAt ?? .distantPast
-        guard server != local else {
+        if server == local {
             if serverAt > localAt { SharedStore.allowanceSetAt = serverAt }
-            return
-        }
-        if serverAt > localAt {
+        } else if serverAt > localAt {
             SharedStore.allowanceSetAt = serverAt
-            let selection = SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
-            MonitorScheduler.restartAllowance(minutes: server, selection: selection)
-        } else if local < server {
-            Task { [weak self] in _ = try? await self?.api.setBlockAllowance(minutes: local) }
+            MonitorScheduler.applyAllowance(server)
+        } else if local.isAtMost(server) {
+            Task { [weak self] in _ = try? await self?.api.setBlockAllowance(days: local.days) }
         }
+        // A new day may have a different amount.
+        MonitorScheduler.rollAllowanceDay()
     }
 
     /// Applies an app change the keyholder approved, or drops one that was
@@ -605,6 +604,7 @@ final class AppState: ObservableObject {
         UserDefaults.standard.set(allowance, forKey: "lastAllowanceMinutes")
         SharedStore.allowanceSelection = screenTime.allowanceSelection
         SharedStore.allowanceMinutes = useAllowance ? allowance : 0
+        SharedStore.allowanceDays = nil
         SharedStore.allowanceExhaustedDay = nil
         SharedStore.setAllowanceUsed(0)
         SharedStore.allowanceSetAt = serverNow
@@ -630,9 +630,26 @@ final class AppState: ObservableObject {
     /// Turning it back on is the keyholder's call, so it stays off until the block ends.
     func turnOffAllowance() async {
         SharedStore.allowanceSetAt = serverNow
+        SharedStore.allowanceDays = nil
         MonitorScheduler.restartAllowance(minutes: 0, selection: SharedStore.allowanceSelection ?? FamilyActivitySelection())
         reapplyShieldsUnlessUnlocked()
         await run { _ = try await self.api.setBlockAllowance(minutes: 0) }
+    }
+
+    /// The locked person changes their own week. Days that only go down take
+    /// effect at once; anything bigger is sent to the keyholder to decide.
+    func changeAllowance(to schedule: AllowanceSchedule) async {
+        guard !lockedByAnotherAccount else { return }
+        let current = SharedStore.allowanceSchedule
+        guard schedule != current else { return }
+        if schedule.isAtMost(current) {
+            SharedStore.allowanceSetAt = serverNow
+            MonitorScheduler.applyAllowance(schedule)
+            reapplyShieldsUnlessUnlocked()
+            await run { _ = try await self.api.setBlockAllowance(days: schedule.days) }
+        } else {
+            await run { _ = try await self.api.requestAllowance(days: schedule.days) }
+        }
     }
 
     /// Picks which apps the allowance covers. The minutes stay the same, and
@@ -645,11 +662,6 @@ final class AppState: ObservableObject {
         objectWillChange.send()
     }
 
-    /// Asks the keyholder for a bigger daily allowance.
-    func requestAllowance(minutes: Int) async {
-        await run { _ = try await self.api.requestAllowance(minutes: minutes) }
-    }
-
     func withdrawAllowanceRequest() async {
         await run { try await self.api.cancelAllowanceRequest() }
     }
@@ -659,9 +671,9 @@ final class AppState: ObservableObject {
         await run { _ = try await self.api.decideAllowance(requestID: requestID, approve: approve) }
     }
 
-    /// Keyholder sets someone's daily allowance. 0 turns it off.
-    func setAllowance(for held: HeldKey, minutes: Int) async {
-        await run { _ = try await self.api.holderSetAllowance(lockedID: held.profile.id, minutes: minutes) }
+    /// Keyholder sets someone's daily allowance, day by day. All zero turns it off.
+    func setAllowance(for held: HeldKey, schedule: AllowanceSchedule) async {
+        await run { _ = try await self.api.holderSetAllowance(lockedID: held.profile.id, days: schedule.days) }
     }
 
     private func reapplyShieldsUnlessUnlocked() {

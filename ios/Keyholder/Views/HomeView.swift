@@ -271,7 +271,7 @@ private struct HomeContent: View {
                 .buttonStyle(TextActionStyle(color: Theme.allowance, size: 14))
             }
             if let asked = snapshot.myAllowanceRequest {
-                note("Asked \(holderName) for \(UnlockDuration.format(minutes: asked.minutes)) a day. Waiting…")
+                note("Asked \(holderName) for \(asked.schedule.summary.lowercasedFirst). Waiting…")
             }
         }
     }

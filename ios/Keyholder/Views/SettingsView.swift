@@ -162,8 +162,7 @@ struct SettingsView: View {
     }
 
     private var allowanceSummary: String {
-        let minutes = SharedStore.allowanceMinutes
-        return minutes > 0 ? "\(UnlockDuration.format(minutes: minutes)) a day" : "Off"
+        SharedStore.allowanceSchedule.summary
     }
 
     // MARK: You and Screen Time

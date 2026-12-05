@@ -187,14 +187,14 @@ struct KeyDetailView: View {
 
     private func blockSection(_ held: HeldKey, block: Block) -> some View {
         let mutual = state.snapshot?.keyholder?.profile.id == held.profile.id
-        let allowance = block.allowanceMinutes ?? 0
+        let allowance = block.allowance
         return PanelSection("Their block") {
             InfoRow("Blocking", blockingText(block))
             RowDivider()
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Daily allowance").font(Theme.body).foregroundStyle(Theme.muted)
-                    Text(allowance > 0 ? "\(UnlockDuration.format(minutes: allowance)) a day" : "Off")
+                    Text(allowance.summary)
                         .font(Theme.sans(15, .semibold))
                 }
                 Spacer()
@@ -203,15 +203,20 @@ struct KeyDetailView: View {
                     .disabled(state.busy)
             }
             .padding(.vertical, 12)
-            .confirmationDialog("\(held.profile.displayName)'s daily allowance", isPresented: $choosingAllowance,
-                                titleVisibility: .visible) {
-                ForEach([0, 15, 30, 45, 60, 90, 120], id: \.self) { m in
-                    Button(m == 0 ? "Off" : "\(UnlockDuration.format(minutes: m)) a day" + (m == allowance ? " (now)" : "")) {
-                        Task { await state.setAllowance(for: held, minutes: m) }
+            .sheet(isPresented: $choosingAllowance) {
+                NavigationStack {
+                    AllowanceScheduleEditor(
+                        initial: allowance,
+                        footer: "Minutes a day on the apps \(held.profile.displayName) chose. You can give a different amount for weekdays and weekends, or for each day. It counts what they've already used today, and they're told right away."
+                    ) { new in
+                        Task { await state.setAllowance(for: held, schedule: new) }
+                    }
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { choosingAllowance = false } }
                     }
                 }
-            } message: {
-                Text("Minutes a day on the apps they chose. It counts what they've already used today, and they're told right away.")
+                .nightSheet()
+                .presentationDetents([.medium, .large])
             }
             if block.credit > 0 {
                 RowDivider()

@@ -66,11 +66,11 @@ struct AllowanceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmOff = false
 
-    private let choices = [15, 30, 45, 60, 90, 120]
     private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? "your keyholder" }
 
     var body: some View {
         let minutes = SharedStore.allowanceMinutes
+        let schedule = SharedStore.allowanceSchedule
         let selection = SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
         let hasApps = !AppChangePlan.isEmpty(selection)
         let pending = state.snapshot?.myAllowanceRequest
@@ -78,23 +78,28 @@ struct AllowanceSheet: View {
         NavigationStack {
             NightForm {
                 Section {
-                    if minutes > 0 {
-                        LabeledContent("Each day", value: "\(UnlockDuration.format(minutes: minutes))")
-                        if hasApps {
+                    if schedule.isOff {
+                        Text("You have no daily allowance. Everything in your block stays blocked all day.")
+                            .foregroundStyle(Theme.muted)
+                    } else {
+                        if schedule.isUniform {
+                            LabeledContent("Each day", value: UnlockDuration.format(minutes: minutes))
+                        } else {
+                            LabeledContent("Today", value: minutes > 0 ? UnlockDuration.format(minutes: minutes) : "None")
+                            LabeledContent("The week", value: schedule.summary)
+                        }
+                        if hasApps, minutes > 0 {
                             LabeledContent("Left today", value: SharedStore.allowanceAvailableToday
                                            ? "About \(UnlockDuration.format(minutes: max(0, minutes - SharedStore.allowanceUsedToday)))"
                                            : "Used up until midnight")
                         }
-                    } else {
-                        Text("You have no daily allowance. Everything in your block stays blocked all day.")
-                            .foregroundStyle(Theme.muted)
                     }
                 }
 
-                if minutes > 0 {
+                if !schedule.isOff {
                     Section {
                         NavigationLink {
-                            AllowanceAppsPicker(initial: selection, minutes: minutes)
+                            AllowanceAppsPicker(initial: selection, minutes: max(minutes, schedule.biggest))
                         } label: {
                             LabeledContent("Apps it covers", value: hasApps ? appsSummary(selection) : "Choose…")
                         }
@@ -107,24 +112,26 @@ struct AllowanceSheet: View {
 
                 Section {
                     if let pending {
-                        Text("You asked for \(UnlockDuration.format(minutes: pending.minutes)) a day. Waiting for \(holder)…")
+                        Text("You asked for \(pending.schedule.summary.lowercasedFirst). Waiting for \(holder)…")
                         Button("Withdraw request") { Task { await state.withdrawAllowanceRequest() } }
                             .disabled(state.busy)
                     } else {
-                        ForEach(choices.filter { $0 > minutes }, id: \.self) { m in
-                            Button("\(UnlockDuration.format(minutes: m)) a day") {
-                                Task { await state.requestAllowance(minutes: m) }
+                        NavigationLink("Change it, or ask for more") {
+                            AllowanceScheduleEditor(
+                                initial: schedule,
+                                footer: "Less takes effect right away. More is sent to \(holder), who decides. You can set a different amount for weekdays and weekends, or for each day.",
+                                saveLabel: { $0.isAtMost(schedule) ? "Save" : "Ask" }
+                            ) { new in
+                                Task { await state.changeAllowance(to: new) }
                             }
-                            .disabled(state.busy)
                         }
+                        .disabled(state.busy)
                     }
-                } header: {
-                    Text("Ask \(holder) for more")
                 } footer: {
-                    Text("\(holder) decides. Turning it down is always up to you.")
+                    Text("\(holder) decides how much. Turning it down is always up to you.")
                 }
 
-                if minutes > 0 {
+                if !schedule.isOff {
                     Section {
                         Button("Turn off allowance", role: .destructive) { confirmOff = true }
                             .disabled(state.busy)
@@ -183,4 +190,110 @@ struct AllowanceAppsPicker: View {
             }
         }
     }
+}
+
+/// Sets the allowance for the week: the same every day, one amount for
+/// weekdays and one for the weekend, or each day by itself. Used by the
+/// keyholder (who can set anything) and the locked person (whose increases
+/// become a request). Pushed inside a NavigationStack.
+struct AllowanceScheduleEditor: View {
+    enum Shape: String, CaseIterable, Identifiable {
+        case everyDay = "Every day"
+        case weekdaysAndWeekend = "Weekdays / weekend"
+        case eachDay = "Each day"
+        var id: String { rawValue }
+    }
+
+    @Environment(\.dismiss) private var dismiss
+    @State private var shape: Shape
+    @State private var days: [Int]
+
+    private let initial: AllowanceSchedule
+    private let footer: String
+    private let saveLabel: (AllowanceSchedule) -> String
+    private let onSave: (AllowanceSchedule) -> Void
+
+    private static let dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    private static let steps = [0, 15, 30, 45, 60, 90, 120, 180, 240]
+
+    init(initial: AllowanceSchedule, footer: String,
+         saveLabel: @escaping (AllowanceSchedule) -> String = { _ in "Save" },
+         onSave: @escaping (AllowanceSchedule) -> Void) {
+        self.initial = initial
+        self.footer = footer
+        self.saveLabel = saveLabel
+        self.onSave = onSave
+        _days = State(initialValue: initial.days)
+        _shape = State(initialValue: initial.isUniform ? .everyDay
+                       : (initial.isWeekdaysAndWeekend ? .weekdaysAndWeekend : .eachDay))
+    }
+
+    /// What Save sends: the days as the chosen shape shows them.
+    private var schedule: AllowanceSchedule {
+        switch shape {
+        case .everyDay: return AllowanceSchedule(minutes: days[0])
+        case .weekdaysAndWeekend: return AllowanceSchedule(weekdays: days[0], weekend: days[5])
+        case .eachDay: return AllowanceSchedule(minutes: 0, days: days)
+        }
+    }
+
+    /// The usual steps, plus whatever amounts are set now.
+    private var choices: [Int] {
+        Array(Set(Self.steps + initial.days)).sorted()
+    }
+
+    var body: some View {
+        NightForm {
+            Section {
+                Picker("Allowance", selection: $shape) {
+                    ForEach(Shape.allCases) { Text($0.rawValue).tag($0) }
+                }
+                .pickerStyle(.segmented)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            Section {
+                switch shape {
+                case .everyDay:
+                    row("Each day", [0, 1, 2, 3, 4, 5, 6])
+                case .weekdaysAndWeekend:
+                    row("Monday to Friday", [0, 1, 2, 3, 4])
+                    row("Saturday and Sunday", [5, 6])
+                case .eachDay:
+                    ForEach(0..<7, id: \.self) { i in row(Self.dayNames[i], [i]) }
+                }
+            } footer: {
+                Text(footer)
+            }
+        }
+        .navigationTitle("Daily allowance")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button(saveLabel(schedule)) {
+                    onSave(schedule)
+                    dismiss()
+                }
+                .disabled(schedule == initial)
+            }
+        }
+    }
+
+    /// One amount for the days at `indexes`.
+    private func row(_ label: String, _ indexes: [Int]) -> some View {
+        Picker(label, selection: Binding(
+            get: { days[indexes[0]] },
+            set: { value in for i in indexes { days[i] = value } }
+        )) {
+            ForEach(choices, id: \.self) { m in
+                Text(m == 0 ? "None" : UnlockDuration.format(minutes: m)).tag(m)
+            }
+        }
+        .pickerStyle(.menu)
+    }
+}
+
+extension String {
+    /// "30 min a day" stays; "Off" and "Up to…" read right mid-sentence.
+    var lowercasedFirst: String { prefix(1).lowercased() + dropFirst() }
 }
