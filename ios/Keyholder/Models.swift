@@ -190,12 +190,16 @@ struct AllowanceRequest: Codable, Identifiable, Equatable {
 }
 
 extension AllowanceSchedule {
-    /// "30 min a day", "30 min weekdays, 2 h weekends", "15 min to 2 h a day", "Off".
+    /// "30 min a day", "30 min · 2 h weekends", "2 h weekends only",
+    /// "15 min to 2 h a day", "Off". Short enough for one line in a row.
     var summary: String {
-        func amount(_ m: Int) -> String { m == 0 ? "none" : UnlockDuration.format(minutes: m) }
         if isOff { return "Off" }
         if isUniform { return "\(UnlockDuration.format(minutes: biggest)) a day" }
-        if isWeekdaysAndWeekend { return "\(amount(days[0])) weekdays, \(amount(days[5])) weekends" }
+        if isWeekdaysAndWeekend {
+            if days[0] == 0 { return "\(UnlockDuration.format(minutes: days[5])) weekends only" }
+            if days[5] == 0 { return "\(UnlockDuration.format(minutes: days[0])) weekdays only" }
+            return "\(UnlockDuration.format(minutes: days[0])) · \(UnlockDuration.format(minutes: days[5])) weekends"
+        }
         return smallest == 0
             ? "up to \(UnlockDuration.format(minutes: biggest)) a day"
             : "\(UnlockDuration.format(minutes: smallest)) to \(UnlockDuration.format(minutes: biggest)) a day"

@@ -86,7 +86,12 @@ struct AllowanceSheet: View {
                             LabeledContent("Each day", value: UnlockDuration.format(minutes: minutes))
                         } else {
                             LabeledContent("Today", value: minutes > 0 ? UnlockDuration.format(minutes: minutes) : "None")
-                            LabeledContent("The week", value: schedule.summary)
+                            LabeledContent("The week") {
+                                Text(schedule.summary)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.8)
+                                    .multilineTextAlignment(.trailing)
+                            }
                         }
                         if hasApps, minutes > 0 {
                             LabeledContent("Left today", value: SharedStore.allowanceAvailableToday
@@ -119,7 +124,7 @@ struct AllowanceSheet: View {
                         NavigationLink("Change it, or ask for more") {
                             AllowanceScheduleEditor(
                                 initial: schedule,
-                                footer: "Less takes effect right away. More is sent to \(holder), who decides. You can set a different amount for weekdays and weekends, or for each day.",
+                                footer: "Less takes effect right away. More is sent to \(holder), who decides. Weekends can have their own amount, or each day its own.",
                                 saveLabel: { $0.isAtMost(schedule) ? "Save" : "Ask" }
                             ) { new in
                                 Task { await state.changeAllowance(to: new) }
@@ -198,8 +203,9 @@ struct AllowanceAppsPicker: View {
 /// become a request). Pushed inside a NavigationStack.
 struct AllowanceScheduleEditor: View {
     enum Shape: String, CaseIterable, Identifiable {
+        // Short, so each fits on one line of its segment.
         case everyDay = "Every day"
-        case weekdaysAndWeekend = "Weekdays / weekend"
+        case weekdaysAndWeekend = "Weekends"
         case eachDay = "Each day"
         var id: String { rawValue }
     }

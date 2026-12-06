@@ -31,7 +31,9 @@ struct AllowanceScheduleTests {
         #expect(week.minutes(on: day(7, hour: 0), calendar: calendar) == 30)
         #expect(week.isWeekdaysAndWeekend && !week.isUniform)
         #expect(week.storedDays == [30, 30, 30, 30, 30, 120, 120])
-        #expect(week.summary == "30 min weekdays, 2 h weekends")
+        #expect(week.summary == "30 min · 2 h weekends")
+        #expect(AllowanceSchedule(weekdays: 0, weekend: 60).summary == "1 h weekends only")
+        #expect(AllowanceSchedule(weekdays: 45, weekend: 0).summary == "45 min weekdays only")
     }
 
     @Test func sameEveryDayIsStoredAsOneAmount() {
