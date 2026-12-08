@@ -30,6 +30,7 @@ enum SharedStore {
         static let allowanceUsedDay = "allowanceUsedDay"
         static let allowanceUsedMinutes = "allowanceUsedMinutes"
         static let allowanceSetAt = "allowanceSetAt"
+        static let denyAppRemoval = "denyAppRemoval"
     }
 
     // MARK: Blocked apps
@@ -255,6 +256,13 @@ enum SharedStore {
         set { defaults.set(newValue, forKey: Key.blockActive) }
     }
 
+    /// Chosen at Lock: no app can be deleted while locked. Apple's setting
+    /// covers every app on the phone, so it is off unless asked for.
+    static var denyAppRemoval: Bool {
+        get { defaults.bool(forKey: Key.denyAppRemoval) }
+        set { defaults.set(newValue, forKey: Key.denyAppRemoval) }
+    }
+
     static var unlockUntil: Date? {
         get { defaults.object(forKey: Key.unlockUntil) as? Date }
         set { defaults.set(newValue, forKey: Key.unlockUntil) }
@@ -419,5 +427,6 @@ enum SharedStore {
         creditReportedSeconds = 0
         creditCountingTotal = nil
         creditCountedSelection = nil
+        denyAppRemoval = false
     }
 }

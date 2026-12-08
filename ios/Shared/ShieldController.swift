@@ -66,9 +66,7 @@ enum ShieldController {
         store.shield.applicationCategories = selection.categoryTokens.isEmpty
             ? nil
             : .specific(selection.categoryTokens)
-        // Stops the app being deleted while a block is on. Only honoured while
-        // Screen Time authorization stands.
-        store.application.denyAppRemoval = true
+        applyRemovalChoice()
     }
 
     /// Re-applies whatever the user chose at Lock time, from the App Group.
@@ -86,7 +84,7 @@ enum ShieldController {
             if let allowance { open.formUnion(allowance.applicationTokens) }
             store.shield.applications = nil
             store.shield.applicationCategories = .all(except: open)
-            store.application.denyAppRemoval = true
+            applyRemovalChoice()
             return true
         case .selected:
             guard let selection = SharedStore.selection else { return false }
@@ -100,7 +98,7 @@ enum ShieldController {
             store.shield.applicationCategories = categories.isEmpty
                 ? nil
                 : .specific(categories, except: allowance.applicationTokens)
-            store.application.denyAppRemoval = true
+            applyRemovalChoice()
             return true
         }
     }
@@ -114,11 +112,19 @@ enum ShieldController {
         return applyStoredShields()
     }
 
-    /// Temporary unlock: apps open, but the app itself still cannot be deleted.
+    /// Temporary unlock: apps open; deleting apps stays as chosen at Lock.
     static func liftShieldsKeepingRemovalDenied() {
         store.shield.applications = nil
         store.shield.applicationCategories = nil
-        store.application.denyAppRemoval = true
+        applyRemovalChoice()
+    }
+
+    /// Apple's "deny app removal" covers every app on the phone, not just
+    /// Keyholder, so it is on only if the person asked for it at Lock.
+    /// Without it, deleting Keyholder ends the lock: the server hears from
+    /// Apple that the app is gone and tells the keyholder (migration 0017).
+    static func applyRemovalChoice() {
+        store.application.denyAppRemoval = SharedStore.denyAppRemoval ? true : nil
     }
 
     static func clearEverything() {
