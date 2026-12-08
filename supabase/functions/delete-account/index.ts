@@ -18,8 +18,10 @@
 // to Apple's subscription page before calling this.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { json } from "../_shared/apple.ts";
 import { revokeToken } from "../_shared/siwa.ts";
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
 
 function extractDue(payload: unknown): string | null {
   if (!payload || typeof payload !== "object") return null;

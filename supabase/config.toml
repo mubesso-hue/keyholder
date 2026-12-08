@@ -13,5 +13,10 @@ verify_jwt = false
 # Called by Apple; the credential is Apple's signature on the payload.
 verify_jwt = false
 
-# verify-subscription, apple-link and delete-account keep the default
-# (verify_jwt = true): they act for the signed-in user.
+[functions.delete-account]
+# Two callers: the signed-in user (the function checks their JWT itself) and
+# cron_tick, which has no user token, once a lock with a pending deletion ends.
+verify_jwt = false
+
+# verify-subscription and apple-link keep the default (verify_jwt = true):
+# they act for the signed-in user.
