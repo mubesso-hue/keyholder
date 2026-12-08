@@ -228,9 +228,12 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
 - **The server decides.** The app sends each StoreKit transaction to the
   server, which checks Apple's signature; Apple's server notifications keep it
   current. `start_block` refuses without access once `billing_enforced` is on.
-- **First run.** Three welcome pages, then sign up, then the offer once (with
-  "Not now"), then a tour of the real screens. The offer returns at the first
-  "Lock my apps". Someone arriving by invite link skips the welcome and the offer.
+- **First run.** A welcome in nine short beats that follow the bear sideways
+  across the night sky (one headline, one line and a small scene each; Next,
+  swipe or Skip), then sign up, then the offer once (with "Not now"), then a
+  tour of the real screens. The offer returns at the first "Lock my apps".
+  Someone arriving by invite link skips the welcome and the offer. With Reduce
+  Motion on, the beats are stills that cross-fade.
 - **Permissions when they matter.** Screen Time is asked in the lock flow;
   notifications once there is someone to hear from.
 - **Account.** Settings › Account: download my data, delete account. Deletion
