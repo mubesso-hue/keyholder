@@ -29,6 +29,41 @@ enum TrustedClock {
         return anchor.serverTime.addingTimeInterval(continuous - anchor.continuous)
     }
 
+    /// How far the phone's clock may be from the trusted time before it
+    /// counts as set by hand. With automatic time it's within a second or two.
+    static let movedTolerance: TimeInterval = 5 * 60
+
+    /// Whether the phone's date or time looks set by hand. Long after a
+    /// reboot the anchor gives an early time, which looks the same; the phone
+    /// then asks the server (any answer re-anchors), so it doesn't last.
+    static func looksMoved(wall: Date, anchor: Anchor?, continuous: TimeInterval = continuousSeconds()) -> Bool {
+        guard let trusted = earliestNow(anchor: anchor, continuous: continuous) else { return false }
+        return abs(wall.timeIntervalSince(trusted)) > movedTolerance
+    }
+
+    /// The time to tell the day by: the phone's clock, unless it looks set by
+    /// hand, then the trusted time. Time zones stay the phone's, so travel works.
+    static func now(wall: Date, anchor: Anchor?, continuous: TimeInterval = continuousSeconds()) -> Date {
+        guard looksMoved(wall: wall, anchor: anchor, continuous: continuous),
+              let trusted = earliestNow(anchor: anchor, continuous: continuous) else { return wall }
+        return trusted
+    }
+
+    /// The server's time from an HTTP `Date` header, "Tue, 08 Dec 2026 06:40:00 GMT".
+    /// It is when the answer was made, so a little early: never late.
+    static func date(httpHeader value: String?) -> Date? {
+        guard let value else { return nil }
+        return httpDate.date(from: value)
+    }
+
+    private static let httpDate: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(identifier: "GMT")
+        formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
+        return formatter
+    }()
+
     /// Whether `deadline` has certainly passed (within `tolerance`).
     static func hasPassed(_ deadline: Date, anchor: Anchor?, tolerance: TimeInterval,
                           continuous: TimeInterval = continuousSeconds()) -> Bool {

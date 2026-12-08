@@ -259,7 +259,8 @@ private struct HomeContent: View {
         VStack(alignment: .leading, spacing: 10) {
             if total > 0 && hasApps {
                 AllowanceBar(total: total, used: SharedStore.allowanceUsedToday,
-                             available: SharedStore.allowanceAvailableToday)
+                             available: SharedStore.allowanceAvailableToday,
+                             clockMoved: SharedStore.clockLooksMoved)
                     .tourAnchor(.allowance)
             } else if total > 0 {
                 Button {

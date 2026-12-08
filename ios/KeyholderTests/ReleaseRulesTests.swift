@@ -50,6 +50,35 @@ struct TrustedClockTests {
     func noAnchor() {
         #expect(!TrustedClock.hasPassed(anchorTime, anchor: nil, tolerance: 60, continuous: 1))
     }
+
+    @Test("A date moved in Settings is noticed, either way, and the day comes from the trusted time")
+    func movedDate() {
+        let anchor = TrustedClock.Anchor(serverTime: anchorTime, continuous: 1_000)
+        let real = anchorTime.addingTimeInterval(3_600)
+        let forward = real.addingTimeInterval(24 * 3_600)
+        let back = real.addingTimeInterval(-24 * 3_600)
+        #expect(TrustedClock.looksMoved(wall: forward, anchor: anchor, continuous: 4_600))
+        #expect(TrustedClock.looksMoved(wall: back, anchor: anchor, continuous: 4_600))
+        #expect(TrustedClock.now(wall: forward, anchor: anchor, continuous: 4_600) == real)
+    }
+
+    @Test("Ordinary drift, or no anchor, leaves the phone's clock alone")
+    func clockNotMoved() {
+        let anchor = TrustedClock.Anchor(serverTime: anchorTime, continuous: 1_000)
+        let wall = anchorTime.addingTimeInterval(3_600 + 20)
+        #expect(!TrustedClock.looksMoved(wall: wall, anchor: anchor, continuous: 4_600))
+        #expect(TrustedClock.now(wall: wall, anchor: anchor, continuous: 4_600) == wall)
+        #expect(!TrustedClock.looksMoved(wall: wall, anchor: nil, continuous: 4_600))
+        // Right after a reboot the counter is below the anchor's: unknown, so not moved.
+        #expect(!TrustedClock.looksMoved(wall: wall, anchor: anchor, continuous: 10))
+    }
+
+    @Test("The server's Date header is read")
+    func httpDate() {
+        let date = TrustedClock.date(httpHeader: "Tue, 08 Dec 2026 06:40:00 GMT")
+        #expect(date == ISO8601DateFormatter().date(from: "2026-12-08T06:40:00Z"))
+        #expect(TrustedClock.date(httpHeader: "nonsense") == nil)
+    }
 }
 
 @Suite("Who may lock")
