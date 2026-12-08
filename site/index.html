@@ -3,33 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Keyholder</title>
-<meta name="description" content="Block the apps that eat your time. Only a friend can give it back.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=Instrument+Serif:ital@1&amp;family=Pixelify+Sans:wght@500&amp;display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="stylesheet" href="/night.css">
+<title>Keyholder: phone down, look up</title>
+<meta name="description" content="Lock the apps that eat your time. Only a friend, your keyholder, can give you time back. Free to hold a key.">
+<meta name="theme-color" content="#22263F">
+<link rel="canonical" href="https://keyholderlock.com/">
+<link rel="alternate" hreflang="en" href="https://keyholderlock.com/">
+<link rel="alternate" hreflang="fr" href="https://keyholderlock.com/fr/">
+<link rel="alternate" hreflang="x-default" href="https://keyholderlock.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keyholder">
+<meta property="og:title" content="Keyholder: phone down, look up">
+<meta property="og:description" content="Block the apps that eat your time. Only a friend can give it back.">
+<meta property="og:url" content="https://keyholderlock.com/">
+<meta property="og:image" content="https://keyholderlock.com/icon-180.png">
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/night.css">
 </head>
 <body>
 <main>
-  <span class="wordmark">keyholder</span>
+  <header class="top">
+    <a class="wordmark" href="/">keyholder</a>
+    <nav class="lang" aria-label="Language">
+      <a href="/" lang="en" hreflang="en" aria-current="true" aria-label="English">EN</a>
+      <a href="/fr/" lang="fr" hreflang="fr" aria-label="Français">FR</a>
+    </nav>
+  </header>
+
   <h1>Phone <b>down</b><br>Look <b>up</b></h1>
   <p class="sub">Block the apps that eat your time. Only a friend can give it back.</p>
-  <a class="btn second" id="store" aria-disabled="true">Coming soon to the App Store</a>
+  <a class="btn second" data-store="Get Keyholder on the App Store" data-store-primary aria-disabled="true">Coming soon to the App Store</a>
+  <p class="hint">For iPhone. Free to hold a key.</p>
+
+  <section class="section" aria-labelledby="how">
+    <h2 id="how">How it works</h2>
+    <ol class="steps">
+      <li><span><strong>Choose your keyholder.</strong> Invite a friend with a link or an 8-character code. They get Keyholder too, and from then on they hold your key.</span></li>
+      <li><span><strong>Lock your apps.</strong> Pick the apps that eat your time, or lock everything except the few you need. You also choose your emergency unlock wait: 12 to 72 hours.</span></li>
+      <li><span><strong>Ask for time.</strong> Need an app? Ask. Only your keyholder can give you time, change your daily allowance or approve changes to your apps.</span></li>
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="rules">
+    <h2 id="rules">A friend holds the key</h2>
+    <ul class="cards">
+      <li>
+        <h3>Given time</h3>
+        <p>Time your keyholder gives is a balance, not a timer. Thirty minutes can be fifteen now and fifteen tonight.</p>
+      </li>
+      <li>
+        <h3>Daily allowance</h3>
+        <p>If you like, keep a few minutes a day in the apps you pick, without asking. It can differ between weekdays and weekends. Your keyholder sets it; you can always lower it, and ask for more.</p>
+      </li>
+      <li>
+        <h3>Emergency unlock</h3>
+        <p>You are never stuck. Start an emergency unlock and your lock ends by itself once the wait you chose is over. Your keyholder is told straight away, and you can change your mind while you wait.</p>
+      </li>
+      <li>
+        <h3>Pacts</h3>
+        <p>Two friends can hold each other's keys. That's a pact: you keep each other honest.</p>
+      </li>
+      <li>
+        <h3>Private by design</h3>
+        <p>Keyholder never learns which apps you lock. Apple's Screen Time keeps that on your iPhone, and your keyholder only sees how many. No ads, no tracking.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="price">
+    <h2 id="price">Free to hold a key</h2>
+    <p class="sub">Holding someone's key is always free. Locking your own phone needs <span class="price">Keyholder Plus</span>: monthly, yearly, or a one-time lifetime purchase, in the App Store. Prices depend on your country and are shown before you buy.</p>
+  </section>
+
   <img class="bear" src="/bear.svg" width="102" height="74" alt="A small pixel bear holding a golden key">
-  <p class="foot"><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a> · <a href="/support">Support</a></p>
+  <footer class="foot">
+    <p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a> · <a href="/support">Support</a></p>
+    <p data-if-publisher hidden>© <span data-year>2026</span> <span data-publisher></span></p>
+  </footer>
 </main>
 <script src="/config.js"></script>
-<script>
-  var storeUrl = (window.KEYHOLDER && window.KEYHOLDER.appStoreUrl) || "";
-  var store = document.getElementById("store");
-  if (/^https:\/\//.test(storeUrl)) {
-    store.href = storeUrl;
-    store.textContent = "Get Keyholder on the App Store";
-    store.className = "btn";
-    store.removeAttribute("aria-disabled");
-  }
-</script>
+<script src="/site.js"></script>
 </body>
 </html>
