@@ -8,17 +8,15 @@
 //   spell it out too (search engines don't run scripts), so a new domain
 //   means updating those as well.
 //
-// TODO(publisher): before App Review, fill in who publishes Keyholder. It is
-//   an individual, not a company: their legal name as on the App Store
-//   ("Jane Doe") and the two-letter code of the country they live in ("FR").
-//   They appear in the Terms of Use, the Privacy Policy and the footer; while
-//   empty, those pages say "the developer of Keyholder" and leave the country
-//   out. Some countries also expect a postal address for a site run as a
-//   business (France: "mentions légales"); add it to the Terms if so.
+// publisher, publisherCountry: who publishes Keyholder (an individual, as
+//   on the App Store) and the two-letter code of the country they live in.
+//   They appear in the Terms of Use, the Privacy Policy and the footer.
+//   TODO(publisher): France expects a postal address on a site that sells
+//   something ("mentions légales"); add it to the Terms before launch.
 window.KEYHOLDER = {
   appStoreUrl: "",
   supportEmail: "support@keyholderlock.com",
   siteUrl: "https://keyholderlock.com",
-  publisher: "",
-  publisherCountry: ""
+  publisher: "Marc Besso",
+  publisherCountry: "FR"
 };

@@ -127,7 +127,8 @@ exactly as before.
    `https://<your site>/.well-known/apple-app-site-association` loads; iOS reads
    it to know the links belong to the app. It names team `JSHZXWR2B4` and bundle
    id `com.keyholder.app`: edit it if either changes.
-2. Set `INVITE_HOST` in `ios/Config.xcconfig` to that domain (no `https://`).
+2. `INVITE_HOST` in `ios/Config.xcconfig` is that domain (no `https://`);
+   it is already set to `keyholderlock.com`.
 3. Apple Developer › Identifiers › the app id: enable **Associated Domains**.
 4. When the app is public, put its App Store address in `site/config.js`
    (`appStoreUrl`). Until then the pages say "Coming soon to the App Store".
@@ -219,8 +220,8 @@ in the review notes, with: sign in with Apple, tap Enter a code, lock, ask for t
   of the deletion (sooner if anything is sent to that phone), then ends the
   lock and tells the keyholder (migration 0017).
 - Changing the date or time in Settings pauses the daily allowance until the
-  clock is right again; the day is told from the server's time (migration-free,
-  `TrustedClock`).
+  clock is right again; the app tells the day from the server's time
+  (`TrustedClock`, no server change).
 - A force-quit app does not receive background pushes; shields drop when the
   user next opens the app or taps the notification.
 - Rest-of-day is computed in the keyholder's timezone when they choose it.

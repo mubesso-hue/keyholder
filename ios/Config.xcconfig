@@ -14,11 +14,11 @@ SLASH = /
 SUPABASE_URL = https:$(SLASH)$(SLASH)apatxdwaozoozkigrgbt.supabase.co
 SUPABASE_ANON_KEY = eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFwYXR4ZHdhb3pvb3praWdyZ2J0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM0NDg2NTAsImV4cCI6MjEwOTAyNDY1MH0.2H4cM2CbBKRie3waDBL89HweeVA0E9YJ6P3QENhFlqM
 
-// The site that invite links live on, without https, e.g. keyholder.app.
-// Deploy the site/ folder there first (it serves /invite/CODE and the file iOS
-// checks before opening links in the app). While this ends in .invalid the app
-// treats it as "not set" and invites are shared by code.
-INVITE_HOST = keyholder.invalid
+// The site that invite links live on, without https. The site/ folder is
+// deployed there (it serves /invite/CODE and the file iOS checks before
+// opening links in the app). Ending it in .invalid makes the app treat it as
+// "not set": invites are then shared by code.
+INVITE_HOST = keyholderlock.com
 
 // Where "Contact support" in the app writes to. Empty hides the row.
-SUPPORT_EMAIL =
+SUPPORT_EMAIL = support@keyholderlock.com
