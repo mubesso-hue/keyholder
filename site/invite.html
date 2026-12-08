@@ -5,60 +5,57 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>You're invited to Keyholder</title>
+<meta name="description" content="A friend invited you to Keyholder. Open the invite in the app.">
+<meta name="theme-color" content="#22263F">
+<link rel="alternate" hreflang="en" href="https://keyholderlock.com/invite">
+<link rel="alternate" hreflang="fr" href="https://keyholderlock.com/fr/invite">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Keyholder">
 <meta property="og:title" content="You're invited to Keyholder">
 <meta property="og:description" content="Block the apps that eat your time. Only a friend can give it back.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&amp;family=Instrument+Serif:ital@1&amp;family=Pixelify+Sans:wght@500&amp;display=swap" rel="stylesheet">
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="icon-180.png">
-  <link rel="stylesheet" href="/night.css">
+<meta property="og:image" content="https://keyholderlock.com/icon-180.png">
+<link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/night.css">
 </head>
 <body>
 <main>
-  <a class="wordmark" href="/">keyholder</a>
+  <header class="top">
+    <a class="wordmark" href="/">keyholder</a>
+    <nav class="lang" aria-label="Language">
+      <a href="/invite" data-invite-base="/invite" lang="en" hreflang="en" aria-current="true" aria-label="English">EN</a>
+      <a href="/fr/invite" data-invite-base="/fr/invite" lang="fr" hreflang="fr" aria-label="Français">FR</a>
+    </nav>
+  </header>
+
   <h1>You're <b>invited</b></h1>
-  <p class="sub">A friend sent you a key on Keyholder: block the apps that eat your time, and only a friend can give it back.</p>
+  <p class="sub">A friend invited you to Keyholder, the app where someone you trust holds the key to the apps that eat your time. Open the invite in the app to see who would hold whose key, or if it's a pact.</p>
 
   <section class="panel" aria-label="Your invite">
     <p class="label">Invite code</p>
-    <p class="code" id="code">······</p>
-    <a class="btn" id="open" href="#">Open in Keyholder</a>
-    <a class="btn second" id="store" href="#" aria-disabled="true">Coming soon to the App Store</a>
+    <p class="code" id="code" data-none="No code in this link">········</p>
+    <a class="btn" id="open" aria-disabled="true">Open in Keyholder</a>
+    <a class="btn second" data-store="Get Keyholder on the App Store" aria-disabled="true">Coming soon to the App Store</a>
+    <p class="hint" data-if-no-code hidden>Ask your friend to send the link again, or to read you the code.</p>
   </section>
 
   <ol class="steps">
     <li><span><strong>Have Keyholder?</strong> Tap Open in Keyholder. The invite opens, ready to accept.</span></li>
-    <li><span><strong>New here?</strong> Get the app and sign in, then come back and tap this link again.</span></li>
+    <li><span><strong>New here?</strong> Get the app and sign in with Apple, then come back and tap this link again.</span></li>
     <li><span><strong>Link not opening?</strong> In the app, tap the key icon, then Enter a code, and type the code above.</span></li>
   </ol>
+  <p class="hint">Holding a key is free. Invites work once and last 7 days.</p>
 
   <img class="bear" src="/bear.svg" width="102" height="74" alt="A small pixel bear holding a golden key">
-  <p class="foot">Invites are valid for 7 days. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/support">Support</a></p>
+  <footer class="foot">
+    <p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a> · <a href="/support">Support</a></p>
+    <p data-if-publisher hidden>© <span data-year>2026</span> <span data-publisher></span></p>
+  </footer>
 </main>
 <script src="/config.js"></script>
-<script>
-  // The code is the last part of the address: /invite/ABC123. Letters and digits only.
-  var parts = location.pathname.split("/").filter(Boolean);
-  var raw = parts.length > 1 ? parts[parts.length - 1] : (new URLSearchParams(location.search).get("code") || "");
-  var code = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 16);
-  var open = document.getElementById("open");
-  if (code) {
-    document.getElementById("code").textContent = code;
-    open.href = "keyholder://invite/" + code;
-  } else {
-    document.getElementById("code").textContent = "No code";
-    open.setAttribute("aria-disabled", "true");
-    open.removeAttribute("href");
-  }
-  var storeUrl = (window.KEYHOLDER && window.KEYHOLDER.appStoreUrl) || "";
-  var store = document.getElementById("store");
-  if (/^https:\/\//.test(storeUrl)) {
-    store.href = storeUrl;
-    store.textContent = "Get Keyholder on the App Store";
-    store.removeAttribute("aria-disabled");
-  } else {
-    store.removeAttribute("href");
-  }
-</script>
+<script src="/site.js"></script>
+<script src="/invite.js"></script>
 </body>
 </html>

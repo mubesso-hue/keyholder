@@ -1,0 +1,4 @@
+# Cloudflare Pages. Invite links are /invite/CODE: serve the invite page and
+# keep the address, so the page can read the code from it.
+/invite/:code     /invite     200
+/fr/invite/:code  /fr/invite  200
