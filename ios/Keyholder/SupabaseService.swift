@@ -145,6 +145,15 @@ final class SupabaseService {
         try await client.rpc("lengthen_cooling_off", params: ["p_hours": hours]).execute().value
     }
 
+    /// While locked: deletes the account once the lock is over (migration 0019).
+    func requestAccountDeletion() async throws {
+        _ = try await client.rpc("request_account_deletion").execute()
+    }
+
+    func cancelAccountDeletion() async throws {
+        _ = try await client.rpc("cancel_account_deletion").execute()
+    }
+
     func startBreakGlass() async throws -> Block {
         try await client.rpc("start_break_glass").execute().value
     }
@@ -411,6 +420,12 @@ enum KeyholderError: LocalizedError {
 }
 
 extension Error {
+    /// The account was deleted on the server (it can happen while the app is
+    /// closed, once a lock it was waiting on is over).
+    var isAccountGone: Bool {
+        (self as? PostgrestError)?.message.localizedCaseInsensitiveContains("account deleted") == true
+    }
+
     /// Postgres `raise exception` messages come back wrapped; surface the useful part.
     var userMessage: String {
         if let pg = self as? PostgrestError {

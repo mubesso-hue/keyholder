@@ -715,6 +715,49 @@ set role authenticated;
 select pg_temp.assert_raises($$select public.device_gone('$$ || :'ben_device' || $$')$$, 'permission denied');
 reset role;
 
+-- Deleting your account while locked waits for the emergency unlock -------------
+\set dan '6d000000-0000-0000-0000-000000000001'
+\set eve '6d000000-0000-0000-0000-000000000002'
+insert into auth.users (id, raw_user_meta_data) values (:'dan', '{"full_name":"Dan"}'), (:'eve', '{"full_name":"Eve"}');
+select pg_temp.as_user(:'dan');
+select public.create_invite('hold_mine') as dan_code \gset
+select pg_temp.as_user(:'eve');
+select public.accept_invite(:'dan_code');
+select pg_temp.as_user(:'dan');
+select id as dan_block from public.start_block(12, 2, 0, 'selected', 0) \gset
+select public.request_account_deletion();
+select pg_temp.ok((select break_glass_ends_at is not null from public.blocks where id = :'dan_block'), 'deleting while locked starts the wait');
+select pg_temp.ok((select deletion_requested_at is not null and deletion_started_wait from public.profiles where id = :'dan'), 'and marks the account');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and title = 'Dan is deleting their account') = 1, 'the keyholder is told');
+select pg_temp.ok((public.me_snapshot() -> 'me' ->> 'deletion_requested_at') is not null, 'the app sees it in the snapshot');
+select public.cancel_account_deletion();
+select pg_temp.ok((select break_glass_ends_at is null from public.blocks where id = :'dan_block'), 'keeping the account stops the wait it started');
+select pg_temp.ok((select deletion_requested_at is null from public.profiles where id = :'dan'), 'and unmarks it');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and title = 'Dan is keeping their account') = 1, 'the keyholder hears that too');
+-- With an emergency unlock already running, deleting waits for it; cancelling it keeps the account.
+select public.start_break_glass();
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and title = 'Dan started an emergency unlock') = 1, 'pushes say emergency unlock');
+select public.request_account_deletion();
+select pg_temp.ok((select not deletion_started_wait from public.profiles where id = :'dan'), 'the running wait is reused');
+select public.cancel_break_glass();
+select pg_temp.ok((select deletion_requested_at is null from public.profiles where id = :'dan'), 'cancelling the wait keeps the account');
+-- The wait runs out: the lock ends and the deletion is due.
+select public.request_account_deletion();
+update public.blocks set break_glass_ends_at = now() - interval '1 minute' where id = :'dan_block';
+select pg_temp.as_nobody();
+select public.cron_tick();
+select pg_temp.ok((select status = 'ended' and ended_reason = 'break_glass' from public.blocks where id = :'dan_block'), 'the lock ends when the wait is over');
+select pg_temp.ok((select deletion_attempted_at is not null from public.profiles where id = :'dan'), 'then the deletion is asked for');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'dan' and title = 'Your lock has ended') = 0, 'no push to an account being deleted');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and body like '%account is being deleted%') = 1, 'the keyholder is told it is going');
+select pg_temp.ok((public.prepare_account_deletion(:'dan') ->> 'ok')::boolean, 'and nothing stops it');
+delete from auth.users where id = :'dan';
+select pg_temp.as_user(:'dan');
+select pg_temp.assert_raises('select public.me_snapshot()', 'account deleted');
+select pg_temp.as_user(:'eve');
+select pg_temp.assert_raises('select public.request_account_deletion()', 'not locked');
+select pg_temp.as_nobody();
+
 -- Nothing is callable without signing in.
 set role anon;
 select pg_temp.assert_raises('select public.me_snapshot()', 'permission denied');

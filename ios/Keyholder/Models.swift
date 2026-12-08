@@ -10,6 +10,8 @@ struct Profile: Codable, Identifiable, Equatable {
     var realName: String?
     /// When the account was made (your own profile only).
     var createdAt: Date?
+    /// Asked to be deleted while locked: it goes when the lock is over (your own profile only).
+    var deletionRequestedAt: Date?
 
     var hasNickname: Bool { realName != nil && realName != displayName }
 }

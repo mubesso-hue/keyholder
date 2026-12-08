@@ -238,11 +238,39 @@ final class AppState: ObservableObject {
 
     // MARK: Account
 
+    /// While locked: starts the emergency unlock wait (or uses the one already
+    /// running) and the server deletes the account once the lock is over.
+    func deleteAccountWhenUnlocked() async {
+        await run { try await self.api.requestAccountDeletion() }
+    }
+
+    /// Keeps an account that was waiting to be deleted. If asking to delete
+    /// started the emergency unlock wait, the wait stops too.
+    func keepAccount() async {
+        await run { try await self.api.cancelAccountDeletion() }
+    }
+
+    /// The server deleted this account: it asked to be deleted while locked,
+    /// and the lock ended while the app was closed. An account is only deleted
+    /// once nothing is locked, so whatever this phone still enforces for it goes.
+    private func letGoOfDeletedAccount() async {
+        tour.forget(userID: userID)
+        if !lockedByAnotherAccount {
+            ShieldController.clearEverything()
+            SharedStore.clearBlockState()
+            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            SharedStore.deviceID = nil
+            SharedStore.deviceSecret = nil
+        }
+        await api.forgetSession()
+        if phase != .signedOut { await onSignedOut() }
+    }
+
     /// Deletes the account and everything stored for it. Refused by the server
-    /// while locked. True when it's gone.
+    /// while locked: then deleteAccountWhenUnlocked. True when it's gone.
     func deleteAccount() async -> Bool {
         guard !isLockedHere else {
-            errorMessage = "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock."
+            await deleteAccountWhenUnlocked()
             return false
         }
         busy = true
@@ -318,6 +346,8 @@ final class AppState: ObservableObject {
         } catch let error where error.isCancellation {
             showSignUpOffer = false
             return
+        } catch let error where error.isAccountGone {
+            await letGoOfDeletedAccount()
         } catch let error where error.isConnectionProblem {
             // The block lives on the phone and keeps working; the path monitor
             // tries again when the network is back.

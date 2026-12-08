@@ -14,6 +14,9 @@ struct AccountView: View {
     @State private var showDiagnostics = false
 
     private var isLocked: Bool { state.isLockedHere }
+    /// Asked to be deleted while locked: it goes when the lock is over.
+    private var deletionPending: Bool { state.snapshot?.me.deletionRequestedAt != nil }
+    private var holderName: String { state.snapshot?.keyholder?.profile.displayName ?? "Your keyholder" }
     private var hasSubscription: Bool {
         guard let kind = state.snapshot?.access?.kind else { return false }
         return [.trial, .active, .grace].contains(kind)
@@ -45,7 +48,9 @@ struct AccountView: View {
             Button("Sign out", role: .destructive) { Task { await state.signOut() } }
         }
         .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button("Delete account and data", role: .destructive) { Task { _ = await state.deleteAccount() } }
+            Button(isLocked ? "Delete when my lock ends" : "Delete account and data", role: .destructive) {
+                Task { _ = await state.deleteAccount() }
+            }
             if hasSubscription {
                 Button("Cancel my subscription first") { managingSubscription = true }
             }
@@ -111,19 +116,42 @@ struct AccountView: View {
     }
 
     private var leave: some View {
-        PanelSection(footer: isLocked
-                     ? "Signing out and deleting your account are off while your apps are locked. Your keyholder can end the block, or you can use emergency unlock."
-                     : "Deleting removes your account and everything stored for it, for good.") {
+        PanelSection(footer: leaveFooter) {
             row("Sign out", color: Theme.danger) { confirmSignOut = true }
                 .disabled(isLocked)
             RowDivider()
-            row("Delete account", color: Theme.danger) { confirmDelete = true }
-                .disabled(isLocked || state.busy)
+            if deletionPending {
+                row("Keep my account", color: Theme.text) { Task { await state.keepAccount() } }
+                    .disabled(state.busy)
+            } else {
+                row("Delete account", color: Theme.danger) { confirmDelete = true }
+                    .disabled(state.busy)
+            }
         }
+    }
+
+    private var leaveFooter: String {
+        if deletionPending {
+            if let endsAt = state.snapshot?.block?.breakGlassEndsAt {
+                return "Your account will be deleted when your lock ends, \(endsAt.shortDateTime) at the latest. Until then you can keep it."
+            }
+            return "Your account will be deleted in a moment."
+        }
+        if isLocked {
+            return "You can't sign out while your apps are locked. Deleting your account starts your emergency unlock wait, and the account goes when your lock ends."
+        }
+        return "Deleting removes your account and everything stored for it, for good."
     }
 
     private var deleteWarning: String {
         var parts = ["Your account, keys, history and streak are deleted for good. This can't be undone."]
+        if isLocked {
+            let hours = state.snapshot?.block?.coolingOffHours ?? 24
+            let wait = state.snapshot?.block?.breakGlassEndsAt == nil
+                ? "Your emergency unlock wait starts now: \(hours) hours."
+                : "Your emergency unlock is already counting down."
+            parts.insert("\(wait) \(holderName) is told and can unlock you sooner. Your account is deleted when your lock ends, and you can keep it until then.", at: 0)
+        }
         if holdsLockedKeys {
             parts.append("People whose key you hold are unlocked and told that you left.")
         }

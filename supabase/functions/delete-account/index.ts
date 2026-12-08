@@ -1,6 +1,13 @@
 // delete-account: deletes the signed-in account and everything stored for it.
 //
 // POST {}   (user JWT required)
+// POST { due: { user_id } }   (from the database, migration 0019)
+//
+// The second form is cron_tick's: someone asked to delete their account while
+// locked, and their lock is now over. It carries x-webhook-secret when
+// PUSH_WEBHOOK_SECRET is set (the same secret send-push checks), and it only
+// works for an account that asked to be deleted and is no longer locked, so
+// at worst a caller does a little early what cron would do anyway.
 //
 // Order matters:
 //   1. prepare_account_deletion refuses while the person is locked, and
@@ -14,6 +21,14 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import { json } from "../_shared/apple.ts";
 import { revokeToken } from "../_shared/siwa.ts";
 
+function extractDue(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const due = (payload as Record<string, unknown>).due;
+  if (!due || typeof due !== "object") return null;
+  const id = (due as Record<string, unknown>).user_id;
+  return typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id) ? id : null;
+}
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
 
@@ -22,10 +37,30 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     { auth: { persistSession: false } },
   );
-  const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
-  const { data: auth, error: authError } = await supabase.auth.getUser(token);
-  if (authError || !auth.user) return json({ error: "unauthorized" }, 401);
-  const userId = auth.user.id;
+  let payload: unknown = null;
+  try {
+    payload = await req.json();
+  } catch { /* an empty body is fine */ }
+  const dueId = extractDue(payload);
+
+  let userId: string;
+  if (dueId !== null) {
+    const expected = Deno.env.get("PUSH_WEBHOOK_SECRET");
+    if (expected && req.headers.get("x-webhook-secret") !== expected) {
+      return json({ error: "unauthorized" }, 401);
+    }
+    const { data: p, error } = await supabase
+      .from("profiles").select("id, deletion_requested_at").eq("id", dueId).maybeSingle();
+    if (error) return json({ error: "could not check the account" }, 500);
+    if (!p) return json({ skipped: "already gone" });
+    if (!p.deletion_requested_at) return json({ skipped: "not asked for" }, 409);
+    userId = p.id as string;
+  } else {
+    const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const { data: auth, error: authError } = await supabase.auth.getUser(token);
+    if (authError || !auth.user) return json({ error: "unauthorized" }, 401);
+    userId = auth.user.id;
+  }
 
   const { error: prepareError } = await supabase.rpc("prepare_account_deletion", { p_user: userId });
   if (prepareError) {
