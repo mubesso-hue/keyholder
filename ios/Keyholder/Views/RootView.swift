@@ -18,12 +18,7 @@ struct RootView: View {
                     SignInView()
                 }
             case .signedIn:
-                if state.showSignUpOffer {
-                    // Just signed up: the offer, once, with "Not now".
-                    if state.snapshot == nil { loading } else { SignUpOfferView() }
-                } else {
-                    HomeView()
-                }
+                HomeView()
             }
         }
         .onChange(of: state.phase) { _, phase in

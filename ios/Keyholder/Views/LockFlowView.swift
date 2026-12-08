@@ -14,6 +14,8 @@ struct LockFlowView: View {
     @State private var coolingOffHours = 24
     @State private var denyAppRemoval = false
     @State private var choosingAllowanceApps = false
+    @State private var showingPaywall = false
+    @State private var lockAfterPaywall = false
 
     private let coolingOffChoices = [12, 24, 48, 72]
     private let allowanceChoices = [0, 15, 30, 45, 60]
@@ -171,16 +173,32 @@ struct LockFlowView: View {
                 .disabled(!allowanceIsValid)
         case .wait:
             Button {
-                Task {
-                    await state.lock(coolingOffHours: coolingOffHours, denyAppRemoval: denyAppRemoval)
-                    if state.snapshot?.block?.isActive == true { dismiss() }
+                // Without Keyholder Plus, Lock offers it first, then carries on.
+                if state.canLock {
+                    Task { await lockNow() }
+                } else {
+                    showingPaywall = true
                 }
             } label: {
                 Text("Lock")
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(state.busy)
+            .sheet(isPresented: $showingPaywall, onDismiss: {
+                // Locks once the paywall is gone, so two sheets never move at once.
+                if lockAfterPaywall {
+                    lockAfterPaywall = false
+                    Task { await lockNow() }
+                }
+            }) {
+                PaywallSheet(onUnlocked: { lockAfterPaywall = true })
+            }
         }
+    }
+
+    private func lockNow() async {
+        await state.lock(coolingOffHours: coolingOffHours, denyAppRemoval: denyAppRemoval)
+        if state.snapshot?.block?.isActive == true { dismiss() }
     }
 
     private func next() {

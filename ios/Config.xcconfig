@@ -22,3 +22,8 @@ INVITE_HOST = keyholder.invalid
 
 // Where "Contact support" in the app writes to. Empty hides the row.
 SUPPORT_EMAIL =
+
+// RevenueCat's public SDK key for the App Store app (Project settings › API
+// keys, starts with appl_). Public by design, like the anon key. Empty turns
+// purchases off: the app runs, and nothing can be bought.
+REVENUECAT_PUBLIC_KEY =

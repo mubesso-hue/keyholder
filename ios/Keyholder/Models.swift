@@ -239,42 +239,115 @@ struct Snapshot: Codable, Equatable {
     let access: AccessState?
 }
 
-/// Subscription state, as the server sees it. Only locking your own apps
-/// needs access; holding a key never does.
+/// Keyholder Plus, as the server sees it (`me_snapshot().access`). Only
+/// locking your own phone needs it; holding a key never does. RevenueCat
+/// tells the server; the app never decides this itself.
 struct AccessState: Codable, Equatable {
-    enum Kind: String, Codable {
-        case trial, active, grace, grant, ended, none
+    /// Where access comes from.
+    enum Source: String, Codable {
+        case subscription, lifetime, grant, none
         init(from decoder: Decoder) throws {
-            self = Kind(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .none
+            self = Source(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .none
         }
     }
 
-    /// False while the server isn't asking for a subscription yet.
+    /// The entitlement's state with the store.
+    enum Status: String, Codable {
+        case trial, active, billingIssue = "billing_issue", expired, refunded, unknown
+        init(from decoder: Decoder) throws {
+            self = Status(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .unknown
+        }
+    }
+
+    /// False while the server isn't asking for Keyholder Plus yet: everyone may lock.
     let enforced: Bool
+    /// May lock, and make a lock stricter, right now.
     let hasAccess: Bool
-    let kind: Kind
+    /// Keyholder Plus or free access is live (whether or not it is enforced).
+    let active: Bool
+    let source: Source
+    /// Nil when there's nothing from the store to show (no purchase, or free access).
+    let status: Status?
     let productId: String?
     let expiresAt: Date?
-    let autoRenew: Bool
+    let willRenew: Bool
+    /// Where the store manages the subscription, when RevenueCat knows it.
+    let managementUrl: String?
+
+    init(enforced: Bool, hasAccess: Bool, active: Bool, source: Source, status: Status?,
+         productId: String?, expiresAt: Date?, willRenew: Bool, managementUrl: String? = nil) {
+        self.enforced = enforced
+        self.hasAccess = hasAccess
+        self.active = active
+        self.source = source
+        self.status = status
+        self.productId = productId
+        self.expiresAt = expiresAt
+        self.willRenew = willRenew
+        self.managementUrl = managementUrl
+    }
+
+    /// Lenient: a field the server doesn't send counts as nothing.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        enforced = try c.decodeIfPresent(Bool.self, forKey: .enforced) ?? false
+        hasAccess = try c.decodeIfPresent(Bool.self, forKey: .hasAccess) ?? true
+        active = try c.decodeIfPresent(Bool.self, forKey: .active) ?? false
+        source = try c.decodeIfPresent(Source.self, forKey: .source) ?? .none
+        status = try c.decodeIfPresent(Status.self, forKey: .status)
+        productId = try c.decodeIfPresent(String.self, forKey: .productId)
+        expiresAt = try c.decodeIfPresent(Date.self, forKey: .expiresAt)
+        willRenew = try c.decodeIfPresent(Bool.self, forKey: .willRenew) ?? false
+        managementUrl = try c.decodeIfPresent(String.self, forKey: .managementUrl)
+    }
 
     /// Whether this account may start a block.
     var canLock: Bool { !enforced || hasAccess }
 
-    /// "Free week · ends 4 Dec", "Monthly · renews 4 Jan", ...
+    /// Paid for, through the store: a subscription or lifetime that is live.
+    var hasPlus: Bool { active && (source == .subscription || source == .lifetime) }
+
+    /// A subscription that will charge again: worth managing or cancelling.
+    var isRenewingSubscription: Bool { source == .subscription && active && willRenew }
+
+    /// Had Keyholder Plus, and it's over. The server only sends a status
+    /// without a live grant, so any status here is a purchase that ended.
+    var hasEnded: Bool { !active && status != nil }
+
+    var management: URL? { managementUrl.flatMap(URL.init(string:)) }
+
+    /// "Monthly", "Yearly", "Lifetime", from the product id.
+    var planName: String {
+        guard let id = productId?.lowercased() else { return "Keyholder Plus" }
+        if source == .lifetime || id.contains("lifetime") { return "Lifetime" }
+        if id.contains("annual") || id.contains("year") { return "Yearly" }
+        if id.contains("month") { return "Monthly" }
+        return "Keyholder Plus"
+    }
+
+    /// "Free trial · ends 4 Dec", "Monthly · renews 4 Jan", "Lifetime", ...
     var summary: String {
         let date = expiresAt.map { $0.formatted(.dateTime.day().month(.abbreviated)) }
-        let plan = productId.map { $0.hasSuffix("yearly") ? "Yearly" : "Monthly" } ?? "Subscribed"
-        switch kind {
-        case .trial:
-            guard let date else { return "Free week" }
-            return autoRenew ? "Free week · ends \(date)" : "Free week · stops \(date)"
-        case .active:
-            guard let date else { return plan }
-            return autoRenew ? "\(plan) · renews \(date)" : "\(plan) · ends \(date)"
-        case .grace: return "\(plan) · payment problem"
-        case .grant: return date.map { "Free access · until \($0)" } ?? "Free access"
-        case .ended: return "Ended"
-        case .none: return "Not subscribed"
+        if source == .grant {
+            return date.map { "Free access · until \($0)" } ?? "Free access"
+        }
+        if source == .lifetime { return "Lifetime" }
+        if source == .subscription {
+            switch status {
+            case .trial:
+                guard let date else { return "Free trial" }
+                return willRenew ? "Free trial · ends \(date)" : "Free trial · stops \(date)"
+            case .billingIssue:
+                return "\(planName) · payment problem"
+            default:
+                guard let date else { return planName }
+                return willRenew ? "\(planName) · renews \(date)" : "\(planName) · ends \(date)"
+            }
+        }
+        switch status {
+        case nil: return "Not subscribed"
+        case .refunded: return "Refunded"
+        default: return "Ended"
         }
     }
 }

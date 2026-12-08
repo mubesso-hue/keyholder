@@ -60,12 +60,12 @@ final class SupabaseService {
         }
     }
 
-    /// Records a StoreKit transaction after the server has checked Apple's signature.
-    func verifySubscription(signedTransaction: String, signedRenewalInfo: String?) async throws {
-        var body = ["signedTransaction": signedTransaction]
-        if let signedRenewalInfo { body["signedRenewalInfo"] = signedRenewalInfo }
+    /// Asks the server to read this account from RevenueCat now (billing-sync),
+    /// after a purchase or a restore, instead of waiting for RevenueCat's
+    /// webhook. The new state arrives with the next snapshot.
+    func syncPlus() async throws {
         let _: FunctionReply = try await client.functions.invoke(
-            "verify-subscription", options: FunctionInvokeOptions(body: body))
+            "billing-sync", options: FunctionInvokeOptions(body: [String: String]()))
     }
 
     func deleteAccount() async throws {
@@ -431,11 +431,11 @@ extension Error {
     /// The server's short reasons, as sentences for a person.
     private static func plain(_ message: String) -> String {
         let known: [(String, String)] = [
-            ("subscription required", "Locking needs a subscription. Start your free week first."),
+            ("make your lock stricter", "Making your lock stricter needs Keyholder Plus."),
+            ("subscription required", "Locking your phone needs Keyholder Plus."),
             ("too many wrong codes", "Too many wrong codes. Try again in an hour."),
             ("too many invites", "That's a lot of invites for one day. Try again tomorrow."),
             ("while locked", "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock."),
-            ("another account", "This Apple subscription is already tied to another Keyholder account."),
             ("someone already holds that key", "Someone already holds that key."),
             ("invite already used", "That invite was already used. Ask for a new one."),
             ("invite expired", "That invite has expired. Ask for a new one."),

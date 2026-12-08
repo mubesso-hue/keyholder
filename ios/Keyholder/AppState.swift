@@ -26,8 +26,6 @@ final class AppState: ObservableObject {
 
     enum Sheet: Identifiable {
         case lock, request, breakGlass, invite, editApps, allowance
-        /// The subscription offer. Shown when locking needs one.
-        case paywall
         case accept(code: String?)
         case decide(HeldKey)
 
@@ -39,7 +37,6 @@ final class AppState: ObservableObject {
             case .invite: return "invite"
             case .editApps: return "editApps"
             case .allowance: return "allowance"
-            case .paywall: return "paywall"
             case .accept: return "accept"
             case .decide(let held): return "decide-\(held.id)"
             }
@@ -56,8 +53,6 @@ final class AppState: ObservableObject {
     @Published var path: [Route] = []
     /// An invite code from a link that arrived before sign-in finished.
     @Published private(set) var pendingInviteCode: String?
-    /// Just signed up on this phone: the sign-up page still has its offer to show.
-    @Published var showSignUpOffer = false
     /// Whether iOS has been asked about notifications, and the answer.
     @Published private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
     /// This phone is locked under a different account than the one signed in.
@@ -68,7 +63,7 @@ final class AppState: ObservableObject {
     @Published private(set) var clockOffset: TimeInterval = 0
 
     let screenTime = ScreenTimeController()
-    let subscriptions = SubscriptionStore()
+    let plus = PlusStore()
     let tour = TourController()
     private let api = SupabaseService.shared
     private var channel: RealtimeSubscription?
@@ -79,15 +74,16 @@ final class AppState: ObservableObject {
     /// The signed-in account, once the first snapshot is in.
     var userID: UUID? { snapshot?.me.id ?? api.currentUserID }
 
-    /// Whether this account may start a block. The server decides.
+    /// Whether this account may start a block, or make one stricter. The server decides.
     var canLock: Bool { snapshot?.access?.canLock ?? true }
-    /// Whether the subscription offer applies to this account right now.
-    var needsSubscription: Bool { snapshot?.access.map { $0.enforced && !$0.hasAccess } ?? false }
+    /// Whether locking needs Keyholder Plus that this account doesn't have.
+    var needsPlus: Bool { !canLock }
 
-    /// "Lock my apps": the lock flow, or the offer first when it needs one.
+    /// "Lock my apps". Keyholder Plus, if it's needed, is offered at the
+    /// flow's last step, on Lock.
     func startLocking() {
         guard !lockedByAnotherAccount else { return }
-        sheet = canLock ? .lock : .paywall
+        sheet = .lock
     }
     private var unlockTimer: Task<Void, Never>?
     private var pendingAppleName: String?
@@ -101,7 +97,7 @@ final class AppState: ObservableObject {
     /// first view. Runs once.
     func start() {
         guard bootstrapTask == nil else { return }
-        subscriptions.onChange = { [weak self] in await self?.refresh() }
+        plus.onChange = { [weak self] active in await self?.plusChanged(active) }
         pathMonitor.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }
             Task { @MainActor in
@@ -128,9 +124,6 @@ final class AppState: ObservableObject {
             case .initialSession, .signedIn, .tokenRefreshed:
                 if session != nil {
                     if phase != .signedIn {
-                        // Before the phase changes, so home never flashes first.
-                        showSignUpOffer = offerAfterSignIn && event == .signedIn
-                        offerAfterSignIn = false
                         phase = .signedIn
                         await onSignedIn()
                         openPendingInvite()
@@ -156,7 +149,7 @@ final class AppState: ObservableObject {
             Task { await api.linkApple(authorizationCode: code) }
         }
         await refresh()
-        if let userID { subscriptions.start(userID: userID) }
+        if let userID { await plus.start(userID: userID) }
         channel = await api.subscribeToChanges { [weak self] in
             Task { @MainActor in self?.refreshSoon() }
         }
@@ -176,14 +169,13 @@ final class AppState: ObservableObject {
         snapshot = nil
         path = []
         sheet = nil
-        showSignUpOffer = false
         lockedByAnotherAccount = false
         isOffline = false
         offlineRetry?.cancel()
         offlineRetry = nil
         pendingRealtimeRefresh?.cancel()
         unlockTimer?.cancel()
-        subscriptions.stop()
+        await plus.stop()
         tour.stop()
         let old = channel
         channel = nil
@@ -211,14 +203,8 @@ final class AppState: ObservableObject {
     func signIn(idToken: String, nonce: String, fullName: String?, authorizationCode: String?) async {
         pendingAppleName = fullName
         pendingAppleCode = authorizationCode
-        // Someone arriving by invite goes straight to it; everyone else sees
-        // the offer once, when the sign-in comes through.
-        offerAfterSignIn = pendingInviteCode == nil
         await run { try await self.api.signInWithApple(idToken: idToken, nonce: nonce) }
     }
-
-    /// Set by a sign-in made on this phone; a session restored at launch never shows the offer.
-    private var offerAfterSignIn = false
 
     /// Whether a block is on, by the server or by what this phone remembers.
     /// The phone's memory covers the moments the server can't be asked.
@@ -234,6 +220,43 @@ final class AppState: ObservableObject {
             return
         }
         await run { try await self.api.signOut() }
+    }
+
+    // MARK: Keyholder Plus
+
+    /// RevenueCat says `plus` changed on this phone (a purchase, a restore, a
+    /// renewal, an expiry). If the server sees it differently, it's asked to
+    /// read RevenueCat now rather than wait for the webhook.
+    private func plusChanged(_ active: Bool) async {
+        guard phase == .signedIn, let access = snapshot?.access, active != access.hasPlus else { return }
+        await syncPlus()
+    }
+
+    /// Asks the server to read this account from RevenueCat now, then reloads.
+    func syncPlus() async {
+        try? await api.syncPlus()
+        await refresh()
+    }
+
+    /// After a purchase or a restore: asks the server to read RevenueCat, a few
+    /// times while the store catches up. True once locking is open.
+    func confirmPlus() async -> Bool {
+        for attempt in 0..<4 {
+            if attempt > 0 { try? await Task.sleep(nanoseconds: 1_500_000_000) }
+            await syncPlus()
+            if canLock { return true }
+        }
+        return false
+    }
+
+    /// Making a running lock stricter needs Keyholder Plus, as locking does.
+    /// Checked before anything changes on the phone, since the server refuses it.
+    private func mayTighten() -> Bool {
+        guard canLock else {
+            errorMessage = "Making your lock stricter needs Keyholder Plus."
+            return false
+        }
+        return true
     }
 
     // MARK: Account
@@ -254,6 +277,7 @@ final class AppState: ObservableObject {
             return false
         }
         tour.forget(userID: userID)
+        await plus.stop()
         // Another account's running block keeps its device identity.
         if !lockedByAnotherAccount {
             SharedStore.deviceID = nil
@@ -316,31 +340,19 @@ final class AppState: ObservableObject {
             await reportCreditUse(block: snap.block)
             await checkAuthorizationAndHeartbeat(block: snap.block)
         } catch let error where error.isCancellation {
-            showSignUpOffer = false
             return
         } catch let error where error.isConnectionProblem {
             // The block lives on the phone and keeps working; the path monitor
             // tries again when the network is back.
             markOffline()
-            showSignUpOffer = false
         } catch {
             errorMessage = error.userMessage
-            showSignUpOffer = false
         }
     }
 
     /// Takes a fresh snapshot: the published state, the clock, and the phone's shields.
     private func apply(_ snap: Snapshot) {
         snapshot = snap
-        // The offer on the sign-up page is for accounts it applies to, once each.
-        if showSignUpOffer {
-            let key = "offerSeen.\(snap.me.id.uuidString.lowercased())"
-            if !needsSubscription || UserDefaults.standard.bool(forKey: key) {
-                showSignUpOffer = false
-            } else {
-                UserDefaults.standard.set(true, forKey: key)
-            }
-        }
         clockOffset = snap.serverTime.timeIntervalSinceNow
         let me = snap.me.id.uuidString
         lockedByAnotherAccount = SharedStore.isLockedByAnotherAccount(than: me)
@@ -631,6 +643,7 @@ final class AppState: ObservableObject {
     /// Ends the daily allowance for this block: its apps block right away.
     /// Turning it back on is the keyholder's call, so it stays off until the block ends.
     func turnOffAllowance() async {
+        guard mayTighten() else { return }
         SharedStore.allowanceSetAt = serverNow
         SharedStore.allowanceDays = nil
         MonitorScheduler.restartAllowance(minutes: 0, selection: SharedStore.allowanceSelection ?? FamilyActivitySelection())
@@ -645,6 +658,7 @@ final class AppState: ObservableObject {
         let current = SharedStore.allowanceSchedule
         guard schedule != current else { return }
         if schedule.isAtMost(current) {
+            guard mayTighten() else { return }
             SharedStore.allowanceSetAt = serverNow
             MonitorScheduler.applyAllowance(schedule)
             reapplyShieldsUnlessUnlocked()
@@ -776,6 +790,7 @@ final class AppState: ObservableObject {
         let mode = SharedStore.blockMode
         let plan = AppChangePlan(mode: mode, current: SharedStore.selection(for: mode), draft: draft)
         let pending = pendingAppChange
+        if plan.tightensAnything && !mayTighten() { return false }
 
         busy = true
         defer { busy = false }
@@ -836,6 +851,7 @@ final class AppState: ObservableObject {
     }
 
     func lengthenCoolingOff(hours: Int) async {
+        guard mayTighten() else { return }
         await run { _ = try await self.api.lengthenCoolingOff(hours: hours) }
     }
 

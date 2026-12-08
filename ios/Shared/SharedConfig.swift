@@ -32,10 +32,14 @@ enum SharedConfig {
     /// Where "Contact support" writes to.
     static var supportEmail: String { info("SUPPORT_EMAIL") }
 
-    /// The two subscriptions, yearly first. Their ids follow the bundle id.
-    static var subscriptionProductIDs: [String] {
-        let bundle = info("APP_BUNDLE_ID_BASE")
-        return ["\(bundle).plus.yearly", "\(bundle).plus.monthly"]
+    /// The Terms of Use and Privacy Policy, linked wherever something is for sale.
+    static let termsURL = URL(string: "https://keyholderlock.com/terms")!
+    static let privacyURL = URL(string: "https://keyholderlock.com/privacy")!
+
+    /// RevenueCat's public SDK key for this app (appl_…). Empty: purchases are
+    /// off and everything else works.
+    static var revenueCatAPIKey: String {
+        info("REVENUECAT_PUBLIC_KEY").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     private static func info(_ key: String) -> String {

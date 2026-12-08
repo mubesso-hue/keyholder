@@ -184,7 +184,7 @@ final class TourController: ObservableObject {
             try? await Task.sleep(nanoseconds: 900_000_000)
             guard let self, !Task.isCancelled, !self.isActive, !self.firstRunPending else { return }
             let app = AppState.shared
-            guard app.sheet == nil, app.path.isEmpty, !app.showSignUpOffer else { return }
+            guard app.sheet == nil, app.path.isEmpty else { return }
             let screen = UIScreen.main.bounds
             for anchor in [TourAnchor.requestCard, .emergency, .allowance] {
                 guard let frame = self.frames[anchor], screen.contains(frame),
@@ -237,12 +237,12 @@ final class TourController: ObservableObject {
                               text: "Invite someone, or enter a code they sent you. Holding a key is free and takes a minute."))
         steps.append(TourStep(anchor: .yourBlock, route: [.settings], title: "Your block",
                               text: "Choose your apps here. The list stays on your iPhone: your keyholder sees how many, never which."))
-        if showSubscription {
-            steps.append(TourStep(anchor: .subscription, route: [.settings], title: "Your subscription",
-                                  text: "Locking your own apps is the only thing that needs it. See what you have, change plan or cancel here."))
-        }
         steps.append(TourStep(anchor: .account, route: [.settings], title: "Your account",
                               text: "Your name, a copy of your data, signing out, and deleting your account."))
+        if showSubscription {
+            steps.append(TourStep(anchor: .subscription, route: [.settings, .account], title: "Keyholder Plus",
+                                  text: "Locking your own phone is the only thing that needs it. See what you have, restore a purchase, or change and cancel your plan here."))
+        }
         steps.append(TourStep(anchor: nil, route: [], title: "That's the tour",
                               text: "You can run it again from Settings. Phone down, look up."))
         return steps
