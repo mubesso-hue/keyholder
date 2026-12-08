@@ -26,19 +26,14 @@ keyholder/
     └── KeyholderShieldAction/        "Ask" button on the shield → unlock request
 ```
 
-## 0. Preview
-
-`preview/index.html` is a self-contained interactive mock of both phones with the
-product rules simulated in JavaScript (same streak, request, Break Glass and
-orphan logic as the SQL). Open it in any browser, speed up time, and click
-through the flows. It is a UX preview, not the iOS build.
-
 ## 1. Supabase
 
 The live backend is project `keyholder` (ref `apatxdwaozoozkigrgbt`, eu-west-1).
-Already done there: all three migrations, the per-minute `cron_tick` job, both
-edge functions, and the pg_net trigger that hands new `notifications` rows to
-`send-push`. `ios/Config.xcconfig` already points at it.
+The migrations in `supabase/migrations`, the per-minute `cron_tick` job, the
+edge functions in `supabase/functions` and the pg_net trigger that hands new
+`notifications` rows to `send-push` run there. Check what is applied with
+`supabase migration list` (or the dashboard) before a release: the repo can be
+ahead of it. `ios/Config.xcconfig` already points at it.
 
 Still needed, and only you can do these:
 
@@ -54,8 +49,9 @@ Still needed, and only you can do these:
    APNS_ENV=sandbox            # production for TestFlight / App Store builds
    ```
    Until these exist, `send-push` leaves rows unsent (`sent_at` null) instead of failing.
-   `PUSH_WEBHOOK_SECRET` is optional; the function only delivers rows that are
-   already queued in the database, so there is nothing to forge.
+   `PUSH_WEBHOOK_SECRET` (with the same value in `app_settings.push_webhook_secret`)
+   makes `send-push` and `delete-account` refuse calls that don't come from the
+   database. Set it before release.
 
 To recreate the backend elsewhere:
 ```bash
@@ -126,8 +122,8 @@ site's invite page, which shows the code and where to get the app. Until the
 steps below are done, invites are shared by code (and a `keyholder://` link),
 exactly as before.
 
-1. Deploy the `site/` folder (Vercel: import the repo with `site` as the root
-   directory) and attach your domain. Check that
+1. Deploy the `site/` folder on Cloudflare Pages (connect the repo, no build
+   command, output directory `site`) and attach `keyholderlock.com`. Check that
    `https://<your site>/.well-known/apple-app-site-association` loads; iOS reads
    it to know the links belong to the app. It names team `JSHZXWR2B4` and bundle
    id `com.keyholder.app`: edit it if either changes.
@@ -205,19 +201,26 @@ in the review notes, with: sign in with Apple, tap Enter a code, lock, ask for t
 
 - The SQL schema, every RPC, RLS and the cron tick are exercised end to end by
   `scripts/test_schema.sh` against Postgres 16, locally and in CI.
-- The two edge functions type-check (CI) and are deployed; probed live.
-- The iOS app and all three extensions **compile cleanly** with Xcode 16 on the
-  `iOS build` workflow (simulator SDK, unsigned).
-- Not yet verified: running on a physical iPhone. Screen Time, the shield,
-  push and Sign in with Apple only work on a device signed with your team.
+- The edge functions type-check and their tests pass (CI).
+- The iOS app, all three extensions and the unit tests **compile** on the
+  `iOS build` workflow (device SDK, unsigned). The unit tests are not run there.
+- Builds have run on real iPhones through TestFlight. Screen Time, the shield,
+  push and Sign in with Apple only work on a device signed with your team, so
+  every release needs a pass on two phones (see PLAN.md).
 
 ## Known limits of v1
 
 - iOS lets a user revoke Screen Time access in Settings at any time. The app
   detects it on next launch or heartbeat, ends the block, resets the streak and
   tells the keyholder. It cannot prevent it.
+- Deleting Keyholder lifts the shields unless "Also stop deleting apps" was on
+  at Lock (Apple's switch covers every app, so it is off by default). The
+  server learns of it from Apple's push service, usually within a few hours
+  of the deletion (sooner if anything is sent to that phone), then ends the
+  lock and tells the keyholder (migration 0017).
+- Changing the date or time in Settings pauses the daily allowance until the
+  clock is right again; the day is told from the server's time (migration-free,
+  `TrustedClock`).
 - A force-quit app does not receive background pushes; shields drop when the
   user next opens the app or taps the notification.
-- Approved unlocks are at least 15 minutes because DeviceActivity schedules
-  cannot be shorter.
 - Rest-of-day is computed in the keyholder's timezone when they choose it.
