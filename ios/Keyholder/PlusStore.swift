@@ -1,0 +1,229 @@
+import Foundation
+import RevenueCat
+
+/// Keyholder Plus through RevenueCat: the plans on sale, buying, restoring.
+///
+/// RevenueCat knows this account by its Supabase user id, lowercased. Who may
+/// lock is decided by the server (`Snapshot.access`), which hears from
+/// RevenueCat itself; after a purchase or a restore the app only asks it to
+/// look now (billing-sync). Nothing here grants access.
+///
+/// Without REVENUECAT_PUBLIC_KEY in Config.xcconfig this stays off: nothing
+/// can be bought, and the rest of the app works as before.
+@MainActor
+final class PlusStore: ObservableObject {
+    /// The entitlement every Keyholder Plus product unlocks, in RevenueCat.
+    static let entitlementID = "plus"
+
+    enum Outcome: Equatable {
+        case purchased
+        case cancelled
+        /// Waiting for approval (Ask to Buy) or a payment check.
+        case pending
+        case failed(String)
+    }
+
+    /// One choice on the paywall, priced by the App Store for this person.
+    struct Plan: Identifiable {
+        let package: Package
+        /// "Yearly", "Monthly", "Lifetime".
+        let title: String
+        /// "$19.99 a year · $1.67 a month", "$1.99 a month", "Pay once, keep it".
+        let detail: String
+        /// The price at the right of the row.
+        let price: String
+        /// The free trial's length ("1 week"), when this person can have it.
+        let trial: String?
+        /// Everything that will be charged, in full, for under the button.
+        let terms: String
+        let isSubscription: Bool
+
+        var id: String { package.identifier }
+    }
+
+    /// The current offering's packages: yearly, monthly, lifetime, then any others.
+    @Published private(set) var plans: [Plan] = []
+    @Published private(set) var loading = false
+    /// The plans couldn't be loaded (no connection, or nothing set up yet).
+    @Published private(set) var loadFailed = false
+    @Published private(set) var working = false
+
+    /// Called when RevenueCat's view of `plus` on this phone changes: bought,
+    /// restored, renewed, ended. With whether it is now active.
+    var onChange: ((Bool) async -> Void)?
+
+    private var updates: Task<Void, Never>?
+    private var lastActive: Bool?
+
+    /// Whether RevenueCat is set up in this build.
+    var isAvailable: Bool { Purchases.isConfigured }
+
+    // MARK: Account
+
+    /// Signs in to RevenueCat as this account. Safe to call again.
+    func start(userID: UUID) async {
+        let key = SharedConfig.revenueCatAPIKey
+        guard !key.isEmpty else { return }
+        let appUserID = userID.uuidString.lowercased()
+        if !Purchases.isConfigured {
+            Purchases.configure(withAPIKey: key, appUserID: appUserID)
+        } else if Purchases.shared.appUserID != appUserID {
+            lastActive = nil
+            plans = []
+            _ = try? await Purchases.shared.logIn(appUserID)
+        }
+        if updates == nil {
+            updates = Task { [weak self] in
+                for await info in Purchases.shared.customerInfoStream {
+                    await self?.received(info)
+                }
+            }
+        }
+    }
+
+    /// Signs out of RevenueCat: after signing out, or deleting the account.
+    func stop() async {
+        updates?.cancel()
+        updates = nil
+        lastActive = nil
+        plans = []
+        guard Purchases.isConfigured, !Purchases.shared.isAnonymous else { return }
+        _ = try? await Purchases.shared.logOut()
+    }
+
+    private func received(_ info: CustomerInfo) async {
+        let active = info.entitlements[Self.entitlementID]?.isActive == true
+        guard active != lastActive else { return }
+        lastActive = active
+        await onChange?(active)
+    }
+
+    // MARK: Plans
+
+    func loadPlans() async {
+        guard isAvailable, !loading else { return }
+        loading = true
+        loadFailed = false
+        defer { loading = false }
+        do {
+            let offerings = try await Purchases.shared.offerings()
+            let packages = (offerings.current?.availablePackages ?? []).sorted { Self.rank($0) < Self.rank($1) }
+            let eligibility = await Purchases.shared.checkTrialOrIntroDiscountEligibility(packages: packages)
+            plans = packages.map { Self.plan($0, trialEligible: eligibility[$0]?.status == .eligible) }
+            loadFailed = plans.isEmpty
+        } catch {
+            loadFailed = true
+        }
+    }
+
+    // MARK: Buying
+
+    func purchase(_ plan: Plan) async -> Outcome {
+        guard isAvailable else { return .failed("Purchases aren't available right now.") }
+        working = true
+        defer { working = false }
+        do {
+            let result = try await Purchases.shared.purchase(package: plan.package)
+            if result.userCancelled { return .cancelled }
+            let active = result.customerInfo.entitlements[Self.entitlementID]?.isActive == true
+            return active ? .purchased : .pending
+        } catch {
+            switch (error as NSError).code {
+            case ErrorCode.purchaseCancelledError.rawValue:
+                return .cancelled
+            case ErrorCode.paymentPendingError.rawValue:
+                return .pending
+            default:
+                return .failed("The App Store didn't finish the purchase. Nothing was charged. Try again.")
+            }
+        }
+    }
+
+    /// "Restore purchases". True if this Apple ID has Keyholder Plus, false if
+    /// not, nil if the App Store couldn't be asked.
+    func restore() async -> Bool? {
+        guard isAvailable else { return nil }
+        working = true
+        defer { working = false }
+        guard let info = try? await Purchases.shared.restorePurchases() else { return nil }
+        return info.entitlements[Self.entitlementID]?.isActive == true
+    }
+
+    // MARK: Words
+
+    private static func rank(_ package: Package) -> Int {
+        switch package.packageType {
+        case .annual: return 0
+        case .monthly: return 1
+        case .lifetime: return 2
+        default: return 3
+        }
+    }
+
+    private static func title(_ package: Package) -> String {
+        switch package.packageType {
+        case .annual: return "Yearly"
+        case .monthly: return "Monthly"
+        case .lifetime: return "Lifetime"
+        case .weekly: return "Weekly"
+        case .sixMonth: return "6 months"
+        case .threeMonth: return "3 months"
+        case .twoMonth: return "2 months"
+        default: return package.storeProduct.localizedTitle
+        }
+    }
+
+    private static func plan(_ package: Package, trialEligible: Bool) -> Plan {
+        let product = package.storeProduct
+        let price = product.localizedPriceString
+        guard let period = product.subscriptionPeriod else {
+            // A one-time purchase: lifetime.
+            return Plan(package: package, title: title(package), detail: "Pay once, keep it",
+                        price: price, trial: nil,
+                        terms: "\(price), paid once. Not a subscription: nothing renews.",
+                        isSubscription: false)
+        }
+        let perPeriod = "\(price) \(every(period))"
+        var detail = perPeriod
+        if period.unit == .year, period.value == 1, let perMonth = product.localizedPricePerMonth {
+            detail += " · \(perMonth) a month"
+        }
+        var trial: String?
+        if trialEligible, let intro = product.introductoryDiscount, intro.paymentMode == .freeTrial {
+            trial = length(intro.subscriptionPeriod, times: intro.numberOfPeriods)
+        }
+        let renewal = "Renews automatically unless you cancel at least 24 hours before the period ends."
+        let terms = trial.map { "\($0) free, then \(perPeriod). \(renewal)" } ?? "\(perPeriod). \(renewal)"
+        return Plan(package: package, title: title(package), detail: detail, price: price,
+                    trial: trial, terms: terms, isSubscription: true)
+    }
+
+    /// "a month", "a year", "every 3 months".
+    static func every(_ period: SubscriptionPeriod) -> String {
+        if period.unit == .day && period.value == 7 { return "a week" }
+        let unit = unitName(period.unit)
+        return period.value == 1 ? "a \(unit)" : "every \(period.value) \(unit)s"
+    }
+
+    /// "1 week", "3 days", "1 month".
+    static func length(_ period: SubscriptionPeriod, times count: Int) -> String {
+        var total = period.value * max(count, 1)
+        var unit = period.unit
+        if unit == .day && total % 7 == 0 {
+            unit = .week
+            total /= 7
+        }
+        let name = unitName(unit)
+        return total == 1 ? "1 \(name)" : "\(total) \(name)s"
+    }
+
+    private static func unitName(_ unit: SubscriptionPeriod.Unit) -> String {
+        switch unit {
+        case .day: return "day"
+        case .week: return "week"
+        case .month: return "month"
+        case .year: return "year"
+        @unknown default: return "period"
+        }
+    }
+}

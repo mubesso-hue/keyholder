@@ -2,13 +2,11 @@ import SwiftUI
 import AuthenticationServices
 import CryptoKit
 import Security
-import StoreKit
 
 /// Sign up or sign in. One button: Apple makes the account the first time
 /// and signs you in every time after.
 struct SignInView: View {
     @EnvironmentObject private var state: AppState
-    @EnvironmentObject private var subscriptions: SubscriptionStore
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
     @State private var nonce = ""
 
@@ -95,34 +93,23 @@ struct SignInView: View {
         .font(Theme.body)
         .foregroundStyle(Theme.text)
         .preferredColorScheme(.dark)
-        .task { await subscriptions.loadProducts() }
     }
 
-    /// What it costs, before anyone signs up. Prices come from the App Store;
-    /// until they have loaded, only what is always true is said.
+    /// What it costs, before anyone signs up. Prices come from the App Store,
+    /// and are shown at Lock, before anything is charged.
     private var offer: some View {
         VStack(alignment: .leading, spacing: 0) {
             offerRow(.key, "Holding a key is free", "Always. For as many people as you like.")
-            if !invited, let monthly = subscriptions.monthly {
+            if !invited {
                 RowDivider()
-                offerRow(.lock, subscriptions.eligibleForTrial && monthly.freeTrialLength != nil
-                         ? "Locking your apps: \(monthly.freeTrialLength ?? "7 days") free"
-                         : "Locking your apps",
-                         priceLine(monthly: monthly))
+                offerRow(.lock, "Locking your phone: Keyholder Plus",
+                         "Monthly, yearly, or once for good. You see the prices when you first lock.")
             }
             RowDivider()
             offerRow(.bearHead, "Private by design",
                      "Your keyholder sees your streak, your requests and whether your block is on. Never which apps.")
         }
         .panel(radius: 18, padding: 16)
-    }
-
-    private func priceLine(monthly: Product) -> String {
-        let then = subscriptions.eligibleForTrial && monthly.freeTrialLength != nil ? "Then " : ""
-        if let yearly = subscriptions.yearly {
-            return "\(then)\(monthly.pricePerPeriod) or \(yearly.pricePerPeriod). You choose after signing in, and can skip it."
-        }
-        return "\(then)\(monthly.pricePerPeriod). You choose after signing in, and can skip it."
     }
 
     private func offerRow(_ sprite: PixelSprite, _ title: String, _ detail: String) -> some View {

@@ -219,25 +219,52 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
 
 ## 8b. Release rules (added for the App Store)
 
-- **Who pays.** Only locking your own apps needs a subscription: 7 days free,
-  then monthly or yearly. Holding a key is free. In a mutual pact both lock, so
-  both subscribe.
-- **When it ends while locked.** The block carries on under its rules. Starting
-  a new one is refused until there is a subscription again. Cancelling is never
-  a way out.
-- **The server decides.** The app sends each StoreKit transaction to the
-  server, which checks Apple's signature; Apple's server notifications keep it
-  current. `start_block` refuses without access once `billing_enforced` is on.
+- **Who pays.** Holding a key is always free. Locking your own phone needs
+  **Keyholder Plus**: the RevenueCat entitlement `plus`, from
+  `keyholder.plus.monthly.a` ($1.99 a month), `keyholder.plus.annual.a`
+  ($19.99 a year) or `keyholder.lifetime.a` ($39 once). Prices and any free
+  trial come from the App Store through RevenueCat's current offering; the app
+  hard-codes none. In a mutual pact both lock, so both need it.
+- **What it gates.** Without access: `start_block`, and making a running block
+  stricter: `update_block_apps` adding apps or keeping fewer open,
+  `lengthen_cooling_off`, and lowering the allowance
+  (`set_block_allowance_days`, which `set_block_allowance` calls). Loosening,
+  asking for time, ending, emergency unlock and everything a keyholder does are
+  never gated.
+- **When it ends while locked (keep_running).** The block carries on under its
+  rules and can still be loosened or ended. Starting a new one or tightening it
+  is refused until there is access again. Cancelling is never a way out.
+- **Who has access.** `_has_access`: billing not enforced, or a live `plus`
+  entitlement (trial, active, or a billing issue within the store's grace
+  period, until `expires_at`; lifetime never expires), or an unexpired
+  `access_grants` row (testers, the App Review demo). A refund ends it at once.
+- **The server decides.** RevenueCat is the source of truth and the RevenueCat
+  app user id is the Supabase user id. Its webhook (`revenuecat-webhook`,
+  Authorization header checked in constant time) feeds `apply_billing_event`,
+  which stores every event id once in `billing_events`, ignores duplicates and
+  events older than the last one applied, and moves access on `TRANSFER`.
+  After a purchase or restore the app calls `billing-sync`, which reads the
+  person from RevenueCat's REST API into `apply_billing_snapshot`, so access
+  opens at once. The app only reads `me_snapshot().access`. One switch:
+  `app_settings.billing_enforced` (false until launch).
+- **Where it's sold.** Only at the last step of the lock flow: tapping Lock
+  without access shows the paywall (plans, price and period, trial terms when
+  eligible, auto-renew terms, Restore purchases, Terms and Privacy, Close), and
+  locking carries on once the purchase or restore goes through. Nowhere else
+  offers it. Settings › Account › Keyholder Plus shows the plan, Restore
+  purchases and Manage subscription.
+- **Not in 1.0.** Analytics events, the "Want a pact?" card (`pact_cta`) and
+  the Set B price experiment from the monetization branch.
 - **First run.** A welcome in nine short beats that follow the bear sideways
   across the night sky (one headline, one line and a small scene each; Next,
-  swipe or Skip), then sign up, then the offer once (with "Not now"), then a
-  tour of the real screens. The offer returns at the first "Lock my apps".
-  Someone arriving by invite link skips the welcome and the offer. With Reduce
-  Motion on, the beats are stills that cross-fade.
+  swipe or Skip), then sign up, then a tour of the real screens. Someone
+  arriving by invite link skips the welcome. With Reduce Motion on, the beats
+  are stills that cross-fade.
 - **Permissions when they matter.** Screen Time is asked in the lock flow;
   notifications once there is someone to hear from.
-- **Account.** Settings › Account: download my data, delete account. Deletion
-  is refused while locked; people whose key you hold are released and told.
+- **Account.** Settings › Account: Keyholder Plus, download my data, delete
+  account. Deletion is refused while locked; people whose key you hold are
+  released and told. Signing out or deleting also logs out of RevenueCat.
 - **One phone, one block owner.** A block started by one account is not lifted
   by signing in as another. The emergency unlock wait is measured on a clock
   the Settings app can't move, or confirmed by the server.

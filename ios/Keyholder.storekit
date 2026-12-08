@@ -1,9 +1,25 @@
 {
   "identifier" : "4B455948",
   "nonRenewingSubscriptions" : [],
-  "products" : [],
+  "products" : [
+    {
+      "displayPrice" : "39.00",
+      "familyShareable" : false,
+      "internalID" : "6700000003",
+      "localizations" : [
+        {
+          "description" : "Lock your own phone, for good. One payment.",
+          "displayName" : "Keyholder Plus Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "keyholder.lifetime.a",
+      "referenceName" : "Lifetime A",
+      "type" : "NonConsumable"
+    }
+  ],
   "settings" : {
-    "_defaultStorefront" : "FRA",
+    "_defaultStorefront" : "USA",
     "_locale" : "en_US",
     "_timeRate" : 15
   },
@@ -16,7 +32,7 @@
         {
           "adHocOffers" : [],
           "codeOffers" : [],
-          "displayPrice" : "10.00",
+          "displayPrice" : "19.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "6700000001",
@@ -28,21 +44,21 @@
           },
           "localizations" : [
             {
-              "description" : "Lock your own apps. 7 days free, then yearly.",
-              "displayName" : "Keyholder yearly",
+              "description" : "Lock your own phone. Renews every year.",
+              "displayName" : "Keyholder Plus Yearly",
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.keyholder.app.plus.yearly",
+          "productID" : "keyholder.plus.annual.a",
           "recurringSubscriptionPeriod" : "P1Y",
-          "referenceName" : "Yearly",
+          "referenceName" : "Annual A",
           "subscriptionGroupID" : "21500001",
           "type" : "RecurringSubscription"
         },
         {
           "adHocOffers" : [],
           "codeOffers" : [],
-          "displayPrice" : "1.00",
+          "displayPrice" : "1.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "6700000002",
@@ -54,14 +70,14 @@
           },
           "localizations" : [
             {
-              "description" : "Lock your own apps. 7 days free, then monthly.",
-              "displayName" : "Keyholder monthly",
+              "description" : "Lock your own phone. Renews every month.",
+              "displayName" : "Keyholder Plus Monthly",
               "locale" : "en_US"
             }
           ],
-          "productID" : "com.keyholder.app.plus.monthly",
+          "productID" : "keyholder.plus.monthly.a",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "Monthly",
+          "referenceName" : "Monthly A",
           "subscriptionGroupID" : "21500001",
           "type" : "RecurringSubscription"
         }

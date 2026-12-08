@@ -1,15 +1,17 @@
 import SwiftUI
 import StoreKit
 
-/// Your account: who you're signed in as, a copy of your data, the legal
-/// pages, signing out, and deleting the account.
+/// Your account: who you're signed in as, Keyholder Plus, a copy of your
+/// data, the legal pages, signing out, and deleting the account.
 struct AccountView: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var plus: PlusStore
     @Environment(\.openURL) private var openURL
 
     @State private var confirmSignOut = false
     @State private var confirmDelete = false
     @State private var managingSubscription = false
+    @State private var plusNote: String?
     @State private var exported: URL?
     @State private var showDiagnostics = false
 
@@ -17,10 +19,7 @@ struct AccountView: View {
     /// Asked to be deleted while locked: it goes when the lock is over.
     private var deletionPending: Bool { state.snapshot?.me.deletionRequestedAt != nil }
     private var holderName: String { state.snapshot?.keyholder?.profile.displayName ?? "Your keyholder" }
-    private var hasSubscription: Bool {
-        guard let kind = state.snapshot?.access?.kind else { return false }
-        return [.trial, .active, .grace].contains(kind)
-    }
+    private var hasSubscription: Bool { state.snapshot?.access?.isRenewingSubscription == true }
     private var holdsLockedKeys: Bool {
         state.snapshot?.held.contains { $0.block?.isActive == true } ?? false
     }
@@ -34,6 +33,7 @@ struct AccountView: View {
 
             VStack(alignment: .leading, spacing: 24) {
                 who
+                plusSection
                 data
                 help
                 leave
@@ -44,6 +44,10 @@ struct AccountView: View {
             .padding(.bottom, NightSky.groundHeight)
         }
         .manageSubscriptionsSheet(isPresented: $managingSubscription)
+        .onChange(of: managingSubscription) { _, showing in
+            // Back from Apple's page: a change of plan or a cancellation shows up here.
+            if !showing { Task { await state.syncPlus() } }
+        }
         .confirmationDialog("Sign out?", isPresented: $confirmSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive) { Task { await state.signOut() } }
         }
@@ -71,6 +75,79 @@ struct AccountView: View {
                 RowDivider()
                 InfoRow("Member since", since.formatted(.dateTime.day().month(.abbreviated).year()))
             }
+        }
+    }
+
+    /// What this account has, and where to change it. Hidden while Keyholder
+    /// Plus isn't asked for and there's nothing to show.
+    @ViewBuilder
+    private var plusSection: some View {
+        if let access = state.snapshot?.access, access.enforced || access.source != .none || access.status != nil {
+            PanelSection("Keyholder Plus", footer: plusFooter(access)) {
+                HStack {
+                    Text("Plan").font(Theme.sans(16))
+                    Spacer()
+                    Text(access.summary)
+                        .font(Theme.sans(15, .semibold))
+                        .foregroundStyle(access.status == .billingIssue ? Theme.allowance : Theme.text)
+                        .multilineTextAlignment(.trailing)
+                }
+                .frame(minHeight: 50)
+                if access.source == .subscription {
+                    RowDivider()
+                    row("Manage subscription") { manage(access) }
+                }
+                if plus.isAvailable {
+                    RowDivider()
+                    row(plus.working ? "Checking…" : "Restore purchases") { Task { await restore() } }
+                        .disabled(plus.working)
+                }
+            }
+            .tourAnchor(.subscription)
+        }
+    }
+
+    private func plusFooter(_ access: AccessState) -> String {
+        if let plusNote { return plusNote }
+        switch access.source {
+        case .subscription where access.status == .billingIssue:
+            return "Apple couldn't take the payment. Update your payment method in Manage subscription to keep locking."
+        case .subscription:
+            return access.willRenew
+                ? "Only locking your own phone needs it. Cancel in Manage subscription; it runs until the date shown."
+                : "It won't renew: it runs until the date shown. Holding keys stays free."
+        case .lifetime:
+            return "Yours for good. Nothing more to pay."
+        case .grant:
+            return "You have free access. Nothing to pay."
+        case .none:
+            return isLocked
+                ? "Your block carries on. Starting a new one needs Keyholder Plus. Holding keys stays free."
+                : "Locking your own phone needs Keyholder Plus; the plans show when you tap Lock. Holding keys stays free."
+        }
+    }
+
+    /// Apple's page for App Store subscriptions; the store's own page otherwise.
+    private func manage(_ access: AccessState) {
+        if let url = access.management, url.host?.hasSuffix("apple.com") == false {
+            openURL(url)
+        } else {
+            managingSubscription = true
+        }
+    }
+
+    private func restore() async {
+        plusNote = nil
+        switch await plus.restore() {
+        case .some(true):
+            await state.syncPlus()
+            if state.snapshot?.access?.hasPlus != true {
+                plusNote = "Found it. It shows here as soon as Keyholder catches up, usually within a minute."
+            }
+        case .some(false):
+            plusNote = "No Keyholder Plus purchase found for this Apple ID."
+        case .none:
+            plusNote = "The App Store isn't answering. Check your connection and try again."
         }
     }
 
@@ -156,7 +233,7 @@ struct AccountView: View {
             parts.append("People whose key you hold are unlocked and told that you left.")
         }
         if hasSubscription {
-            parts.append("Your subscription is billed by Apple and is not cancelled by deleting: cancel it first, or it keeps renewing.")
+            parts.append("Keyholder Plus is billed by Apple and is not cancelled by deleting: cancel it first, or it keeps renewing.")
         }
         return parts.joined(separator: " ")
     }

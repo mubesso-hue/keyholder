@@ -9,8 +9,9 @@ verify_jwt = false
 # Called by a Database Webhook; authenticated with the x-webhook-secret header.
 verify_jwt = false
 
-[functions.appstore-notifications]
-# Called by Apple; the credential is Apple's signature on the payload.
+[functions.revenuecat-webhook]
+# Called by RevenueCat; authenticated with the Authorization header set on the
+# webhook in RevenueCat's dashboard (REVENUECAT_WEBHOOK_SECRET).
 verify_jwt = false
 
 [functions.delete-account]
@@ -18,5 +19,5 @@ verify_jwt = false
 # cron_tick, which has no user token, once a lock with a pending deletion ends.
 verify_jwt = false
 
-# verify-subscription and apple-link keep the default (verify_jwt = true):
-# they act for the signed-in user.
+# billing-sync and apple-link keep the default (verify_jwt = true): they act
+# for the signed-in user.
