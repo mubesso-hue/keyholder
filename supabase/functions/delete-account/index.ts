@@ -4,10 +4,11 @@
 // POST { due: { user_id } }   (from the database, migration 0019)
 //
 // The second form is cron_tick's: someone asked to delete their account while
-// locked, and their lock is now over. It carries x-webhook-secret when
-// PUSH_WEBHOOK_SECRET is set (the same secret send-push checks), and it only
-// works for an account that asked to be deleted and is no longer locked, so
-// at worst a caller does a little early what cron would do anyway.
+// locked, and their lock is now over. It carries x-webhook-secret, checked
+// against app_settings.push_webhook_secret (or PUSH_WEBHOOK_SECRET, when set:
+// the same secret send-push checks), and it only works for an account that
+// asked to be deleted and is no longer locked, so at worst a caller does a
+// little early what cron would do anyway.
 //
 // Order matters:
 //   1. prepare_account_deletion refuses while the person is locked, and
@@ -17,11 +18,35 @@
 // An App Store subscription is not ours to cancel: the app points the person
 // to Apple's subscription page before calling this.
 
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { revokeToken } from "../_shared/siwa.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+// The secret cron_tick sends as x-webhook-secret: PUSH_WEBHOOK_SECRET if set,
+// else app_settings.push_webhook_secret, re-read at most once a minute. Null
+// while neither is set. A failed read throws, so the call is refused.
+let cachedSecret: { value: string | null; at: number } | null = null;
+
+async function webhookSecret(supabase: SupabaseClient): Promise<string | null> {
+  const fromEnv = Deno.env.get("PUSH_WEBHOOK_SECRET");
+  if (fromEnv) return fromEnv;
+  if (cachedSecret && Date.now() - cachedSecret.at < 60_000) return cachedSecret.value;
+  const { data, error } = await supabase
+    .from("app_settings").select("value").eq("key", "push_webhook_secret").maybeSingle();
+  if (error) throw new Error(`app_settings: ${error.message}`);
+  const value = typeof data?.value === "string" && data.value !== "" ? data.value : null;
+  cachedSecret = { value, at: Date.now() };
+  return value;
+}
+
+function sameSecret(given: string | null, expected: string): boolean {
+  if (given === null || given.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
 
 function extractDue(payload: unknown): string | null {
   if (!payload || typeof payload !== "object") return null;
@@ -47,8 +72,14 @@ Deno.serve(async (req) => {
 
   let userId: string;
   if (dueId !== null) {
-    const expected = Deno.env.get("PUSH_WEBHOOK_SECRET");
-    if (expected && req.headers.get("x-webhook-secret") !== expected) {
+    let expected: string | null;
+    try {
+      expected = await webhookSecret(supabase);
+    } catch (e) {
+      console.error("could not read the webhook secret:", e instanceof Error ? e.message : String(e));
+      return json({ error: "unavailable" }, 503);
+    }
+    if (expected && !sameSecret(req.headers.get("x-webhook-secret"), expected)) {
       return json({ error: "unauthorized" }, 401);
     }
     const { data: p, error } = await supabase

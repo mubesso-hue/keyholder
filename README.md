@@ -49,9 +49,11 @@ Still needed, and only you can do these:
    APNS_ENV=sandbox            # production for TestFlight / App Store builds
    ```
    Until these exist, `send-push` leaves rows unsent (`sent_at` null) instead of failing.
-   `PUSH_WEBHOOK_SECRET` (with the same value in `app_settings.push_webhook_secret`)
-   makes `send-push` and `delete-account` refuse calls that don't come from the
-   database. Set it before release.
+   `send-push` and `delete-account` refuse calls that don't come from the
+   database: the database sends `app_settings.push_webhook_secret` as
+   `x-webhook-secret` and both functions read the same row (re-read at most once
+   a minute), so the value lives in one place. It is set on the live project.
+   A `PUSH_WEBHOOK_SECRET` function secret, if you ever add one, overrides the row.
 
 To recreate the backend elsewhere:
 ```bash
@@ -155,7 +157,8 @@ grants access itself: it reads `me_snapshot().access`.
 
 **Supabase (once, before the build with RevenueCat reaches anyone)**
 
-1. Apply the migrations through `0018_revenuecat.sql` (`supabase db push`).
+1. Apply the migrations through `0018_revenuecat.sql` (`supabase db push`;
+   done on the live project).
    0018 creates `entitlements` and `billing_events`, moves any rows of the old
    `subscriptions` table across, and drops `subscriptions` and
    `record_subscription`. `access_grants` is untouched.
@@ -170,7 +173,8 @@ grants access itself: it reads `me_snapshot().access`.
    - Already there, keep them: `APP_BUNDLE_ID`, and for revoking Sign in with
      Apple on account deletion `APPLE_SIWA_KEY_ID` and `APPLE_SIWA_PRIVATE_KEY`.
 3. Deploy the billing functions and remove the StoreKit ones (they call
-   `record_subscription`, which 0018 drops):
+   `record_subscription`, which 0018 drops). On the live project both billing
+   functions are deployed; the two StoreKit ones still need deleting:
    ```bash
    supabase functions deploy revenuecat-webhook --no-verify-jwt
    supabase functions deploy billing-sync
@@ -181,9 +185,9 @@ grants access itself: it reads `me_snapshot().access`.
    needs the person's own JWT and only ever reads that person from RevenueCat.
 4. Give current testers free access, so nothing changes for them:
    `insert into public.access_grants (user_id, note) select id, 'tester' from public.profiles on conflict do nothing;`
-5. Push webhook secret (optional but recommended): set `PUSH_WEBHOOK_SECRET` on
-   `send-push` and the same value in the database:
-   `insert into public.app_settings (key, value) values ('push_webhook_secret', '"<value>"') on conflict (key) do update set value = excluded.value;`
+5. Push webhook secret (done on the live project). Elsewhere, make it in the
+   database so nobody has to copy it; `send-push` and `delete-account` read it there:
+   `insert into public.app_settings (key, value) values ('push_webhook_secret', to_jsonb(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))) on conflict (key) do update set value = excluded.value;`
 
 **App Store Connect**
 

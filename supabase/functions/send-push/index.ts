@@ -4,9 +4,10 @@
 // with body { record: { id } }. The function never trusts the payload beyond the id:
 // it loads the row with the service role and only sends rows that are still unsent.
 // So the worst an outsider can do is deliver a notification that was going to be
-// delivered anyway. For release, also set PUSH_WEBHOOK_SECRET here and the same
-// value in app_settings.push_webhook_secret (migration 0015): the database then
-// sends it as `x-webhook-secret` and every other caller is refused.
+// delivered anyway. Once app_settings.push_webhook_secret is set (migration 0015),
+// the database sends it as `x-webhook-secret` and every other caller is refused.
+// The function reads the same row, so the value lives in one place and is never
+// copied by hand; PUSH_WEBHOOK_SECRET, when set, is used instead of the row.
 //
 // Required function secrets:
 //   APNS_TEAM_ID        Apple developer team id
@@ -15,7 +16,7 @@
 //   APNS_BUNDLE_ID      the app's bundle id (apns-topic)
 //   APNS_ENV            "sandbox" for development builds, "production" for TestFlight/App Store
 // Optional:
-//   PUSH_WEBHOOK_SECRET shared secret checked on every call when set
+//   PUSH_WEBHOOK_SECRET overrides app_settings.push_webhook_secret
 //
 // A second kind of call, { probe: { device_id } }, comes from cron_tick for a
 // locked phone that has been quiet (migration 0017): a silent push whose only
@@ -38,6 +39,31 @@ type NotificationRow = {
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+// The secret the database sends as x-webhook-secret: PUSH_WEBHOOK_SECRET if
+// set, else app_settings.push_webhook_secret, re-read at most once a minute.
+// Null while neither is set (every caller is accepted). A failed read throws,
+// so the caller is refused rather than let through.
+let cachedSecret: { value: string | null; at: number } | null = null;
+
+async function webhookSecret(supabase: SupabaseClient): Promise<string | null> {
+  const fromEnv = Deno.env.get("PUSH_WEBHOOK_SECRET");
+  if (fromEnv) return fromEnv;
+  if (cachedSecret && Date.now() - cachedSecret.at < 60_000) return cachedSecret.value;
+  const { data, error } = await supabase
+    .from("app_settings").select("value").eq("key", "push_webhook_secret").maybeSingle();
+  if (error) throw new Error(`app_settings: ${error.message}`);
+  const value = typeof data?.value === "string" && data.value !== "" ? data.value : null;
+  cachedSecret = { value, at: Date.now() };
+  return value;
+}
+
+function sameSecret(given: string | null, expected: string): boolean {
+  if (given === null || given.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= given.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
 
 // APNs tokens are valid for up to an hour; reuse one for 50 minutes.
 let cachedJwt: { token: string; issuedAt: number } | null = null;
@@ -170,8 +196,20 @@ function extractId(payload: unknown): number | null {
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
 
-  const expected = Deno.env.get("PUSH_WEBHOOK_SECRET");
-  if (expected && req.headers.get("x-webhook-secret") !== expected) {
+  const supabase = createClient(
+    Deno.env.get("SUPABASE_URL")!,
+    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    { auth: { persistSession: false } },
+  );
+
+  let expected: string | null;
+  try {
+    expected = await webhookSecret(supabase);
+  } catch (e) {
+    console.error("could not read the webhook secret:", e instanceof Error ? e.message : String(e));
+    return json({ error: "unavailable" }, 503);
+  }
+  if (expected && !sameSecret(req.headers.get("x-webhook-secret"), expected)) {
     return json({ error: "unauthorized" }, 401);
   }
 
@@ -200,12 +238,6 @@ Deno.serve(async (req) => {
     }
     return json({ ok });
   }
-
-  const supabase = createClient(
-    Deno.env.get("SUPABASE_URL")!,
-    Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    { auth: { persistSession: false } },
-  );
 
   // Silent probe of one device: only Apple's answer matters.
   const probeId = extractProbe(payload);
