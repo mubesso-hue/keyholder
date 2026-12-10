@@ -27,6 +27,7 @@ final class MonitorExtension: DeviceActivityMonitor {
             // used-up flag are stored with their day, so yesterday's no longer
             // count. (iOS may also call this when counting restarts mid-day;
             // nothing is reset here, so today's count survives.)
+            recountGivenTime()
             reapplyShieldsIfLocked()
         }
     }
@@ -42,10 +43,9 @@ final class MonitorExtension: DeviceActivityMonitor {
             SharedStore.note("allowance used up")
             SharedStore.allowanceExhaustedDay = SharedStore.today
             SharedStore.setAllowanceUsed(SharedStore.allowanceMinutes)
-            // During given time the allowance apps now count against it too.
-            if SharedStore.isOpenForGivenTime, !MonitorScheduler.ensureCreditCounting() {
-                SharedStore.note("credit recount failed")
-            }
+            // Given time comes after the allowance: from here its apps count
+            // against whatever the keyholder gave, and stay open while that lasts.
+            recountGivenTime()
             reapplyShieldsIfLocked()
         } else if let minutes = event.allowanceUsedMinutes {
             SharedStore.setAllowanceUsed(max(SharedStore.allowanceUsedToday, minutes))
@@ -58,10 +58,18 @@ final class MonitorExtension: DeviceActivityMonitor {
     private func rollAllowanceDay() {
         let changed = Self.lock.withLock { MonitorScheduler.rollAllowanceDay() }
         guard changed else { return }
-        if SharedStore.isOpenForGivenTime, !MonitorScheduler.ensureCreditCounting() {
-            SharedStore.note("credit recount failed")
-        }
+        recountGivenTime()
         reapplyShieldsIfLocked()
+    }
+
+    /// The allowance is spent before given time, so what given time counts
+    /// changes when the allowance runs out, comes back at midnight or changes
+    /// size: nothing while the allowance lasts, the blocked apps after it.
+    /// Starting is tried whenever time is left, not only while it's already
+    /// being counted: during the allowance it waits uncounted.
+    private func recountGivenTime() {
+        guard SharedStore.blockActive, SharedStore.creditLeftSeconds > 0 else { return }
+        MonitorScheduler.ensureCreditCounting()
     }
 
     /// Shields follow the allowance, except during time the keyholder gave.

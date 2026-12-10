@@ -53,11 +53,19 @@ Decisions already made:
   keyholder still needs an ended block.
 
 **Daily allowance**
-- Optional, chosen at Lock: N minutes a day on apps you pick. Screen Time counts
-  the minutes on the phone; when they're used up those apps block until midnight.
+- Optional, chosen at Lock: N minutes a day. Screen Time counts the minutes on
+  the phone; when they're used up the apps block until midnight.
+- **Picked apps:** it covers every blocked app, shared between them, with
+  nothing to choose. An app blocked later joins it at once (the phone keeps
+  what Screen Time counts in step with the blocked apps, keeping the minutes
+  used today). The allowance is spent first: given time waits, uncounted, and
+  takes over when today's allowance is used up.
+- **Everything except:** Screen Time can't be handed "everything" to count, so
+  the allowance covers apps picked for it (Daily allowance → Apps it covers).
 - The keyholder can set it to any size at any time (key page → Change). The
-  locked person can turn it down or off, and can ask for more; the keyholder
-  approves or says no.
+  locked person can turn it down or off, and can ask for more (Daily allowance
+  → Plan your allowance); the keyholder approves or says no. While planning, a
+  week with more on any day says in red that saving it is a request.
 - A change mid-day keeps the minutes already used today.
 - It can differ by day: the same every day, one amount for weekdays and one for
   the weekend, or each day by itself (`blocks.allowance_days`, Monday first;

@@ -598,11 +598,13 @@ final class AppState: ObservableObject {
         screenTime.persistSelection()
 
         // The allowance is stored before locking so the very first shields
-        // already leave its apps open.
+        // already leave its apps open. On picked apps it covers all of them;
+        // on everything-except, the apps chosen for it.
         let allowance = screenTime.allowanceMinutes
-        let useAllowance = allowance > 0 && !AppChangePlan.isEmpty(screenTime.allowanceSelection)
+        let allowanceApps = mode == .selected ? screenTime.selection : screenTime.allowanceSelection
+        let useAllowance = allowance > 0 && !AppChangePlan.isEmpty(allowanceApps)
         UserDefaults.standard.set(allowance, forKey: "lastAllowanceMinutes")
-        SharedStore.allowanceSelection = screenTime.allowanceSelection
+        SharedStore.allowanceSelection = allowanceApps
         SharedStore.allowanceMinutes = useAllowance ? allowance : 0
         SharedStore.allowanceDays = nil
         SharedStore.allowanceExhaustedDay = nil
@@ -631,7 +633,7 @@ final class AppState: ObservableObject {
     func turnOffAllowance() async {
         SharedStore.allowanceSetAt = serverNow
         SharedStore.allowanceDays = nil
-        MonitorScheduler.restartAllowance(minutes: 0, selection: SharedStore.allowanceSelection ?? FamilyActivitySelection())
+        MonitorScheduler.restartAllowance(minutes: 0, selection: MonitorScheduler.allowanceApps())
         reapplyShieldsUnlessUnlocked()
         await run { _ = try await self.api.setBlockAllowance(minutes: 0) }
     }
@@ -652,10 +654,11 @@ final class AppState: ObservableObject {
         }
     }
 
-    /// Picks which apps the allowance covers. The minutes stay the same, and
-    /// what's already used today still counts.
+    /// Picks which apps the allowance covers, on an everything-except block.
+    /// (On picked apps it covers every blocked app.) The minutes stay the
+    /// same, and what's already used today still counts.
     func setAllowanceApps(_ selection: FamilyActivitySelection) {
-        guard !lockedByAnotherAccount else { return }
+        guard !lockedByAnotherAccount, SharedStore.blockMode == .allExcept else { return }
         MonitorScheduler.restartAllowance(minutes: SharedStore.allowanceMinutes, selection: selection)
         screenTime.allowanceSelection = selection
         reapplyShieldsUnlessUnlocked()

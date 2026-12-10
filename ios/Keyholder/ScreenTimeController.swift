@@ -14,7 +14,9 @@ final class ScreenTimeController: ObservableObject {
     @Published var allowedSelection: FamilyActivitySelection =
         SharedStore.allowedSelection ?? FamilyActivitySelection(includeEntireCategory: true)
     @Published var mode: BlockMode = SharedStore.blockMode
-    /// Daily allowance chosen at Lock: minutes a day on `allowanceSelection`. 0 = none.
+    /// Daily allowance chosen at Lock, in minutes a day. 0 = none. On picked
+    /// apps it covers all of them; `allowanceSelection` is only for
+    /// everything-except, where the apps it covers are chosen.
     @Published var allowanceMinutes: Int = UserDefaults.standard.integer(forKey: "lastAllowanceMinutes")
     @Published var allowanceSelection: FamilyActivitySelection =
         SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
@@ -47,6 +49,8 @@ final class ScreenTimeController: ObservableObject {
         case .selected:
             selection = newValue
             SharedStore.selection = newValue
+            // The allowance covers every blocked app, so it follows the list.
+            MonitorScheduler.alignAllowanceApps()
         case .allExcept:
             allowedSelection = newValue
             SharedStore.allowedSelection = newValue
@@ -84,6 +88,9 @@ final class ScreenTimeController: ObservableObject {
         SharedStore.blockOwnerID = userID
         SharedStore.creditSeconds = block.credit
         syncCredit(block)
+        // Settled first: which apps the allowance covers decides what the
+        // shields leave open and what given time counts.
+        MonitorScheduler.alignAllowanceApps()
         // Given time on picked apps: open while Screen Time counts it. If it
         // can't count, the apps stay blocked rather than open uncounted.
         let counting = MonitorScheduler.ensureCreditCounting()

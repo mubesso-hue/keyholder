@@ -61,7 +61,11 @@ struct EditAppsView: View {
         case .allExcept:
             return "Removing an app from this list blocks it right away. Keeping more apps open needs \(holder)'s OK. If a category looks empty, search for the app by name."
         case .selected:
-            return "Blocking more apps works right away. Unblocking an app needs \(holder)'s OK. If a category looks empty, search for the app by name."
+            // The allowance covers every blocked app, so a new one joins it.
+            let blocking = SharedStore.allowanceSchedule.isOff
+                ? "Blocking more apps works right away."
+                : "Blocking more apps works right away, and they share your daily allowance."
+            return "\(blocking) Unblocking an app needs \(holder)'s OK. If a category looks empty, search for the app by name."
         }
     }
 

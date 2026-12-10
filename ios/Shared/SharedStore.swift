@@ -124,7 +124,9 @@ enum SharedStore {
         AllowanceSchedule(minutes: allowanceMinutes, days: allowanceDays)
     }
 
-    /// The apps the allowance covers. Remembered between locks.
+    /// The apps Screen Time counts for the allowance. On a block of picked
+    /// apps it mirrors the blocked apps (`MonitorScheduler.alignAllowanceApps`);
+    /// on everything-except it's the apps chosen for it, remembered between locks.
     static var allowanceSelection: FamilyActivitySelection? {
         get {
             guard let data = defaults.data(forKey: Key.allowanceSelection) else { return nil }

@@ -207,8 +207,10 @@ final class TourController: ObservableObject {
             return TourStep(anchor: anchor, route: [], title: "The way out",
                             text: "Emergency unlock ends your block without your keyholder, after the wait you chose. It is always here, and nobody can take it away.")
         case .allowance:
+            // Picked apps: the allowance covers every blocked app.
+            let apps = SharedStore.blockMode == .selected ? "blocked apps" : "allowance apps"
             return TourStep(anchor: anchor, route: [], title: "Today's allowance",
-                            text: "Each square is a slice of your daily allowance. It only runs down while you're in your allowance apps, and it's back tomorrow.")
+                            text: "Each square is a slice of your daily allowance. It only runs down while you're in your \(apps), and it's back tomorrow.")
         default:
             return nil
         }

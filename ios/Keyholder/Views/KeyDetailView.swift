@@ -207,7 +207,10 @@ struct KeyDetailView: View {
                 NavigationStack {
                     AllowanceScheduleEditor(
                         initial: allowance,
-                        footer: "Minutes a day on the apps \(held.profile.displayName) chose. Weekends can have their own amount, or each day its own. It counts what they've already used today, and they're told right away."
+                        footer: (block.isAllExcept
+                                 ? "Minutes a day on the apps \(held.profile.displayName) chose for it."
+                                 : "Minutes a day, shared by all the apps \(held.profile.displayName) blocks.")
+                            + " Weekends can have their own amount, or each day its own. It counts what they've already used today, and they're told right away."
                     ) { new in
                         Task { await state.setAllowance(for: held, schedule: new) }
                     }

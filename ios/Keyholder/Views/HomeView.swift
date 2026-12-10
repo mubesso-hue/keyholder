@@ -111,6 +111,12 @@ private struct HomeContent: View {
         return !unlocked && !block.isAllExcept && SharedStore.isOpenForGivenTime
     }
     private var open: Bool { unlocked || counting }
+    /// Picked apps: time from the keyholder that waits while today's allowance
+    /// lasts. The allowance is spent first.
+    private var givenTimeWaiting: Bool {
+        guard let block, !block.isAllExcept, !open else { return false }
+        return SharedStore.creditLeftSeconds >= 60 && SharedStore.allowanceAvailableToday
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -251,16 +257,20 @@ private struct HomeContent: View {
 
     // MARK: Allowance
 
-    /// The allowance bar, a prompt to choose its apps, and any request waiting.
+    /// The allowance bar, given time waiting behind it, and any request
+    /// waiting. On an everything-except block, a prompt to choose its apps.
     @ViewBuilder
     private var allowanceStatus: some View {
         let total = SharedStore.allowanceMinutes
-        let hasApps = !(SharedStore.allowanceSelection.map(AppChangePlan.isEmpty) ?? true)
+        let hasApps = !AppChangePlan.isEmpty(MonitorScheduler.allowanceApps())
         VStack(alignment: .leading, spacing: 10) {
             if total > 0 && hasApps {
                 AllowanceBar(total: total, used: SharedStore.allowanceUsedToday,
                              available: SharedStore.allowanceAvailableToday)
                     .tourAnchor(.allowance)
+                if givenTimeWaiting {
+                    note("Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up.")
+                }
             } else if total > 0 {
                 Button {
                     state.sheet = .allowance
@@ -339,7 +349,7 @@ private struct HomeContent: View {
                 note(pending.requestedMinutes.map { "Asked \(holderName) for \(UnlockDuration.format(minutes: $0)). Waiting…" }
                      ?? "Asked \(holderName). Waiting…", color: Theme.allowance)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
-            } else if useSaved || counting {
+            } else if useSaved || counting || givenTimeWaiting {
                 Button("Ask \(holderName) for more") { state.sheet = .request }
                     .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
                     .disabled(state.busy)

@@ -76,7 +76,8 @@ enum ShieldController {
     /// or the daily allowance runs out or starts again.
     ///
     /// While today's allowance lasts, its apps stay open; the monitor extension
-    /// shields them once Screen Time counts the minutes.
+    /// shields them once Screen Time counts the minutes. On a block of picked
+    /// apps the allowance covers all of them, so nothing is shielded meanwhile.
     @discardableResult
     static func applyStoredShields() -> Bool {
         let allowance = SharedStore.allowanceAvailableToday ? SharedStore.allowanceSelection : nil
@@ -282,8 +283,31 @@ enum MonitorScheduler {
         SharedStore.allowanceDays = schedule.storedDays
         let today = schedule.minutes(on: now)
         guard today != SharedStore.allowanceMinutes else { return true }
-        let selection = SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
-        return restartAllowance(minutes: today, selection: selection)
+        return restartAllowance(minutes: today, selection: allowanceApps())
+    }
+
+    /// The apps the allowance is spent on. On a block of picked apps that's
+    /// every blocked app: there is nothing to choose. An everything-except
+    /// block can't give Screen Time "everything" to count, so there it's the
+    /// apps picked for it.
+    static func allowanceApps() -> FamilyActivitySelection {
+        if SharedStore.blockMode == .selected, let blocked = SharedStore.selection { return blocked }
+        return SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
+    }
+
+    /// On a block of picked apps, keeps what Screen Time counts in step with
+    /// the blocked apps, so an app blocked later shares the allowance from the
+    /// start. Keeps the minutes used today. Returns whether anything changed.
+    @discardableResult
+    static func alignAllowanceApps() -> Bool {
+        guard SharedStore.blockActive, SharedStore.blockMode == .selected,
+              let blocked = SharedStore.selection else { return false }
+        if let counted = SharedStore.allowanceSelection, sameApps(counted, blocked) { return false }
+        if !restartAllowance(minutes: SharedStore.allowanceMinutes, selection: blocked) {
+            // Uncounted, the apps would stay open all day: block them for today.
+            SharedStore.allowanceExhaustedDay = SharedStore.today
+        }
+        return true
     }
 
     /// A new day can have a different allowance. Called whenever the app or
@@ -304,6 +328,7 @@ enum MonitorScheduler {
 
     /// Starts allowance counting if the block has one and it isn't running yet.
     static func ensureAllowance() {
+        alignAllowanceApps()
         rollAllowanceDay()
         guard SharedStore.allowanceMinutes > 0, let selection = SharedStore.allowanceSelection,
               !AppChangePlan.isEmpty(selection) else {
@@ -318,6 +343,8 @@ enum MonitorScheduler {
 
     /// What Screen Time counts against given time: the blocked apps, less the
     /// allowance apps while today's allowance lasts (those are open anyway).
+    /// The allowance covers every blocked app, so it is spent first and given
+    /// time waits, uncounted, until today's allowance is used up.
     static func creditSelection() -> FamilyActivitySelection? {
         guard SharedStore.blockMode == .selected, var selection = SharedStore.selection else { return nil }
         if SharedStore.allowanceAvailableToday, let allowance = SharedStore.allowanceSelection {

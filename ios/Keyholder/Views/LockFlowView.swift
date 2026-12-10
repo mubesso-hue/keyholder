@@ -132,7 +132,9 @@ struct LockFlowView: View {
                 ? "Pick the few apps you need, like Phone, Messages, Maps and your bank. Everything else is blocked."
                 : "Pick the apps or categories to block, such as Social and Games."
         case .allowance:
-            return "A few minutes a day on apps you choose. Once they're used up, those apps block until midnight."
+            return screenTime.mode == .selected
+                ? "A few minutes a day, shared by all your blocked apps. Once they're used up, the apps block until midnight."
+                : "A few minutes a day on apps you choose. Once they're used up, those apps block until midnight."
         case .wait:
             return "If you ever need out without \(holder), an emergency unlock ends the block after a wait. Choose it now, while you mean it."
         }
@@ -183,10 +185,6 @@ struct LockFlowView: View {
     }
 
     private func next() {
-        if step == .apps, screenTime.mode == .selected, AppChangePlan.isEmpty(screenTime.allowanceSelection) {
-            // In "only the apps I pick" mode the allowance starts from the blocked apps.
-            screenTime.allowanceSelection = screenTime.selection
-        }
         if let n = Step(rawValue: step.rawValue + 1) { step = n }
     }
 
@@ -286,8 +284,12 @@ struct LockFlowView: View {
 
     // MARK: 3. Daily allowance
 
+    /// Picked apps: the allowance covers every blocked app, nothing to choose.
+    /// Everything-except: Screen Time needs to be told which apps to count.
+    private var allowanceNeedsApps: Bool { screenTime.mode == .allExcept }
+
     private var allowanceIsValid: Bool {
-        screenTime.allowanceMinutes == 0 || !AppChangePlan.isEmpty(screenTime.allowanceSelection)
+        screenTime.allowanceMinutes == 0 || !allowanceNeedsApps || !AppChangePlan.isEmpty(screenTime.allowanceSelection)
     }
 
     private var allowanceAppsSummary: String {
@@ -306,28 +308,33 @@ struct LockFlowView: View {
             }
 
             if screenTime.allowanceMinutes > 0 {
-                Button { choosingAllowanceApps = true } label: {
-                    HStack(spacing: 12) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Apps it covers").font(Theme.sans(16, .semibold))
-                            Text("Opens Apple's app picker").font(Theme.small).foregroundStyle(Theme.muted)
+                if allowanceNeedsApps {
+                    Button { choosingAllowanceApps = true } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Apps it covers").font(Theme.sans(16, .semibold))
+                                Text("Opens Apple's app picker").font(Theme.small).foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            Text(allowanceAppsSummary).font(Theme.body).foregroundStyle(Theme.muted)
+                            Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.muted)
                         }
-                        Spacer()
-                        Text(allowanceAppsSummary).font(Theme.body).foregroundStyle(Theme.muted)
-                        Image(systemName: "chevron.right").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.muted)
+                        .padding(.horizontal, 18)
+                        .frame(minHeight: 60)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
                     }
-                    .padding(.horizontal, 18)
-                    .frame(minHeight: 60)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
 
                 VStack(alignment: .leading, spacing: 12) {
                     SectionLabel("On your home screen")
                     AllowanceBar(total: screenTime.allowanceMinutes, used: 0, available: true)
-                    Text("You can turn it off while locked, or ask \(holder) for more.")
+                    Text(allowanceNeedsApps
+                         ? "You can turn it off while locked, or ask \(holder) for more."
+                         : "Spend it on any of your blocked apps. You can turn it off while locked, or ask \(holder) for more.")
                         .font(Theme.small)
                         .foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .panel(padding: 18)
             } else {
@@ -381,7 +388,9 @@ struct LockFlowView: View {
                 summaryRow("Blocking", blockingSummary)
                 RowDivider()
                 summaryRow("Daily allowance", screenTime.allowanceMinutes > 0 && allowanceIsValid
-                           ? "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) on \(allowanceAppsSummary)"
+                           ? (allowanceNeedsApps
+                              ? "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) on \(allowanceAppsSummary)"
+                              : "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) a day")
                            : "Off")
                 RowDivider()
                 summaryRow("Only unlocked by", holder)

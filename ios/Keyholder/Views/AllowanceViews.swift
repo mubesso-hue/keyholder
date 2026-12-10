@@ -59,8 +59,9 @@ struct AllowanceBlocks: View {
     }
 }
 
-/// The locked person's allowance: what they have, ask for more, which apps it
-/// covers, or turn it off.
+/// The locked person's allowance: what they have, planning the week or asking
+/// for more, and turning it off. On picked apps it covers every blocked app;
+/// on everything-except, the apps chosen for it here.
 struct AllowanceSheet: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -71,7 +72,9 @@ struct AllowanceSheet: View {
     var body: some View {
         let minutes = SharedStore.allowanceMinutes
         let schedule = SharedStore.allowanceSchedule
-        let selection = SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
+        // Picked apps: the allowance is shared by all of them, nothing to choose.
+        let coversBlocked = SharedStore.blockMode == .selected
+        let selection = MonitorScheduler.allowanceApps()
         let hasApps = !AppChangePlan.isEmpty(selection)
         let pending = state.snapshot?.myAllowanceRequest
 
@@ -99,9 +102,13 @@ struct AllowanceSheet: View {
                                            : "Used up until midnight")
                         }
                     }
+                } footer: {
+                    if coversBlocked, !schedule.isOff {
+                        Text("Shared by all your blocked apps: spend it on whichever you like. Apps you block later share it too.")
+                    }
                 }
 
-                if !schedule.isOff {
+                if !schedule.isOff, !coversBlocked {
                     Section {
                         NavigationLink {
                             AllowanceAppsPicker(initial: selection, minutes: max(minutes, schedule.biggest))
@@ -110,7 +117,7 @@ struct AllowanceSheet: View {
                         }
                     } footer: {
                         Text(hasApps
-                             ? "Changing the apps keeps the time you've already used today."
+                             ? "Everything is blocked, so the allowance is for the apps you pick here. Changing them keeps the time you've already used today."
                              : "\(holder) gave you this allowance. Choose which apps it covers to start using it.")
                     }
                 }
@@ -121,14 +128,25 @@ struct AllowanceSheet: View {
                         Button("Withdraw request") { Task { await state.withdrawAllowanceRequest() } }
                             .disabled(state.busy)
                     } else {
-                        NavigationLink("Change it, or ask for more") {
+                        NavigationLink {
                             AllowanceScheduleEditor(
                                 initial: schedule,
+                                title: "Plan your allowance",
                                 footer: "Less takes effect right away. More is sent to \(holder), who decides. Weekends can have their own amount, or each day its own.",
-                                saveLabel: { $0.isAtMost(schedule) ? "Save" : "Ask" }
+                                saveLabel: { $0.isAtMost(schedule) ? "Save" : "Ask" },
+                                warning: { $0.isAtMost(schedule) ? nil
+                                    : "This is more than you have now, so it's a request to \(holder). Nothing changes until they approve." }
                             ) { new in
                                 Task { await state.changeAllowance(to: new) }
                             }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text("Plan your allowance")
+                                Text("Set each day's amount, or ask \(holder) for more")
+                                    .font(Theme.small)
+                                    .foregroundStyle(Theme.muted)
+                            }
+                            .padding(.vertical, 2)
                         }
                         .disabled(state.busy)
                     }
@@ -141,7 +159,7 @@ struct AllowanceSheet: View {
                         Button("Turn off allowance", role: .destructive) { confirmOff = true }
                             .disabled(state.busy)
                     } footer: {
-                        Text("Those apps block right away. Only \(holder) can turn it back on.")
+                        Text("\(coversBlocked ? "Your blocked apps" : "Those apps") block right away. Only \(holder) can turn it back on.")
                     }
                 }
             }
@@ -153,7 +171,7 @@ struct AllowanceSheet: View {
             .confirmationDialog("Turn off your daily allowance?", isPresented: $confirmOff, titleVisibility: .visible) {
                 Button("Turn off", role: .destructive) { Task { await state.turnOffAllowance() } }
             } message: {
-                Text("Those apps block right away. Only \(holder) can turn it back on.")
+                Text("\(coversBlocked ? "Your blocked apps" : "Those apps") block right away. Only \(holder) can turn it back on.")
             }
         }
         .nightSheet()
@@ -166,6 +184,7 @@ struct AllowanceSheet: View {
 }
 
 /// Apple's picker for the apps the allowance covers, with an explicit Save.
+/// Only for everything-except blocks; on picked apps it covers them all.
 struct AllowanceAppsPicker: View {
     @EnvironmentObject private var state: AppState
     @Environment(\.dismiss) private var dismiss
@@ -200,7 +219,8 @@ struct AllowanceAppsPicker: View {
 /// Sets the allowance for the week: the same every day, one amount for
 /// weekdays and one for the weekend, or each day by itself. Used by the
 /// keyholder (who can set anything) and the locked person (whose increases
-/// become a request). Pushed inside a NavigationStack.
+/// become a request, said in red under the amounts as soon as one is chosen).
+/// Pushed inside a NavigationStack.
 struct AllowanceScheduleEditor: View {
     enum Shape: String, CaseIterable, Identifiable {
         // Short, so each fits on one line of its segment.
@@ -215,19 +235,25 @@ struct AllowanceScheduleEditor: View {
     @State private var days: [Int]
 
     private let initial: AllowanceSchedule
+    private let title: String
     private let footer: String
     private let saveLabel: (AllowanceSchedule) -> String
+    /// A sentence shown in red for a week that won't simply be saved.
+    private let warning: (AllowanceSchedule) -> String?
     private let onSave: (AllowanceSchedule) -> Void
 
     private static let dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
     private static let steps = [0, 15, 30, 45, 60, 90, 120, 180, 240]
 
-    init(initial: AllowanceSchedule, footer: String,
+    init(initial: AllowanceSchedule, title: String = "Daily allowance", footer: String,
          saveLabel: @escaping (AllowanceSchedule) -> String = { _ in "Save" },
+         warning: @escaping (AllowanceSchedule) -> String? = { _ in nil },
          onSave: @escaping (AllowanceSchedule) -> Void) {
         self.initial = initial
+        self.title = title
         self.footer = footer
         self.saveLabel = saveLabel
+        self.warning = warning
         self.onSave = onSave
         _days = State(initialValue: initial.days)
         _shape = State(initialValue: initial.isUniform ? .everyDay
@@ -269,10 +295,18 @@ struct AllowanceScheduleEditor: View {
                     ForEach(0..<7, id: \.self) { i in row(Self.dayNames[i], [i]) }
                 }
             } footer: {
-                Text(footer)
+                VStack(alignment: .leading, spacing: 8) {
+                    if let asking = warning(schedule) {
+                        Text(asking)
+                            .font(Theme.sans(14, .semibold))
+                            .foregroundStyle(Theme.danger)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Text(footer)
+                }
             }
         }
-        .navigationTitle("Daily allowance")
+        .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
