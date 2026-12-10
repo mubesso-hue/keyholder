@@ -142,16 +142,16 @@ exactly as before.
 What has to exist before the paid app can ship. The code for all of it is in
 the repo; these are the steps only the account owner can do.
 
-Status on 9 Dec 2026. **Done:** migrations through 0019, `revenuecat-webhook`
-and `billing-sync` on the live project, `REVENUECAT_API_KEY` set, the push
-webhook secret set; the three App Store products and the In-App Purchase key;
+Status on 10 Dec 2026. **Done:** migrations through 0019, `revenuecat-webhook`
+and `billing-sync` on the live project (the StoreKit functions deleted),
+`REVENUECAT_API_KEY` and `REVENUECAT_WEBHOOK_SECRET` set, the push webhook
+secret set; the three App Store products and the In-App Purchase key;
 RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
-`default` offering) with its public key in `ios/Config.xcconfig`; App Store
-Server Notifications pointed at RevenueCat; the site live on keyholderlock.com
-(Cloudflare Pages project `keyholder-7kn.pages.dev`). **Left:** the Paid Apps
-agreement (bank account, tax forms), the RevenueCat webhook with
-`REVENUECAT_WEBHOOK_SECRET`, deleting `verify-subscription` and
-`appstore-notifications`, review screenshots, and `billing_enforced` at launch.
+`default` offering, webhook "Supabase" answering 200) with its public key in
+`ios/Config.xcconfig`; App Store Server Notifications pointed at RevenueCat;
+the site live on keyholderlock.com (Cloudflare Pages project
+`keyholder-7kn.pages.dev`). **Left:** the Paid Apps agreement (bank account,
+tax forms), review screenshots, and `billing_enforced` at launch.
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
 RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
@@ -184,8 +184,7 @@ grants access itself: it reads `me_snapshot().access`.
    - Already there, keep them: `APP_BUNDLE_ID`, and for revoking Sign in with
      Apple on account deletion `APPLE_SIWA_KEY_ID` and `APPLE_SIWA_PRIVATE_KEY`.
 3. Deploy the billing functions and remove the StoreKit ones (they call
-   `record_subscription`, which 0018 drops). On the live project both billing
-   functions are deployed; the two StoreKit ones still need deleting:
+   `record_subscription`, which 0018 drops). Done on the live project:
    ```bash
    supabase functions deploy revenuecat-webhook --no-verify-jwt
    supabase functions deploy billing-sync
