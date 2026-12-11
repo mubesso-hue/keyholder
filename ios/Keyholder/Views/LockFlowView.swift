@@ -12,6 +12,7 @@ struct LockFlowView: View {
 
     @State private var step: Step = .mode
     @State private var coolingOffHours = 24
+    @State private var denyAppRemoval = false
     @State private var choosingAllowanceApps = false
 
     private let coolingOffChoices = [12, 24, 48, 72]
@@ -173,7 +174,7 @@ struct LockFlowView: View {
         case .wait:
             Button {
                 Task {
-                    await state.lock(coolingOffHours: coolingOffHours)
+                    await state.lock(coolingOffHours: coolingOffHours, denyAppRemoval: denyAppRemoval)
                     if state.snapshot?.block?.isActive == true { dismiss() }
                 }
             } label: {
@@ -381,6 +382,8 @@ struct LockFlowView: View {
                 rule("arrow.uturn.backward", "Cancel before it finishes and your streak survives.")
             }
 
+            deletionChoice
+
             VStack(alignment: .leading, spacing: 0) {
                 SectionLabel("You're locking")
                     .padding(.top, 14)
@@ -393,12 +396,34 @@ struct LockFlowView: View {
                               : "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) a day")
                            : "Off")
                 RowDivider()
+                summaryRow("Deleting apps", denyAppRemoval ? "Not possible" : "Allowed")
+                RowDivider()
                 summaryRow("Only unlocked by", holder)
             }
             .padding(.horizontal, 18)
             .padding(.bottom, 4)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
         }
+    }
+
+    /// Apple can stop app deletion only for every app at once, so it's a choice.
+    private var deletionChoice: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $denyAppRemoval) {
+                Text("Also stop deleting apps")
+                    .font(Theme.sans(16, .medium))
+                    .foregroundStyle(Theme.text)
+            }
+            .tint(Theme.accent)
+            Text(denyAppRemoval
+                 ? "No app on this iPhone can be deleted until you're unlocked, Keyholder included."
+                 : "If you delete Keyholder, your lock ends and \(holder) is told.")
+                .font(Theme.label)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
     }
 
     private var blockingSummary: String {

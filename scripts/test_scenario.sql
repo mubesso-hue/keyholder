@@ -699,6 +699,22 @@ select pg_temp.ok((select unlock_until > now() from public.blocks where id = :'b
 select pg_temp.ok((select allowance_minutes = 30 from public.blocks where id = :'ben_block2'), 'and approved the allowance');
 update public.app_settings set value = 'false' where key = 'billing_enforced';
 
+-- Keyholder deleted from a locked phone: Apple reports its token gone.
+select pg_temp.as_user(:'ben');
+select id as ben_old_device from public.register_device('tok-old', null) \gset
+update public.devices set updated_at = now() - interval '30 days' where id = :'ben_old_device';
+select id as ben_device from public.register_device('tok-new', null) \gset
+select pg_temp.as_nobody();
+select pg_temp.ok(not (public.device_gone(:'ben_old_device') ->> 'ended')::boolean, 'an old install going away leaves the lock alone');
+select pg_temp.ok((select status = 'active' from public.blocks where id = :'ben_block2'), 'still locked');
+select pg_temp.ok((public.device_gone(:'ben_device') ->> 'ended')::boolean, 'the locked phone going away ends the lock');
+select pg_temp.ok((select status = 'ended' and ended_reason = 'revoked' from public.blocks where id = :'ben_block2'), 'as revoked');
+select pg_temp.ok((select apns_token is null from public.devices where id = :'ben_device'), 'and its token is forgotten');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'demo' and title like 'Keyholder was removed from%') = 1, 'the keyholder is told');
+set role authenticated;
+select pg_temp.assert_raises($$select public.device_gone('$$ || :'ben_device' || $$')$$, 'permission denied');
+reset role;
+
 -- Nothing is callable without signing in.
 set role anon;
 select pg_temp.assert_raises('select public.me_snapshot()', 'permission denied');

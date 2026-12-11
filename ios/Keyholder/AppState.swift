@@ -583,7 +583,7 @@ final class AppState: ObservableObject {
 
     // MARK: Actions
 
-    func lock(coolingOffHours: Int) async {
+    func lock(coolingOffHours: Int, denyAppRemoval: Bool = false) async {
         guard !lockedByAnotherAccount else {
             errorMessage = "This iPhone is locked under another Keyholder account. Its block has to end first."
             return
@@ -610,6 +610,7 @@ final class AppState: ObservableObject {
         SharedStore.allowanceExhaustedDay = nil
         SharedStore.setAllowanceUsed(0)
         SharedStore.allowanceSetAt = serverNow
+        SharedStore.denyAppRemoval = denyAppRemoval
         MonitorScheduler.cancel(.allowance, .allowanceToday)
 
         await run {
@@ -619,6 +620,7 @@ final class AppState: ObservableObject {
         }
         guard snapshot?.block?.isActive == true else {
             SharedStore.allowanceMinutes = 0
+            SharedStore.denyAppRemoval = false
             return
         }
         if useAllowance {

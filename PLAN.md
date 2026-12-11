@@ -107,6 +107,12 @@ Decisions already made:
 - In a mutual pact, completion also ends the partner's block as *orphaned*.
 - Revoking Screen Time access in iOS Settings is a separate, instant exit the app
   cannot stop. It is logged as `revoked`, resets the streak, and pushes the keyholder.
+- Deleting Keyholder is the same kind of exit unless "Also stop deleting apps" was
+  switched on at Lock. Apple can stop deletion only for every app on the phone at
+  once, so it is off by default. With it off, deleting Keyholder lifts the shields;
+  the server learns it from Apple (a push answered 410 Unregistered, with a silent
+  probe every 6 hours for a quiet locked phone), ends the lock as `revoked`, resets
+  the streak and pushes the keyholder.
 
 ## 4. Architecture
 
@@ -135,8 +141,10 @@ iPhone (keyholder) ◀───────────────────�
 
 **Device enforcement (iOS Screen Time API)**
 - `AuthorizationCenter.requestAuthorization(for: .individual)` once.
-- Lock: `store.shield.applications`, `store.shield.applicationCategories`,
-  `store.application.denyAppRemoval = true`. Selection persisted in the App Group.
+- Lock: `store.shield.applications`, `store.shield.applicationCategories`.
+  `store.application.denyAppRemoval = true` only if "Also stop deleting apps" was
+  chosen at Lock (it covers every app on the phone). Selection persisted in the
+  App Group.
 - Temporary unlock: clear shields, start a `DeviceActivity` schedule ending at
   `unlock_until`. The monitor extension's `intervalDidEnd` re-applies shields even
   if the app is dead. iOS wants schedules of at least 15 min, so a shorter balance
