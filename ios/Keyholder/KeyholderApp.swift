@@ -14,7 +14,7 @@ struct KeyholderApp: App {
             RootView()
                 .environmentObject(state)
                 .environmentObject(state.screenTime)
-                .environmentObject(state.subscriptions)
+                .environmentObject(state.plus)
                 .environmentObject(state.tour)
                 .task { state.start() }
                 .onOpenURL { url in state.handle(url: url) }

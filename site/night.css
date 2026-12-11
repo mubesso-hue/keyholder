@@ -1,10 +1,27 @@
-/* The night pixel look shared by every page: same colours and fonts as the app. */
+/* The night pixel look shared by every page: same colours and fonts as the app.
+   The fonts are served from this site (Latin subsets of the app's own files,
+   SIL Open Font License, see /fonts), so pages load nothing from elsewhere. */
+@font-face {
+  font-family:"DM Sans"; font-style:normal; font-weight:400 600; font-display:swap;
+  src:url("/fonts/dm-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family:"Instrument Serif"; font-style:italic; font-weight:400; font-display:swap;
+  src:url("/fonts/instrument-serif-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family:"Pixelify Sans"; font-style:normal; font-weight:500; font-display:swap;
+  src:url("/fonts/pixelify-sans-500.woff2") format("woff2");
+}
+
 :root {
   --night:#22263F; --panel:#2E3459; --divider:#3A4068; --text:#E6ECFB; --muted:#A6B2D9;
   --accent:#CBC3F0; --allowance:#F3C977; --ground:#2C3354;
+  color-scheme:dark;
 }
 * { box-sizing:border-box; }
-html { background:var(--night); }
+[hidden] { display:none !important; }
+html { background:var(--night); -webkit-text-size-adjust:100%; text-size-adjust:100%; }
 body {
   margin:0; min-height:100vh; min-height:100dvh; color:var(--text); background:var(--night);
   font:15px/1.5 "DM Sans",system-ui,-apple-system,sans-serif; -webkit-font-smoothing:antialiased;
@@ -19,26 +36,74 @@ body::before {
 }
 body::after { content:""; position:absolute; left:0; right:0; bottom:0; height:28px; background:var(--ground); pointer-events:none; }
 main { position:relative; z-index:1; max-width:440px; margin:0 auto; padding:20px 24px 72px; }
-a { color:var(--accent); }
+a { color:var(--accent); text-underline-offset:2px; }
+a:focus-visible, .btn:focus-visible { outline:2px solid var(--allowance); outline-offset:3px; border-radius:4px; }
+
+/* Top: the wordmark, and the language switch on the right. */
+.top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 .wordmark { font:500 18px "Pixelify Sans",monospace; letter-spacing:.5px; color:var(--text); text-decoration:none; display:inline-block; height:44px; line-height:44px; }
+.lang { display:flex; margin-right:-10px; font:500 14px "Pixelify Sans",monospace; letter-spacing:.5px; }
+.lang a { display:block; min-width:44px; height:44px; line-height:44px; text-align:center; color:var(--muted); text-decoration:none; }
+.lang a:hover { color:var(--text); }
+.lang a[aria-current="true"] { color:var(--text); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
+
 h1 { margin:40px 0 8px; font:italic 400 48px/1.02 "Instrument Serif",Georgia,serif; letter-spacing:-.5px; }
 h1 b { font-weight:400; -webkit-text-stroke:2.2px currentColor; }
 .sub { margin:0; color:var(--muted); }
 .panel { background:var(--panel); border-radius:16px; padding:18px; margin-top:28px; }
 .label { color:var(--muted); font-size:13px; margin:0 0 4px; }
 .code { font:600 30px "DM Sans",system-ui,sans-serif; letter-spacing:4px; margin:0; word-break:break-all; }
+.code.none { font-size:20px; letter-spacing:0; color:var(--muted); }
 .btn {
   display:flex; align-items:center; justify-content:center; width:100%; min-height:44px; padding:0 18px; margin-top:12px;
   border:none; border-radius:12px; background:var(--accent); color:var(--night);
-  font:600 16px "DM Sans",system-ui,sans-serif; text-decoration:none; cursor:pointer;
+  font:600 16px "DM Sans",system-ui,sans-serif; text-decoration:none; text-align:center; cursor:pointer;
 }
 .btn.second { background:var(--panel); color:var(--text); font-weight:500; }
 .panel .btn.second { background:var(--night); }
 .btn[aria-disabled="true"] { opacity:.55; cursor:default; }
+.hint { margin:10px 0 0; color:var(--muted); font-size:13px; }
 ol.steps { margin:28px 0 0; padding:0; list-style:none; counter-reset:step; }
 ol.steps li { counter-increment:step; display:flex; gap:12px; padding:12px 0; border-top:1px solid var(--divider); color:var(--muted); }
 ol.steps li:first-child { border-top:none; }
 ol.steps li::before { content:counter(step); flex:none; width:22px; height:22px; background:var(--divider); color:var(--text); font:500 13px/22px "Pixelify Sans",monospace; text-align:center; }
 ol.steps li strong { color:var(--text); font-weight:600; }
-.foot { margin-top:32px; font-size:13px; color:var(--muted); }
 .bear { display:block; margin-top:36px; image-rendering:pixelated; }
+
+/* Home: sections under the first screen. */
+.section { margin-top:56px; }
+.section h2 { margin:0; font:italic 400 34px/1.05 "Instrument Serif",Georgia,serif; letter-spacing:-.3px; }
+.section h2 + .sub { margin-top:6px; }
+.section ol.steps { margin-top:16px; }
+.cards { list-style:none; margin:18px 0 0; padding:0; display:grid; gap:10px; }
+.cards li { background:var(--panel); border-radius:16px; padding:16px 18px; }
+.cards h3 { margin:0 0 4px; font:600 16px/1.35 "DM Sans",system-ui,sans-serif; }
+.cards p { margin:0; color:var(--muted); }
+.price { color:var(--allowance); }
+
+/* Legal and help pages: a wider column for reading. */
+main.doc { max-width:680px; font-size:16px; }
+.doc h1 { font-size:44px; margin-top:32px; }
+.doc .meta { color:var(--muted); font-size:14px; margin:0 0 28px; }
+.doc h2 { margin:40px 0 8px; font:600 20px/1.3 "DM Sans",system-ui,sans-serif; letter-spacing:-.01em; }
+.doc h3 { margin:24px 0 4px; font:600 16px/1.4 "DM Sans",system-ui,sans-serif; }
+.doc p, .doc li { line-height:1.6; }
+.doc p { margin:8px 0; }
+.doc ul { margin:8px 0; padding-left:20px; }
+.doc li { margin:6px 0; }
+.doc li::marker { color:var(--muted); }
+.doc b, .doc strong { font-weight:600; }
+.note { background:var(--panel); border-radius:16px; padding:16px 18px; margin:20px 0; }
+.note p { margin:0; }
+.doc .contents { margin:20px 0 0; padding:0; list-style:none; display:flex; flex-wrap:wrap; gap:0 18px; font-size:14px; }
+.doc .contents li { margin:0; }
+.contents a { display:inline-block; padding:6px 0; }
+
+.foot { margin-top:40px; font-size:13px; color:var(--muted); }
+.foot p { margin:4px 0; }
+.doc .foot p { margin:4px 0; }
+
+@media (max-width:360px) {
+  h1 { font-size:42px; }
+  .doc h1 { font-size:38px; }
+}

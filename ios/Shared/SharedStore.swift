@@ -229,15 +229,31 @@ enum SharedStore {
         defaults.set(minutes, forKey: Key.allowanceUsedMinutes)
     }
 
-    /// True while today's allowance apps may be open.
+    /// True while today's allowance apps may be open. Not while the phone's
+    /// date looks set by hand: Screen Time would start counting a new day.
     static var allowanceAvailableToday: Bool {
-        guard allowanceMinutes > 0, allowanceExhaustedDay != today,
+        guard allowanceMinutes > 0, allowanceExhaustedDay != today, !clockLooksMoved,
               let selection = allowanceSelection, !AppChangePlan.isEmpty(selection) else { return false }
         return true
     }
 
+    /// Now, to tell which day it is: the phone's clock, unless it looks set by
+    /// hand; then the server's time at the last contact plus the seconds
+    /// counted since. Time zones are the phone's, so travelling works.
+    static var trustedNow: Date { TrustedClock.now(wall: Date(), anchor: timeAnchor) }
+
+    /// The phone's date or time looks set by hand (see TrustedClock.looksMoved).
+    static var clockLooksMoved: Bool { TrustedClock.looksMoved(wall: Date(), anchor: timeAnchor) }
+
+    /// Re-anchors the trusted clock from a server answer's `Date` header.
+    static func noteServerTime(_ response: URLResponse?) {
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
+              let date = TrustedClock.date(httpHeader: http.value(forHTTPHeaderField: "Date")) else { return }
+        setTimeAnchor(serverNow: date)
+    }
+
     static var today: String {
-        let c = Calendar.current.dateComponents([.year, .month, .day], from: Date())
+        let c = Calendar.current.dateComponents([.year, .month, .day], from: trustedNow)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 

@@ -26,19 +26,14 @@ keyholder/
     └── KeyholderShieldAction/        "Ask" button on the shield → unlock request
 ```
 
-## 0. Preview
-
-`preview/index.html` is a self-contained interactive mock of both phones with the
-product rules simulated in JavaScript (same streak, request, Break Glass and
-orphan logic as the SQL). Open it in any browser, speed up time, and click
-through the flows. It is a UX preview, not the iOS build.
-
 ## 1. Supabase
 
 The live backend is project `keyholder` (ref `apatxdwaozoozkigrgbt`, eu-west-1).
-Already done there: all three migrations, the per-minute `cron_tick` job, both
-edge functions, and the pg_net trigger that hands new `notifications` rows to
-`send-push`. `ios/Config.xcconfig` already points at it.
+The migrations in `supabase/migrations`, the per-minute `cron_tick` job, the
+edge functions in `supabase/functions` and the pg_net trigger that hands new
+`notifications` rows to `send-push` run there. Check what is applied with
+`supabase migration list` (or the dashboard) before a release: the repo can be
+ahead of it. `ios/Config.xcconfig` already points at it.
 
 Still needed, and only you can do these:
 
@@ -54,8 +49,11 @@ Still needed, and only you can do these:
    APNS_ENV=sandbox            # production for TestFlight / App Store builds
    ```
    Until these exist, `send-push` leaves rows unsent (`sent_at` null) instead of failing.
-   `PUSH_WEBHOOK_SECRET` is optional; the function only delivers rows that are
-   already queued in the database, so there is nothing to forge.
+   `send-push` and `delete-account` refuse calls that don't come from the
+   database: the database sends `app_settings.push_webhook_secret` as
+   `x-webhook-secret` and both functions read the same row (re-read at most once
+   a minute), so the value lives in one place. It is set on the live project.
+   A `PUSH_WEBHOOK_SECRET` function secret, if you ever add one, overrides the row.
 
 To recreate the backend elsewhere:
 ```bash
@@ -63,6 +61,8 @@ supabase link --project-ref <ref>
 supabase db push
 supabase functions deploy device-event --no-verify-jwt
 supabase functions deploy send-push --no-verify-jwt
+supabase functions deploy revenuecat-webhook --no-verify-jwt
+supabase functions deploy billing-sync apple-link delete-account
 ```
 Edit the project URL inside `supabase/migrations/0002_push_webhook.sql` first.
 
@@ -126,12 +126,13 @@ site's invite page, which shows the code and where to get the app. Until the
 steps below are done, invites are shared by code (and a `keyholder://` link),
 exactly as before.
 
-1. Deploy the `site/` folder (Vercel: import the repo with `site` as the root
-   directory) and attach your domain. Check that
+1. Deploy the `site/` folder on Cloudflare Pages (connect the repo, no build
+   command, output directory `site`) and attach `keyholderlock.com`. Check that
    `https://<your site>/.well-known/apple-app-site-association` loads; iOS reads
    it to know the links belong to the app. It names team `JSHZXWR2B4` and bundle
    id `com.keyholder.app`: edit it if either changes.
-2. Set `INVITE_HOST` in `ios/Config.xcconfig` to that domain (no `https://`).
+2. `INVITE_HOST` in `ios/Config.xcconfig` is that domain (no `https://`);
+   it is already set to `keyholderlock.com`.
 3. Apple Developer › Identifiers › the app id: enable **Associated Domains**.
 4. When the app is public, put its App Store address in `site/config.js`
    (`appStoreUrl`). Until then the pages say "Coming soon to the App Store".
@@ -141,48 +142,150 @@ exactly as before.
 What has to exist before the paid app can ship. The code for all of it is in
 the repo; these are the steps only the account owner can do.
 
-**Supabase (once, before the build with the paywall reaches anyone)**
+Status on 10 Dec 2026. **Done:** migrations through 0019, `revenuecat-webhook`
+and `billing-sync` on the live project (the StoreKit functions deleted),
+`REVENUECAT_API_KEY` and `REVENUECAT_WEBHOOK_SECRET` set, the push webhook
+secret set; the three App Store products and the In-App Purchase key;
+RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
+`default` offering, webhook "Supabase" answering 200) with its public key in
+`ios/Config.xcconfig`; App Store Server Notifications pointed at RevenueCat;
+the site live on keyholderlock.com (Cloudflare Pages project
+`keyholder-7kn.pages.dev`). **Left:** the Paid Apps agreement (bank account,
+tax forms), review screenshots, and `billing_enforced` at launch.
 
-1. Apply migrations `0014_subscriptions.sql` and `0015_release_hardening.sql`.
-2. Deploy the functions: `verify-subscription`, `appstore-notifications`,
-   `delete-account`, `apple-link`, and the updated `device-event` and `send-push`.
-   Only `appstore-notifications`, `device-event` and `send-push` run without JWT
-   verification (see `supabase/config.toml`).
-3. Function secrets: `APP_BUNDLE_ID` (the app's bundle id). For revoking Sign in
-   with Apple on account deletion also `APPLE_SIWA_KEY_ID` and
-   `APPLE_SIWA_PRIVATE_KEY` (a key with Sign in with Apple enabled, Apple
-   Developer › Keys); without them deletion still works, minus the revoke.
+Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
+RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
+RevenueCat sells it; Supabase decides who may lock:
+
+```
+App ── buys ──▶ App Store ──▶ RevenueCat ── webhook ──▶ revenuecat-webhook ──▶ apply_billing_event ──▶ entitlements
+App ── after a purchase or restore ──▶ billing-sync ── GET /v1/subscribers/{id} ──▶ apply_billing_snapshot
+App ── start_block, update_block_apps, … ──▶ the RPC checks _has_access()
+```
+
+The RevenueCat app user id is the Supabase user id (lowercase). The app never
+grants access itself: it reads `me_snapshot().access`.
+
+**Supabase (once, before the build with RevenueCat reaches anyone)**
+
+1. Apply the migrations through `0018_revenuecat.sql` (`supabase db push`;
+   done on the live project).
+   0018 creates `entitlements` and `billing_events`, moves any rows of the old
+   `subscriptions` table across, and drops `subscriptions` and
+   `record_subscription`. `access_grants` is untouched.
+2. Function secrets (Edge Functions › Secrets):
+   - `REVENUECAT_WEBHOOK_SECRET`: a long random string you make up
+     (`openssl rand -hex 32`). The same value goes in RevenueCat's webhook
+     Authorization header (below).
+   - `REVENUECAT_API_KEY`: a RevenueCat **secret** API key for API v1
+     (`sk_…`, RevenueCat › Project settings › API keys), used by `billing-sync`,
+     and by the webhook to read each customer back after an event. Never put
+     it in the app.
+   - Already there, keep them: `APP_BUNDLE_ID`, and for revoking Sign in with
+     Apple on account deletion `APPLE_SIWA_KEY_ID` and `APPLE_SIWA_PRIVATE_KEY`.
+3. Deploy the billing functions and remove the StoreKit ones (they call
+   `record_subscription`, which 0018 drops). Done on the live project:
+   ```bash
+   supabase functions deploy revenuecat-webhook --no-verify-jwt
+   supabase functions deploy billing-sync
+   supabase functions delete verify-subscription
+   supabase functions delete appstore-notifications
+   ```
+   `revenuecat-webhook` checks the Authorization header itself; `billing-sync`
+   needs the person's own JWT and only ever reads that person from RevenueCat.
 4. Give current testers free access, so nothing changes for them:
    `insert into public.access_grants (user_id, note) select id, 'tester' from public.profiles on conflict do nothing;`
-5. Push webhook secret (optional but recommended): set `PUSH_WEBHOOK_SECRET` on
-   `send-push` and the same value in the database:
-   `insert into public.app_settings (key, value) values ('push_webhook_secret', '"<value>"') on conflict (key) do update set value = excluded.value;`
+5. Push webhook secret (done on the live project). Elsewhere, make it in the
+   database so nobody has to copy it; `send-push` and `delete-account` read it there:
+   `insert into public.app_settings (key, value) values ('push_webhook_secret', to_jsonb(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''))) on conflict (key) do update set value = excluded.value;`
 
 **App Store Connect**
 
 1. Agreements, Tax and Banking: accept the Paid Apps agreement and fill in bank
-   and tax details. Subscriptions can't be sold or tested in TestFlight without it.
-2. Subscriptions: one group ("Keyholder"), two auto-renewable subscriptions with
-   these exact product ids, each with a 7-day free introductory offer:
-   `<bundle id>.plus.monthly` (1 € a month) and `<bundle id>.plus.yearly` (10 € a year).
-3. App Information › App Store Server Notifications, version 2, for Production
-   and Sandbox: `https://<project>.supabase.co/functions/v1/appstore-notifications`.
-4. App Privacy: data linked to the person, none used for tracking: name, user
+   and tax details. Nothing can be sold or tested in TestFlight without it.
+2. In-App Purchases, with these exact product ids:
+   - Subscription group "Keyholder Plus" with two auto-renewable subscriptions:
+     `keyholder.plus.monthly.a` ($1.99 a month) and `keyholder.plus.annual.a`
+     ($19.99 a year). A free trial, if you want one, is an introductory offer
+     on each; the paywall shows it to people who are eligible.
+   - Non-consumable `keyholder.lifetime.a` ($39, once).
+   Each needs a display name, a description and a review screenshot (the
+   paywall), and goes to review with the app version.
+3. Users and Access › Integrations › **In-App Purchase**: generate a key and
+   download its `.p8` (once). RevenueCat needs it with its Key ID and your
+   Issuer ID.
+4. App Information › App Store Server Notifications, Production and Sandbox:
+   the URL RevenueCat shows on its App Store app page (it replaces the old
+   `appstore-notifications` URL). Version 2.
+5. App Privacy: data linked to the person, none used for tracking: name, user
    id, device id, purchase history, product interaction. Matches
-   `ios/Shared/PrivacyInfo.xcprivacy`.
-5. Privacy Policy URL, Terms of Use (EULA) URL and Support URL: the site's
-   `/privacy`, `/terms` and `/support`. So the site has to be live first
-   (section 5), with `publisher` and `supportEmail` filled in `site/config.js`
-   and `SUPPORT_EMAIL` in `ios/Config.xcconfig`.
+   `ios/Shared/PrivacyInfo.xcprivacy`; the RevenueCat SDK ships its own manifest.
+6. Privacy Policy URL, Terms of Use (EULA) URL and Support URL: the site's
+   `/privacy`, `/terms` and `/support`. The paywall links
+   `https://keyholderlock.com/terms` and `/privacy`, so the site has to be live
+   there first (section 5), with `publisher` and `supportEmail` filled in
+   `site/config.js` and `SUPPORT_EMAIL` in `ios/Config.xcconfig`.
 
-**Switching the subscription on**
+**RevenueCat dashboard**
 
-The server only asks for a subscription once this is set, so builds without a
-paywall keep working until then:
+1. Create a project, then add an **App Store** app with bundle id
+   `com.keyholder.app` and upload the In-App Purchase key from above (`.p8`,
+   Key ID, Issuer ID). If RevenueCat also asks for the App-Specific Shared
+   Secret (App Store Connect › the app › App Information), add it.
+2. Products: add the three product ids above.
+3. Entitlements: create one with identifier exactly `plus` and attach all three
+   products.
+4. Offerings: the `default` offering, marked current, with the packages
+   Monthly (`$rc_monthly` → `keyholder.plus.monthly.a`), Annual (`$rc_annual`
+   → `keyholder.plus.annual.a`) and Lifetime (`$rc_lifetime` →
+   `keyholder.lifetime.a`). The paywall shows whatever the current offering
+   holds (yearly, monthly, lifetime, in that order) at the App Store's
+   localized prices; nothing is hard-coded in the app.
+5. API keys: the App Store app's **public** SDK key (`appl_…`) goes in
+   `REVENUECAT_PUBLIC_KEY` in `ios/Config.xcconfig`. It is public by design,
+   like the anon key, so commit it. While it is empty the app runs normally
+   and nothing can be bought. Create the secret v1 key for
+   `REVENUECAT_API_KEY` here too.
+6. Integrations › **Webhooks**: add one with URL
+   `https://apatxdwaozoozkigrgbt.supabase.co/functions/v1/revenuecat-webhook`
+   and Authorization header value = `REVENUECAT_WEBHOOK_SECRET` (the function
+   accepts it bare or as `Bearer <secret>`). Send production and sandbox
+   events, all event types. Press **Send test event**: it should get a 200, and
+   the function's logs show "RevenueCat test event" (TEST events are only
+   logged, never stored). A 401 means the header value doesn't match. Check that
+   your RevenueCat plan includes webhooks; without them renewals and
+   expirations only reach Supabase when the app calls `billing-sync`.
+7. Project settings › Restore behavior: keep RevenueCat's default, which moves
+   a purchase to the account that restores it. The webhook's `TRANSFER` event
+   moves Keyholder Plus in `entitlements` the same way.
+
+Sandbox purchases count like real ones: TestFlight testers and App Review buy
+in the sandbox. Every event is in `billing_events` with its environment.
+
+**Testing a purchase before switching it on**
+
+Purchases work while `billing_enforced` is false; they just don't change who
+may lock. With a Sandbox Apple account (App Store Connect › Users and Access ›
+Sandbox) or TestFlight: buy a plan, then check Settings › Account › Keyholder
+Plus in the app, a row in `entitlements`, and `INITIAL_PURCHASE` in
+`billing_events`. Restore on a second Keyholder account: the first loses it
+(`TRANSFER`). `ios/Keyholder.storekit` has the three products for Xcode's local
+StoreKit testing; RevenueCat only accepts those Xcode-signed purchases once set
+up for it (see "StoreKit Configuration file" testing in RevenueCat's docs), so
+a sandbox account is the simpler test.
+
+**Switching Keyholder Plus on**
+
+The server only asks for Keyholder Plus once this is set, so everyone keeps
+locking for free until then:
 
 `update public.app_settings set value = 'true' where key = 'billing_enforced';`
 
-Until then the app shows no offer anywhere.
+From then on, without Keyholder Plus or an access grant: Lock (the last step of
+the lock flow) shows the paywall and locks once the purchase goes through;
+adding apps, keeping fewer apps open, lengthening the cooling off and lowering
+the allowance are refused. Asking for time, loosening, ending and holding keys
+never are. A block that is running when Keyholder Plus ends carries on.
 
 **App Review**
 
@@ -200,24 +303,39 @@ on conflict (key) do update set value = excluded.value;
 Anyone who enters that code under "Enter a code" gets this keyholder, which
 answers every request within a minute, and 30 days of free access. Put the code
 in the review notes, with: sign in with Apple, tap Enter a code, lock, ask for time.
+Because the demo code gives free access, the reviewer won't meet the paywall on
+that path: say in the notes that Keyholder Plus is offered on the Lock button
+for accounts without it, and that Settings › Account › Keyholder Plus has
+Restore purchases.
 
 ## What has and has not been verified
 
 - The SQL schema, every RPC, RLS and the cron tick are exercised end to end by
   `scripts/test_schema.sh` against Postgres 16, locally and in CI.
-- The two edge functions type-check (CI) and are deployed; probed live.
-- The iOS app and all three extensions **compile cleanly** with Xcode 16 on the
-  `iOS build` workflow (simulator SDK, unsigned).
-- Not yet verified: running on a physical iPhone. Screen Time, the shield,
-  push and Sign in with Apple only work on a device signed with your team.
+- The edge functions type-check and their tests pass (CI).
+- Keyholder Plus: the mapping from RevenueCat's webhook and REST JSON is unit
+  tested (`deno test supabase/functions/_shared/`), and the SQL it feeds is
+  covered by `scripts/test_scenario.sql`. `revenuecat-webhook` and
+  `billing-sync` have not yet run against a live RevenueCat project.
+- The iOS app, all three extensions and the unit tests **compile** on the
+  `iOS build` workflow (device SDK, unsigned). The unit tests are not run there.
+- Builds have run on real iPhones through TestFlight. Screen Time, the shield,
+  push and Sign in with Apple only work on a device signed with your team, so
+  every release needs a pass on two phones (see PLAN.md).
 
 ## Known limits of v1
 
 - iOS lets a user revoke Screen Time access in Settings at any time. The app
   detects it on next launch or heartbeat, ends the block, resets the streak and
   tells the keyholder. It cannot prevent it.
+- Deleting Keyholder lifts the shields unless "Also stop deleting apps" was on
+  at Lock (Apple's switch covers every app, so it is off by default). The
+  server learns of it from Apple's push service, usually within a few hours
+  of the deletion (sooner if anything is sent to that phone), then ends the
+  lock and tells the keyholder (migration 0017).
+- Changing the date or time in Settings pauses the daily allowance until the
+  clock is right again; the app tells the day from the server's time
+  (`TrustedClock`, no server change).
 - A force-quit app does not receive background pushes; shields drop when the
   user next opens the app or taps the notification.
-- Approved unlocks are at least 15 minutes because DeviceActivity schedules
-  cannot be shorter.
 - Rest-of-day is computed in the keyholder's timezone when they choose it.

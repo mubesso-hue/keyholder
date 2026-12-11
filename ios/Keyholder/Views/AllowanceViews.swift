@@ -8,6 +8,8 @@ struct AllowanceBar: View {
     let used: Int
     let available: Bool
     var title = "Today's allowance"
+    /// The phone's date or time looks set by hand: the apps stay shut until it's right.
+    var clockMoved = false
 
     private static let blocks = 6
     private var left: Int { available ? max(0, total - min(used, total)) : 0 }
@@ -25,20 +27,25 @@ struct AllowanceBar: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(title).font(Theme.label).foregroundStyle(Theme.muted)
                 Spacer()
-                Text(available ? leftText : "Used up")
+                Text(available ? leftText : clockMoved ? "Paused" : "Used up")
                     .font(Theme.sans(14, .semibold))
                     .foregroundStyle(available ? Theme.text : Theme.allowance)
                     .monospacedDigit()
             }
             AllowanceBlocks(filled: filled)
             if !available {
-                Text("Those apps open again at midnight.")
+                Text(clockMoved
+                     ? "Your iPhone's date or time was changed. Turn on Set Automatically in Settings › General › Date & Time to use your allowance."
+                     : "Those apps open again at midnight.")
                     .font(Theme.small)
                     .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(available ? "Daily allowance: \(leftText)" : "Daily allowance used up until midnight")
+        .accessibilityLabel(available ? "Daily allowance: \(leftText)"
+                            : clockMoved ? "Daily allowance paused: the date or time was changed"
+                            : "Daily allowance used up until midnight")
     }
 }
 

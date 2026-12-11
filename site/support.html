@@ -3,62 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Keyholder – Support</title>
-<style>
-  :root { --ink:#22263F; --w:#E6ECFB; --w70:#A6B2D9; --w15:#3A4068; --orange:#CBC3F0; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--ink); color:var(--w); font:16px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Inter,Arial,sans-serif; -webkit-font-smoothing:antialiased; }
-  main { max-width:680px; margin:0 auto; padding:56px 24px 80px; }
-  a { color:var(--orange); }
-  .mark { font-weight:600; color:var(--w70); letter-spacing:.01em; text-decoration:none; }
-  h1 { font-size:40px; line-height:1.1; letter-spacing:-.03em; margin:28px 0 6px; }
-  .meta { color:var(--w70); font-size:14px; margin:0 0 36px; }
-  h2 { font-size:20px; letter-spacing:-.01em; margin:36px 0 8px; }
-  p, li { color:#E6ECFB; }
-  ul { padding-left:20px; }
-  li { margin:4px 0; }
-  .note { border:1px solid var(--w15); border-radius:14px; padding:14px 16px; background:#2E3459; }
-</style>
-  <link rel="icon" type="image/png" href="favicon.png">
-  <link rel="apple-touch-icon" href="icon-180.png">
+<title>Support · Keyholder</title>
+<meta name="description" content="Help with Keyholder: invites, given time, emergency unlock, Keyholder Plus and your account.">
+<meta name="theme-color" content="#22263F">
+<link rel="canonical" href="https://keyholderlock.com/support">
+<link rel="alternate" hreflang="en" href="https://keyholderlock.com/support">
+<link rel="alternate" hreflang="fr" href="https://keyholderlock.com/fr/support">
+<link rel="alternate" hreflang="x-default" href="https://keyholderlock.com/support">
+<link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<link rel="stylesheet" href="/night.css">
 </head>
 <body>
-<main>
-  <a class="mark" href="/">Keyholder</a>
+<main class="doc">
+  <header class="top">
+    <a class="wordmark" href="/">keyholder</a>
+    <nav class="lang" aria-label="Language">
+      <a href="/support" lang="en" hreflang="en" aria-current="true" aria-label="English">EN</a>
+      <a href="/fr/support" lang="fr" hreflang="fr" aria-label="Français">FR</a>
+    </nav>
+  </header>
+
   <h1>Support</h1>
-  <p class="meta" data-contact>To reach us, use Contact support in the app (Settings › Account).</p>
+  <p class="meta"><span data-if-email hidden>Questions, problems or ideas: write to <a data-email></a>.</span><span data-if-no-email>Questions, problems or ideas: use Contact support in the app (Settings › Account).</span></p>
 
-  <h2>I'm locked and I need out</h2>
-  <ul>
-    <li><b>Ask your keyholder.</b> On the home screen, tap the button to ask for time. They can give you time or end the block from their phone.</li>
-    <li><b>Emergency unlock.</b> Tap the sign at the bottom right of the home screen. Your block ends by itself after the wait you chose when you locked (12 to 72 hours), without your keyholder. Nobody can switch this off.</li>
-    <li><b>Right now.</b> In iOS Settings › Screen Time › Apps with Screen Time Access, turn off Keyholder. The block ends at once, your streak resets and your keyholder is told.</li>
+  <ul class="contents" aria-label="On this page">
+    <li><a href="#start">Getting started</a></li>
+    <li><a href="#time">Locks and time</a></li>
+    <li><a href="#emergency">Emergency unlock</a></li>
+    <li><a href="#plus">Keyholder Plus</a></li>
+    <li><a href="#account">Your account</a></li>
+    <li><a href="#problems">Problems</a></li>
   </ul>
 
-  <h2>Someone is using Keyholder to pressure me</h2>
-  <p>Keyholder is meant for your own choices. You never need anyone's permission to leave: use any of the three ways above, then remove the keyholder under Settings. If you are being controlled or monitored by someone, organisations in your country that support people in abusive relationships can help; in an emergency, call your local emergency number.</p>
+  <h2 id="start">Getting started</h2>
 
-  <h2>My keyholder isn't answering</h2>
-  <p>Requests are sent as notifications, and again after an hour. If they have notifications off they won't see them until they open the app, so tell them another way. A request left for a day expires and you can ask again.</p>
+  <h3 id="invite">How do I invite someone?</h3>
+  <p>Tap the key icon at the top of the home screen, then Invite someone. Choose whether they will hold your key, you will hold theirs, or both, which makes a pact. Then send them the link, or read them the 8-character code. An invite works once and lasts 7 days.</p>
 
-  <h2>Subscription</h2>
-  <ul>
-    <li><b>What needs one?</b> Only locking your own apps. Holding a key is free.</li>
-    <li><b>Cancel or change plan:</b> in the app under Settings › Subscription › Manage subscription, or in iOS Settings › your name › Subscriptions.</li>
-    <li><b>Refunds</b> are handled by Apple: <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</li>
-    <li><b>New phone, or it says "Not subscribed":</b> Settings › Subscription › Restore purchases. A subscription belongs to the Keyholder account it was bought with.</li>
-    <li><b>It ended while I'm locked:</b> your block carries on. You need a subscription again only to start a new one.</li>
-  </ul>
+  <h3 id="got-invite">Someone sent me an invite</h3>
+  <p>Tap the link on your iPhone. If Keyholder is installed, the invite opens in the app, ready to accept. If not, get Keyholder from the App Store, sign in with Apple, and tap the link again. You can also tap the key icon, then Enter a code, and type the code.</p>
 
-  <h2>The apps aren't blocked, or stay blocked</h2>
-  <p>Open Keyholder once: it brings the phone back in step with what your keyholder decided. Check that Keyholder has Screen Time access (Settings in the app shows it), and that the iPhone isn't in Low Power Mode with Background App Refresh off, which delays updates.</p>
+  <h3 id="free">Does my keyholder have to pay?</h3>
+  <p>No. Holding a key is always free. Only locking your own phone needs Keyholder Plus. In a pact you both lock, so you both need it.</p>
 
-  <h2>Delete my account</h2>
-  <p>In the app: Settings › Account › Delete account. Everything stored for you is removed at once. While your apps are locked, end the block first. Cancel a subscription separately in your Apple account.</p>
+  <h2 id="time">Locks and time</h2>
 
-  <p class="meta" style="margin-top:40px"><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a></p>
+  <h3 id="keyholder-can">What can my keyholder do?</h3>
+  <p>Give you time, change your daily allowance, approve or decline your requests to open apps up, and end your lock. They never see which apps you lock, only how many.</p>
+
+  <h3 id="given-time">How does given time work?</h3>
+  <p>The minutes your keyholder gives you are a balance. If you locked the apps you picked, it only counts down while you use them. If you locked everything except a few apps, the clock starts when the time does; tap Lock again to keep what's left for later. When the balance runs out, the apps lock again. You can ask for more at any time.</p>
+
+  <h3 id="allowance">What is the daily allowance?</h3>
+  <p>A few minutes a day in apps you pick, without asking. It can be the same every day, different on weekdays and weekends, or set day by day. Your keyholder can set it to anything. You can lower it or turn it off yourself, and ask for more. The count starts again at midnight.</p>
+
+  <h3 id="change-apps">Can I change which apps are locked?</h3>
+  <p>Locking more apps works straight away. Opening apps up while you are locked is a request: your keyholder sees how many apps it would open, never which, and approves or declines.</p>
+
+  <h3 id="no-answer">My keyholder isn't answering</h3>
+  <p>Requests arrive as notifications, with a reminder after an hour. If your keyholder has notifications off, they won't see a request until they open Keyholder, so tell them another way. A request that waits 24 hours expires, and you can ask again.</p>
+
+  <h2 id="emergency">Emergency unlock</h2>
+
+  <h3 id="what-emergency">What is an emergency unlock?</h3>
+  <p>Your way out without your keyholder. When you lock, you choose a wait between 12 and 72 hours. To start an emergency unlock, tap the emergency sign at the bottom right of the home screen. Your keyholder is told at once, and when the wait is over your lock ends by itself. You can cancel during the wait and nothing changes. While you are locked, the wait can only get longer.</p>
+
+  <h3 id="emergency-ends">What happens when it ends?</h3>
+  <p>Your lock ends, your streak resets (your record is kept), and the key between you and your keyholder ends. To lock with them again, send a new invite. In a pact, your partner's lock is lifted too, and they have 24 hours to lock again with someone to keep their streak.</p>
+
+  <h3 id="delete-app">What happens if I delete the app while locked?</h3>
+  <p>Deleting Keyholder removes its locks from your iPhone: iOS does that, and no app can stop it. Your keyholder is told, your lock ends and your streak resets. Your account isn't deleted; see <a href="#delete-account">How do I delete my account?</a></p>
+
+  <h3 id="pressure">Someone is using Keyholder to pressure me</h3>
+  <p>Keyholder is meant for your own choices, and you never need anyone's permission to leave. Use emergency unlock, or turn off Keyholder's Screen Time access in iOS Settings › Screen Time, which ends your lock at once. Then remove the keyholder in Settings. If someone is controlling or monitoring you, organisations in your country that support people in abusive relationships can help. In an emergency, call your local emergency number.</p>
+
+  <h2 id="plus">Keyholder Plus</h2>
+
+  <h3 id="needs-plus">What needs Keyholder Plus?</h3>
+  <p>Only locking your own phone. Holding keys is free. Plus is monthly, yearly, or a one-time lifetime purchase; prices are in the App Store.</p>
+
+  <h3 id="restore">New iPhone, or Keyholder says I don't have Plus</h3>
+  <p>Go to Settings › Account › Restore purchases, signed in to the App Store with the Apple Account you paid with. Plus moves to the Keyholder account you restore it on.</p>
+
+  <h3 id="cancel">How do I cancel or change my plan?</h3>
+  <p>In iOS Settings › your name › Subscriptions, or in Keyholder under Settings › Account › Manage subscription. Plus stays on until the end of the period you paid for.</p>
+
+  <h3 id="refund">How do I get a refund?</h3>
+  <p>Apple handles payments and refunds. Ask at <a href="https://reportaproblem.apple.com">reportaproblem.apple.com</a>.</p>
+
+  <h3 id="plus-ended">My Plus ended while I'm locked</h3>
+  <p>Your lock carries on until it ends normally. You need Plus again only to start a new lock or make one stricter.</p>
+
+  <h2 id="account">Your account</h2>
+
+  <h3 id="delete-account">How do I delete my account?</h3>
+  <p>In the app: Settings › Account › Delete account. If you aren't locked, your account and everything stored for it are deleted straight away. If you are locked, deleting starts your emergency unlock wait; when it ends, your lock ends and your account is deleted automatically. You can cancel before then. People whose key you hold are unlocked and told. A subscription has to be cancelled separately, in your Apple Account settings.</p>
+
+  <h3 id="export">Can I get a copy of my data?</h3>
+  <p>Yes: Settings › Account › Download my data. The <a href="/privacy">Privacy Policy</a> explains what is in it.</p>
+
+  <h2 id="problems">Problems</h2>
+
+  <h3 id="not-locking">The apps aren't locked, or stay locked</h3>
+  <p>Open Keyholder once: it brings your iPhone back in step with what your keyholder decided. Check in Settings that Keyholder has Screen Time access, and that your iPhone isn't in Low Power Mode with Background App Refresh off, which delays updates.</p>
+
+  <h3 id="contact">Still stuck?</h3>
+  <p><span data-if-email hidden>Write to <a data-email></a> with what happened and your app version (at the bottom of Settings › Account).</span><span data-if-no-email>Use Contact support in the app (Settings › Account), with what happened.</span></p>
+
+  <footer class="foot">
+    <p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a> · <a href="/">Home</a></p>
+    <p data-if-publisher hidden>© <span data-year>2026</span> <span data-publisher></span></p>
+  </footer>
 </main>
 <script src="/config.js"></script>
-<script src="/contact.js"></script>
+<script src="/site.js"></script>
 </body>
 </html>

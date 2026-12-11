@@ -50,49 +50,107 @@ struct TrustedClockTests {
     func noAnchor() {
         #expect(!TrustedClock.hasPassed(anchorTime, anchor: nil, tolerance: 60, continuous: 1))
     }
+
+    @Test("A date moved in Settings is noticed, either way, and the day comes from the trusted time")
+    func movedDate() {
+        let anchor = TrustedClock.Anchor(serverTime: anchorTime, continuous: 1_000)
+        let real = anchorTime.addingTimeInterval(3_600)
+        let forward = real.addingTimeInterval(24 * 3_600)
+        let back = real.addingTimeInterval(-24 * 3_600)
+        #expect(TrustedClock.looksMoved(wall: forward, anchor: anchor, continuous: 4_600))
+        #expect(TrustedClock.looksMoved(wall: back, anchor: anchor, continuous: 4_600))
+        #expect(TrustedClock.now(wall: forward, anchor: anchor, continuous: 4_600) == real)
+    }
+
+    @Test("Ordinary drift, or no anchor, leaves the phone's clock alone")
+    func clockNotMoved() {
+        let anchor = TrustedClock.Anchor(serverTime: anchorTime, continuous: 1_000)
+        let wall = anchorTime.addingTimeInterval(3_600 + 20)
+        #expect(!TrustedClock.looksMoved(wall: wall, anchor: anchor, continuous: 4_600))
+        #expect(TrustedClock.now(wall: wall, anchor: anchor, continuous: 4_600) == wall)
+        #expect(!TrustedClock.looksMoved(wall: wall, anchor: nil, continuous: 4_600))
+        // Right after a reboot the counter is below the anchor's: unknown, so not moved.
+        #expect(!TrustedClock.looksMoved(wall: wall, anchor: anchor, continuous: 10))
+    }
+
+    @Test("The server's Date header is read")
+    func httpDate() {
+        let date = TrustedClock.date(httpHeader: "Tue, 08 Dec 2026 06:40:00 GMT")
+        #expect(date == ISO8601DateFormatter().date(from: "2026-12-08T06:40:00Z"))
+        #expect(TrustedClock.date(httpHeader: "nonsense") == nil)
+    }
 }
 
 @Suite("Who may lock")
 struct AccessStateTests {
-    private func access(enforced: Bool, hasAccess: Bool, kind: AccessState.Kind,
-                        product: String? = nil, expires: Date? = nil, autoRenew: Bool = true) -> AccessState {
-        AccessState(enforced: enforced, hasAccess: hasAccess, kind: kind, productId: product,
-                    expiresAt: expires, autoRenew: autoRenew)
+    private func access(enforced: Bool = true, hasAccess: Bool, active: Bool? = nil,
+                        source: AccessState.Source, status: AccessState.Status? = nil,
+                        product: String? = nil, expires: Date? = nil, willRenew: Bool = true) -> AccessState {
+        AccessState(enforced: enforced, hasAccess: hasAccess, active: active ?? hasAccess, source: source,
+                    status: status, productId: product, expiresAt: expires, willRenew: willRenew)
     }
 
-    @Test("Nobody is held back while the server isn't asking for a subscription")
-    func notEnforced() {
-        #expect(access(enforced: false, hasAccess: false, kind: .none).canLock)
-    }
-
-    @Test("Enforced: a subscription, a free week or a grant opens locking")
-    func enforced() {
-        #expect(!access(enforced: true, hasAccess: false, kind: .none).canLock)
-        #expect(!access(enforced: true, hasAccess: false, kind: .ended).canLock)
-        #expect(access(enforced: true, hasAccess: true, kind: .trial).canLock)
-        #expect(access(enforced: true, hasAccess: true, kind: .grant).canLock)
-    }
-
-    @Test("A kind this build doesn't know reads as none")
-    func unknownKind() throws {
-        let json = #"{"enforced":true,"has_access":false,"kind":"something_new","product_id":null,"expires_at":null,"auto_renew":false}"#
+    private func decode(_ json: String) throws -> AccessState {
         let decoder = JSONDecoder()
         decoder.keyDecodingStrategy = .convertFromSnakeCase
-        let decoded = try decoder.decode(AccessState.self, from: Data(json.utf8))
-        #expect(decoded.kind == .none)
+        return try decoder.decode(AccessState.self, from: Data(json.utf8))
+    }
+
+    @Test("Nobody is held back while the server isn't asking for Keyholder Plus")
+    func notEnforced() {
+        #expect(access(enforced: false, hasAccess: true, active: false, source: .none).canLock)
+    }
+
+    @Test("Enforced: a subscription, a trial, lifetime or a grant opens locking")
+    func enforced() {
+        #expect(!access(hasAccess: false, source: .none).canLock)
+        #expect(!access(hasAccess: false, source: .none, status: .expired).canLock)
+        #expect(access(hasAccess: true, source: .subscription, status: .trial).canLock)
+        #expect(access(hasAccess: true, source: .lifetime, status: .active).canLock)
+        #expect(access(hasAccess: true, source: .grant).canLock)
+    }
+
+    @Test("A source or status this build doesn't know reads as nothing")
+    func unknownValues() throws {
+        let decoded = try decode(#"{"enforced":true,"has_access":false,"active":false,"source":"something_new","status":"paused","product_id":null,"expires_at":null,"will_renew":false}"#)
+        #expect(decoded.source == .none)
+        #expect(decoded.status == .unknown)
         #expect(!decoded.canLock)
+    }
+
+    @Test("An older server's reply still decodes")
+    func olderServer() throws {
+        let decoded = try decode(#"{"enforced":false,"has_access":true,"kind":"none","product_id":null,"expires_at":null,"auto_renew":false}"#)
+        #expect(decoded.canLock)
+        #expect(decoded.source == .none)
+        #expect(decoded.status == nil)
+        #expect(!decoded.hasPlus)
+    }
+
+    @Test("Paid for, renewing, ended")
+    func flags() {
+        #expect(access(hasAccess: true, source: .lifetime, status: .active).hasPlus)
+        #expect(!access(hasAccess: true, source: .grant).hasPlus)
+        #expect(access(hasAccess: true, source: .subscription, status: .active).isRenewingSubscription)
+        #expect(!access(hasAccess: true, source: .subscription, status: .active, willRenew: false).isRenewingSubscription)
+        #expect(access(hasAccess: false, source: .none, status: .expired).hasEnded)
+        #expect(access(hasAccess: false, source: .none, status: .refunded).hasEnded)
+        #expect(!access(hasAccess: false, source: .none).hasEnded)
     }
 
     @Test("The plan line says what is true")
     func summary() {
-        #expect(access(enforced: true, hasAccess: false, kind: .none).summary == "Not subscribed")
-        #expect(access(enforced: true, hasAccess: false, kind: .ended).summary == "Ended")
-        #expect(access(enforced: true, hasAccess: true, kind: .grant).summary == "Free access")
+        #expect(access(hasAccess: false, source: .none).summary == "Not subscribed")
+        #expect(access(hasAccess: false, source: .none, status: .expired).summary == "Ended")
+        #expect(access(hasAccess: false, source: .none, status: .refunded).summary == "Refunded")
+        #expect(access(hasAccess: true, source: .grant).summary == "Free access")
+        #expect(access(hasAccess: true, source: .lifetime, status: .active, product: "keyholder.lifetime.a").summary == "Lifetime")
         let date = Date(timeIntervalSince1970: 1_800_000_000)
-        #expect(access(enforced: true, hasAccess: true, kind: .trial, expires: date).summary.hasPrefix("Free week · ends"))
-        #expect(access(enforced: true, hasAccess: true, kind: .trial, expires: date, autoRenew: false).summary.hasPrefix("Free week · stops"))
-        #expect(access(enforced: true, hasAccess: true, kind: .active, product: "x.plus.yearly", expires: date).summary.hasPrefix("Yearly · renews"))
-        #expect(access(enforced: true, hasAccess: true, kind: .active, product: "x.plus.monthly", expires: date, autoRenew: false).summary.hasPrefix("Monthly · ends"))
+        #expect(access(hasAccess: true, source: .subscription, status: .trial, expires: date).summary.hasPrefix("Free trial · ends"))
+        #expect(access(hasAccess: true, source: .subscription, status: .trial, expires: date, willRenew: false).summary.hasPrefix("Free trial · stops"))
+        #expect(access(hasAccess: true, source: .subscription, status: .active, product: "keyholder.plus.annual.a", expires: date).summary.hasPrefix("Yearly · renews"))
+        #expect(access(hasAccess: true, source: .subscription, status: .active, product: "keyholder.plus.monthly.a", expires: date, willRenew: false).summary.hasPrefix("Monthly · ends"))
+        #expect(access(hasAccess: true, source: .subscription, status: .billingIssue, product: "keyholder.plus.monthly.a", expires: date).summary == "Monthly · payment problem")
     }
 }
 

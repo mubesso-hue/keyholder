@@ -285,7 +285,7 @@ enum MonitorScheduler {
     /// isn't what Screen Time is counting, counts today's instead (keeping what's
     /// used today). Returns false if Screen Time refused to count.
     @discardableResult
-    static func applyAllowance(_ schedule: AllowanceSchedule, now: Date = Date()) -> Bool {
+    static func applyAllowance(_ schedule: AllowanceSchedule, now: Date = SharedStore.trustedNow) -> Bool {
         SharedStore.allowanceDays = schedule.storedDays
         let today = schedule.minutes(on: now)
         guard today != SharedStore.allowanceMinutes else { return true }
@@ -320,7 +320,7 @@ enum MonitorScheduler {
     /// the extension wakes; does nothing unless today's amount has changed.
     /// Returns whether it changed anything.
     @discardableResult
-    static func rollAllowanceDay(now: Date = Date()) -> Bool {
+    static func rollAllowanceDay(now: Date = SharedStore.trustedNow) -> Bool {
         guard SharedStore.blockActive, let days = SharedStore.allowanceDays else { return false }
         let schedule = AllowanceSchedule(minutes: 0, days: days)
         guard schedule.minutes(on: now) != SharedStore.allowanceMinutes else { return false }

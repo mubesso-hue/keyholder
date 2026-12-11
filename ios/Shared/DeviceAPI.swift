@@ -38,6 +38,7 @@ enum DeviceAPI {
         request.httpBody = data
 
         URLSession.shared.dataTask(with: request) { _, response, _ in
+            SharedStore.noteServerTime(response)
             let ok = (response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } ?? false
             completion?(ok)
         }.resume()
@@ -59,6 +60,7 @@ enum DeviceAPI {
             ["secret": secret, "type": EventType.status.rawValue, "payload": [String: Any]()])
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse else { return nil }
+        SharedStore.noteServerTime(http)
         if http.statusCode == 401 { return false }
         guard http.statusCode == 200,
               let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -83,6 +85,7 @@ enum DeviceAPI {
         let done = DispatchSemaphore(value: 0)
         var result: [String: Any]?
         URLSession.shared.dataTask(with: request) { data, response, _ in
+            SharedStore.noteServerTime(response)
             if let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), let data {
                 result = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
             }
@@ -110,6 +113,7 @@ enum DeviceAPI {
         let done = DispatchSemaphore(value: 0)
         var status: Int?
         URLSession.shared.dataTask(with: request) { _, response, _ in
+            SharedStore.noteServerTime(response)
             status = (response as? HTTPURLResponse)?.statusCode
             done.signal()
         }.resume()

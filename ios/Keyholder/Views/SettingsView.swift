@@ -1,17 +1,13 @@
 import SwiftUI
-import StoreKit
 
 /// Your own settings: the apps you block, your name, Screen Time, the
 /// emergency unlock wait, and the people you're tied to.
 struct SettingsView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
-    @EnvironmentObject private var subscriptions: SubscriptionStore
     @EnvironmentObject private var tour: TourController
 
     @State private var name = ""
-    @State private var managingSubscription = false
-    @State private var restoreNote: String?
     @State private var choosingWait = false
     @State private var choosingApps = false
     @State private var renameTarget: Profile?
@@ -29,7 +25,6 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 24) {
                 yourBlock
-                subscriptionSection
                 you
                 screenTimeSection
                 if let block { emergencyWait(block) }
@@ -43,71 +38,6 @@ struct SettingsView: View {
         .renameAlert($renameTarget)
         .onAppear { name = state.snapshot?.me.displayName ?? "" }
         .sheet(isPresented: $choosingApps) { YourAppsSheet() }
-        .manageSubscriptionsSheet(isPresented: $managingSubscription)
-        .onChange(of: managingSubscription) { _, showing in
-            // Back from Apple's sheet: a change of plan or a cancellation shows up here.
-            if !showing { Task { await subscriptions.syncEntitlements(); await state.refresh() } }
-        }
-    }
-
-    // MARK: Subscription
-
-    /// What you have and where to change it. Hidden while the server isn't
-    /// asking for a subscription and this account has none.
-    @ViewBuilder
-    private var subscriptionSection: some View {
-        if let access = state.snapshot?.access, access.enforced || access.kind != .none {
-            let subscribed = [.trial, .active, .grace].contains(access.kind)
-            PanelSection("Subscription", footer: subscriptionFooter(access)) {
-                HStack {
-                    Text("Plan").font(Theme.sans(16))
-                    Spacer()
-                    Text(access.summary)
-                        .font(Theme.sans(15, .semibold))
-                        .foregroundStyle(access.kind == .grace ? Theme.allowance : Theme.text)
-                        .multilineTextAlignment(.trailing)
-                }
-                .frame(minHeight: 50)
-                if subscribed {
-                    RowDivider()
-                    navRow("Manage subscription", value: "", enabled: true, accent: true) { managingSubscription = true }
-                } else if access.kind != .grant {
-                    RowDivider()
-                    navRow(subscriptions.eligibleForTrial ? "Start free week" : "Subscribe", value: "",
-                           enabled: true, accent: true) { state.sheet = .paywall }
-                }
-                if !subscribed {
-                    RowDivider()
-                    actionRow(subscriptions.working ? "Checking…" : "Restore purchases") {
-                        Task {
-                            let found = await subscriptions.restore()
-                            await state.refresh()
-                            restoreNote = found ? nil : (subscriptions.ownedByAnotherAccount
-                                ? "This Apple ID's subscription is tied to another Keyholder account."
-                                : "No subscription found for this Apple ID.")
-                        }
-                    }
-                    .disabled(subscriptions.working)
-                }
-            }
-            .tourAnchor(.subscription)
-        }
-    }
-
-    private func subscriptionFooter(_ access: AccessState) -> String {
-        if let restoreNote { return restoreNote }
-        switch access.kind {
-        case .trial, .active:
-            return "Only locking your own apps needs this. Cancel in Manage subscription; it runs until the date shown."
-        case .grace:
-            return "Apple couldn't take the payment. Update your payment method in Manage subscription to keep locking."
-        case .grant:
-            return "You have free access. Nothing to pay."
-        case .ended, .none:
-            return isLocked
-                ? "Your block carries on. Starting a new one needs a subscription. Holding keys stays free."
-                : "Locking your own apps needs a subscription. Holding keys stays free."
-        }
     }
 
     // MARK: Your block

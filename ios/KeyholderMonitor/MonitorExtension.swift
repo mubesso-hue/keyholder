@@ -22,6 +22,13 @@ final class MonitorExtension: DeviceActivityMonitor {
         if activity == .heartbeat {
             postHeartbeat()
         }
+        // Changing the date in Settings starts Screen Time's day again. The
+        // allowance stays shut meanwhile; ask the server what time it really
+        // is (any answer re-anchors the clock), in case the anchor was stale.
+        if SharedStore.blockActive && SharedStore.clockLooksMoved {
+            SharedStore.note("clock looks moved")
+            DeviceAPI.post(.status) { [weak self] _ in self?.reapplyShieldsIfLocked() }
+        }
         if activity == .allowance {
             // At midnight the allowance apps open again. Used minutes and the
             // used-up flag are stored with their day, so yesterday's no longer

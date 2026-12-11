@@ -35,8 +35,6 @@ struct HomeView: View {
                 EditAppsView(mode: editor.mode, current: editor.current, start: editor.start)
             case .allowance:
                 AllowanceSheet()
-            case .paywall:
-                PaywallSheet()
             }
         }
     }
@@ -222,16 +220,16 @@ private struct HomeContent: View {
         .panel()
     }
 
-    /// "Your free week ends in 2 days…", from two days before the first charge.
+    /// "Your free trial ends tomorrow…", from two days before the first charge.
     private var trialEnding: String? {
-        guard let access = snapshot.access, access.enforced, access.kind == .trial,
-              let ends = access.expiresAt else { return nil }
+        guard let access = snapshot.access, access.enforced, access.source == .subscription,
+              access.status == .trial, let ends = access.expiresAt else { return nil }
         let left = ends.timeIntervalSince(now)
         guard left > 0, left < 2 * 86_400 else { return nil }
         let when = left < 86_400 ? "today" : "tomorrow"
-        return access.autoRenew
-            ? "Your free week ends \(when). Your subscription starts then; manage it in Settings."
-            : "Your free week ends \(when). After that you can't start a new block without subscribing."
+        return access.willRenew
+            ? "Your free trial ends \(when). Keyholder Plus starts then; manage it in Settings › Account."
+            : "Your free trial ends \(when). After that, locking again needs Keyholder Plus."
     }
 
     // MARK: Emergency unlock running
@@ -266,7 +264,8 @@ private struct HomeContent: View {
         VStack(alignment: .leading, spacing: 10) {
             if total > 0 && hasApps {
                 AllowanceBar(total: total, used: SharedStore.allowanceUsedToday,
-                             available: SharedStore.allowanceAvailableToday)
+                             available: SharedStore.allowanceAvailableToday,
+                             clockMoved: SharedStore.clockLooksMoved)
                     .tourAnchor(.allowance)
                 if givenTimeWaiting {
                     note("Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up.")
@@ -300,8 +299,8 @@ private struct HomeContent: View {
                 } else {
                     note("Once locked, only \(holderName) can give you time.")
                 }
-                if state.needsSubscription && snapshot.access?.kind == .ended {
-                    note("Your subscription has ended. Locking again needs a new one.", color: Theme.allowance)
+                if state.needsPlus && snapshot.access?.hasEnded == true {
+                    note("Your Keyholder Plus has ended. Locking again needs it.", color: Theme.allowance)
                 }
                 Button("Lock my apps") { state.startLocking() }
                     .buttonStyle(PrimaryButtonStyle())

@@ -60,12 +60,12 @@ final class SupabaseService {
         }
     }
 
-    /// Records a StoreKit transaction after the server has checked Apple's signature.
-    func verifySubscription(signedTransaction: String, signedRenewalInfo: String?) async throws {
-        var body = ["signedTransaction": signedTransaction]
-        if let signedRenewalInfo { body["signedRenewalInfo"] = signedRenewalInfo }
+    /// Asks the server to read this account from RevenueCat now (billing-sync),
+    /// after a purchase or a restore, instead of waiting for RevenueCat's
+    /// webhook. The new state arrives with the next snapshot.
+    func syncPlus() async throws {
         let _: FunctionReply = try await client.functions.invoke(
-            "verify-subscription", options: FunctionInvokeOptions(body: body))
+            "billing-sync", options: FunctionInvokeOptions(body: [String: String]()))
     }
 
     func deleteAccount() async throws {
@@ -143,6 +143,15 @@ final class SupabaseService {
 
     func lengthenCoolingOff(hours: Int) async throws -> Block {
         try await client.rpc("lengthen_cooling_off", params: ["p_hours": hours]).execute().value
+    }
+
+    /// While locked: deletes the account once the lock is over (migration 0019).
+    func requestAccountDeletion() async throws {
+        _ = try await client.rpc("request_account_deletion").execute()
+    }
+
+    func cancelAccountDeletion() async throws {
+        _ = try await client.rpc("cancel_account_deletion").execute()
     }
 
     func startBreakGlass() async throws -> Block {
@@ -411,6 +420,12 @@ enum KeyholderError: LocalizedError {
 }
 
 extension Error {
+    /// The account was deleted on the server (it can happen while the app is
+    /// closed, once a lock it was waiting on is over).
+    var isAccountGone: Bool {
+        (self as? PostgrestError)?.message.localizedCaseInsensitiveContains("account deleted") == true
+    }
+
     /// Postgres `raise exception` messages come back wrapped; surface the useful part.
     var userMessage: String {
         if let pg = self as? PostgrestError {
@@ -431,11 +446,11 @@ extension Error {
     /// The server's short reasons, as sentences for a person.
     private static func plain(_ message: String) -> String {
         let known: [(String, String)] = [
-            ("subscription required", "Locking needs a subscription. Start your free week first."),
+            ("make your lock stricter", "Making your lock stricter needs Keyholder Plus."),
+            ("subscription required", "Locking your phone needs Keyholder Plus."),
             ("too many wrong codes", "Too many wrong codes. Try again in an hour."),
             ("too many invites", "That's a lot of invites for one day. Try again tomorrow."),
             ("while locked", "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock."),
-            ("another account", "This Apple subscription is already tied to another Keyholder account."),
             ("someone already holds that key", "Someone already holds that key."),
             ("invite already used", "That invite was already used. Ask for a new one."),
             ("invite expired", "That invite has expired. Ask for a new one."),

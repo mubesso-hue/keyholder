@@ -572,7 +572,10 @@ select pg_temp.ok((select count(*) from public.blocks where user_id = :'marc') =
 select pg_temp.ok((select count(*) from public.blocks where user_id = :'sarah') = 0, 'rls: a former holder no longer sees sarah');
 select pg_temp.ok((select count(*) from public.profiles) = 2, 'rls: self plus people tied to you now (marc)');
 select pg_temp.assert_raises($$select public.key_history('$$ || :'sarah' || $$')$$, 'do not hold that key');
-select pg_temp.assert_raises($$select public.record_subscription(null, 'p', 't', 'active', now(), true, 'Sandbox')$$, 'permission denied');
+select pg_temp.assert_raises($$select public.apply_billing_event('x', 'TEST', null, now())$$, 'permission denied');
+select pg_temp.assert_raises($$select public.apply_billing_snapshot(null, now(), 'none')$$, 'permission denied');
+select pg_temp.assert_raises('select count(*) from public.entitlements', 'permission denied');
+select pg_temp.assert_raises('select count(*) from public.billing_events', 'permission denied');
 select pg_temp.assert_raises($$select public.prepare_account_deletion('$$ || :'tom' || $$')$$, 'permission denied');
 select pg_temp.assert_raises($$select public._has_access('$$ || :'tom' || $$')$$, 'permission denied');
 select pg_temp.ok((select count(*) from public.nicknames) = 0, 'rls: nicknames are private to who set them');
@@ -586,7 +589,7 @@ select public.cancel_app_change();
 reset role;
 
 -- =============================================================================
--- Release hardening (0014, 0015)
+-- Release hardening (0014, 0015) and Keyholder Plus (0018)
 -- =============================================================================
 \set ann  'a4444444-4444-4444-4444-444444444444'
 \set ben  'a5555555-5555-5555-5555-555555555555'
@@ -613,38 +616,106 @@ select pg_temp.assert_raises($$select public.get_invite('NOPE3333')$$, 'too many
 select pg_temp.assert_raises($$select public.accept_invite('NOPE3333')$$, 'too many wrong codes');
 delete from public.invite_attempts;
 
--- Subscription gate: off by default, then on.
+-- Keyholder Plus gate: off by default, then on.
 select pg_temp.as_user(:'ann');
 select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'enforced') = 'false', 'billing is not enforced by default');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access')::boolean, 'while it is off, everyone may lock');
 select id as ann_block from public.start_block(24, 3, 0, 'selected', 0) \gset
+select pg_temp.ok((select cooling_off_hours = 30 from public.lengthen_cooling_off(30)), 'and make a lock stricter');
 select pg_temp.as_user(:'ben');
 select public.holder_unlock(:'ann', 'approved_end', null);
 update public.app_settings set value = 'true' where key = 'billing_enforced';
 select pg_temp.as_user(:'ann');
-select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access') = 'false', 'no access without a subscription');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access') = 'false', 'no access without Keyholder Plus');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'source') = 'none', 'nothing to show');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'none', 'builds from before 0018 read the same');
 select pg_temp.assert_raises($$select public.start_block(24, 3, 0, 'selected', 0)$$, 'subscription required');
-select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'trial', now() + interval '7 days', true, 'Sandbox');
-select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'trial', 'the free week gives access');
+
+-- What the revenuecat-webhook function sends, in RevenueCat's order.
+select (now() - interval '1 hour')::text as t0, (now() + interval '7 days')::text as t7d,
+       gen_random_uuid()::text as stranger \gset
+-- The free week starts.
+select pg_temp.ok((public.apply_billing_event('ev-1', 'INITIAL_PURCHASE', :'ann', :'t0'::timestamptz + interval '1 minute',
+  'keyholder.plus.monthly.a', :'t7d'::timestamptz, null, 'TRIAL', 'APP_STORE', 'SANDBOX', null, true, null,
+  '{"id": "ev-1", "transaction_id": "tx-ann"}') ->> 'applied')::boolean, 'a trial is applied');
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "active": true, "source": "subscription", "status": "trial", "will_renew": true, "kind": "trial", "auto_renew": true}',
+  'the free week gives access');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'product_id') = 'keyholder.plus.monthly.a', 'the app sees the product');
+select pg_temp.ok((public.apply_billing_event('ev-1', 'INITIAL_PURCHASE', :'ann', :'t0'::timestamptz + interval '1 minute',
+  'keyholder.plus.monthly.a', :'t7d'::timestamptz) ->> 'note') = 'duplicate', 'a retried delivery is ignored');
+select pg_temp.ok((select count(*) = 1 from public.billing_events where event_id = 'ev-1'), 'and stored once');
 select id as ann_block from public.start_block(24, 3, 0, 'selected', 0) \gset
--- It ends while locked: the block stays, a new one is refused.
-select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'expired', (select expires_at from public.subscriptions where user_id = :'ann'), false, 'Sandbox');
-select pg_temp.ok((select status = 'active' from public.blocks where id = :'ann_block'), 'the block outlives the subscription');
-select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'ended', 'the app is told it ended');
-select pg_temp.assert_raises($$select public.record_subscription('$$ || :'ben' || $$', 'plus.monthly', 'tx-ann', 'active', now() + interval '1 month', true, 'Sandbox')$$, 'another account');
-select pg_temp.ok((public.record_subscription(null, 'p', 'tx-unknown', 'active', now(), true, 'Sandbox') ->> 'ok') = 'false', 'a notification for an unknown purchase is ignored');
--- Older signed data never undoes newer: a refund stays a refund.
-select (now() + interval '20 days')::text as t20, (now() + interval '50 days')::text as t50 \gset
-select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t20'::timestamptz, true, 'Sandbox');
-select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'revoked', :'t20'::timestamptz, false, 'Sandbox');
-select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t20'::timestamptz, true, 'Sandbox');
-select pg_temp.ok((select status = 'revoked' from public.subscriptions where user_id = :'ann'), 'replaying the pre-refund purchase does not undo the refund');
-select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t50'::timestamptz, true, 'Sandbox');
-select pg_temp.ok((select status = 'active' from public.subscriptions where user_id = :'ann'), 'a later period does count');
-select public.record_subscription(:'ann', 'plus.monthly', 'tx-ann', 'active', :'t20'::timestamptz, true, 'Sandbox');
-select pg_temp.ok((select expires_at > now() + interval '40 days' from public.subscriptions where user_id = :'ann'), 'an earlier period does not shorten it');
-select public.record_subscription(null, 'plus.monthly', 'tx-ann', 'expired', now() - interval '1 minute', false, 'Sandbox');
-select pg_temp.ok((select status = 'active' from public.subscriptions where user_id = :'ann'), 'nor does a stale expiry');
-update public.subscriptions set status = 'expired', expires_at = now() - interval '1 minute' where user_id = :'ann';
+select pg_temp.ok((select app_count = 4 from public.update_block_apps(4, 0, 0)), 'with access, a lock can get stricter');
+-- Renewal turned off: access lasts to the end of the week.
+select public.apply_billing_event('ev-2', 'CANCELLATION', :'ann', :'t0'::timestamptz + interval '2 minutes',
+  'keyholder.plus.monthly.a', :'t7d'::timestamptz, null, 'TRIAL', 'APP_STORE', 'SANDBOX', 'UNSUBSCRIBE', true);
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "will_renew": false, "auto_renew": false}', 'cancelling keeps access to the end');
+select pg_temp.ok((public.apply_billing_event('ev-old', 'RENEWAL', :'ann', :'t0'::timestamptz,
+  'keyholder.plus.monthly.a', :'t7d'::timestamptz, null, 'NORMAL', 'APP_STORE', 'SANDBOX', null, true) ->> 'note') = 'older than what we have',
+  'an event older than the last one applied changes nothing');
+select pg_temp.ok((select status = 'trial' and not will_renew from public.entitlements where user_id = :'ann'), 'still the cancelled trial');
+-- It expires while locked: the block keeps running with all its rules, and
+-- only making it stricter is refused.
+select public.apply_billing_event('ev-3', 'EXPIRATION', :'ann', :'t0'::timestamptz + interval '3 minutes',
+  'keyholder.plus.monthly.a', :'t0'::timestamptz + interval '3 minutes', null, 'TRIAL', 'APP_STORE', 'SANDBOX', 'UNSUBSCRIBE', true);
+select pg_temp.ok((select status = 'active' from public.blocks where id = :'ann_block'), 'the block outlives Keyholder Plus');
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": false, "active": false, "source": "none", "status": "expired", "kind": "ended"}',
+  'the app is told it ended');
+select pg_temp.assert_raises('select public.update_block_apps(5, 0, 0)', 'make your lock stricter');
+select pg_temp.assert_raises('select public.lengthen_cooling_off(48)', 'make your lock stricter');
+select pg_temp.ok((select allowance_minutes = 30 from public.set_block_allowance(30)), 'more time in the first minutes needs nothing');
+select pg_temp.assert_raises('select public.set_block_allowance(10)', 'make your lock stricter');
+select pg_temp.assert_raises('select public.set_block_allowance_days(array[30,30,30,30,30,30,0])', 'make your lock stricter');
+select pg_temp.ok((select app_count = 3 from public.update_block_apps(3, 0, 0)), 'loosening needs nothing');
+-- A lifetime purchase.
+select public.apply_billing_event('ev-4', 'NON_RENEWING_PURCHASE', :'ann', :'t0'::timestamptz + interval '4 minutes',
+  'keyholder.lifetime.a', null, null, 'NORMAL', 'APP_STORE', 'SANDBOX', null, true);
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "source": "lifetime", "expires_at": null, "kind": "active"}', 'lifetime gives access for good');
+select pg_temp.ok((public.apply_billing_event('ev-5', 'EXPIRATION', :'ann', :'t0'::timestamptz + interval '5 minutes',
+  'keyholder.plus.monthly.a', :'t0'::timestamptz + interval '5 minutes', null, 'NORMAL', 'APP_STORE', 'SANDBOX', 'UNSUBSCRIBE', true) ->> 'note') = 'about another product',
+  'an old plan expiring leaves lifetime alone');
+select pg_temp.ok((public.apply_billing_event('ev-6', 'RENEWAL', :'ann', :'t0'::timestamptz + interval '6 minutes',
+  'keyholder.plus.monthly.a', :'t7d'::timestamptz, null, 'NORMAL', 'APP_STORE', 'SANDBOX', null, true) ->> 'note') = 'lifetime kept',
+  'and a subscription next to it does not replace it');
+select pg_temp.ok((select source = 'lifetime' from public.entitlements where user_id = :'ann'), 'still lifetime');
+-- Refunded.
+select public.apply_billing_event('ev-7', 'CANCELLATION', :'ann', :'t0'::timestamptz + interval '7 minutes',
+  'keyholder.lifetime.a', null, null, 'NORMAL', 'APP_STORE', 'SANDBOX', 'CUSTOMER_SUPPORT', true);
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": false, "status": "refunded"}', 'a refund ends access at once');
+-- Yearly, then a failed payment inside the grace period.
+select public.apply_billing_event('ev-8', 'RENEWAL', :'ann', :'t0'::timestamptz + interval '8 minutes',
+  'keyholder.plus.annual.a', now() + interval '1 year', null, 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true);
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "source": "subscription", "status": "active", "will_renew": true, "product_id": "keyholder.plus.annual.a"}',
+  'a resubscription gives access again');
+select public.apply_billing_event('ev-9', 'BILLING_ISSUE', :'ann', :'t0'::timestamptz + interval '9 minutes',
+  'keyholder.plus.annual.a', :'t0'::timestamptz + interval '9 minutes', now() + interval '16 days', 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true);
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "status": "billing_issue", "kind": "grace"}', 'a payment problem keeps access through the grace period');
+-- billing-sync: RevenueCat's REST view, newer than any event.
+select pg_temp.ok((public.apply_billing_snapshot(:'ann', :'t0'::timestamptz + interval '5 minutes', 'none') ->> 'note') = 'older than what we have',
+  'a read older than the last event changes nothing');
+select pg_temp.ok((public.apply_billing_snapshot(:'ann', clock_timestamp(), 'active', 'subscription', 'keyholder.plus.annual.a',
+  now() + interval '1 year', true, 'APP_STORE', 'production', 'NORMAL', 'https://apps.apple.com/account/subscriptions') ->> 'applied')::boolean,
+  'a newer read is applied');
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "status": "active", "management_url": "https://apps.apple.com/account/subscriptions"}',
+  'the app gets where to manage it');
+-- Events that change nothing.
+select pg_temp.ok((public.apply_billing_event('ev-10', 'CANCELLATION', :'ann', clock_timestamp(),
+  'keyholder.plus.annual.a', null, null, null, 'APP_STORE', 'PRODUCTION', 'UNSUBSCRIBE', false) ->> 'note') = 'not the plus entitlement',
+  'another entitlement is not ours');
+select pg_temp.ok((public.apply_billing_event('ev-11', 'INITIAL_PURCHASE', :'stranger', clock_timestamp(),
+  'keyholder.plus.monthly.a', :'t7d'::timestamptz, null, 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true, null, '{"id": "ev-11"}') ->> 'note') = 'unknown account',
+  'an unknown account is recorded, not applied');
+select pg_temp.ok((select payload is null from public.billing_events where event_id = 'ev-11'), 'without its payload');
+select pg_temp.ok((public.apply_billing_event('ev-12', 'TEST', null, clock_timestamp()) ->> 'note') = 'test event', 'a dashboard test changes nothing');
+select pg_temp.ok((public.apply_billing_event('ev-13', 'PRODUCT_CHANGE', :'ann', clock_timestamp(),
+  'keyholder.plus.annual.a', null, null, 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true) ->> 'note') = 'no change', 'a plan change waits for its renewal');
+select pg_temp.ok((select status = 'active' and will_renew from public.entitlements where user_id = :'ann'), 'still active and renewing');
+-- Restoring on another account moves the purchases there.
+select pg_temp.ok((public.apply_billing_event('ev-14', 'TRANSFER', :'cleo', clock_timestamp(), null, null, null, null, 'APP_STORE', null, null, null,
+  array[:'ann'::uuid, :'stranger'::uuid]) ->> 'applied')::boolean, 'a transfer is applied');
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": false, "status": "expired"}', 'the old account lost it');
+select pg_temp.ok((select status = 'active' and product_id = 'keyholder.plus.annual.a' from public.entitlements where user_id = :'cleo'), 'the new one has it');
+select pg_temp.ok((select status = 'active' from public.blocks where id = :'ann_block'), 'ann''s block still runs');
 
 -- The phone's own channel: status, and break glass that the tick already finished.
 select device_secret as ann_secret from public.register_device(null, null) \gset
@@ -652,10 +723,10 @@ select pg_temp.ok((public.device_event(:'ann_secret', 'status') ->> 'active')::b
 select pg_temp.assert_raises($$select public.device_event('$$ || :'ann_secret' || $$', 'break_glass_done')$$, 'not due');
 select pg_temp.ok((public.device_event((select device_secret from public.devices where user_id = :'marc' limit 1), 'status') ->> 'ok')::boolean, 'status answers for any known device');
 
--- A grant works like a subscription.
+-- A grant works like Keyholder Plus.
 insert into public.access_grants (user_id, note) values (:'ben', 'tester');
 select pg_temp.as_user(:'ben');
-select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'kind') = 'grant', 'a grant gives access');
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "active": true, "source": "grant", "kind": "grant"}', 'a grant gives access');
 select id as ben_block from public.start_block(24, 1, 0, 'selected', 0) \gset
 
 -- A request left for an hour gets one nudge.
@@ -668,12 +739,15 @@ select pg_temp.ok((select count(*) from public.notifications where user_id = :'b
 
 -- Download my data.
 select pg_temp.ok(jsonb_array_length(public.export_my_data() -> 'blocks') = 2, 'export has my blocks');
-select pg_temp.ok(public.export_my_data()::text not like '%tx-ann%', 'export leaves out the Apple transaction id');
+select pg_temp.ok(public.export_my_data() -> 'keyholder_plus' ->> 'status' = 'expired', 'export has my Keyholder Plus');
+select pg_temp.ok(jsonb_array_length(public.export_my_data() -> 'billing_events') >= 10, 'and the billing events about me');
+select pg_temp.ok(public.export_my_data()::text not like '%tx-ann%', 'but not the store transaction id');
 
 -- Deleting an account: refused while locked; otherwise the people tied to you are released and told.
 select pg_temp.assert_raises($$select public.prepare_account_deletion('$$ || :'ann' || $$')$$, 'while locked');
 select pg_temp.ok((public.prepare_account_deletion(:'cleo') ->> 'ok')::boolean, 'someone with no ties can go');
 delete from auth.users where id = :'cleo';
+select pg_temp.ok((select count(*) from public.entitlements where user_id = :'cleo') = 0, 'her Keyholder Plus went with her');
 select pg_temp.as_user(:'ben');
 select public.holder_unlock(:'ann', 'approved_end', null);
 select pg_temp.ok((public.prepare_account_deletion(:'ann') ->> 'released')::int = 1, 'ben, whose key ann holds, is released');
@@ -682,7 +756,8 @@ select pg_temp.ok((select count(*) from public.notifications where user_id = :'b
 delete from auth.users where id = :'ann';
 select pg_temp.ok((select count(*) from public.profiles where id = :'ann') = 0, 'the account is gone');
 select pg_temp.ok((select key_id is null from public.blocks where id = :'ben_block'), 'his history stays, without the key');
-select pg_temp.ok((select count(*) from public.subscriptions where user_id = :'ann') = 0, 'her subscription row went with her');
+select pg_temp.ok((select count(*) from public.entitlements where user_id = :'ann') = 0, 'her Keyholder Plus row went with her');
+select pg_temp.ok((select count(*) from public.billing_events where user_id = :'ann') = 0, 'and so did her billing events');
 
 -- Demo keyholder: a code pairs you with it, and it answers by itself.
 insert into public.app_settings (key, value) values ('demo_holder_id', to_jsonb(:'demo'::text)), ('demo_code', '"REVIEW22"');
@@ -714,6 +789,49 @@ select pg_temp.ok((select count(*) from public.notifications where user_id = :'d
 set role authenticated;
 select pg_temp.assert_raises($$select public.device_gone('$$ || :'ben_device' || $$')$$, 'permission denied');
 reset role;
+
+-- Deleting your account while locked waits for the emergency unlock -------------
+\set dan '6d000000-0000-0000-0000-000000000001'
+\set eve '6d000000-0000-0000-0000-000000000002'
+insert into auth.users (id, raw_user_meta_data) values (:'dan', '{"full_name":"Dan"}'), (:'eve', '{"full_name":"Eve"}');
+select pg_temp.as_user(:'dan');
+select public.create_invite('hold_mine') as dan_code \gset
+select pg_temp.as_user(:'eve');
+select public.accept_invite(:'dan_code');
+select pg_temp.as_user(:'dan');
+select id as dan_block from public.start_block(12, 2, 0, 'selected', 0) \gset
+select public.request_account_deletion();
+select pg_temp.ok((select break_glass_ends_at is not null from public.blocks where id = :'dan_block'), 'deleting while locked starts the wait');
+select pg_temp.ok((select deletion_requested_at is not null and deletion_started_wait from public.profiles where id = :'dan'), 'and marks the account');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and title = 'Dan is deleting their account') = 1, 'the keyholder is told');
+select pg_temp.ok((public.me_snapshot() -> 'me' ->> 'deletion_requested_at') is not null, 'the app sees it in the snapshot');
+select public.cancel_account_deletion();
+select pg_temp.ok((select break_glass_ends_at is null from public.blocks where id = :'dan_block'), 'keeping the account stops the wait it started');
+select pg_temp.ok((select deletion_requested_at is null from public.profiles where id = :'dan'), 'and unmarks it');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and title = 'Dan is keeping their account') = 1, 'the keyholder hears that too');
+-- With an emergency unlock already running, deleting waits for it; cancelling it keeps the account.
+select public.start_break_glass();
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and title = 'Dan started an emergency unlock') = 1, 'pushes say emergency unlock');
+select public.request_account_deletion();
+select pg_temp.ok((select not deletion_started_wait from public.profiles where id = :'dan'), 'the running wait is reused');
+select public.cancel_break_glass();
+select pg_temp.ok((select deletion_requested_at is null from public.profiles where id = :'dan'), 'cancelling the wait keeps the account');
+-- The wait runs out: the lock ends and the deletion is due.
+select public.request_account_deletion();
+update public.blocks set break_glass_ends_at = now() - interval '1 minute' where id = :'dan_block';
+select pg_temp.as_nobody();
+select public.cron_tick();
+select pg_temp.ok((select status = 'ended' and ended_reason = 'break_glass' from public.blocks where id = :'dan_block'), 'the lock ends when the wait is over');
+select pg_temp.ok((select deletion_attempted_at is not null from public.profiles where id = :'dan'), 'then the deletion is asked for');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'dan' and title = 'Your lock has ended') = 0, 'no push to an account being deleted');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'eve' and body like '%account is being deleted%') = 1, 'the keyholder is told it is going');
+select pg_temp.ok((public.prepare_account_deletion(:'dan') ->> 'ok')::boolean, 'and nothing stops it');
+delete from auth.users where id = :'dan';
+select pg_temp.as_user(:'dan');
+select pg_temp.assert_raises('select public.me_snapshot()', 'account deleted');
+select pg_temp.as_user(:'eve');
+select pg_temp.assert_raises('select public.request_account_deletion()', 'not locked');
+select pg_temp.as_nobody();
 
 -- Nothing is callable without signing in.
 set role anon;

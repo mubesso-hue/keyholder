@@ -27,6 +27,9 @@ packages:
   Supabase:
     url: https://github.com/supabase/supabase-swift
     from: "2.0.0"
+  RevenueCat:
+    url: https://github.com/RevenueCat/purchases-ios
+    from: "5.0.0"
 
 targets:
 
@@ -39,6 +42,8 @@ targets:
     dependencies:
       - package: Supabase
         product: Supabase
+      - package: RevenueCat
+        product: RevenueCat
       - target: KeyholderMonitor
         embed: true
       - target: KeyholderShield
@@ -69,8 +74,8 @@ targets:
         SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
         INVITE_HOST: $(INVITE_HOST)
         SUPPORT_EMAIL: $(SUPPORT_EMAIL)
-        # The subscription product ids are this plus .plus.monthly / .plus.yearly.
-        APP_BUNDLE_ID_BASE: $(APP_BUNDLE_ID)
+        # Keyholder Plus. Empty turns purchases off.
+        REVENUECAT_PUBLIC_KEY: $(REVENUECAT_PUBLIC_KEY)
     entitlements:
       path: Keyholder/Keyholder.entitlements
       properties:
