@@ -321,7 +321,7 @@ struct LockFlowView: View {
         VStack(alignment: .leading, spacing: 16) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: allowanceChoices.count), spacing: 8) {
                 ForEach(allowanceChoices, id: \.self) { m in
-                    ChoiceChip(label: m == 0 ? String(localized: "Off") : UnlockDuration.format(minutes: m), selected: screenTime.allowanceMinutes == m) {
+                    ChoiceChip(label: m == 0 ? String(localized: "allowance.chip.off", defaultValue: "Off") : UnlockDuration.format(minutes: m), selected: screenTime.allowanceMinutes == m) {
                         screenTime.allowanceMinutes = m
                     }
                 }

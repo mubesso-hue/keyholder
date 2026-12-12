@@ -1,7 +1,6200 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-
+    "\n\nYour emergency unlock ends %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "\n\nVotre déverrouillage d’urgence prend fin le %@."
+          }
+        }
+      }
+    },
+    " and " : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " et "
+          }
+        }
+      }
+    },
+    " · %@ allowed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : " · quota : %@"
+          }
+        }
+      }
+    },
+    "%@ %@ is told and can unlock you sooner. Your account is deleted when your lock ends, and you can keep it until then." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ reçoit une alerte et peut vous déverrouiller plus tôt. Votre compte est supprimé à la fin de votre verrouillage, et vous pouvez le garder d’ici là."
+          }
+        }
+      }
+    },
+    "%@ Open Keyholder, tap Enter a code, and type %@. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Ouvrez Keyholder, touchez Saisir un code et tapez %@. %@"
+          }
+        }
+      }
+    },
+    "%@ Tap to accept: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Touchez pour accepter : %@"
+          }
+        }
+      }
+    },
+    "%@ Unblocking an app needs %@'s OK. If a category looks empty, search for the app by name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ Déverrouiller une app nécessite l’accord de %@. Si une catégorie semble vide, cherchez l’app par son nom."
+          }
+        }
+      }
+    },
+    "%@ a day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ par jour"
+          }
+        }
+      }
+    },
+    "%@ a month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ par mois"
+          }
+        }
+      }
+    },
+    "%@ can cut the wait short by unlocking you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ peut abréger l’attente en vous déverrouillant."
+          }
+        }
+      }
+    },
+    "%@ decides how much. Turning it down is always up to you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est %@ qui fixe le quota. Le réduire ne dépend que de vous."
+          }
+        }
+      }
+    },
+    "%@ decides how much. Your apps open as soon as they give it, and it only counts while you use them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ décide de la durée. Vos apps s’ouvrent dès que le temps est accordé, et il ne compte que pendant que vous les utilisez."
+          }
+        }
+      }
+    },
+    "%@ decides how much. Your apps open as soon as they give it; lock again to save the rest." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ décide de la durée. Vos apps s’ouvrent dès que le temps est accordé ; reverrouillez pour garder le reste."
+          }
+        }
+      }
+    },
+    "%@ free" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratuit pendant %@"
+          }
+        }
+      }
+    },
+    "%@ free, then %@. %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gratuit pendant %@, puis %@. %@"
+          }
+        }
+      }
+    },
+    "%@ gave you %@ a day. Choose its apps ›" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vous accorde %@ par jour. Choisissez les apps ›"
+          }
+        }
+      }
+    },
+    "%@ gave you this allowance. Choose which apps it covers to start using it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce quota vous a été accordé par %@. Choisissez les apps concernées pour commencer à l’utiliser."
+          }
+        }
+      }
+    },
+    "%@ gave you time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vous a accordé du temps."
+          }
+        }
+      }
+    },
+    "%@ has not asked. You can still give time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a rien demandé. Vous pouvez quand même accorder du temps."
+          }
+        }
+      }
+    },
+    "%@ holds the key to this app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garde la clé de cette app."
+          }
+        }
+      }
+    },
+    "%@ is asking for %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande %@"
+          }
+        }
+      }
+    },
+    "%@ is asking for %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande %@."
+          }
+        }
+      }
+    },
+    "%@ is asking for time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande du temps"
+          }
+        }
+      }
+    },
+    "%@ is asking for time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande du temps."
+          }
+        }
+      }
+    },
+    "%@ is keeping your key safe." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garde votre clé en lieu sûr."
+          }
+        }
+      }
+    },
+    "%@ is ready to keep your key." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ peut garder votre clé dès maintenant."
+          }
+        }
+      }
+    },
+    "%@ is told right now, and again when it completes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On prévient %@ tout de suite, puis à la fin du délai."
+          }
+        }
+      }
+    },
+    "%@ is told the moment you start one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dès que vous en lancez un, on prévient %@."
+          }
+        }
+      }
+    },
+    "%@ is waiting for your answer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ attend votre réponse"
+          }
+        }
+      }
+    },
+    "%@ left · locks at %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste %@ · verrouillage à %@."
+          }
+        }
+      }
+    },
+    "%@ left. It only counts while you're in your blocked apps." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste %@. Seul le temps passé dans vos apps verrouillées compte."
+          }
+        }
+      }
+    },
+    "%@ of %@ left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore %@ sur %@"
+          }
+        }
+      }
+    },
+    "%@ offered to hold your key on Keyholder." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ propose de garder votre clé sur Keyholder."
+          }
+        }
+      }
+    },
+    "%@ on %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pour %@"
+          }
+        }
+      }
+    },
+    "%@ request this week" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande cette semaine"
+          }
+        }
+      }
+    },
+    "%@ started an emergency unlock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a lancé un déverrouillage d’urgence"
+          }
+        }
+      }
+    },
+    "%@ to %@ a day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "de %@ à %@ par jour"
+          }
+        }
+      }
+    },
+    "%@ wants %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ demande %@"
+          }
+        }
+      }
+    },
+    "%@ wants to %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ veut %@"
+          }
+        }
+      }
+    },
+    "%@ wants to swap keys with you on Keyholder." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ vous propose d’échanger vos clés sur Keyholder."
+          }
+        }
+      }
+    },
+    "%@ wants you to hold their key on Keyholder." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ aimerait que vous gardiez sa clé sur Keyholder."
+          }
+        }
+      }
+    },
+    "%@ weekdays only" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ en semaine seulement"
+          }
+        }
+      }
+    },
+    "%@ weekends only" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ le week-end seulement"
+          }
+        }
+      }
+    },
+    "%@ will be blocked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À verrouiller : %@."
+          }
+        }
+      }
+    },
+    "%@ will be notified immediately." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On préviendra %@ immédiatement."
+          }
+        }
+      }
+    },
+    "%@ would hold your key. Only they can unlock you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garderait votre clé. Personne d’autre ne pourrait vous déverrouiller."
+          }
+        }
+      }
+    },
+    "%@ · %@ weekends" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@ le week-end"
+          }
+        }
+      }
+    },
+    "%@ · ends %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · prend fin le %@"
+          }
+        }
+      }
+    },
+    "%@ · payment problem" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · problème de paiement"
+          }
+        }
+      }
+    },
+    "%@ · renews %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · renouvellement le %@"
+          }
+        }
+      }
+    },
+    "%@ · you see how many apps, not which" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · vous voyez combien d’apps, pas lesquelles"
+          }
+        }
+      }
+    },
+    "%@, paid once. Not a subscription: nothing renews." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, payé une seule fois. Ce n’est pas un abonnement : rien ne se renouvelle."
+          }
+        }
+      }
+    },
+    "%lld app" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld app"
+          }
+        }
+      }
+    },
+    "%lld app stays open. Everything else is blocked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld app reste ouverte. Tout le reste est verrouillé."
+          }
+        }
+      }
+    },
+    "%lld apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld apps"
+          }
+        }
+      }
+    },
+    "%lld apps stay open. Everything else is blocked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld apps restent ouvertes. Tout le reste est verrouillé."
+          }
+        }
+      }
+    },
+    "%lld categories" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld catégories"
+          }
+        }
+      }
+    },
+    "%lld category" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld catégorie"
+          }
+        }
+      }
+    },
+    "%lld d ago" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y a %lld j"
+          }
+        }
+      }
+    },
+    "%lld day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jour"
+          }
+        }
+      }
+    },
+    "%lld days" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours"
+          }
+        }
+      }
+    },
+    "%lld h" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        }
+      }
+    },
+    "%lld h ago" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y a %lld h"
+          }
+        }
+      }
+    },
+    "%lld hour" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld heure"
+          }
+        }
+      }
+    },
+    "%lld hours" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld heures"
+          }
+        }
+      }
+    },
+    "%lld keys in your hand" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous gardez %lld clés"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "%lld min ago" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il y a %lld min"
+          }
+        }
+      }
+    },
+    "%lld months" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld mois"
+          }
+        }
+      }
+    },
+    "%lld more app" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld app de plus"
+          }
+        }
+      }
+    },
+    "%lld more apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld apps de plus"
+          }
+        }
+      }
+    },
+    "%lld more categories" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld catégories de plus"
+          }
+        }
+      }
+    },
+    "%lld more category" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld catégorie de plus"
+          }
+        }
+      }
+    },
+    "%lld of %lld min left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore %lld min sur %lld"
+          }
+        }
+      }
+    },
+    "%lld periods" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld périodes"
+          }
+        }
+      }
+    },
+    "%lld requests this week." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld demandes cette semaine."
+          }
+        }
+      }
+    },
+    "%lld weeks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld semaines"
+          }
+        }
+      }
+    },
+    "%lld years" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld ans"
+          }
+        }
+      }
+    },
+    "%lldd %lldh" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld j %lld h"
+          }
+        }
+      }
+    },
+    "%lldh %@m" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h %@ min"
+          }
+        }
+      }
+    },
+    "%lldm" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        }
+      }
+    },
+    "+15 min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+15 min"
+          }
+        }
+      }
+    },
+    "1 day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 jour"
+          }
+        }
+      }
+    },
+    "1 key in your hand" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous gardez 1 clé"
+          }
+        }
+      }
+    },
+    "1 month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 mois"
+          }
+        }
+      }
+    },
+    "1 period" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 période"
+          }
+        }
+      }
+    },
+    "1 week" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 semaine"
+          }
+        }
+      }
+    },
+    "1 year" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 an"
+          }
+        }
+      }
+    },
+    "12 h" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "12 h"
+          }
+        }
+      }
+    },
+    "15 min?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 min ?"
+          }
+        }
+      }
+    },
+    "2 months" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 mois"
+          }
+        }
+      }
+    },
+    "3 months" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 mois"
+          }
+        }
+      }
+    },
+    "6 months" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "6 mois"
+          }
+        }
+      }
+    },
+    "A few apps, or everything except the ones you need." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques apps, ou tout sauf celles dont vous avez besoin."
+          }
+        }
+      }
+    },
+    "A few minutes a day on apps you choose. Once they're used up, those apps block until midnight." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques minutes par jour sur les apps de votre choix. Une fois ces minutes épuisées, ces apps restent verrouillées jusqu’à minuit."
+          }
+        }
+      }
+    },
+    "A few minutes a day, shared by all your blocked apps. Once they're used up, the apps block until midnight." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelques minutes par jour, partagées entre toutes vos apps verrouillées. Une fois ces minutes épuisées, les apps restent verrouillées jusqu’à minuit."
+          }
+        }
+      }
+    },
+    "A friend" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ami"
+          }
+        }
+      }
+    },
+    "A friend holds\nthe *key*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ami garde\nla *clé*"
+          }
+        }
+      }
+    },
+    "A partner, a sibling, a flatmate. Holding a key is free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un conjoint, une sœur, un colocataire. Garder une clé est gratuit."
+          }
+        }
+      }
+    },
+    "About %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Environ %@"
+          }
+        }
+      }
+    },
+    "Accept" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter"
+          }
+        }
+      }
+    },
+    "Access" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès"
+          }
+        }
+      }
+    },
+    "Account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte"
+          }
+        }
+      }
+    },
+    "All except %lld app" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf %lld app"
+          }
+        }
+      }
+    },
+    "All except %lld apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf %lld apps"
+          }
+        }
+      }
+    },
+    "Allow Screen Time access" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoriser l’accès à Temps d’écran"
+          }
+        }
+      }
+    },
+    "Allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota"
+          }
+        }
+      }
+    },
+    "Allowance apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps du quota"
+          }
+        }
+      }
+    },
+    "Allowed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorisé"
+          }
+        }
+      }
+    },
+    "Already started. %@ knows. Cancel to keep your streak." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà lancé. %@ est au courant. Annulez pour garder votre série."
+          }
+        }
+      }
+    },
+    "Also stop deleting apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Empêcher aussi la suppression d’apps"
+          }
+        }
+      }
+    },
+    "Always a\n*way out*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours une\n*porte de sortie*"
+          }
+        }
+      }
+    },
+    "Always. For as many people as you like." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toujours. Pour autant de personnes que vous voulez."
+          }
+        }
+      }
+    },
+    "Answer on home" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondre à l’accueil"
+          }
+        }
+      }
+    },
+    "Answer right here: give what they asked for, pick another amount, or say no. They hear straight away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Répondez ici même : accordez ce qui est demandé, choisissez une autre durée, ou refusez. La personne est prévenue aussitôt."
+          }
+        }
+      }
+    },
+    "Apple couldn't finish signing you in. Check your connection and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple n’a pas pu finaliser votre connexion. Vérifiez votre accès à Internet et réessayez."
+          }
+        }
+      }
+    },
+    "Apple couldn't take the payment. Update your payment method in Manage subscription to keep locking." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple n’a pas pu encaisser le paiement. Mettez à jour votre moyen de paiement dans Gérer l’abonnement pour continuer à verrouiller."
+          }
+        }
+      }
+    },
+    "Apple did not return a sign-in token." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple n’a pas renvoyé de jeton de connexion."
+          }
+        }
+      }
+    },
+    "Apple keeps your choices on this phone. Keyholder never sees which apps they are." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apple conserve vos choix sur ce téléphone. Keyholder ne voit jamais de quelles apps il s’agit."
+          }
+        }
+      }
+    },
+    "Apple's own picker. If a category looks empty, search for the app by name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le sélecteur d’Apple. Si une catégorie semble vide, cherchez l’app par son nom."
+          }
+        }
+      }
+    },
+    "Approve" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuver"
+          }
+        }
+      }
+    },
+    "Approved" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Approuvée"
+          }
+        }
+      }
+    },
+    "Apps it covers" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps concernées"
+          }
+        }
+      }
+    },
+    "Apps open · %@ left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps ouvertes · il reste %@"
+          }
+        }
+      }
+    },
+    "Apps open · %@ left, counted while used" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps ouvertes · il reste %@, décompté à l’usage"
+          }
+        }
+      }
+    },
+    "Apps to block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps à verrouiller"
+          }
+        }
+      }
+    },
+    "Ask" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander"
+          }
+        }
+      }
+    },
+    "Ask %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %@"
+          }
+        }
+      }
+    },
+    "Ask %@ for a little time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander un peu de temps à %@"
+          }
+        }
+      }
+    },
+    "Ask %@ for a little time. They answer from their phone, and your apps open for as long as they give." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez un peu de temps à %@. Il répond depuis son téléphone, et vos apps s’ouvrent pour la durée accordée."
+          }
+        }
+      }
+    },
+    "Ask %@ for more" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander plus à %@"
+          }
+        }
+      }
+    },
+    "Ask for %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander %@"
+          }
+        }
+      }
+    },
+    "Ask for 15 min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander 15 min"
+          }
+        }
+      }
+    },
+    "Asked %@ for %@. Waiting…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez demandé %2$@ à %1$@. En attente…"
+          }
+        }
+      }
+    },
+    "Asked %@. Waiting…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande envoyée à %@. En attente…"
+          }
+        }
+      }
+    },
+    "Asked for %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande de %@"
+          }
+        }
+      }
+    },
+    "Asked for time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande de temps"
+          }
+        }
+      }
+    },
+    "Asking for time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande du temps"
+          }
+        }
+      }
+    },
+    "At least 15 minutes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "15 minutes minimum"
+          }
+        }
+      }
+    },
+    "At most 24 hours" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "24 heures maximum"
+          }
+        }
+      }
+    },
+    "Back" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retour"
+          }
+        }
+      }
+    },
+    "Back in a *moment*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De retour dans un *instant*"
+          }
+        }
+      }
+    },
+    "Be here *now*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ici et *maintenant*"
+          }
+        }
+      }
+    },
+    "Block ended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage terminé"
+          }
+        }
+      }
+    },
+    "Blocked apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps verrouillées"
+          }
+        }
+      }
+    },
+    "Blocked right away: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillage immédiat : %@"
+          }
+        }
+      }
+    },
+    "Blocking" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps verrouillées"
+          }
+        }
+      }
+    },
+    "Blocking more apps works right away, and they share your daily allowance." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller plus d’apps fonctionne tout de suite, et elles partagent votre quota quotidien."
+          }
+        }
+      }
+    },
+    "Blocking more apps works right away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller plus d’apps fonctionne tout de suite."
+          }
+        }
+      }
+    },
+    "Blocking more works right away. Opening anything up needs %@'s OK." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller plus d’apps fonctionne tout de suite. En ouvrir nécessite l’accord de %@."
+          }
+        }
+      }
+    },
+    "Buy once" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Payer une seule fois"
+          }
+        }
+      }
+    },
+    "By continuing you agree to the" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En continuant, vous acceptez les"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler"
+          }
+        }
+      }
+    },
+    "Cancel any time before then and nothing is lost." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulez à tout moment d’ici là, et vous ne perdez rien."
+          }
+        }
+      }
+    },
+    "Cancel before it finishes and your streak survives." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annulez avant la fin et votre série est sauvée."
+          }
+        }
+      }
+    },
+    "Cancel emergency unlock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le déverrouillage d’urgence"
+          }
+        }
+      }
+    },
+    "Cancel my subscription first" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Résilier d’abord mon abonnement"
+          }
+        }
+      }
+    },
+    "Change" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier"
+          }
+        }
+      }
+    },
+    "Check for an answer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier la réponse"
+          }
+        }
+      }
+    },
+    "Checking…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification…"
+          }
+        }
+      }
+    },
+    "Choose apps to block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir les apps à verrouiller"
+          }
+        }
+      }
+    },
+    "Choose the apps or categories to block, such as Social and Games." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les apps ou catégories à verrouiller, comme Réseaux sociaux et Jeux."
+          }
+        }
+      }
+    },
+    "Choose what stays open" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir ce qui reste ouvert"
+          }
+        }
+      }
+    },
+    "Choose your apps here. The list stays on your iPhone: your keyholder sees how many, never which." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez vos apps ici. La liste reste sur votre iPhone : votre keyholder en voit le nombre, jamais lesquelles."
+          }
+        }
+      }
+    },
+    "Choose…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir…"
+          }
+        }
+      }
+    },
+    "Close" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fermer"
+          }
+        }
+      }
+    },
+    "Code" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code"
+          }
+        }
+      }
+    },
+    "Contact support" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Contacter l’assistance"
+          }
+        }
+      }
+    },
+    "Continue" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer"
+          }
+        }
+      }
+    },
+    "Cooling-off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai"
+          }
+        }
+      }
+    },
+    "Copied" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copié"
+          }
+        }
+      }
+    },
+    "Copy code" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le code"
+          }
+        }
+      }
+    },
+    "Copy link" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copier le lien"
+          }
+        }
+      }
+    },
+    "Couldn't check. Look at your connection and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérification impossible. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
+    "Couldn't send. Check your connection and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi impossible. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
+    "Couldn't start your time from here. Open Keyholder and tap Use my time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer votre temps d’ici. Ouvrez Keyholder et touchez « Utiliser mon temps »."
+          }
+        }
+      }
+    },
+    "Couldn't start your time from here. Open Keyholder once and it starts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer votre temps d’ici. Ouvrez Keyholder une fois, et il démarre."
+          }
+        }
+      }
+    },
+    "Create invite" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Créer l’invitation"
+          }
+        }
+      }
+    },
+    "Custom…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personnalisé…"
+          }
+        }
+      }
+    },
+    "Daily allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota quotidien"
+          }
+        }
+      }
+    },
+    "Daily allowance paused: the date or time was changed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota quotidien en pause : la date ou l’heure a été modifiée"
+          }
+        }
+      }
+    },
+    "Daily allowance used up until midnight" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota quotidien épuisé jusqu’à minuit"
+          }
+        }
+      }
+    },
+    "Daily allowance: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota quotidien : %@"
+          }
+        }
+      }
+    },
+    "Delete account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le compte"
+          }
+        }
+      }
+    },
+    "Delete account and data" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer le compte et les données"
+          }
+        }
+      }
+    },
+    "Delete when my lock ends" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer à la fin du verrouillage"
+          }
+        }
+      }
+    },
+    "Delete your account?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer votre compte ?"
+          }
+        }
+      }
+    },
+    "Deleting apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer des apps"
+          }
+        }
+      }
+    },
+    "Deleting removes your account and everything stored for it, for good." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La suppression efface définitivement votre compte et tout ce qui y est lié."
+          }
+        }
+      }
+    },
+    "Device" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appareil"
+          }
+        }
+      }
+    },
+    "Diagnostics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diagnostic"
+          }
+        }
+      }
+    },
+    "Done" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Download my data" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Télécharger mes données"
+          }
+        }
+      }
+    },
+    "Each day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque jour"
+          }
+        }
+      }
+    },
+    "Each square is a slice of your daily allowance. It only runs down while you're in your allowance apps, and it's back tomorrow." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque case est une part de votre quota quotidien. Il ne diminue que lorsque vous êtes dans les apps de votre quota, et il revient demain."
+          }
+        }
+      }
+    },
+    "Each square is a slice of your daily allowance. It only runs down while you're in your blocked apps, and it's back tomorrow." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chaque case est une part de votre quota quotidien. Il ne diminue que lorsque vous êtes dans vos apps verrouillées, et il revient demain."
+          }
+        }
+      }
+    },
+    "Emergency *unlock*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillage *d’urgence*"
+          }
+        }
+      }
+    },
+    "Emergency unlock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillage d’urgence"
+          }
+        }
+      }
+    },
+    "Emergency unlock ends your block without your keyholder, after a wait you choose." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le déverrouillage d’urgence vous libère sans votre keyholder, après un délai que vous choisissez."
+          }
+        }
+      }
+    },
+    "Emergency unlock ends your block without your keyholder, after the wait you chose. It is always here, and nobody can take it away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le déverrouillage d’urgence met fin à votre verrouillage sans votre keyholder, après le délai que vous avez choisi. Il est toujours là, et personne ne peut vous le retirer."
+          }
+        }
+      }
+    },
+    "Emergency unlock in " : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillage d’urgence dans "
+          }
+        }
+      }
+    },
+    "Emergency unlock in %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillage d’urgence dans %@"
+          }
+        }
+      }
+    },
+    "Emergency unlock wait" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Délai de déverrouillage d’urgence"
+          }
+        }
+      }
+    },
+    "End %@'s block?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre fin au verrouillage de %@ ?"
+          }
+        }
+      }
+    },
+    "End block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre fin au verrouillage"
+          }
+        }
+      }
+    },
+    "End their block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre fin à son verrouillage"
+          }
+        }
+      }
+    },
+    "Ended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terminé"
+          }
+        }
+      }
+    },
+    "Ending the block resets their streak. Their record is kept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre fin au verrouillage remet sa série à zéro. Son record est conservé."
+          }
+        }
+      }
+    },
+    "Ends in " : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin dans "
+          }
+        }
+      }
+    },
+    "Enter a *code*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisissez un *code*"
+          }
+        }
+      }
+    },
+    "Enter a code" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saisir un code"
+          }
+        }
+      }
+    },
+    "Every app is blocked except the few you keep open, like Phone, Messages, Maps and your bank. Apps you install later are blocked too." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les apps sont verrouillées sauf les quelques-unes que vous gardez ouvertes, comme Téléphone, Messages, Plans et votre banque. Les apps installées plus tard sont verrouillées aussi."
+          }
+        }
+      }
+    },
+    "Every day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours"
+          }
+        }
+      }
+    },
+    "Everything Keyholder stores about you, as a file. Which apps you block is not in it: that never leaves your iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout ce que Keyholder conserve à votre sujet, dans un fichier. Les apps que vous verrouillez n’y figurent pas : cette information ne quitte jamais votre iPhone."
+          }
+        }
+      }
+    },
+    "Everything except" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf"
+          }
+        }
+      }
+    },
+    "Everything except %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf %@"
+          }
+        }
+      }
+    },
+    "Everything except %lld app" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf %lld app"
+          }
+        }
+      }
+    },
+    "Everything except %lld apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf %lld apps"
+          }
+        }
+      }
+    },
+    "Everything except essentials" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sauf l’essentiel"
+          }
+        }
+      }
+    },
+    "Everything is blocked, so the allowance is for the apps you pick here. Changing them keeps the time you've already used today." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout est verrouillé : le quota s’applique donc aux apps que vous choisissez ici. Les changer conserve le temps déjà utilisé aujourd’hui."
+          }
+        }
+      }
+    },
+    "Expired" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Expirée"
+          }
+        }
+      }
+    },
+    "Follow the bear. It takes half a minute." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivez l’ourson. Ça prend trente secondes."
+          }
+        }
+      }
+    },
+    "For when limits\n*don’t hold*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand les limites\n*ne tiennent pas*"
+          }
+        }
+      }
+    },
+    "Found it. It shows here as soon as Keyholder catches up, usually within a minute." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achat retrouvé. Il apparaîtra ici dès que Keyholder sera à jour, en général en moins d’une minute."
+          }
+        }
+      }
+    },
+    "Found it. Locking opens as soon as Keyholder catches up, usually within a minute." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Achat retrouvé. Le verrouillage sera disponible dès que Keyholder sera à jour, en général en moins d’une minute."
+          }
+        }
+      }
+    },
+    "Free access" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès gratuit"
+          }
+        }
+      }
+    },
+    "Free access · until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accès gratuit · jusqu’au %@"
+          }
+        }
+      }
+    },
+    "Free trial" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit"
+          }
+        }
+      }
+    },
+    "Free trial · ends %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit · se termine le %@"
+          }
+        }
+      }
+    },
+    "Free trial · stops %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit · s’arrête le %@"
+          }
+        }
+      }
+    },
+    "Friday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vendredi"
+          }
+        }
+      }
+    },
+    "Gave %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordé : %@"
+          }
+        }
+      }
+    },
+    "Gave time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps accordé"
+          }
+        }
+      }
+    },
+    "Get started" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer"
+          }
+        }
+      }
+    },
+    "Give %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder %@"
+          }
+        }
+      }
+    },
+    "Give 1 hour" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder 1 heure"
+          }
+        }
+      }
+    },
+    "Give 15 min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder 15 min"
+          }
+        }
+      }
+    },
+    "Give time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder du temps"
+          }
+        }
+      }
+    },
+    "Give time…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder du temps…"
+          }
+        }
+      }
+    },
+    "Got it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compris"
+          }
+        }
+      }
+    },
+    "Hear when %@ answers" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sachez quand %@ répond"
+          }
+        }
+      }
+    },
+    "Hear when someone asks you for time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sachez quand on vous demande du temps"
+          }
+        }
+      }
+    },
+    "Help" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aide"
+          }
+        }
+      }
+    },
+    "Hides the list" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masque la liste"
+          }
+        }
+      }
+    },
+    "Hold a key, or hand yours over" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez une clé, ou confiez la vôtre"
+          }
+        }
+      }
+    },
+    "Hold my key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gardez ma clé"
+          }
+        }
+      }
+    },
+    "Hold to show diagnostics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenez le doigt pour afficher le diagnostic"
+          }
+        }
+      }
+    },
+    "Holding a key is free" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder une clé est gratuit"
+          }
+        }
+      }
+    },
+    "Hours" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heures"
+          }
+        }
+      }
+    },
+    "How do you want to lock?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment voulez-vous verrouiller ?"
+          }
+        }
+      }
+    },
+    "How it works" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comment ça marche"
+          }
+        }
+      }
+    },
+    "How long?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Combien de temps ?"
+          }
+        }
+      }
+    },
+    "I'll hold your key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je garde votre clé"
+          }
+        }
+      }
+    },
+    "If it ends while you're locked, your block carries on. You just can't start a new one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si Keyholder Plus prend fin pendant un verrouillage, celui-ci continue. Vous ne pourrez simplement pas en lancer un nouveau."
+          }
+        }
+      }
+    },
+    "If you delete Keyholder, your lock ends and %@ is told." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vous supprimez Keyholder, votre verrouillage prend fin et on prévient %@."
+          }
+        }
+      }
+    },
+    "If you ever need out without %@, an emergency unlock ends the block after a wait. Choose it now, while you mean it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si un jour vous devez en sortir sans %@, un déverrouillage d’urgence met fin au verrouillage après un délai. Choisissez-le maintenant, tant que votre résolution est ferme."
+          }
+        }
+      }
+    },
+    "Ignore Limit" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ignorer la limite"
+          }
+        }
+      }
+    },
+    "Invite *someone*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviter *quelqu’un*"
+          }
+        }
+      }
+    },
+    "Invite a friend, or enter their code." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitez un ami, ou saisissez son code."
+          }
+        }
+      }
+    },
+    "Invite code" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Code d’invitation"
+          }
+        }
+      }
+    },
+    "Invite someone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inviter quelqu’un"
+          }
+        }
+      }
+    },
+    "Invite someone, or enter a code they sent you. Holding a key is free and takes a minute." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Invitez quelqu’un, ou saisissez le code qu’on vous a envoyé. Garder une clé est gratuit et ne prend qu’une minute."
+          }
+        }
+      }
+    },
+    "Is someone pressuring you with this app? Emergency unlock and removing a keyholder are always yours to use. Nobody can switch them off." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un se sert de cette app pour faire pression sur vous ? Le déverrouillage d’urgence et le retrait d’un keyholder restent toujours à votre disposition. Personne ne peut les désactiver."
+          }
+        }
+      }
+    },
+    "It can only get longer while you're locked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant un verrouillage, il ne peut que s’allonger."
+          }
+        }
+      }
+    },
+    "It won't renew: it runs until the date shown. Holding keys stays free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne sera pas renouvelé : il reste actif jusqu’à la date indiquée. Garder des clés reste gratuit."
+          }
+        }
+      }
+    },
+    "Just now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À l’instant"
+          }
+        }
+      }
+    },
+    "Keep my account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder mon compte"
+          }
+        }
+      }
+    },
+    "Keyholder %@ (%@)" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder %@ (%@)"
+          }
+        }
+      }
+    },
+    "Keyholder *Plus*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder *Plus*"
+          }
+        }
+      }
+    },
+    "Keyholder Plus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder Plus"
+          }
+        }
+      }
+    },
+    "Keyholder Plus is billed by Apple and is not cancelled by deleting: cancel it first, or it keeps renewing." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder Plus est facturé par Apple et n’est pas résilié par la suppression : résiliez-le d’abord, sinon il continuera de se renouveler."
+          }
+        }
+      }
+    },
+    "Keyholder blocks apps through Apple's Screen Time. Your keyholder never sees which apps you pick." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder verrouille les apps grâce à Temps d’écran d’Apple. Votre keyholder ne voit jamais quelles apps vous choisissez."
+          }
+        }
+      }
+    },
+    "Keyholder locks the apps that eat your time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder verrouille les apps qui dévorent votre temps."
+          }
+        }
+      }
+    },
+    "Keyholder needs Screen Time access to block apps." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder a besoin d’accéder à Temps d’écran pour verrouiller des apps."
+          }
+        }
+      }
+    },
+    "Keyholder only notifies you about requests, answers and your block. Nothing else." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder ne vous notifie que pour les demandes, les réponses et votre verrouillage. Rien d’autre."
+          }
+        }
+      }
+    },
+    "Keys in your *hand*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clés que vous *gardez*"
+          }
+        }
+      }
+    },
+    "Keys in your hand" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les clés que vous gardez"
+          }
+        }
+      }
+    },
+    "Last extension event" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernier événement d’extension"
+          }
+        }
+      }
+    },
+    "Left today" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reste aujourd’hui"
+          }
+        }
+      }
+    },
+    "Lengthen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allonger"
+          }
+        }
+      }
+    },
+    "Lengthen the wait" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Allonger le délai"
+          }
+        }
+      }
+    },
+    "Less takes effect right away. More is sent to %@, who decides. Weekends can have their own amount, or each day its own." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une baisse s’applique tout de suite. Une hausse est envoyée à %@, qui décide. Le week-end peut avoir sa propre durée, ou chaque jour la sienne."
+          }
+        }
+      }
+    },
+    "Lifetime" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vie"
+          }
+        }
+      }
+    },
+    "Limits ignored" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limites ignorées"
+          }
+        }
+      }
+    },
+    "Loading prices…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chargement des prix…"
+          }
+        }
+      }
+    },
+    "Lock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller"
+          }
+        }
+      }
+    },
+    "Lock again now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reverrouiller maintenant"
+          }
+        }
+      }
+    },
+    "Lock my apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller mes apps"
+          }
+        }
+      }
+    },
+    "Lock your apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillez vos apps"
+          }
+        }
+      }
+    },
+    "Locked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé"
+          }
+        }
+      }
+    },
+    "Locked since %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé depuis %@"
+          }
+        }
+      }
+    },
+    "Locked · emergency unlock started" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé · déverrouillage d’urgence lancé"
+          }
+        }
+      }
+    },
+    "Locked · phone quiet" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé · téléphone silencieux"
+          }
+        }
+      }
+    },
+    "Locked · phone quiet, last checked in %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé · téléphone silencieux, dernier signal %@"
+          }
+        }
+      }
+    },
+    "Locking your own phone is the only thing that needs it. See what you have, restore a purchase, or change and cancel your plan here." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le verrouillage de votre propre téléphone en a besoin. Voyez ici ce que vous avez, restaurez un achat, ou modifiez et résiliez votre abonnement."
+          }
+        }
+      }
+    },
+    "Locking your own phone needs Keyholder Plus. Holding someone's key stays free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller votre propre téléphone nécessite Keyholder Plus. Garder la clé de quelqu’un reste gratuit."
+          }
+        }
+      }
+    },
+    "Locking your own phone needs Keyholder Plus; the plans show when you tap Lock. Holding keys stays free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller votre propre téléphone nécessite Keyholder Plus ; les formules s’affichent quand vous touchez Verrouiller. Garder des clés reste gratuit."
+          }
+        }
+      }
+    },
+    "Locking your phone needs Keyholder Plus." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller votre téléphone nécessite Keyholder Plus."
+          }
+        }
+      }
+    },
+    "Locking your phone: Keyholder Plus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller votre téléphone : Keyholder Plus"
+          }
+        }
+      }
+    },
+    "Look up" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vérifier"
+          }
+        }
+      }
+    },
+    "Making your lock stricter needs Keyholder Plus." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renforcer votre verrouillage nécessite Keyholder Plus."
+          }
+        }
+      }
+    },
+    "Manage subscription" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gérer l’abonnement"
+          }
+        }
+      }
+    },
+    "Member since" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Membre depuis"
+          }
+        }
+      }
+    },
+    "Minutes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes"
+          }
+        }
+      }
+    },
+    "Minutes a day on the apps %@ chose for it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes par jour sur les apps choisies par %@ pour ce quota."
+          }
+        }
+      }
+    },
+    "Minutes a day, shared by all the apps %@ blocks." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Minutes par jour, partagées entre toutes les apps que %@ verrouille."
+          }
+        }
+      }
+    },
+    "Monday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lundi"
+          }
+        }
+      }
+    },
+    "Monday to Friday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du lundi au vendredi"
+          }
+        }
+      }
+    },
+    "Monthly" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensuel"
+          }
+        }
+      }
+    },
+    "Monthly, yearly, or once for good. You see the prices when you first lock." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mensuel, annuel ou à vie en un seul paiement. Vous voyez les prix lors de votre premier verrouillage."
+          }
+        }
+      }
+    },
+    "More options" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus d’options"
+          }
+        }
+      }
+    },
+    "Mutual pact" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacte mutuel"
+          }
+        }
+      }
+    },
+    "Name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nom"
+          }
+        }
+      }
+    },
+    "Need a moment?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besoin d’un moment ?"
+          }
+        }
+      }
+    },
+    "Need a moment?\n*Ask*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Besoin de temps ?\n*Demandez*"
+          }
+        }
+      }
+    },
+    "Needs %@'s OK: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accord de %@ nécessaire : %@"
+          }
+        }
+      }
+    },
+    "Next" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivant"
+          }
+        }
+      }
+    },
+    "No" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non"
+          }
+        }
+      }
+    },
+    "No Keyholder Plus purchase found for this Apple ID." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun achat Keyholder Plus trouvé pour ce compte Apple."
+          }
+        }
+      }
+    },
+    "No allowance: your blocked apps stay blocked all day. %@ can give you one later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de quota : vos apps verrouillées le restent toute la journée. Un quota pourra vous être accordé plus tard par %@."
+          }
+        }
+      }
+    },
+    "No answer yet. Checked at %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de réponse. Vérifié à %@."
+          }
+        }
+      }
+    },
+    "No app on this iPhone can be deleted until you're unlocked, Keyholder included." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune app de cet iPhone ne pourra être supprimée avant la fin du verrouillage, Keyholder compris."
+          }
+        }
+      }
+    },
+    "No connection. Check your signal and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de connexion. Vérifiez votre réseau et réessayez."
+          }
+        }
+      }
+    },
+    "No connection. Your account was not deleted." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de connexion. Votre compte n’a pas été supprimé."
+          }
+        }
+      }
+    },
+    "No invite found for that code. Check it and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune invitation ne correspond à ce code. Vérifiez-le et réessayez."
+          }
+        }
+      }
+    },
+    "No time was given for that request. You can ask again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun temps n’a été accordé pour cette demande. Vous pouvez redemander."
+          }
+        }
+      }
+    },
+    "Nobody holds\nyour key *yet*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne garde\n*encore* votre clé"
+          }
+        }
+      }
+    },
+    "None" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        }
+      }
+    },
+    "Not allowed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non autorisé"
+          }
+        }
+      }
+    },
+    "Not available right now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Indisponible pour le moment"
+          }
+        }
+      }
+    },
+    "Not locked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non verrouillé"
+          }
+        }
+      }
+    },
+    "Not locked · last block ended %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non verrouillé · fin du dernier verrouillage : %@"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        }
+      }
+    },
+    "Not possible" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible"
+          }
+        }
+      }
+    },
+    "Not subscribed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans abonnement"
+          }
+        }
+      }
+    },
+    "Nothing else this week." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien d’autre cette semaine."
+          }
+        }
+      }
+    },
+    "Nothing kept open: every app will be blocked. Phone calls still work." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne reste ouvert : toutes les apps seront verrouillées. Les appels téléphoniques fonctionnent toujours."
+          }
+        }
+      }
+    },
+    "Now %lld hours. You can't shorten it again while locked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actuellement %lld heures. Impossible de le raccourcir pendant un verrouillage."
+          }
+        }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactivé"
+          }
+        }
+      }
+    },
+    "Offline" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors ligne"
+          }
+        }
+      }
+    },
+    "On your home screen" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur votre écran d’accueil"
+          }
+        }
+      }
+    },
+    "Once locked, only %@ can give you time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une fois vos apps verrouillées, il n’y aura que %@ pour vous accorder du temps."
+          }
+        }
+      }
+    },
+    "One tap makes your account. Holding a key is always free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte se crée d’un geste. Garder une clé est toujours gratuit."
+          }
+        }
+      }
+    },
+    "One tap makes your account. No email, no password." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un seul geste crée votre compte. Ni e-mail ni mot de passe."
+          }
+        }
+      }
+    },
+    "Only apps I pick" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apps choisies"
+          }
+        }
+      }
+    },
+    "Only how many you lock, and when you ask for time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement combien vous en verrouillez, et quand vous demandez du temps."
+          }
+        }
+      }
+    },
+    "Only locking your own phone needs it. Cancel in Manage subscription; it runs until the date shown." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul le verrouillage de votre propre téléphone le nécessite. Résiliez dans Gérer l’abonnement ; il reste actif jusqu’à la date indiquée."
+          }
+        }
+      }
+    },
+    "Only the apps I pick" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seulement les apps que je choisis"
+          }
+        }
+      }
+    },
+    "Only unlocked by" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé gardée par"
+          }
+        }
+      }
+    },
+    "Only you see this name. Their own name is %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce nom n’est visible que par vous. Son vrai nom est %@."
+          }
+        }
+      }
+    },
+    "Open" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvert"
+          }
+        }
+      }
+    },
+    "Open Keyholder to see if %@ has answered." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvrez Keyholder pour voir si %@ a répondu."
+          }
+        }
+      }
+    },
+    "Opens %@'s page" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre la page de %@"
+          }
+        }
+      }
+    },
+    "Opens Apple's app picker" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre le sélecteur d’apps d’Apple"
+          }
+        }
+      }
+    },
+    "Other" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autre"
+          }
+        }
+      }
+    },
+    "Pact" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacte"
+          }
+        }
+      }
+    },
+    "Pact ended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pacte terminé"
+          }
+        }
+      }
+    },
+    "Paused" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En pause"
+          }
+        }
+      }
+    },
+    "Pay once, keep it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un seul paiement, pour toujours"
+          }
+        }
+      }
+    },
+    "People whose key you hold are unlocked and told that you left." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les personnes dont vous gardez la clé sont déverrouillées et informées de votre départ."
+          }
+        }
+      }
+    },
+    "Phone *down*\nLook *up*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléphone *posé*\nTête *levée*"
+          }
+        }
+      }
+    },
+    "Phone down. Look up." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Téléphone posé. Tête levée."
+          }
+        }
+      }
+    },
+    "Pick at least one app or category." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez au moins une app ou une catégorie."
+          }
+        }
+      }
+    },
+    "Pick the apps or categories to block when you lock. If a category looks empty, search for the app by name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les apps ou catégories qui seront verrouillées. Si une catégorie semble vide, cherchez l’app par son nom."
+          }
+        }
+      }
+    },
+    "Pick the apps or categories to block, such as Social and Games." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les apps ou catégories à verrouiller, comme Réseaux sociaux et Jeux."
+          }
+        }
+      }
+    },
+    "Pick the apps that eat your time. Once they're locked, only %@ can give you time back." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les apps qui dévorent votre temps. Une fois verrouillées, il n’y a que %@ pour vous rendre du temps."
+          }
+        }
+      }
+    },
+    "Pick the apps you can use for %@ a day in total. If a category looks empty, search for the app by name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les apps que vous pourrez utiliser %@ par jour au total. Si une catégorie semble vide, cherchez l’app par son nom."
+          }
+        }
+      }
+    },
+    "Pick the few apps that stay open, like Phone, Messages, Maps and your bank. Everything else is blocked when you lock." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les quelques apps qui restent ouvertes, comme Téléphone, Messages, Plans et votre banque. Tout le reste sera verrouillé quand vous lancerez le verrouillage."
+          }
+        }
+      }
+    },
+    "Pick the few apps you need, like Phone, Messages, Maps and your bank. Everything else is blocked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez les quelques apps dont vous avez besoin, comme Téléphone, Messages, Plans et votre banque. Tout le reste est verrouillé."
+          }
+        }
+      }
+    },
+    "Pick what you're asking for. They see it before they accept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez ce que vous proposez. La personne le verra avant d’accepter."
+          }
+        }
+      }
+    },
+    "Plan" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Formule"
+          }
+        }
+      }
+    },
+    "Plan your allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Planifier votre quota"
+          }
+        }
+      }
+    },
+    "Plus %@ from %@, for when today's allowance is used up." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ vous a aussi accordé %1$@, pour quand le quota du jour sera épuisé."
+          }
+        }
+      }
+    },
+    "Preparing…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Préparation…"
+          }
+        }
+      }
+    },
+    "Privacy Policy" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Politique de confidentialité"
+          }
+        }
+      }
+    },
+    "Private by design" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confidentiel par nature"
+          }
+        }
+      }
+    },
+    "Purchases aren't available in this version of Keyholder." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les achats ne sont pas disponibles dans cette version de Keyholder."
+          }
+        }
+      }
+    },
+    "Purchases aren't available right now." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les achats ne sont pas disponibles pour le moment."
+          }
+        }
+      }
+    },
+    "Ready when\n*you are*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prêt quand\n*vous l’êtes*"
+          }
+        }
+      }
+    },
+    "Recommended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recommandé"
+          }
+        }
+      }
+    },
+    "Record" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record"
+          }
+        }
+      }
+    },
+    "Refunded" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Remboursé"
+          }
+        }
+      }
+    },
+    "Remove keyholder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer le keyholder"
+          }
+        }
+      }
+    },
+    "Removing an app from this list blocks it right away. Keeping more apps open needs %@'s OK. If a category looks empty, search for the app by name." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer une app de cette liste la verrouille tout de suite. Garder plus d’apps ouvertes nécessite l’accord de %@. Si une catégorie semble vide, cherchez l’app par son nom."
+          }
+        }
+      }
+    },
+    "Rename" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer"
+          }
+        }
+      }
+    },
+    "Rename %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer %@"
+          }
+        }
+      }
+    },
+    "Rename…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renommer…"
+          }
+        }
+      }
+    },
+    "Renews automatically unless you cancel at least 24 hours before the period ends." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se renouvelle automatiquement, sauf résiliation au moins 24 heures avant la fin de la période."
+          }
+        }
+      }
+    },
+    "Resets their streak. Their record is kept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa série repart de zéro. Son record est conservé."
+          }
+        }
+      }
+    },
+    "Rest of today" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le reste de la journée"
+          }
+        }
+      }
+    },
+    "Restore purchases" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurer les achats"
+          }
+        }
+      }
+    },
+    "Saturday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samedi"
+          }
+        }
+      }
+    },
+    "Saturday and Sunday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Samedi et dimanche"
+          }
+        }
+      }
+    },
+    "Save" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer"
+          }
+        }
+      }
+    },
+    "Save and ask %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer et demander à %@"
+          }
+        }
+      }
+    },
+    "Save and ask %@ again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer et redemander à %@"
+          }
+        }
+      }
+    },
+    "Say no" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refuser"
+          }
+        }
+      }
+    },
+    "Screen Time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps d’écran"
+          }
+        }
+      }
+    },
+    "Screen Time turned off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps d’écran désactivé"
+          }
+        }
+      }
+    },
+    "Send invite" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer l’invitation"
+          }
+        }
+      }
+    },
+    "Send the *key*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyez la *clé*"
+          }
+        }
+      }
+    },
+    "Sent. %@ has been asked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyé. %@ a reçu votre demande."
+          }
+        }
+      }
+    },
+    "Set a limit and tapped “Ignore Limit” anyway? This is for you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous fixez une limite, puis touchez « Ignorer la limite » ? C’est pour vous."
+          }
+        }
+      }
+    },
+    "Set each day's amount, or ask %@ for more" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglez la durée de chaque jour, ou demandez plus à %@"
+          }
+        }
+      }
+    },
+    "Settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réglages"
+          }
+        }
+      }
+    },
+    "Share the file" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partager le fichier"
+          }
+        }
+      }
+    },
+    "Shared by all your blocked apps: spend it on whichever you like. Apps you block later share it too." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Partagé entre toutes vos apps verrouillées : utilisez-le où vous voulez. Les apps que vous verrouillerez plus tard le partageront aussi."
+          }
+        }
+      }
+    },
+    "Shielding" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Blocage actif"
+          }
+        }
+      }
+    },
+    "Show the tour again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Revoir la visite guidée"
+          }
+        }
+      }
+    },
+    "Shows the list" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Affiche la liste"
+          }
+        }
+      }
+    },
+    "Sign in to see who it's from and what they're asking." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connectez-vous pour voir de qui elle vient et ce qu’on vous demande."
+          }
+        }
+      }
+    },
+    "Sign in with Apple isn't available on this iPhone right now. Open Settings and check that you're signed in to your Apple Account at the top, with two-factor authentication on, then try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se connecter avec Apple n’est pas disponible sur cet iPhone pour le moment. Ouvrez Réglages et vérifiez qu’un compte Apple est connecté en haut, avec l’identification à deux facteurs activée, puis réessayez."
+          }
+        }
+      }
+    },
+    "Sign out" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter"
+          }
+        }
+      }
+    },
+    "Sign out?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se déconnecter ?"
+          }
+        }
+      }
+    },
+    "Sign-in" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connexion"
+          }
+        }
+      }
+    },
+    "Signed in" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compte connecté"
+          }
+        }
+      }
+    },
+    "Skip" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer"
+          }
+        }
+      }
+    },
+    "Someone already holds that key." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un garde déjà cette clé."
+          }
+        }
+      }
+    },
+    "Someone already holds your key, so you can offer to hold theirs." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un garde déjà votre clé : vous pouvez proposer de garder la sienne."
+          }
+        }
+      }
+    },
+    "Someone trusts you with their time.\nBe kind, be firm." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelqu’un vous confie son temps.\nDouceur et fermeté."
+          }
+        }
+      }
+    },
+    "Someone's asking" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une demande pour vous"
+          }
+        }
+      }
+    },
+    "Something went wrong" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un problème est survenu"
+          }
+        }
+      }
+    },
+    "Something went wrong. Try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un problème est survenu. Réessayez."
+          }
+        }
+      }
+    },
+    "Spend it on any of your blocked apps. You can turn it off while locked, or ask %@ for more." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilisez-le dans n’importe laquelle de vos apps verrouillées. Vous pourrez le désactiver pendant le verrouillage, ou demander plus à %@."
+          }
+        }
+      }
+    },
+    "Start *here*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencez *ici*"
+          }
+        }
+      }
+    },
+    "Start emergency unlock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer le déverrouillage d’urgence"
+          }
+        }
+      }
+    },
+    "Start free trial" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer l’essai gratuit"
+          }
+        }
+      }
+    },
+    "Start free week" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencer la semaine offerte"
+          }
+        }
+      }
+    },
+    "Start here" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Commencez ici"
+          }
+        }
+      }
+    },
+    "Start the %lld hour wait" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer l’attente de %lld heures"
+          }
+        }
+      }
+    },
+    "Start the %lld hour wait?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lancer l’attente de %lld heures ?"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Étape %lld sur %lld"
+          }
+        }
+      }
+    },
+    "Stop holding" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne plus la garder"
+          }
+        }
+      }
+    },
+    "Stop holding %@'s key?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne plus garder la clé de %@ ?"
+          }
+        }
+      }
+    },
+    "Stop holding their key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne plus garder sa clé"
+          }
+        }
+      }
+    },
+    "Streak paused at %@. Find a keyholder and lock before %@ to keep it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série en pause à %@. Trouvez un keyholder et verrouillez avant le %@ pour la garder."
+          }
+        }
+      }
+    },
+    "Streak paused at %@. Lock before %@ to keep it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série en pause à %@. Verrouillez avant le %@ pour la garder."
+          }
+        }
+      }
+    },
+    "Subscribe" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "S’abonner"
+          }
+        }
+      }
+    },
+    "Subscriptions renew until you cancel. Cancel any time in your Apple account; you keep what you paid for until it ends." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les abonnements se renouvellent automatiquement jusqu’à leur résiliation. Résiliables à tout moment dans votre compte Apple ; vous gardez ce que vous avez payé jusqu’à la fin de la période."
+          }
+        }
+      }
+    },
+    "Sunday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dimanche"
+          }
+        }
+      }
+    },
+    "Tap a tile to lock or unlock it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une case pour verrouiller ou déverrouiller"
+          }
+        }
+      }
+    },
+    "Tap apps above to change what's blocked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez des apps ci-dessus pour changer ce qui est verrouillé."
+          }
+        }
+      }
+    },
+    "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid for 7 days." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien ouvre Keyholder sur son iPhone. Si la personne n’a pas encore l’app, il indique où la trouver ; le même lien fonctionne une fois l’app installée. Valable 7 jours."
+          }
+        }
+      }
+    },
+    "Terms of Use" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Conditions d’utilisation"
+          }
+        }
+      }
+    },
+    "That invite has expired. Ask for a new one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette invitation a expiré. Demandez-en une nouvelle."
+          }
+        }
+      }
+    },
+    "That invite was already used. Ask for a new one." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette invitation a déjà été utilisée. Demandez-en une nouvelle."
+          }
+        }
+      }
+    },
+    "That's a lot of invites for one day. Try again tomorrow." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela fait beaucoup d’invitations pour une journée. Réessayez demain."
+          }
+        }
+      }
+    },
+    "That's the tour" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de la visite"
+          }
+        }
+      }
+    },
+    "That's your own invite. Send it to someone else." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est votre propre invitation. Envoyez-la à quelqu’un d’autre."
+          }
+        }
+      }
+    },
+    "The App Store didn't finish the purchase. Nothing was charged. Try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’App Store n’a pas finalisé l’achat. Rien n’a été facturé. Réessayez."
+          }
+        }
+      }
+    },
+    "The App Store isn't answering. Check your connection and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’App Store ne répond pas. Vérifiez votre connexion et réessayez."
+          }
+        }
+      }
+    },
+    "The apps you block, your daily allowance and your account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les apps que vous verrouillez, votre quota quotidien et votre compte."
+          }
+        }
+      }
+    },
+    "The connection dropped. If nothing changed, try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La connexion a été interrompue. Si rien n’a changé, réessayez."
+          }
+        }
+      }
+    },
+    "The people whose key you hold. When one of them asks for time, the request appears on this screen for you to answer." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les personnes dont vous gardez la clé. Quand l’une d’elles demande du temps, la demande apparaît sur cet écran pour que vous y répondiez."
+          }
+        }
+      }
+    },
+    "The way out" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La porte de sortie"
+          }
+        }
+      }
+    },
+    "The week" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La semaine"
+          }
+        }
+      }
+    },
+    "Their apps open right away, and it only counts down while they're using them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses apps s’ouvrent tout de suite, et le temps ne diminue que pendant leur utilisation."
+          }
+        }
+      }
+    },
+    "Their apps open right away. They can lock again to save the rest for later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses apps s’ouvrent tout de suite, et le reste peut être mis de côté en reverrouillant."
+          }
+        }
+      }
+    },
+    "Their block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son verrouillage"
+          }
+        }
+      }
+    },
+    "Their block ends in " : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin de son verrouillage dans "
+          }
+        }
+      }
+    },
+    "Their streak resets. Their record is kept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sa série repart de zéro. Son record est conservé."
+          }
+        }
+      }
+    },
+    "These are blocked the next time you lock. Apple keeps your choices on this phone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces apps seront verrouillées lors de votre prochain verrouillage. Apple conserve vos choix sur ce téléphone."
+          }
+        }
+      }
+    },
+    "They can unlock you. They block nothing themselves." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il peut vous déverrouiller, sans rien verrouiller lui-même."
+          }
+        }
+      }
+    },
+    "They give you time from their phone, or say no." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il vous accorde du temps depuis son téléphone, ou refuse."
+          }
+        }
+      }
+    },
+    "They never see\n*which apps*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne voit jamais\n*quelles apps*"
+          }
+        }
+      }
+    },
+    "They open Keyholder, tap Enter a code, and type this code. Valid for 7 days." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La personne ouvre Keyholder, touche Saisir un code et tape ce code. Valable 7 jours."
+          }
+        }
+      }
+    },
+    "They'll need a new keyholder before they can lock." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il lui faudra un nouveau keyholder pour pouvoir verrouiller."
+          }
+        }
+      }
+    },
+    "This iPhone is locked under another Keyholder account. Its block has to end first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet iPhone est verrouillé par un autre compte Keyholder. Ce verrouillage doit d’abord prendre fin."
+          }
+        }
+      }
+    },
+    "This iPhone is locked under another Keyholder account. Its block stays on, whoever is signed in. Sign in with that account to manage it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet iPhone est verrouillé sous un autre compte Keyholder. Son verrouillage reste actif, quel que soit le compte connecté. Connectez-vous avec ce compte pour le gérer."
+          }
+        }
+      }
+    },
+    "This iPhone is locked under another Keyholder account. You can choose your own apps once that block has ended." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet iPhone est verrouillé sous un autre compte Keyholder. Vous pourrez choisir vos apps une fois ce verrouillage terminé."
+          }
+        }
+      }
+    },
+    "This is more than you have now, so it's a request to %@. Nothing changes until they approve." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est plus que votre quota actuel, donc une demande est envoyée à %@. Rien ne change tant qu’elle n’est pas approuvée."
+          }
+        }
+      }
+    },
+    "This is your own invite. Send it to the person you want to invite." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est votre propre invitation. Envoyez-la à la personne que vous voulez inviter."
+          }
+        }
+      }
+    },
+    "This key has *ended*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette clé a *pris fin*"
+          }
+        }
+      }
+    },
+    "This week" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette semaine"
+          }
+        }
+      }
+    },
+    "Those apps block right away. Only %@ can turn it back on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces apps se ferment tout de suite. Il n’y aura que %@ pour le réactiver."
+          }
+        }
+      }
+    },
+    "Those apps open again at midnight." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces apps se rouvrent à minuit."
+          }
+        }
+      }
+    },
+    "Thursday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeudi"
+          }
+        }
+      }
+    },
+    "Time left to use" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps restant"
+          }
+        }
+      }
+    },
+    "Time limit" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Limite de temps"
+          }
+        }
+      }
+    },
+    "Time saved" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps mis de côté"
+          }
+        }
+      }
+    },
+    "Tip" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Astuce"
+          }
+        }
+      }
+    },
+    "Today" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui"
+          }
+        }
+      }
+    },
+    "Today's allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota du jour"
+          }
+        }
+      }
+    },
+    "Today, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aujourd’hui, %@"
+          }
+        }
+      }
+    },
+    "Too many wrong codes. Try again in an hour." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Trop de codes erronés. Réessayez dans une heure."
+          }
+        }
+      }
+    },
+    "Tour, step %lld of %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Visite, étape %lld sur %lld"
+          }
+        }
+      }
+    },
+    "Try again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Réessayer"
+          }
+        }
+      }
+    },
+    "Try it free\nfor *%@*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Essai gratuit\nde *%@*"
+          }
+        }
+      }
+    },
+    "Tuesday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mardi"
+          }
+        }
+      }
+    },
+    "Turn off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver"
+          }
+        }
+      }
+    },
+    "Turn off allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver le quota"
+          }
+        }
+      }
+    },
+    "Turn off your daily allowance?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Désactiver votre quota quotidien ?"
+          }
+        }
+      }
+    },
+    "Turn on notifications" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Activer les notifications"
+          }
+        }
+      }
+    },
+    "Unasked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans demande"
+          }
+        }
+      }
+    },
+    "Unlocked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déverrouillé"
+          }
+        }
+      }
+    },
+    "Use my time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser mon temps"
+          }
+        }
+      }
+    },
+    "Use my time · %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser mon temps · %@"
+          }
+        }
+      }
+    },
+    "Use their own name" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utiliser son vrai nom"
+          }
+        }
+      }
+    },
+    "Used up" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épuisé"
+          }
+        }
+      }
+    },
+    "Used up until midnight" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Épuisé jusqu’à minuit"
+          }
+        }
+      }
+    },
+    "Using their time · until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise son temps · jusqu’à %@"
+          }
+        }
+      }
+    },
+    "Using time · until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise du temps · jusqu’à %@"
+          }
+        }
+      }
+    },
+    "Waiting" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente"
+          }
+        }
+      }
+    },
+    "Waiting for %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de %@"
+          }
+        }
+      }
+    },
+    "Waiting for %@ to OK your app change: %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de l’accord de %@ pour votre changement d’apps : %@."
+          }
+        }
+      }
+    },
+    "Waiting for approval. Locking opens as soon as the purchase goes through." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’approbation. Le verrouillage sera disponible dès que l’achat sera validé."
+          }
+        }
+      }
+    },
+    "Waiting for your answer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Attend votre réponse"
+          }
+        }
+      }
+    },
+    "Wednesday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mercredi"
+          }
+        }
+      }
+    },
+    "Weekends" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Week-end"
+          }
+        }
+      }
+    },
+    "Weekends can have their own amount, or each day its own. It counts what they've already used today, and they're told right away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le week-end peut avoir sa propre durée, ou chaque jour la sienne. Le temps déjà utilisé aujourd’hui est pris en compte, et la personne est prévenue aussitôt."
+          }
+        }
+      }
+    },
+    "Weekly" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hebdomadaire"
+          }
+        }
+      }
+    },
+    "Welcome to" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue dans"
+          }
+        }
+      }
+    },
+    "Welcome to Keyholder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bienvenue dans Keyholder"
+          }
+        }
+      }
+    },
+    "What stays open" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qui reste ouvert"
+          }
+        }
+      }
+    },
+    "What your keyholder sees" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce que voit votre keyholder"
+          }
+        }
+      }
+    },
+    "What's left stays yours for later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le temps restant vous est gardé pour plus tard."
+          }
+        }
+      }
+    },
+    "When %@ locks, you'll get a notification. Their requests show up on your home screen." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand %@ verrouillera ses apps, vous recevrez une notification. Ses demandes s’afficheront sur votre écran d’accueil."
+          }
+        }
+      }
+    },
+    "Withdraw" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer"
+          }
+        }
+      }
+    },
+    "Withdraw request" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer la demande"
+          }
+        }
+      }
+    },
+    "Withdrawn" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirée"
+          }
+        }
+      }
+    },
+    "Yearly" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuel"
+          }
+        }
+      }
+    },
+    "Yes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oui"
+          }
+        }
+      }
+    },
+    "Yesterday, %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier, %@"
+          }
+        }
+      }
+    },
+    "You" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous"
+          }
+        }
+      }
+    },
+    "You are in a mutual pact. Completing this also lifts %@'s block." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous êtes dans un pacte. Aller au bout lève aussi le verrouillage de %@."
+          }
+        }
+      }
+    },
+    "You aren't holding anyone's key yet.\nInvite someone, or enter their code." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne gardez encore la clé de personne.\nInvitez quelqu’un, ou saisissez son code."
+          }
+        }
+      }
+    },
+    "You asked at %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez demandé à %@."
+          }
+        }
+      }
+    },
+    "You asked for %@. Waiting for %@…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez demandé %@. En attente de %@…"
+          }
+        }
+      }
+    },
+    "You asked to %@. It's shown below as if approved." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez demandé à %@. C’est affiché ci-dessous comme si la demande était approuvée."
+          }
+        }
+      }
+    },
+    "You can make it longer later, never shorter." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez l’allonger plus tard, jamais le raccourcir."
+          }
+        }
+      }
+    },
+    "You can run it again from Settings. Phone down, look up." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez la relancer depuis les Réglages. Téléphone posé, tête levée."
+          }
+        }
+      }
+    },
+    "You can still give time, or end the block now." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez encore accorder du temps, ou mettre fin au verrouillage maintenant."
+          }
+        }
+      }
+    },
+    "You can turn it off while locked, or ask %@ for more." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pourrez le désactiver pendant le verrouillage, ou demander plus à %@."
+          }
+        }
+      }
+    },
+    "You can unlock them. You block nothing yourself." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez le déverrouiller, sans rien verrouiller vous-même."
+          }
+        }
+      }
+    },
+    "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas supprimer votre compte tant que vos apps sont verrouillées. Demandez à votre keyholder de mettre fin au verrouillage, ou utilisez le déverrouillage d’urgence."
+          }
+        }
+      }
+    },
+    "You can't lock until someone can unlock you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas verrouiller tant que personne ne peut vous déverrouiller."
+          }
+        }
+      }
+    },
+    "You can't lock until someone can unlock you. Invite a person you trust to hold your key, or enter the code they sent you." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour verrouiller, il faut quelqu’un qui puisse vous déverrouiller. Invitez une personne de confiance à garder votre clé, ou saisissez le code qu’elle vous a envoyé."
+          }
+        }
+      }
+    },
+    "You can't remove your keyholder while locked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas retirer votre keyholder pendant un verrouillage."
+          }
+        }
+      }
+    },
+    "You can't sign out while your apps are locked. Ask your keyholder to end the block first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas vous déconnecter tant que vos apps sont verrouillées. Demandez d’abord à votre keyholder de mettre fin au verrouillage."
+          }
+        }
+      }
+    },
+    "You can't sign out while your apps are locked. Deleting your account starts your emergency unlock wait, and the account goes when your lock ends." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas vous déconnecter tant que vos apps sont verrouillées. Supprimer votre compte lance le délai de votre déverrouillage d’urgence, et le compte disparaît à la fin du verrouillage."
+          }
+        }
+      }
+    },
+    "You choose\nwhat to *lock*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous choisissez\nquoi *verrouiller*"
+          }
+        }
+      }
+    },
+    "You ended it" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous y avez mis fin"
+          }
+        }
+      }
+    },
+    "You ended the block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez mis fin au verrouillage"
+          }
+        }
+      }
+    },
+    "You gave %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez accordé %@"
+          }
+        }
+      }
+    },
+    "You gave time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez accordé du temps"
+          }
+        }
+      }
+    },
+    "You have %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez %@"
+          }
+        }
+      }
+    },
+    "You have free access. Nothing to pay." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez un accès gratuit. Rien à payer."
+          }
+        }
+      }
+    },
+    "You have no daily allowance. Everything in your block stays blocked all day." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’avez pas de quota quotidien. Tout ce que vous avez verrouillé le reste toute la journée."
+          }
+        }
+      }
+    },
+    "You hold each other's keys" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous gardez chacun la clé de l’autre"
+          }
+        }
+      }
+    },
+    "You hold each other's keys." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chacun garde la clé de l’autre."
+          }
+        }
+      }
+    },
+    "You hold their key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous gardez sa clé"
+          }
+        }
+      }
+    },
+    "You said no" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez refusé"
+          }
+        }
+      }
+    },
+    "You would hold %@'s key. You decide when they get time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous garderiez la clé de %@. C’est vous qui décidez quand lui accorder du temps."
+          }
+        }
+      }
+    },
+    "You would hold each other's keys." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous garderiez chacun la clé de l’autre."
+          }
+        }
+      }
+    },
+    "You're *invited*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une *invitation*\npour vous"
+          }
+        }
+      }
+    },
+    "You're locking" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous verrouillez"
+          }
+        }
+      }
+    },
+    "You're signed out. Sign in again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Session terminée. Reconnectez-vous."
+          }
+        }
+      }
+    },
+    "Your Keyholder Plus has ended. Locking again needs it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Keyholder Plus a pris fin. Il est nécessaire pour verrouiller de nouveau."
+          }
+        }
+      }
+    },
+    "Your account" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte"
+          }
+        }
+      }
+    },
+    "Your account will be deleted in a moment." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte va être supprimé dans un instant."
+          }
+        }
+      }
+    },
+    "Your account will be deleted when your lock ends, %@ at the latest. Until then you can keep it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte sera supprimé à la fin de votre verrouillage, au plus tard le %@. D’ici là, vous pouvez le garder."
+          }
+        }
+      }
+    },
+    "Your account, keys, history and streak are deleted for good. This can't be undone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre compte, vos clés, votre historique et votre série sont supprimés définitivement. Cette action est irréversible."
+          }
+        }
+      }
+    },
+    "Your apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos apps"
+          }
+        }
+      }
+    },
+    "Your block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre verrouillage"
+          }
+        }
+      }
+    },
+    "Your block carries on. Starting a new one needs Keyholder Plus. Holding keys stays free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre verrouillage continue. En lancer un nouveau nécessite Keyholder Plus. Garder des clés reste gratuit."
+          }
+        }
+      }
+    },
+    "Your block ends at %@, in %lld hours." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre verrouillage prendra fin le %@, dans %lld heures."
+          }
+        }
+      }
+    },
+    "Your blocked apps block right away. Only %@ can turn it back on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos apps verrouillées se ferment tout de suite. Il n’y aura que %@ pour le réactiver."
+          }
+        }
+      }
+    },
+    "Your data" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos données"
+          }
+        }
+      }
+    },
+    "Your emergency unlock is already counting down." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre déverrouillage d’urgence est déjà en cours."
+          }
+        }
+      }
+    },
+    "Your emergency unlock wait starts now: %lld hours." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le délai de votre déverrouillage d’urgence commence maintenant : %lld heures."
+          }
+        }
+      }
+    },
+    "Your first week\nis *free*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Première semaine\n*offerte*"
+          }
+        }
+      }
+    },
+    "Your free trial ends %@. After that, locking again needs Keyholder Plus." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre essai gratuit se termine %@. Ensuite, verrouiller de nouveau nécessitera Keyholder Plus."
+          }
+        }
+      }
+    },
+    "Your free trial ends %@. Keyholder Plus starts then; manage it in Settings › Account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre essai gratuit se termine %@. Keyholder Plus prendra alors le relais ; gérez-le dans Réglages › Compte."
+          }
+        }
+      }
+    },
+    "Your iPhone's date or time was changed. Turn on Set Automatically in Settings › General › Date & Time to use your allowance." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La date ou l’heure de votre iPhone a été modifiée. Activez Réglage automatique dans Réglages › Général › Date et heure pour utiliser votre quota."
+          }
+        }
+      }
+    },
+    "Your keyholder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre keyholder"
+          }
+        }
+      }
+    },
+    "Your keyholder sees your streak, your requests and whether your block is on. Never which apps." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre keyholder voit votre série, vos demandes et si votre verrouillage est actif. Jamais quelles apps."
+          }
+        }
+      }
+    },
+    "Your name, a copy of your data, signing out, and deleting your account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre nom, une copie de vos données, la déconnexion et la suppression de votre compte."
+          }
+        }
+      }
+    },
+    "Your phone hasn't checked in for a while. %@ sees your block as unverified." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre téléphone n’a pas donné signe de vie depuis un moment. %@ voit votre verrouillage comme non vérifié."
+          }
+        }
+      }
+    },
+    "Your purchase went through. Locking opens as soon as Keyholder hears from the App Store, usually within a minute. You can also tap Restore purchases." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre achat est validé. Le verrouillage sera disponible dès que Keyholder aura la confirmation de l’App Store, en général en moins d’une minute. Vous pouvez aussi toucher Restaurer les achats."
+          }
+        }
+      }
+    },
+    "Your request to %@ will be withdrawn." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre demande à %@ sera retirée."
+          }
+        }
+      }
+    },
+    "Your settings" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos réglages"
+          }
+        }
+      }
+    },
+    "Your streak resets when it completes. Cancel any time before %@ to keep it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre série repartira de zéro à la fin du délai. Annulez avant le %@ pour la garder."
+          }
+        }
+      }
+    },
+    "Your streak resets when it completes. Your record stays." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre série repart de zéro à la fin du délai. Votre record est conservé."
+          }
+        }
+      }
+    },
+    "Yours for good. Nothing more to pay." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À vous pour de bon. Plus rien à payer."
+          }
+        }
+      }
+    },
+    "You’ve reached your limit for today." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez atteint votre limite pour aujourd’hui."
+          }
+        }
+      }
+    },
+    "a day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par jour"
+          }
+        }
+      }
+    },
+    "a month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par mois"
+          }
+        }
+      }
+    },
+    "a period" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par période"
+          }
+        }
+      }
+    },
+    "a week" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par semaine"
+          }
+        }
+      }
+    },
+    "a year" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "par an"
+          }
+        }
+      }
+    },
+    "allowance.chip.off" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "allowance.shape.eachDay" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour par jour"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Each day"
+          }
+        }
+      },
+      "extractionState" : "manual"
+    },
+    "apps locked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "apps verrouillées"
+          }
+        }
+      }
+    },
+    "change apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifier les apps"
+          }
+        }
+      }
+    },
+    "change their blocked apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifier ses apps verrouillées"
+          }
+        }
+      }
+    },
+    "change your apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "modifier vos apps"
+          }
+        }
+      }
+    },
+    "every %lld days" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tous les %lld jours"
+          }
+        }
+      }
+    },
+    "every %lld months" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tous les %lld mois"
+          }
+        }
+      }
+    },
+    "every %lld periods" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toutes les %lld périodes"
+          }
+        }
+      }
+    },
+    "every %lld weeks" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "toutes les %lld semaines"
+          }
+        }
+      }
+    },
+    "every %lld years" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tous les %lld ans"
+          }
+        }
+      }
+    },
+    "given" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "accordées"
+          }
+        }
+      }
+    },
+    "keep %@ open" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "autoriser %@"
+          }
+        }
+      }
+    },
+    "keyholder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "keyholder"
+          }
+        }
+      }
+    },
+    "no allowance now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun quota actuellement"
+          }
+        }
+      }
+    },
+    "none" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aucun"
+          }
+        }
+      }
+    },
+    "not registered" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "non enregistré"
+          }
+        }
+      }
+    },
+    "now %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "actuellement %@"
+          }
+        }
+      }
+    },
+    "request" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demande"
+          }
+        }
+      }
+    },
+    "requests" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demandes"
+          }
+        }
+      }
+    },
+    "time given" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "temps accordé"
+          }
+        }
+      }
+    },
+    "today" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aujourd’hui"
+          }
+        }
+      }
+    },
+    "tomorrow" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "demain"
+          }
+        }
+      }
+    },
+    "unblock %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "déverrouiller %@"
+          }
+        }
+      }
+    },
+    "under a minute" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moins d’une minute"
+          }
+        }
+      }
+    },
+    "up to %@ a day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jusqu’à %@ par jour"
+          }
+        }
+      }
+    },
+    "your keyholder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "votre keyholder"
+          }
+        }
+      }
+    }
   },
   "version" : "1.0"
 }
