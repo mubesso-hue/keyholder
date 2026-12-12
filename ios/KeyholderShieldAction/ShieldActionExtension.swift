@@ -26,6 +26,11 @@ final class ShieldActionExtension: ShieldActionDelegate {
             completion(.close)
             return
         }
+        if case .focus = ShieldPage.current {
+            // Nothing opens during a focus time; the button only closes the page.
+            completion(.close)
+            return
+        }
         DispatchQueue.global(qos: .userInitiated).async {
             // Opened: the shields are gone and the app shows. Otherwise the
             // page is drawn again with what happened.
@@ -55,6 +60,9 @@ final class ShieldActionExtension: ShieldActionDelegate {
 
         case .locked:
             return checkForAnswer(holder: holder, asking: true)
+
+        case .focus:
+            return false
         }
     }
 

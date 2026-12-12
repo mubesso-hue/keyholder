@@ -25,7 +25,7 @@ final class AppState: ObservableObject {
     }
 
     enum Sheet: Identifiable {
-        case lock, request, breakGlass, invite, editApps, allowance
+        case lock, request, breakGlass, invite, editApps, allowance, focus
         case accept(code: String?)
         case decide(HeldKey)
 
@@ -37,6 +37,7 @@ final class AppState: ObservableObject {
             case .invite: return "invite"
             case .editApps: return "editApps"
             case .allowance: return "allowance"
+            case .focus: return "focus"
             case .accept: return "accept"
             case .decide(let held): return "decide-\(held.id)"
             }
@@ -282,6 +283,7 @@ final class AppState: ObservableObject {
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
             MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.ensureFocus()
             SharedStore.deviceID = nil
             SharedStore.deviceSecret = nil
         }
@@ -392,6 +394,9 @@ final class AppState: ObservableObject {
         }
         settlePendingAppChange(snap)
         settleAllowance(snap)
+        // Focus times first: they decide what reconcile leaves open.
+        SharedStore.focusSchedule = snap.me.focusSchedule
+        keepFocusTimeZone(snap.me)
         screenTime.reconcile(block: snap.block, holderName: snap.keyholder?.profile.displayName,
                              userID: me, now: serverNow)
         tour.snapshotChanged(snap, userID: snap.me.id)
@@ -417,6 +422,7 @@ final class AppState: ObservableObject {
     private var unsentAPNsToken: String?
 
     private var leftoverCheck: Task<Void, Never>?
+    private var focusZoneUpdating = false
 
     /// The phone holds a block from another account. If that block has since
     /// ended on the server, or its account is gone, nobody could ever sign in
@@ -433,6 +439,7 @@ final class AppState: ObservableObject {
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
             MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.ensureFocus()
             self.lockedByAnotherAccount = false
             await self.registerDevice(apnsToken: nil)
             await self.refresh()
@@ -794,6 +801,40 @@ final class AppState: ObservableObject {
     /// The locked person locks again early; the rest stays theirs.
     func stopCredit() async {
         await run { _ = try await self.api.stopCredit() }
+    }
+
+    // MARK: Focus times
+
+    /// Saves focus times, then puts them in force on this phone. The refresh
+    /// that follows picks up a clock of given time the server moved.
+    @discardableResult
+    func saveFocus(_ schedule: FocusSchedule) async -> Bool {
+        var saved = false
+        await run {
+            try await self.api.setFocusTimes(schedule)
+            self.screenTime.applyFocus(schedule, userID: self.userID?.uuidString)
+            saved = true
+        }
+        return saved
+    }
+
+    /// The focus time going on now on this phone, if locked.
+    var currentFocus: DateInterval? {
+        guard snapshot?.block?.isActive == true, !lockedByAnotherAccount else { return nil }
+        return SharedStore.focusSchedule.current(at: SharedStore.trustedNow)
+    }
+
+    /// Focus times follow the phone's time zone. After travelling, the server's
+    /// copy (used to start given time after focus) is brought along quietly.
+    private func keepFocusTimeZone(_ me: Profile) {
+        guard me.focusOn == true, let saved = me.focusTz, saved != TimeZone.current.identifier,
+              !focusZoneUpdating else { return }
+        focusZoneUpdating = true
+        let schedule = me.focusSchedule
+        Task { [weak self] in
+            try? await self?.api.setFocusTimes(schedule)
+            self?.focusZoneUpdating = false
+        }
     }
 
     // MARK: Changing apps while locked

@@ -312,6 +312,20 @@ final class SupabaseService {
             pBlockId: blockID.uuidString, pUsedSeconds: usedSeconds)).execute().value
     }
 
+    // MARK: Focus times (migration 0021)
+
+    private struct FocusParams: Encodable {
+        let pOn: Bool
+        let pWindows: [FocusWindow]
+        let pTz: String
+    }
+
+    /// The person's focus times, in this phone's time zone. Free to change at any time.
+    func setFocusTimes(_ schedule: FocusSchedule) async throws {
+        try await client.rpc("set_focus_times", params: FocusParams(
+            pOn: schedule.on, pWindows: schedule.windows, pTz: TimeZone.current.identifier)).execute()
+    }
+
     // MARK: Allowance control (migration 0010)
 
     // MARK: A different allowance on different days (migration 0016)
@@ -487,6 +501,11 @@ extension Error {
             ("not connected to that person", String(localized: "You're not connected to that person anymore.")),
             ("change your own name in Settings", String(localized: "Change your own name in Settings.")),
             ("nothing selected", String(localized: "Choose at least one app.")),
+            ("add a focus time first", String(localized: "Add a focus time first.")),
+            ("a focus time lasts at least 15 minutes", String(localized: "A focus time lasts at least 15 minutes.")),
+            ("at most 6 focus times", String(localized: "You can have up to 6 focus times.")),
+            ("pick at least one day for each focus time", String(localized: "Pick at least one day for each focus time.")),
+            ("focus time", String(localized: "It's focus time. Your time waits until it ends.")),
         ]
         for (needle, sentence) in known where message.localizedCaseInsensitiveContains(needle) { return sentence }
         guard let first = message.first else { return String(localized: "Something went wrong. Try again.") }

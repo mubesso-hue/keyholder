@@ -241,6 +241,16 @@
         }
       }
     },
+    "%@ is in a focus time until %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ est en concentration jusqu’à %2$@."
+          }
+        }
+      }
+    },
     "%@ is keeping your key safe." : {
       "localizations" : {
         "fr" : {
@@ -611,6 +621,16 @@
         }
       }
     },
+    "%lld focus times" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld plages de concentration"
+          }
+        }
+      }
+    },
     "%lld h" : {
       "localizations" : {
         "fr" : {
@@ -961,6 +981,16 @@
         }
       }
     },
+    "A focus time lasts at least 15 minutes." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une plage de concentration dure au moins 15 minutes."
+          }
+        }
+      }
+    },
     "A friend" : {
       "localizations" : {
         "fr" : {
@@ -1027,6 +1057,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compte"
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter"
+          }
+        }
+      }
+    },
+    "Add a focus time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter une plage de concentration"
+          }
+        }
+      }
+    },
+    "Add a focus time first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajoutez d’abord une plage de concentration."
+          }
+        }
+      }
+    },
+    "Afternoon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après-midi"
           }
         }
       }
@@ -1861,6 +1931,16 @@
         }
       }
     },
+    "Days" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jours"
+          }
+        }
+      }
+    },
     "Delete account" : {
       "localizations" : {
         "fr" : {
@@ -1877,6 +1957,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Supprimer le compte et les données"
+          }
+        }
+      }
+    },
+    "Delete focus time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Supprimer cette plage"
           }
         }
       }
@@ -1957,6 +2047,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Télécharger mes données"
+          }
+        }
+      }
+    },
+    "During a focus time every blocked app stays shut, even with allowance or given time left. Time %@ gives you then starts when it ends." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pendant une plage de concentration, toutes les apps bloquées restent fermées, même s’il vous reste du quota ou du temps accordé. Le temps que %@ vous accorde pendant ce moment commence à sa fin."
           }
         }
       }
@@ -2111,12 +2211,32 @@
         }
       }
     },
+    "Ends" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin"
+          }
+        }
+      }
+    },
     "Ends in " : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fin dans "
+          }
+        }
+      }
+    },
+    "Ends the next day, at %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se termine le lendemain, à %@."
           }
         }
       }
@@ -2141,6 +2261,16 @@
         }
       }
     },
+    "Evening" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soirée"
+          }
+        }
+      }
+    },
     "Every app is blocked except the few you keep open, like Phone, Messages, Maps and your bank. Apps you install later are blocked too." : {
       "localizations" : {
         "fr" : {
@@ -2157,6 +2287,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tous les jours"
+          }
+        }
+      }
+    },
+    "Every day. For other hours or days, add your own below." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tous les jours. Pour d’autres heures ou d’autres jours, ajoutez les vôtres ci-dessous."
           }
         }
       }
@@ -2237,6 +2377,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Expirée"
+          }
+        }
+      }
+    },
+    "Focus time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage de concentration"
+          }
+        }
+      }
+    },
+    "Focus time until %@. Your blocked apps stay shut, and any time you have waits." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration jusqu’à %@. Vos apps bloquées restent fermées, et votre temps vous attend."
+          }
+        }
+      }
+    },
+    "Focus times" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plages de concentration"
           }
         }
       }
@@ -2327,6 +2497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Essai gratuit · s’arrête le %@"
+          }
+        }
+      }
+    },
+    "Fri" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ven."
           }
         }
       }
@@ -2601,6 +2781,16 @@
         }
       }
     },
+    "In a focus time · until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En concentration · jusqu’à %@"
+          }
+        }
+      }
+    },
     "Invite *someone*" : {
       "localizations" : {
         "fr" : {
@@ -2677,6 +2867,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il ne sera pas renouvelé : il reste actif jusqu’à la date indiquée. Garder des clés reste gratuit."
+          }
+        }
+      }
+    },
+    "It's focus time. Your time waits until it ends." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plage de concentration en cours. Votre temps vous attend jusqu’à sa fin."
           }
         }
       }
@@ -3091,6 +3291,26 @@
         }
       }
     },
+    "Moments of the day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Moments de la journée"
+          }
+        }
+      }
+    },
+    "Mon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "lun."
+          }
+        }
+      }
+    },
     "Monday" : {
       "localizations" : {
         "fr" : {
@@ -3137,6 +3357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plus d’options"
+          }
+        }
+      }
+    },
+    "Morning" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Matin"
           }
         }
       }
@@ -3201,12 +3431,32 @@
         }
       }
     },
+    "New focus time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nouvelle plage"
+          }
+        }
+      }
+    },
     "Next" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Suivant"
+          }
+        }
+      }
+    },
+    "Night" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuit"
           }
         }
       }
@@ -3417,6 +3667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien ne reste ouvert : toutes les apps seront verrouillées. Les appels téléphoniques fonctionnent toujours."
+          }
+        }
+      }
+    },
+    "Now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintenant"
           }
         }
       }
@@ -3691,12 +3951,42 @@
         }
       }
     },
+    "Pick a moment or add a focus time to turn focus times on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez un moment ou ajoutez une plage pour activer les plages de concentration."
+          }
+        }
+      }
+    },
     "Pick at least one app or category." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez au moins une app ou une catégorie."
+          }
+        }
+      }
+    },
+    "Pick at least one day for each focus time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez au moins un jour pour chaque plage de concentration."
+          }
+        }
+      }
+    },
+    "Pick at least one day." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez au moins un jour."
           }
         }
       }
@@ -3977,6 +4267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Restaurer les achats"
+          }
+        }
+      }
+    },
+    "Sat" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sam."
           }
         }
       }
@@ -4381,6 +4681,16 @@
         }
       }
     },
+    "Starts" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Début"
+          }
+        }
+      }
+    },
     "Step %lld of %lld" : {
       "localizations" : {
         "fr" : {
@@ -4457,6 +4767,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les abonnements se renouvellent automatiquement jusqu’à leur résiliation. Résiliables à tout moment dans votre compte Apple ; vous gardez ce que vous avez payé jusqu’à la fin de la période."
+          }
+        }
+      }
+    },
+    "Sun" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dim."
           }
         }
       }
@@ -4691,6 +5011,16 @@
         }
       }
     },
+    "Their apps open at %@, when their focus time ends." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ses apps s’ouvriront à %@, à la fin de sa plage de concentration."
+          }
+        }
+      }
+    },
     "Their apps open right away, and it only counts down while they're using them." : {
       "localizations" : {
         "fr" : {
@@ -4901,6 +5231,16 @@
         }
       }
     },
+    "Thu" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jeu."
+          }
+        }
+      }
+    },
     "Thursday" : {
       "localizations" : {
         "fr" : {
@@ -4937,6 +5277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps mis de côté"
+          }
+        }
+      }
+    },
+    "Time to *focus*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Place à la *concentration*"
           }
         }
       }
@@ -5021,6 +5371,16 @@
         }
       }
     },
+    "Tue" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mar."
+          }
+        }
+      }
+    },
     "Tuesday" : {
       "localizations" : {
         "fr" : {
@@ -5087,6 +5447,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déverrouillé"
+          }
+        }
+      }
+    },
+    "Until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à %@"
+          }
+        }
+      }
+    },
+    "Until %@. Any time you have waits until then." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jusqu’à %@. Votre temps vous attend jusque-là."
           }
         }
       }
@@ -5211,12 +5591,32 @@
         }
       }
     },
+    "Wed" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "mer."
+          }
+        }
+      }
+    },
     "Wednesday" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mercredi"
+          }
+        }
+      }
+    },
+    "Weekdays" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En semaine"
           }
         }
       }
@@ -5427,6 +5827,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez demandé à %@. C’est affiché ci-dessous comme si la demande était approuvée."
+          }
+        }
+      }
+    },
+    "You can have up to %lld focus times." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez avoir jusqu’à %lld plages de concentration."
+          }
+        }
+      }
+    },
+    "You can have up to 6 focus times." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez avoir jusqu’à 6 plages de concentration."
           }
         }
       }
@@ -5981,6 +6401,16 @@
         }
       }
     },
+    "Your own" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les vôtres"
+          }
+        }
+      }
+    },
     "Your phone hasn't checked in for a while. %@ sees your block as unverified." : {
       "localizations" : {
         "fr" : {
@@ -6241,6 +6671,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "accordées"
+          }
+        }
+      }
+    },
+    "in a focus time until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "en concentration jusqu’à %@"
           }
         }
       }

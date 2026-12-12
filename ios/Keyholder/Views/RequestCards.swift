@@ -49,7 +49,8 @@ struct RequestCards: View {
                     title: request.requestedMinutes.map { String(localized: "\(name) is asking for \(UnlockDuration.format(minutes: $0))") }
                         ?? String(localized: "\(name) is asking for time"),
                     detail: ago(request.createdAt)
-                        + (nth > 1 ? " · " + String(localized: "\(KeyDetailView.ordinal(nth)) request this week") : "")) {
+                        + (nth > 1 ? " · " + String(localized: "\(KeyDetailView.ordinal(nth)) request this week") : "")
+                        + focusNote(item)) {
             Button("Give \(UnlockDuration.format(minutes: main))") {
                 Task { await state.decide(request, decision: .approvedTimed, duration: .custom(main)) }
             }
@@ -90,6 +91,12 @@ struct RequestCards: View {
                 .padding(.horizontal, 10)
                 .frame(minHeight: 40)
         }
+    }
+
+    /// " · in a focus time until 12:00": time given now starts when it ends.
+    private func focusNote(_ item: HeldKey) -> String {
+        guard let until = item.focusUntil, until > now else { return "" }
+        return " · " + String(localized: "in a focus time until \(until.shortTime)")
     }
 
     // MARK: Pieces

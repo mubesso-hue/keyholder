@@ -80,6 +80,7 @@ final class ScreenTimeController: ObservableObject {
             // Cleared first: the extension starts again what a block still wants.
             SharedStore.clearBlockState()
             MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.ensureFocus()
             return
         }
 
@@ -95,15 +96,22 @@ final class ScreenTimeController: ObservableObject {
         // can't count, the apps stay blocked rather than open uncounted.
         let counting = MonitorScheduler.ensureCreditCounting()
 
+        // During a focus time everything stays shut, open time or not; time
+        // given meanwhile starts when it ends (the server sets unlockUntil so).
+        let inFocus = SharedStore.inFocus()
         if let until = block.unlockUntil, until > now {
-            ShieldController.liftShieldsKeepingRemovalDenied()
             SharedStore.unlockUntil = until
             SharedStore.pendingShieldRequestAt = nil
             try? MonitorScheduler.schedule(.unlockWindow, until: until)
+            if inFocus {
+                ShieldController.applyStoredShields()
+            } else {
+                ShieldController.liftShieldsKeepingRemovalDenied()
+            }
         } else {
             SharedStore.unlockUntil = nil
             MonitorScheduler.cancel(.unlockWindow)
-            if counting {
+            if counting && !inFocus {
                 ShieldController.liftShieldsKeepingRemovalDenied()
                 SharedStore.pendingShieldRequestAt = nil
             } else {
@@ -121,6 +129,17 @@ final class ScreenTimeController: ObservableObject {
 
         MonitorScheduler.ensureDailyHeartbeat()
         MonitorScheduler.ensureAllowance()
+        MonitorScheduler.ensureFocus()
+    }
+
+    /// New focus times from the server or from Settings: remembered, woken
+    /// up for, and the shields brought in line at once.
+    func applyFocus(_ schedule: FocusSchedule, userID: String?) {
+        guard !SharedStore.isLockedByAnotherAccount(than: userID) else { return }
+        guard schedule != SharedStore.focusSchedule else { return }
+        SharedStore.focusSchedule = schedule
+        MonitorScheduler.ensureFocus()
+        if SharedStore.blockActive { ShieldController.applyCurrentState() }
     }
 
     /// Takes the server's figures for given time. Used time only grows, so

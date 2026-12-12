@@ -31,6 +31,7 @@ enum SharedStore {
         static let allowanceUsedMinutes = "allowanceUsedMinutes"
         static let allowanceSetAt = "allowanceSetAt"
         static let denyAppRemoval = "denyAppRemoval"
+        static let focusSchedule = "focusSchedule"
     }
 
     // MARK: Blocked apps
@@ -257,6 +258,32 @@ enum SharedStore {
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
+    // MARK: Focus times
+
+    /// The person's focus times, from the server. Kept when a block ends:
+    /// they belong to the person and apply to every lock.
+    static var focusSchedule: FocusSchedule {
+        get {
+            guard let data = defaults.data(forKey: Key.focusSchedule),
+                  let schedule = try? JSONDecoder().decode(FocusSchedule.self, from: data) else { return .off }
+            return schedule
+        }
+        set {
+            if let data = try? JSONEncoder().encode(newValue) {
+                defaults.set(data, forKey: Key.focusSchedule)
+            }
+        }
+    }
+
+    /// The focus time going on now, if any, by the trusted clock: setting the
+    /// phone's clock forward doesn't end one early.
+    static func currentFocus(at date: Date? = nil) -> DateInterval? {
+        guard blockActive else { return nil }
+        return focusSchedule.current(at: date ?? trustedNow)
+    }
+
+    static func inFocus(at date: Date? = nil) -> Bool { currentFocus(at: date) != nil }
+
     // MARK: Block state mirrored from the server
 
     static var holderName: String? {
@@ -421,7 +448,8 @@ enum SharedStore {
             creditEnd: isOpenForGivenTime ? scheduledEnd(for: .credit) : nil,
             allowanceOn: allowanceMinutes > 0 && allowanceSelection.map { !AppChangePlan.isEmpty($0) } == true,
             allowanceUsedUp: allowanceExhaustedDay == today,
-            allowanceTodayStartedAt: startedAt[DeviceActivityName.allowanceToday.rawValue]
+            allowanceTodayStartedAt: startedAt[DeviceActivityName.allowanceToday.rawValue],
+            focusBoundaries: blockActive ? focusSchedule.boundaries : []
         )
     }
 

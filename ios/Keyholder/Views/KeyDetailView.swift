@@ -123,6 +123,9 @@ struct KeyDetailView: View {
                 }
                 return String(localized: "Not locked")
             }
+            if let focus = held.focusUntil, focus > now {
+                return String(localized: "In a focus time · until \(focus.shortTime)")
+            }
             if let until = block.unlockUntil, until > now {
                 return String(localized: "Using their time · until \(until.shortTime)")
             }

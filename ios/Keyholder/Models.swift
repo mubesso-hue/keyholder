@@ -12,8 +12,14 @@ struct Profile: Codable, Identifiable, Equatable {
     var createdAt: Date?
     /// Asked to be deleted while locked: it goes when the lock is over (your own profile only).
     var deletionRequestedAt: Date?
+    /// Focus times (your own profile only).
+    var focusOn: Bool? = nil
+    var focusWindows: [FocusWindow]? = nil
+    /// The time zone the focus times were last saved in.
+    var focusTz: String? = nil
 
     var hasNickname: Bool { realName != nil && realName != displayName }
+    var focusSchedule: FocusSchedule { FocusSchedule(on: focusOn ?? false, windows: focusWindows ?? []) }
 }
 
 enum KeyStatus: String, Codable { case active, ended }
@@ -232,6 +238,8 @@ struct HeldKey: Codable, Identifiable, Equatable {
     /// A pending request for a bigger daily allowance.
     let pendingAllowance: AllowanceRequest?
     let requestsThisWeek: Int
+    /// When the focus time they're in now ends; nil when they aren't in one.
+    var focusUntil: Date? = nil
 
     var id: UUID { key.id }
 }
@@ -251,6 +259,8 @@ struct Snapshot: Codable, Equatable {
     let held: [HeldKey]
     /// Whether locking is open to this account. Nil from servers that don't send it yet.
     let access: AccessState?
+    /// When the focus time going on now ends, by the server's clock.
+    var focusUntil: Date? = nil
 }
 
 /// Keyholder Plus, as the server sees it (`me_snapshot().access`). Only

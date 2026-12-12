@@ -107,6 +107,15 @@ jobs:
           PY
           head -80 fr-missing.txt
 
+      # The focus-time arithmetic, run for real (the app's tests are only built).
+      - name: Focus time checks
+        if: always()
+        working-directory: ios
+        run: |
+          set -o pipefail
+          swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Checks/FocusCheck/main.swift 2>&1 | tee focus-check.txt
+          ./focus-check 2>&1 | tee -a focus-check.txt
+
       # The log and artifact blobs are not reachable from every network, so
       # also publish the errors to a branch readable through the plain API.
       - name: Publish errors to ci-logs branch
@@ -124,6 +133,9 @@ jobs:
             echo
             echo "=== French strings ==="
             cat fr-missing.txt 2>/dev/null
+            echo
+            echo "=== focus time checks ==="
+            cat focus-check.txt 2>/dev/null
             echo
             echo "=== last 200 lines of build.log ==="
             tail -200 build.log 2>/dev/null

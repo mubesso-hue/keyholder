@@ -76,9 +76,13 @@ enum ShieldController {
     /// While today's allowance lasts, its apps stay open; the monitor extension
     /// shields them once Screen Time counts the minutes. On a block of picked
     /// apps the allowance covers all of them, so nothing is shielded meanwhile.
+    ///
+    /// During a focus time the allowance apps are shut too. `focusAt` is the
+    /// moment to judge that by (a callback can come a little early).
     @discardableResult
-    static func applyStoredShields() -> Bool {
-        let allowance = SharedStore.allowanceAvailableToday ? SharedStore.allowanceSelection : nil
+    static func applyStoredShields(focusAt: Date? = nil) -> Bool {
+        let allowance = SharedStore.allowanceAvailableToday && !SharedStore.inFocus(at: focusAt)
+            ? SharedStore.allowanceSelection : nil
         switch SharedStore.blockMode {
         case .allExcept:
             var open = (SharedStore.allowedSelection ?? FamilyActivitySelection()).applicationTokens
@@ -106,11 +110,32 @@ enum ShieldController {
 
     /// Re-applies the block's shields unless the apps are open for time the
     /// keyholder gave: a running clock, or given time Screen Time is counting.
+    /// During a focus time nothing is open.
     @discardableResult
-    static func applyStoredShieldsUnlessOpen(now: Date = Date()) -> Bool {
+    static func applyStoredShieldsUnlessOpen(now: Date = Date(), focusAt: Date? = nil) -> Bool {
+        if SharedStore.inFocus(at: focusAt) { return applyStoredShields(focusAt: focusAt) }
         if let until = SharedStore.unlockUntil, until > now { return false }
         if SharedStore.isOpenForGivenTime { return false }
-        return applyStoredShields()
+        return applyStoredShields(focusAt: focusAt)
+    }
+
+    /// The shields as they should be right now, opening as well as closing:
+    /// everything shut during a focus time, open during time the keyholder
+    /// gave, otherwise the block with today's allowance. Returns whether
+    /// anything is shielded.
+    @discardableResult
+    static func applyCurrentState(now: Date = Date(), focusAt: Date? = nil) -> Bool {
+        if SharedStore.inFocus(at: focusAt) { return applyStoredShields(focusAt: focusAt) }
+        let at = max(now, focusAt ?? now)
+        if let until = SharedStore.unlockUntil, until > at {
+            liftShieldsKeepingRemovalDenied()
+            return false
+        }
+        if SharedStore.isOpenForGivenTime {
+            liftShieldsKeepingRemovalDenied()
+            return false
+        }
+        return applyStoredShields(focusAt: focusAt)
     }
 
     /// Temporary unlock: apps open; deleting apps stays as chosen at Lock.
@@ -437,6 +462,53 @@ enum MonitorScheduler {
     private static func sameApps(_ a: FamilyActivitySelection, _ b: FamilyActivitySelection) -> Bool {
         a.applicationTokens == b.applicationTokens && a.categoryTokens == b.categoryTokens
             && a.webDomainTokens == b.webDomainTokens
+    }
+
+    // MARK: Focus times
+
+    /// While locked, wakes the monitor extension at every minute a focus time
+    /// starts or ends (one daily interval each, `FocusTrigger`), and stops the
+    /// wake-ups no longer wanted. Starts only what isn't running, so calling it
+    /// on every refresh costs nothing.
+    static func ensureFocus() {
+        let center = DeviceActivityCenter()
+        let boundaries = SharedStore.blockActive ? SharedStore.focusSchedule.boundaries : []
+        let wanted = Set(boundaries.map { DeviceActivityName(FocusTrigger.name($0)) })
+        let running = Set(center.activities.filter { FocusTrigger.minute($0.rawValue) != nil })
+        let unwanted = Array(running.subtracting(wanted))
+        if !unwanted.isEmpty {
+            SharedStore.forgetStarted(unwanted)
+            center.stopMonitoring(unwanted)
+        }
+        for minute in boundaries.sorted() {
+            let name = DeviceActivityName(FocusTrigger.name(minute))
+            guard !running.contains(name) else { continue }
+            let t = FocusTrigger.interval(for: minute)
+            let schedule = DeviceActivitySchedule(
+                intervalStart: DateComponents(hour: t.start / 60, minute: t.start % 60),
+                intervalEnd: DateComponents(hour: t.end / 60, minute: t.end % 60),
+                repeats: true
+            )
+            SharedStore.noteStarted([name])
+            do {
+                try center.startMonitoring(name, during: schedule)
+            } catch {
+                SharedStore.note("focus wake-up \(name.rawValue) failed: \(error)")
+            }
+        }
+    }
+
+    /// Starts the named focus wake-ups afresh: Screen Time stopped them, and
+    /// may still list them.
+    static func restartFocus(_ names: [DeviceActivityName]) {
+        let center = DeviceActivityCenter()
+        let listed = names.filter { center.activities.contains($0) }
+        if !listed.isEmpty {
+            // A restart, not a stop: tell the extension before the echo.
+            SharedStore.noteStarted(listed)
+            center.stopMonitoring(listed)
+        }
+        ensureFocus()
     }
 
     /// A repeating daily interval. intervalDidStart/End give the extension two

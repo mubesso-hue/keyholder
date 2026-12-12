@@ -65,6 +65,8 @@ struct SettingsView: View {
                     RowDivider()
                     navRow(String(localized: "Daily allowance"), value: allowanceSummary, enabled: true) { state.sheet = .allowance }
                 }
+                RowDivider()
+                navRow(String(localized: "Focus times"), value: focusSummary, enabled: true) { state.sheet = .focus }
             }
             .tourAnchor(.yourBlock)
         } else {
@@ -93,6 +95,10 @@ struct SettingsView: View {
 
     private var allowanceSummary: String {
         SharedStore.allowanceSchedule.summary
+    }
+
+    private var focusSummary: String {
+        FocusText.summary(state.snapshot?.me.focusSchedule ?? SharedStore.focusSchedule)
     }
 
     // MARK: You and Screen Time

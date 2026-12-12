@@ -61,6 +61,11 @@ struct DecideRequestSheet: View {
     let held: HeldKey
 
     private var request: UnlockRequest? { held.pendingRequest }
+    /// When their focus time ends, while they're in one: time given starts then.
+    private var focusUntil: Date? {
+        guard let until = held.focusUntil, until > state.serverNow else { return nil }
+        return until
+    }
 
     var body: some View {
         NavigationStack {
@@ -74,6 +79,10 @@ struct DecideRequestSheet: View {
                     }
                     Text("\(held.requestsThisWeek) requests this week.")
                         .foregroundStyle(Theme.muted)
+                    if let focusUntil {
+                        Text("\(held.profile.displayName) is in a focus time until \(focusUntil.shortTime).")
+                            .foregroundStyle(Theme.muted)
+                    }
                     if let endsAt = held.block?.breakGlassEndsAt {
                         Label {
                             Countdown(until: endsAt, offset: state.clockOffset, prefix: String(localized: "Emergency unlock in "))
@@ -105,9 +114,13 @@ struct DecideRequestSheet: View {
                 } header: {
                     Text("Give time")
                 } footer: {
-                    Text(held.block?.isAllExcept == true
-                         ? String(localized: "Their apps open right away. They can lock again to save the rest for later.")
-                         : String(localized: "Their apps open right away, and it only counts down while they're using them."))
+                    if let focusUntil {
+                        Text("Their apps open at \(focusUntil.shortTime), when their focus time ends.")
+                    } else {
+                        Text(held.block?.isAllExcept == true
+                             ? String(localized: "Their apps open right away. They can lock again to save the rest for later.")
+                             : String(localized: "Their apps open right away, and it only counts down while they're using them."))
+                    }
                 }
 
                 Section {

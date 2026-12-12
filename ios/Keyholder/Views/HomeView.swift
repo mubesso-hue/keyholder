@@ -35,6 +35,8 @@ struct HomeView: View {
                 EditAppsView(mode: editor.mode, current: editor.current, start: editor.start)
             case .allowance:
                 AllowanceSheet()
+            case .focus:
+                FocusTimesSheet()
             }
         }
     }
@@ -108,7 +110,10 @@ private struct HomeContent: View {
         guard let block else { return false }
         return !unlocked && !block.isAllExcept && SharedStore.isOpenForGivenTime
     }
-    private var open: Bool { unlocked || counting }
+    /// A focus time going on: every blocked app stays shut until it ends,
+    /// whatever time is left. Time keeps until then.
+    private var focus: DateInterval? { block != nil ? state.currentFocus : nil }
+    private var open: Bool { focus == nil && (unlocked || counting) }
     /// Picked apps: time from the keyholder that waits while today's allowance
     /// lasts. The allowance is spent first.
     private var givenTimeWaiting: Bool {
@@ -178,7 +183,10 @@ private struct HomeContent: View {
     // MARK: Title
 
     private var title: String {
-        if block != nil { return open ? String(localized: "Back in a *moment*") : String(localized: "Phone *down*\nLook *up*") }
+        if block != nil {
+            if focus != nil { return String(localized: "Time to *focus*") }
+            return open ? String(localized: "Back in a *moment*") : String(localized: "Phone *down*\nLook *up*")
+        }
         return snapshot.keyholder != nil ? String(localized: "Be here *now*") : String(localized: "Nobody holds\nyour key *yet*")
     }
 
@@ -187,6 +195,10 @@ private struct HomeContent: View {
             return snapshot.keyholder != nil
                 ? String(localized: "\(holderName) is ready to keep your key.")
                 : String(localized: "Invite a friend, or enter their code.")
+        }
+        if let focus {
+            // "Focus time until 12:00. Your blocked apps stay shut, and any time you have waits."
+            return String(localized: "Focus time until \(focus.end.shortTime). Your blocked apps stay shut, and any time you have waits.")
         }
         if counting {
             // "18 min left. It only counts while you're in your blocked apps."
@@ -339,7 +351,7 @@ private struct HomeContent: View {
                     Task { await state.useCredit() }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(state.busy)
+                .disabled(state.busy || focus != nil)
             }
 
             if unlocked {

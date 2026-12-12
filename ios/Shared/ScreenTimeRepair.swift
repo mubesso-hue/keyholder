@@ -50,6 +50,8 @@ enum ScreenTimeRepair {
         var allowanceUsedUp = false
         /// When Keyholder last started today's cap (`allowanceToday`).
         var allowanceTodayStartedAt: Date?
+        /// Minutes after midnight when focus times start or end (`FocusTrigger`).
+        var focusBoundaries: Set<Int> = []
     }
 
     /// Starting an activity makes Screen Time report the old interval ending: an echo of
@@ -93,6 +95,9 @@ enum ScreenTimeRepair {
                calendar.isDate(started, inSameDayAs: now) {
                 ends[Activity.allowanceToday] = .daily(minutes: dayEndMinutes)
             }
+        }
+        for minute in state.focusBoundaries {
+            ends[FocusTrigger.name(minute)] = .daily(minutes: FocusTrigger.interval(for: minute).end)
         }
         return ends
     }
