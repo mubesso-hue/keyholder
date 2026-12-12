@@ -75,6 +75,25 @@ Decisions already made:
   or the next time the app or the monitor extension wakes.
 - A keyholder may resign only when the person they guard has no active block.
 
+**Focus times** (migration 0021)
+- Settings → Your block → Focus times. The person's own, kept on their profile
+  for every lock, locked or not: on/off, moments of the day in one tap
+  (morning 8–12, afternoon 13–18, evening 19–22, night 22–7, every day) or
+  their own hours and days, up to six, each at least 15 minutes. Free to
+  change or turn off at any time, without the keyholder.
+- During one, every blocked app stays shut, allowance and given time
+  included. Nothing opens: not "Use my time", not the locked-app page. The
+  keyholder can still end the block and the emergency unlock still runs.
+- Time given during a focus time starts when it ends ("Your apps open at
+  12:00, after your focus time."). A running everything-except clock pauses
+  through any focus time it crosses (`_focus_shift`); saving focus times
+  recomputes it, so turning them off can't add open time.
+- The phone enforces it by the trusted clock: the monitor is woken at each
+  start and end by a daily 15-minute interval per boundary minute
+  (`focus.HHMM`), and every reconcile or repair re-judges it.
+- The keyholder sees "In a focus time · until 12:00" (`focus_until` in the
+  snapshot), not the schedule itself.
+
 **Time balance**
 - Picked apps: the phone counts with a `DeviceActivity` (`credit`) whose events
   mark used time as a running total for the block. The monitor extension

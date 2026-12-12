@@ -889,6 +889,14 @@ select pg_temp.as_user(:'gus');
 select pg_temp.ok((select (h ->> 'focus_until')::timestamptz = :'focus_end'::timestamptz
                      from jsonb_array_elements(public.me_snapshot() -> 'held') h
                     where h -> 'key' ->> 'locked_id' = :'fay'), 'the keyholder sees the focus time');
+select pg_temp.ok((select not (h -> 'profile' ? 'focus_windows') and not (h -> 'profile' ? 'focus_on')
+                            and not (h -> 'profile' ? 'focus_tz')
+                     from jsonb_array_elements(public.me_snapshot() -> 'held') h
+                    where h -> 'key' ->> 'locked_id' = :'fay'), 'but not their focus times');
+set role authenticated;
+select pg_temp.assert_raises('select focus_windows from public.profiles', 'permission denied');
+select pg_temp.ok((select display_name from public.profiles where id = :'fay') is not null, 'their name stays readable');
+reset role;
 
 -- Time given during focus starts when it ends.
 select unlock_until as fay_until from public.give_credit(:'fay', 30) \gset

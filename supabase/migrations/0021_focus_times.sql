@@ -333,6 +333,23 @@ begin
   return r;
 end $$;
 
+-- The keyholder sees whether someone is in a focus time ("focus_until" in the
+-- snapshot), never their focus times. As in 0008, without them.
+create or replace function public._profile_for(p_viewer uuid, p_profile public.profiles)
+returns jsonb language sql stable set search_path = public as $$
+  select (to_jsonb(p_profile) - 'focus_on' - 'focus_windows' - 'focus_tz') || jsonb_build_object(
+    'display_name', coalesce((select n.name from public.nicknames n
+                               where n.owner_id = p_viewer and n.target_id = p_profile.id), p_profile.display_name),
+    'real_name', p_profile.display_name)
+$$;
+
+-- Read straight from the table (RLS lets people tied by a key read each
+-- other's row), the focus columns stay out of reach. The app reads its own
+-- through me_snapshot.
+revoke select on public.profiles from anon, authenticated;
+grant select (id, display_name, created_at, deletion_requested_at, deletion_started_wait, deletion_attempted_at)
+  on public.profiles to authenticated;
+
 -- ---------------------------------------------------------------------------
 -- me_snapshot, as in 0014, plus when a focus time going on now ends: for the
 -- person ("focus_until") and for each key held ("focus_until" on the item).

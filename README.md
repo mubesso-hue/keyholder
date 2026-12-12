@@ -348,7 +348,9 @@ English and French; the device's language picks one.
 - The iOS app, all three extensions and the unit tests **compile** on the
   `iOS build` workflow (device SDK, unsigned). The unit tests are not run there.
   The same workflow checks that every app string has French; the French app
-  has not yet been looked at on a phone.
+  has not yet been looked at on a phone. It also builds and runs
+  `ios/Checks/FocusCheck` (focus-time arithmetic: overnight windows, clocks
+  changing, the wake-up intervals) with `swiftc`.
 - Builds have run on real iPhones through TestFlight. Screen Time, the shield,
   push and Sign in with Apple only work on a device signed with your team, so
   every release needs a pass on two phones (see PLAN.md).
@@ -366,6 +368,12 @@ English and French; the device's language picks one.
 - Changing the date or time in Settings pauses the daily allowance until the
   clock is right again; the app tells the day from the server's time
   (`TrustedClock`, no server change).
+- Focus times (migration 0021) follow the phone's time zone; the server keeps
+  a copy of the zone to start given time after a focus time ends, updated
+  when the app next opens after travelling. Screen Time wakes the monitor at
+  each boundary with one daily 15-minute interval, so up to 12 of the ~20
+  activities iOS allows can be focus wake-ups. If iOS is late to wake it, the
+  next app launch, heartbeat or repair puts the shields right.
 - A force-quit app does not receive background pushes; shields drop when the
   user next opens the app or taps the notification.
 - Rest-of-day is computed in the keyholder's timezone when they choose it.
