@@ -142,7 +142,7 @@ exactly as before.
 What has to exist before the paid app can ship. The code for all of it is in
 the repo; these are the steps only the account owner can do.
 
-Status on 10 Dec 2026. **Done:** migrations through 0019, `revenuecat-webhook`
+Status on 12 Dec 2026. **Done:** migrations through 0020, `revenuecat-webhook`
 and `billing-sync` on the live project (the StoreKit functions deleted),
 `REVENUECAT_API_KEY` and `REVENUECAT_WEBHOOK_SECRET` set, the push webhook
 secret set; the three App Store products and the In-App Purchase key;
@@ -150,8 +150,11 @@ RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
 `default` offering, webhook "Supabase" answering 200) with its public key in
 `ios/Config.xcconfig`; App Store Server Notifications pointed at RevenueCat;
 the site live on keyholderlock.com (Cloudflare Pages project
-`keyholder-7kn.pages.dev`). **Left:** the Paid Apps agreement (bank account,
-tax forms), review screenshots, and `billing_enforced` at launch.
+`keyholder-7kn.pages.dev`); the Paid Apps agreement, bank account and tax
+forms submitted. **Left:** deploying the current `send-push` (pushes in French)
+and `delete-account` (also deletes the RevenueCat customer), review
+screenshots, the App Review demo keyholder (below), and `billing_enforced` at
+launch.
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
 RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
@@ -308,6 +311,31 @@ that path: say in the notes that Keyholder Plus is offered on the Lock button
 for accounts without it, and that Settings › Account › Keyholder Plus has
 Restore purchases.
 
+## 7. Languages
+
+English and French; the device's language picks one.
+
+- **App:** every string is in `ios/Shared/Localizable.xcstrings`, one catalog
+  compiled into the app and all three extensions, with the English text as the
+  key. SwiftUI literals are looked up on their own; text built in code goes
+  through `String(localized:)`. A new string needs its French in the catalog:
+  the `iOS build` workflow lists every string without French under "French
+  strings" in `ios-build.log` on the `ci-logs` branch.
+- **Pushes:** the database writes them in English (`_notify`); `send-push`
+  translates each one for the device's language
+  (`supabase/functions/_shared/push_i18n.ts`, tested by `push_i18n_test.ts`).
+  The app sends its language whenever it registers the device (`devices.lang`,
+  migration 0020). A new push sentence needs a rule there, otherwise French
+  phones get it in English.
+- **Server errors:** the ones a person can meet are mapped to translated
+  sentences in `SupabaseService.swift` (`plain`). Any other shows a translated
+  "Something went wrong" with the server's words in brackets.
+- **Site:** `site/` and `site/fr/`. **Store listing:** `store/app-store.md`,
+  checked by `scripts/check_store_text.py`.
+- French style: *vous*, ’ apostrophes, a no-break space before : ; ? !, and
+  the words of the French site (verrouillage, quota quotidien, temps accordé,
+  série, Temps d’écran).
+
 ## What has and has not been verified
 
 - The SQL schema, every RPC, RLS and the cron tick are exercised end to end by
@@ -319,6 +347,8 @@ Restore purchases.
   `billing-sync` have not yet run against a live RevenueCat project.
 - The iOS app, all three extensions and the unit tests **compile** on the
   `iOS build` workflow (device SDK, unsigned). The unit tests are not run there.
+  The same workflow checks that every app string has French; the French app
+  has not yet been looked at on a phone.
 - Builds have run on real iPhones through TestFlight. Screen Time, the shield,
   push and Sign in with Apple only work on a device signed with your team, so
   every release needs a pass on two phones (see PLAN.md).
