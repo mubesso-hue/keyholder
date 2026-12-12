@@ -74,29 +74,35 @@ jobs:
         if: success()
         working-directory: ios
         run: |
-          xcodebuild -exportLocalizations \
-            -project Keyholder.xcodeproj \
-            -localizationPath "$RUNNER_TEMP/loc" \
-            -exportLanguage fr \
-            -derivedDataPath DerivedData \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
-            DEVELOPMENT_TEAM="" > export.log 2>&1 || { tail -40 export.log; echo "export failed" > fr-missing.txt; exit 0; }
-          python3 - "$RUNNER_TEMP/loc/fr.xcloc/Localized Contents/fr.xliff" > fr-missing.txt <<'PY'
-          import sys, xml.etree.ElementTree as ET
-          ns = {"x": "urn:oasis:names:tc:xliff:document:1.2"}
-          root = ET.parse(sys.argv[1]).getroot()
-          total, missing = 0, []
-          for f in root.findall("x:file", ns):
-              name = f.get("original")
-              for u in f.iter("{urn:oasis:names:tc:xliff:document:1.2}trans-unit"):
-                  total += 1
-                  t = u.find("x:target", ns)
-                  if t is None or t.get("state") in ("new", "needs-translation") or not (t.text or "").strip():
-                      missing.append(f"{name}\t{u.get('id')!r}")
-          print(f"French: {total - len(missing)} of {total} translated")
-          print("\n".join(missing))
+          # The build above already wrote every extracted string to .stringsdata
+          # files (SWIFT_EMIT_LOC_STRINGS). Compare them with the catalog.
+          python3 - Shared/Localizable.xcstrings DerivedData > fr-missing.txt <<'PY'
+          import json, pathlib, plistlib, sys
+          catalog = json.load(open(sys.argv[1], encoding="utf-8"))["strings"]
+          keys = {}
+          for f in pathlib.Path(sys.argv[2]).rglob("*.stringsdata"):
+              raw = f.read_bytes()
+              try:
+                  data = json.loads(raw)
+              except ValueError:
+                  data = plistlib.loads(raw)
+              src = pathlib.Path(data.get("source", str(f))).name
+              for table, entries in (data.get("tables") or {}).items():
+                  if table != "Localizable":
+                      continue
+                  for e in entries:
+                      keys.setdefault(e["key"], src)
+          missing = sorted((src, k) for k, src in keys.items()
+                           if "fr" not in (catalog.get(k, {}).get("localizations") or {}))
+          unused = sorted(k for k in catalog if k not in keys)
+          print(f"French: {len(keys) - len(missing)} of {len(keys)} extracted strings translated")
+          for src, k in missing:
+              print(f"missing\t{src}\t{k!r}")
+          print(f"catalog keys not found in code: {len(unused)}")
+          for k in unused:
+              print(f"unused\t{k!r}")
           PY
-          head -60 fr-missing.txt
+          head -80 fr-missing.txt
 
       # The log and artifact blobs are not reachable from every network, so
       # also publish the errors to a branch readable through the plain API.
