@@ -365,11 +365,18 @@ final class SupabaseService {
     private struct RegisterDeviceParams: Encodable {
         let pApnsToken: String?
         let pDeviceId: String?
+        let pLang: String
+    }
+
+    /// The language the app is showing, so the server sends pushes in it.
+    /// Only English and French exist on both sides.
+    private static var appLanguage: String {
+        Bundle.main.preferredLocalizations.first?.hasPrefix("fr") == true ? "fr" : "en"
     }
 
     func registerDevice(apnsToken: String?, deviceID: String?) async throws -> Device {
         try await client.rpc("register_device", params: RegisterDeviceParams(
-            pApnsToken: apnsToken, pDeviceId: deviceID
+            pApnsToken: apnsToken, pDeviceId: deviceID, pLang: Self.appLanguage
         )).execute().value
     }
 
