@@ -86,7 +86,10 @@ jobs:
                   data = json.loads(raw)
               except ValueError:
                   data = plistlib.loads(raw)
-              src = pathlib.Path(data.get("source", str(f))).name
+              source = data.get("source", str(f))
+              if "/SourcePackages/" in source:
+                  continue  # strings of third-party packages, not ours
+              src = pathlib.Path(source).name
               for table, entries in (data.get("tables") or {}).items():
                   if table != "Localizable":
                       continue
