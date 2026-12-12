@@ -10,11 +10,11 @@ struct KeysView: View {
 
     var body: some View {
         NightPage {
-            TitleText("Keys in your *hand*")
+            TitleText(String(localized: "Keys in your *hand*"))
                 .padding(.top, 8)
             Text(held.isEmpty
-                 ? "You aren't holding anyone's key yet.\nInvite someone, or enter their code."
-                 : "Someone trusts you with their time.\nBe kind, be firm.")
+                 ? String(localized: "You aren't holding anyone's key yet.\nInvite someone, or enter their code.")
+                 : String(localized: "Someone trusts you with their time.\nBe kind, be firm."))
                 .font(Theme.body)
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -95,7 +95,7 @@ struct KeysView: View {
         HStack(spacing: 6) {
             if waiting {
                 Rectangle().fill(Theme.allowance).frame(width: 6, height: 6)
-                Text(item.pendingRequest != nil ? "Asking for time" : "Waiting for your answer")
+                Text(item.pendingRequest != nil ? String(localized: "Asking for time") : String(localized: "Waiting for your answer"))
                     .foregroundStyle(Theme.allowance)
             } else if let block {
                 PixelArt(.lock, scale: 1.5)
@@ -110,12 +110,12 @@ struct KeysView: View {
 
     private func lockText(_ block: Block, now: Date) -> String {
         if block.isTemporarilyUnlocked(at: now), let until = block.unlockUntil {
-            return "Using time · until \(until.shortTime)"
+            return String(localized: "Using time · until \(until.shortTime)")
         }
         if !block.isAllExcept && block.credit > 0 {
-            return "Apps open · \(UnlockDuration.format(seconds: block.credit)) left"
+            return String(localized: "Apps open · \(UnlockDuration.format(seconds: block.credit)) left")
         }
-        if block.breakGlassEndsAt != nil { return "Locked · emergency unlock started" }
-        return block.verified ? "Locked" : "Locked · phone quiet"
+        if block.breakGlassEndsAt != nil { return String(localized: "Locked · emergency unlock started") }
+        return block.verified ? String(localized: "Locked") : String(localized: "Locked · phone quiet")
     }
 }

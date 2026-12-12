@@ -7,7 +7,7 @@ import UIKit
 final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
 
     private func configuration() -> ShieldConfiguration {
-        let holder = SharedStore.holderName ?? "your keyholder"
+        let holder = SharedStore.holderName ?? String(localized: "your keyholder")
         var emergency: String?
         if let until = SharedStore.breakGlassEndsAt {
             let formatter = DateFormatter()

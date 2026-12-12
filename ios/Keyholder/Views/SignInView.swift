@@ -32,10 +32,10 @@ struct SignInView: View {
 
             PixelArt(.bear, scale: 5)
                 .padding(.bottom, 14)
-            TitleText(invited ? "You're *invited*" : "Start *here*")
+            TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
             Text(invited
-                 ? "Sign in to see who it's from and what they're asking."
-                 : "One tap makes your account. No email, no password.")
+                 ? String(localized: "Sign in to see who it's from and what they're asking.")
+                 : String(localized: "One tap makes your account. No email, no password."))
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
@@ -55,7 +55,7 @@ struct SignInView: View {
                     guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                           let tokenData = credential.identityToken,
                           let token = String(data: tokenData, encoding: .utf8) else {
-                        state.errorMessage = "Apple did not return a sign-in token."
+                        state.errorMessage = String(localized: "Apple did not return a sign-in token.")
                         return
                     }
                     // Apple only sends the name on the very first sign-in.
@@ -79,7 +79,7 @@ struct SignInView: View {
             .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             .disabled(state.busy)
 
-            LegalLinks(prefix: "By continuing you agree to the")
+            LegalLinks(prefix: String(localized: "By continuing you agree to the"))
                 .frame(maxWidth: .infinity)
                 .padding(.top, 12)
                 // Clear of the ground strip.
@@ -112,7 +112,7 @@ struct SignInView: View {
         .panel(radius: 18, padding: 16)
     }
 
-    private func offerRow(_ sprite: PixelSprite, _ title: String, _ detail: String) -> some View {
+    private func offerRow(_ sprite: PixelSprite, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {
             PixelArt(sprite, scale: 2, tint: Theme.text)
                 .frame(width: 28, height: 28)
@@ -136,9 +136,9 @@ struct SignInView: View {
         case .unknown?:
             // Most often: the iPhone isn't signed in to an Apple Account, or the
             // account doesn't have two-factor authentication turned on.
-            return "Sign in with Apple isn't available on this iPhone right now. Open Settings and check that you're signed in to your Apple Account at the top, with two-factor authentication on, then try again."
+            return String(localized: "Sign in with Apple isn't available on this iPhone right now. Open Settings and check that you're signed in to your Apple Account at the top, with two-factor authentication on, then try again.")
         case .failed?, .invalidResponse?, .notHandled?:
-            return "Apple couldn't finish signing you in. Check your connection and try again."
+            return String(localized: "Apple couldn't finish signing you in. Check your connection and try again.")
         default:
             return error.localizedDescription
         }

@@ -19,7 +19,7 @@ struct EditAppsView: View {
         _draft = State(initialValue: start)
     }
 
-    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? "your keyholder" }
+    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder") }
     private var plan: AppChangePlan { AppChangePlan(mode: mode, current: current, draft: draft) }
     private var pending: PendingAppChange? { state.pendingAppChange }
     private var changed: Bool { !AppChangePlan.same(draft, start) }
@@ -47,7 +47,7 @@ struct EditAppsView: View {
                 .padding(.vertical, 16)
             }
             .background(Theme.night.ignoresSafeArea())
-            .navigationTitle(mode == .allExcept ? "What stays open" : "Apps to block")
+            .navigationTitle(mode == .allExcept ? String(localized: "What stays open") : String(localized: "Apps to block"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
@@ -59,13 +59,13 @@ struct EditAppsView: View {
     private var headerText: String {
         switch mode {
         case .allExcept:
-            return "Removing an app from this list blocks it right away. Keeping more apps open needs \(holder)'s OK. If a category looks empty, search for the app by name."
+            return String(localized: "Removing an app from this list blocks it right away. Keeping more apps open needs \(holder)'s OK. If a category looks empty, search for the app by name.")
         case .selected:
             // The allowance covers every blocked app, so a new one joins it.
             let blocking = SharedStore.allowanceSchedule.isOff
-                ? "Blocking more apps works right away."
-                : "Blocking more apps works right away, and they share your daily allowance."
-            return "\(blocking) Unblocking an app needs \(holder)'s OK. If a category looks empty, search for the app by name."
+                ? String(localized: "Blocking more apps works right away.")
+                : String(localized: "Blocking more apps works right away, and they share your daily allowance.")
+            return String(localized: "\(blocking) Unblocking an app needs \(holder)'s OK. If a category looks empty, search for the app by name.")
         }
     }
 
@@ -75,7 +75,7 @@ struct EditAppsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Waiting for \(holder)")
                     .font(Theme.sans(14, .semibold))
-                Text("You asked to \(request.change?.request ?? "change your apps"). It's shown below as if approved.")
+                Text("You asked to \(request.change?.request ?? String(localized: "change your apps")). It's shown below as if approved.")
                     .font(Theme.small)
                     .foregroundStyle(Theme.muted)
             }
@@ -121,9 +121,9 @@ struct EditAppsView: View {
 
     private var buttonTitle: String {
         let plan = plan
-        guard plan.opensAnything else { return "Save" }
-        if let pending, AppChangePlan.same(pending.opened, plan.opened) { return "Save" }
-        return pending == nil ? "Save and ask \(holder)" : "Save and ask \(holder) again"
+        guard plan.opensAnything else { return String(localized: "Save") }
+        if let pending, AppChangePlan.same(pending.opened, plan.opened) { return String(localized: "Save") }
+        return pending == nil ? String(localized: "Save and ask \(holder)") : String(localized: "Save and ask \(holder) again")
     }
 }
 
@@ -137,10 +137,10 @@ struct YourAppsSheet: View {
         NavigationStack {
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
-                    ChoiceChip(label: "Everything except", selected: screenTime.mode == .allExcept) {
+                    ChoiceChip(label: String(localized: "Everything except"), selected: screenTime.mode == .allExcept) {
                         screenTime.mode = .allExcept
                     }
-                    ChoiceChip(label: "Only apps I pick", selected: screenTime.mode == .selected) {
+                    ChoiceChip(label: String(localized: "Only apps I pick"), selected: screenTime.mode == .selected) {
                         screenTime.mode = .selected
                     }
                 }
@@ -150,12 +150,12 @@ struct YourAppsSheet: View {
                 Group {
                     if screenTime.mode == .allExcept {
                         FamilyActivityPicker(
-                            headerText: "Pick the few apps that stay open, like Phone, Messages, Maps and your bank. Everything else is blocked when you lock.",
+                            headerText: String(localized: "Pick the few apps that stay open, like Phone, Messages, Maps and your bank. Everything else is blocked when you lock."),
                             footerText: nil,
                             selection: $screenTime.allowedSelection)
                     } else {
                         FamilyActivityPicker(
-                            headerText: "Pick the apps or categories to block when you lock. If a category looks empty, search for the app by name.",
+                            headerText: String(localized: "Pick the apps or categories to block when you lock. If a category looks empty, search for the app by name."),
                             footerText: nil,
                             selection: $screenTime.selection)
                     }

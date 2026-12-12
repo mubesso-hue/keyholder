@@ -84,7 +84,7 @@ struct WelcomeView: View {
                 advance()
             } label: {
                 HStack(spacing: 8) {
-                    Text(stage.isLast ? "Get started" : "Next")
+                    Text(stage.isLast ? String(localized: "Get started") : String(localized: "Next"))
                     if stage.cue {
                         PixelArt(.chevronRight, scale: 2, tint: Theme.night)
                             .offset(x: stage.tick ? 4 : 0)
@@ -271,9 +271,9 @@ private struct WelcomeProps: View {
     private var bubble: some View {
         VStack(spacing: 0) {
             VStack(spacing: -2) {
-                Self.typed("Welcome to", stage.typed)
+                Self.typed(WelcomeStage.greeting, stage.typed)
                     .font(Theme.title(40))
-                WelcomeHeavyLine(text: "keyholder", shown: stage.typed - 10, size: 40)
+                WelcomeHeavyLine(text: "keyholder", shown: stage.typed - WelcomeStage.greeting.count, size: 40)
             }
             .padding(.horizontal, 26)
             .padding(.top, 14)

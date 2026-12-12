@@ -20,7 +20,7 @@ struct LockFlowView: View {
     private let coolingOffChoices = [12, 24, 48, 72]
     private let allowanceChoices = [0, 15, 30, 45, 60]
 
-    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? "your keyholder" }
+    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder") }
 
     var body: some View {
         ZStack {
@@ -119,27 +119,27 @@ struct LockFlowView: View {
 
     private var title: String {
         switch step {
-        case .mode: return "How do you want to lock?"
-        case .apps: return screenTime.mode == .allExcept ? "What stays open" : "Apps to block"
-        case .allowance: return "Daily allowance"
-        case .wait: return "Emergency unlock wait"
+        case .mode: return String(localized: "How do you want to lock?")
+        case .apps: return screenTime.mode == .allExcept ? String(localized: "What stays open") : String(localized: "Apps to block")
+        case .allowance: return String(localized: "Daily allowance")
+        case .wait: return String(localized: "Emergency unlock wait")
         }
     }
 
     private var subtitle: String {
         switch step {
         case .mode:
-            return "Apple keeps your choices on this phone. Keyholder never sees which apps they are."
+            return String(localized: "Apple keeps your choices on this phone. Keyholder never sees which apps they are.")
         case .apps:
             return screenTime.mode == .allExcept
-                ? "Pick the few apps you need, like Phone, Messages, Maps and your bank. Everything else is blocked."
-                : "Pick the apps or categories to block, such as Social and Games."
+                ? String(localized: "Pick the few apps you need, like Phone, Messages, Maps and your bank. Everything else is blocked.")
+                : String(localized: "Pick the apps or categories to block, such as Social and Games.")
         case .allowance:
             return screenTime.mode == .selected
-                ? "A few minutes a day, shared by all your blocked apps. Once they're used up, the apps block until midnight."
-                : "A few minutes a day on apps you choose. Once they're used up, those apps block until midnight."
+                ? String(localized: "A few minutes a day, shared by all your blocked apps. Once they're used up, the apps block until midnight.")
+                : String(localized: "A few minutes a day on apps you choose. Once they're used up, those apps block until midnight.")
         case .wait:
-            return "If you ever need out without \(holder), an emergency unlock ends the block after a wait. Choose it now, while you mean it."
+            return String(localized: "If you ever need out without \(holder), an emergency unlock ends the block after a wait. Choose it now, while you mean it.")
         }
     }
 
@@ -157,7 +157,7 @@ struct LockFlowView: View {
     private var bottomBar: some View {
         switch step {
         case .mode:
-            Button(screenTime.mode == .allExcept ? "Choose what stays open" : "Choose apps to block") { next() }
+            Button(screenTime.mode == .allExcept ? String(localized: "Choose what stays open") : String(localized: "Choose apps to block")) { next() }
                 .buttonStyle(PrimaryButtonStyle())
         case .apps:
             VStack(spacing: 12) {
@@ -226,7 +226,7 @@ struct LockFlowView: View {
         }
     }
 
-    private func optionCard(_ mode: BlockMode, title: String, detail: String, badge: String?) -> some View {
+    private func optionCard(_ mode: BlockMode, title: LocalizedStringKey, detail: LocalizedStringKey, badge: LocalizedStringKey?) -> some View {
         let selected = screenTime.mode == mode
         return Button {
             screenTime.mode = mode
@@ -285,14 +285,15 @@ struct LockFlowView: View {
     private var appsSummary: String {
         if screenTime.mode == .allExcept {
             let n = screenTime.allowedCount
-            return n == 0
-                ? "Nothing kept open: every app will be blocked. Phone calls still work."
-                : "\(n) \(n == 1 ? "app stays" : "apps stay") open. Everything else is blocked."
+            if n == 0 { return String(localized: "Nothing kept open: every app will be blocked. Phone calls still work.") }
+            return n == 1
+                ? String(localized: "\(n) app stays open. Everything else is blocked.")
+                : String(localized: "\(n) apps stay open. Everything else is blocked.")
         }
         let c = screenTime.selectionCounts
         return c.apps + c.categories == 0
-            ? "Pick at least one app or category."
-            : "\(AppChange.describe(apps: c.apps, categories: c.categories)) will be blocked."
+            ? String(localized: "Pick at least one app or category.")
+            : String(localized: "\(AppChange.describe(apps: c.apps, categories: c.categories)) will be blocked.")
     }
 
     private var appsAreValid: Bool {
@@ -313,14 +314,14 @@ struct LockFlowView: View {
 
     private var allowanceAppsSummary: String {
         let c = AppChangePlan.counts(screenTime.allowanceSelection)
-        return c.apps + c.categories == 0 ? "Choose…" : AppChange.describe(apps: c.apps, categories: c.categories)
+        return c.apps + c.categories == 0 ? String(localized: "Choose…") : AppChange.describe(apps: c.apps, categories: c.categories)
     }
 
     private var allowanceContent: some View {
         VStack(alignment: .leading, spacing: 16) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: allowanceChoices.count), spacing: 8) {
                 ForEach(allowanceChoices, id: \.self) { m in
-                    ChoiceChip(label: m == 0 ? "Off" : UnlockDuration.format(minutes: m), selected: screenTime.allowanceMinutes == m) {
+                    ChoiceChip(label: m == 0 ? String(localized: "Off") : UnlockDuration.format(minutes: m), selected: screenTime.allowanceMinutes == m) {
                         screenTime.allowanceMinutes = m
                     }
                 }
@@ -346,11 +347,11 @@ struct LockFlowView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 12) {
-                    SectionLabel("On your home screen")
+                    SectionLabel(String(localized: "On your home screen"))
                     AllowanceBar(total: screenTime.allowanceMinutes, used: 0, available: true)
                     Text(allowanceNeedsApps
-                         ? "You can turn it off while locked, or ask \(holder) for more."
-                         : "Spend it on any of your blocked apps. You can turn it off while locked, or ask \(holder) for more.")
+                         ? String(localized: "You can turn it off while locked, or ask \(holder) for more.")
+                         : String(localized: "Spend it on any of your blocked apps. You can turn it off while locked, or ask \(holder) for more."))
                         .font(Theme.small)
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -368,7 +369,7 @@ struct LockFlowView: View {
     private var allowanceAppsSheet: some View {
         NavigationStack {
             FamilyActivityPicker(
-                headerText: "Pick the apps you can use for \(UnlockDuration.format(minutes: max(screenTime.allowanceMinutes, 15))) a day in total. If a category looks empty, search for the app by name.",
+                headerText: String(localized: "Pick the apps you can use for \(UnlockDuration.format(minutes: max(screenTime.allowanceMinutes, 15))) a day in total. If a category looks empty, search for the app by name."),
                 footerText: nil,
                 selection: $screenTime.allowanceSelection
             )
@@ -387,7 +388,8 @@ struct LockFlowView: View {
         VStack(alignment: .leading, spacing: 18) {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: coolingOffChoices.count), spacing: 8) {
                 ForEach(coolingOffChoices, id: \.self) { hours in
-                    ChoiceChip(label: hours == 12 ? "12 h" : "\(hours / 24) day\(hours > 24 ? "s" : "")",
+                    ChoiceChip(label: hours == 12 ? String(localized: "12 h")
+                                    : hours > 24 ? String(localized: "\(hours / 24) days") : String(localized: "\(hours / 24) day"),
                                selected: coolingOffHours == hours) {
                         coolingOffHours = hours
                     }
@@ -403,18 +405,18 @@ struct LockFlowView: View {
             deletionChoice
 
             VStack(alignment: .leading, spacing: 0) {
-                SectionLabel("You're locking")
+                SectionLabel(String(localized: "You're locking"))
                     .padding(.top, 14)
                     .padding(.bottom, 6)
                 summaryRow("Blocking", blockingSummary)
                 RowDivider()
                 summaryRow("Daily allowance", screenTime.allowanceMinutes > 0 && allowanceIsValid
                            ? (allowanceNeedsApps
-                              ? "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) on \(allowanceAppsSummary)"
-                              : "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) a day")
-                           : "Off")
+                              ? String(localized: "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) on \(allowanceAppsSummary)")
+                              : String(localized: "\(UnlockDuration.format(minutes: screenTime.allowanceMinutes)) a day"))
+                           : String(localized: "Off"))
                 RowDivider()
-                summaryRow("Deleting apps", denyAppRemoval ? "Not possible" : "Allowed")
+                summaryRow("Deleting apps", denyAppRemoval ? String(localized: "Not possible") : String(localized: "Allowed"))
                 RowDivider()
                 summaryRow("Only unlocked by", holder)
             }
@@ -434,8 +436,8 @@ struct LockFlowView: View {
             }
             .tint(Theme.accent)
             Text(denyAppRemoval
-                 ? "No app on this iPhone can be deleted until you're unlocked, Keyholder included."
-                 : "If you delete Keyholder, your lock ends and \(holder) is told.")
+                 ? String(localized: "No app on this iPhone can be deleted until you're unlocked, Keyholder included.")
+                 : String(localized: "If you delete Keyholder, your lock ends and \(holder) is told."))
                 .font(Theme.label)
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)
@@ -447,13 +449,13 @@ struct LockFlowView: View {
     private var blockingSummary: String {
         if screenTime.mode == .allExcept {
             let n = screenTime.allowedCount
-            return "Everything except \(n) \(n == 1 ? "app" : "apps")"
+            return n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
         }
         let c = screenTime.selectionCounts
         return AppChange.describe(apps: c.apps, categories: c.categories)
     }
 
-    private func rule(_ icon: String, _ text: String) -> some View {
+    private func rule(_ icon: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .semibold))
@@ -466,7 +468,7 @@ struct LockFlowView: View {
         }
     }
 
-    private func summaryRow(_ label: String, _ value: String) -> some View {
+    private func summaryRow(_ label: LocalizedStringKey, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             Text(label).font(Theme.label).foregroundStyle(Theme.muted)
             Spacer()

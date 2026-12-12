@@ -20,15 +20,19 @@ struct PaywallContent: View {
     private var trial: String? { selected?.trial }
 
     private var title: String {
-        guard let trial else { return "Keyholder *Plus*" }
-        return trial == "1 week" ? "Your first week\nis *free*" : "Try it free\nfor *\(trial)*"
+        guard let trial else { return String(localized: "Keyholder *Plus*") }
+        return trial == String(localized: "1 week")
+            ? String(localized: "Your first week\nis *free*")
+            : String(localized: "Try it free\nfor *\(trial)*")
     }
 
     private var buyLabel: String {
-        guard let selected else { return "Continue" }
-        if !selected.isSubscription { return "Buy once" }
-        if let trial { return trial == "1 week" ? "Start free week" : "Start free trial" }
-        return "Subscribe"
+        guard let selected else { return String(localized: "Continue") }
+        if !selected.isSubscription { return String(localized: "Buy once") }
+        if let trial {
+            return trial == String(localized: "1 week") ? String(localized: "Start free week") : String(localized: "Start free trial")
+        }
+        return String(localized: "Subscribe")
     }
 
     var body: some View {
@@ -168,7 +172,7 @@ struct PaywallContent: View {
         .panel(radius: 16, padding: 16)
     }
 
-    private func unavailable(_ text: String, retry: Bool) -> some View {
+    private func unavailable(_ text: LocalizedStringKey, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(text)
                 .foregroundStyle(Theme.muted)
@@ -192,12 +196,12 @@ struct PaywallContent: View {
             if await state.confirmPlus() {
                 finish()
             } else {
-                notice = "Your purchase went through. Locking opens as soon as Keyholder hears from the App Store, usually within a minute. You can also tap Restore purchases."
+                notice = String(localized: "Your purchase went through. Locking opens as soon as Keyholder hears from the App Store, usually within a minute. You can also tap Restore purchases.")
             }
         case .cancelled:
             break
         case .pending:
-            notice = "Waiting for approval. Locking opens as soon as the purchase goes through."
+            notice = String(localized: "Waiting for approval. Locking opens as soon as the purchase goes through.")
         case .failed(let message):
             notice = message
         }
@@ -210,12 +214,12 @@ struct PaywallContent: View {
             if await state.confirmPlus() {
                 finish()
             } else {
-                notice = "Found it. Locking opens as soon as Keyholder catches up, usually within a minute."
+                notice = String(localized: "Found it. Locking opens as soon as Keyholder catches up, usually within a minute.")
             }
         case .some(false):
-            notice = "No Keyholder Plus purchase found for this Apple ID."
+            notice = String(localized: "No Keyholder Plus purchase found for this Apple ID.")
         case .none:
-            notice = "The App Store isn't answering. Check your connection and try again."
+            notice = String(localized: "The App Store isn't answering. Check your connection and try again.")
         }
     }
 
@@ -228,7 +232,7 @@ struct PaywallContent: View {
 
     // MARK: Pieces
 
-    private func point(_ text: String) -> some View {
+    private func point(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Rectangle().fill(Theme.muted).frame(width: 5, height: 5)
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }

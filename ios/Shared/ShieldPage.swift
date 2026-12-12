@@ -38,21 +38,21 @@ enum ShieldPage: Equatable {
         let primary: String
         switch self {
         case .timeReady(let seconds, _):
-            title = "You have \(Self.minutes(seconds))"
-            subtitle = "\(holder) gave you time."
-            primary = "Use my time"
+            title = String(localized: "You have \(Self.minutes(seconds))")
+            subtitle = String(localized: "\(holder) gave you time.")
+            primary = String(localized: "Use my time")
         case .asked(let at):
-            title = "Waiting for \(holder)"
-            subtitle = "You asked at \(Self.clock(at))."
-            primary = "Check for an answer"
+            title = String(localized: "Waiting for \(holder)")
+            subtitle = String(localized: "You asked at \(Self.clock(at)).")
+            primary = String(localized: "Check for an answer")
         case .locked:
-            title = "Phone down. Look up."
-            subtitle = "\(holder) holds the key to this app."
-            primary = "Ask \(holder)"
+            title = String(localized: "Phone down. Look up.")
+            subtitle = String(localized: "\(holder) holds the key to this app.")
+            primary = String(localized: "Ask \(holder)")
         }
         if let notice { subtitle = notice }
-        if let emergencyEnds { subtitle += "\n\nYour emergency unlock ends \(emergencyEnds)." }
-        return Text(title: title, subtitle: subtitle, primary: primary, secondary: "Close")
+        if let emergencyEnds { subtitle += String(localized: "\n\nYour emergency unlock ends \(emergencyEnds).") }
+        return Text(title: title, subtitle: subtitle, primary: primary, secondary: String(localized: "Close"))
     }
 
     /// "12 min", "1 h 5 min".

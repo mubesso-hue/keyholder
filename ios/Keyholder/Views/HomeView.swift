@@ -99,7 +99,7 @@ private struct HomeContent: View {
     let now: Date
     let scene: HomeScene
 
-    private var holderName: String { snapshot.keyholder?.profile.displayName ?? "your keyholder" }
+    private var holderName: String { snapshot.keyholder?.profile.displayName ?? String(localized: "your keyholder") }
     private var block: Block? { snapshot.block?.isActive == true ? snapshot.block : nil }
     /// Everything-except mode, while the clock the keyholder started is running.
     private var unlocked: Bool { block?.isTemporarilyUnlocked(at: now) ?? false }
@@ -127,13 +127,13 @@ private struct HomeContent: View {
                 .padding(.top, 8)
 
             if state.lockedByAnotherAccount {
-                note("This iPhone is locked under another Keyholder account. Its block stays on, whoever is signed in. Sign in with that account to manage it.",
+                note(String(localized: "This iPhone is locked under another Keyholder account. Its block stays on, whoever is signed in. Sign in with that account to manage it."),
                      color: Theme.allowance)
                     .padding(.top, 10)
             }
 
             if let block, !block.verified {
-                note("Your phone hasn't checked in for a while. \(holderName) sees your block as unverified.",
+                note(String(localized: "Your phone hasn't checked in for a while. \(holderName) sees your block as unverified."),
                      color: Theme.allowance)
                     .padding(.top, 10)
             }
@@ -178,26 +178,26 @@ private struct HomeContent: View {
     // MARK: Title
 
     private var title: String {
-        if block != nil { return open ? "Back in a *moment*" : "Phone *down*\nLook *up*" }
-        return snapshot.keyholder != nil ? "Be here *now*" : "Nobody holds\nyour key *yet*"
+        if block != nil { return open ? String(localized: "Back in a *moment*") : String(localized: "Phone *down*\nLook *up*") }
+        return snapshot.keyholder != nil ? String(localized: "Be here *now*") : String(localized: "Nobody holds\nyour key *yet*")
     }
 
     private var subline: String {
         guard let block else {
             return snapshot.keyholder != nil
-                ? "\(holderName) is ready to keep your key."
-                : "Invite a friend, or enter their code."
+                ? String(localized: "\(holderName) is ready to keep your key.")
+                : String(localized: "Invite a friend, or enter their code.")
         }
         if counting {
             // "18 min left. It only counts while you're in your blocked apps."
-            return "\(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) left. It only counts while you're in your blocked apps."
+            return String(localized: "\(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) left. It only counts while you're in your blocked apps.")
         }
         if unlocked, let until = block.unlockUntil {
             // "24 min left · locks at 15:42".
             let left = Int(max(0, until.timeIntervalSince(now)))
-            return "\(UnlockDuration.format(seconds: left)) left · locks at \(until.shortTime)."
+            return String(localized: "\(UnlockDuration.format(seconds: left)) left · locks at \(until.shortTime).")
         }
-        return "\(holderName) is keeping your key safe."
+        return String(localized: "\(holderName) is keeping your key safe.")
     }
 
     // MARK: Notifications and trial
@@ -206,8 +206,8 @@ private struct HomeContent: View {
     private var notificationsPanel: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(snapshot.held.isEmpty
-                 ? "Hear when \(holderName) answers"
-                 : "Hear when someone asks you for time")
+                 ? String(localized: "Hear when \(holderName) answers")
+                 : String(localized: "Hear when someone asks you for time"))
                 .font(Theme.sans(15, .semibold))
             Text("Keyholder only notifies you about requests, answers and your block. Nothing else.")
                 .font(Theme.small)
@@ -226,10 +226,10 @@ private struct HomeContent: View {
               access.status == .trial, let ends = access.expiresAt else { return nil }
         let left = ends.timeIntervalSince(now)
         guard left > 0, left < 2 * 86_400 else { return nil }
-        let when = left < 86_400 ? "today" : "tomorrow"
+        let when = left < 86_400 ? String(localized: "today") : String(localized: "tomorrow")
         return access.willRenew
-            ? "Your free trial ends \(when). Keyholder Plus starts then; manage it in Settings › Account."
-            : "Your free trial ends \(when). After that, locking again needs Keyholder Plus."
+            ? String(localized: "Your free trial ends \(when). Keyholder Plus starts then; manage it in Settings › Account.")
+            : String(localized: "Your free trial ends \(when). After that, locking again needs Keyholder Plus.")
     }
 
     // MARK: Emergency unlock running
@@ -268,7 +268,7 @@ private struct HomeContent: View {
                              clockMoved: SharedStore.clockLooksMoved)
                     .tourAnchor(.allowance)
                 if givenTimeWaiting {
-                    note("Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up.")
+                    note(String(localized: "Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up."))
                 }
             } else if total > 0 {
                 Button {
@@ -280,7 +280,7 @@ private struct HomeContent: View {
                 .buttonStyle(TextActionStyle(color: Theme.allowance, size: 14))
             }
             if let asked = snapshot.myAllowanceRequest {
-                note("Asked \(holderName) for \(asked.schedule.summary.lowercasedFirst). Waiting…")
+                note(String(localized: "Asked \(holderName) for \(asked.schedule.summary.lowercasedFirst). Waiting…"))
             }
         }
     }
@@ -294,13 +294,13 @@ private struct HomeContent: View {
         } else if snapshot.keyholder != nil {
             VStack(alignment: .leading, spacing: 10) {
                 if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
-                    note("Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Lock before \(graceUntil.shortDateTime) to keep it.",
+                    note(String(localized: "Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Lock before \(graceUntil.shortDateTime) to keep it."),
                          color: Theme.allowance)
                 } else {
-                    note("Once locked, only \(holderName) can give you time.")
+                    note(String(localized: "Once locked, only \(holderName) can give you time."))
                 }
                 if state.needsPlus && snapshot.access?.hasEnded == true {
-                    note("Your Keyholder Plus has ended. Locking again needs it.", color: Theme.allowance)
+                    note(String(localized: "Your Keyholder Plus has ended. Locking again needs it."), color: Theme.allowance)
                 }
                 Button("Lock my apps") { state.startLocking() }
                     .buttonStyle(PrimaryButtonStyle())
@@ -309,10 +309,10 @@ private struct HomeContent: View {
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
-                    note("Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Find a keyholder and lock before \(graceUntil.shortDateTime) to keep it.",
+                    note(String(localized: "Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Find a keyholder and lock before \(graceUntil.shortDateTime) to keep it."),
                          color: Theme.allowance)
                 } else {
-                    note("You can't lock until someone can unlock you.")
+                    note(String(localized: "You can't lock until someone can unlock you."))
                 }
                 Button("Invite someone") { state.sheet = .invite }
                     .buttonStyle(PrimaryButtonStyle())
@@ -332,7 +332,7 @@ private struct HomeContent: View {
                 Button("Lock again now") { Task { await state.stopCredit() } }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(state.busy)
-                note("What's left stays yours for later.")
+                note(String(localized: "What's left stays yours for later."))
             } else if useSaved {
                 // Time saved with Lock again. New time starts on its own.
                 Button("Use my time · \(UnlockDuration.format(seconds: block.credit))") {
@@ -345,8 +345,8 @@ private struct HomeContent: View {
             if unlocked {
                 EmptyView()
             } else if let pending = snapshot.myPendingRequest {
-                note(pending.requestedMinutes.map { "Asked \(holderName) for \(UnlockDuration.format(minutes: $0)). Waiting…" }
-                     ?? "Asked \(holderName). Waiting…", color: Theme.allowance)
+                note(pending.requestedMinutes.map { String(localized: "Asked \(holderName) for \(UnlockDuration.format(minutes: $0)). Waiting…") }
+                     ?? String(localized: "Asked \(holderName). Waiting…"), color: Theme.allowance)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
             } else if useSaved || counting || givenTimeWaiting {
                 Button("Ask \(holderName) for more") { state.sheet = .request }
@@ -359,7 +359,7 @@ private struct HomeContent: View {
             }
 
             if state.pendingAppChange != nil, let change = snapshot.myAppChange?.change {
-                note("Waiting for \(holderName) to OK your app change: \(change.request).")
+                note(String(localized: "Waiting for \(holderName) to OK your app change: \(change.request)."))
             }
         }
     }
@@ -378,7 +378,7 @@ private struct HomeContent: View {
                     } label: {
                         HStack(spacing: 6) {
                             PixelArt(.key, scale: 2, tint: Theme.text)
-                            Text(snapshot.held.count == 1 ? "1 key in your hand" : "\(snapshot.held.count) keys in your hand")
+                            Text(snapshot.held.count == 1 ? String(localized: "1 key in your hand") : String(localized: "\(snapshot.held.count) keys in your hand"))
                                 .font(Theme.sans(14, .semibold))
                                 .foregroundStyle(Theme.text)
                         }
@@ -416,7 +416,7 @@ private struct HomeContent: View {
     private var statusLine: some View {
         if block != nil {
             let seconds = snapshot.streak.currentSeconds(at: now)
-            let label = open ? (snapshot.streak.isPaused(at: now) ? "Paused" : "Open") : "Locked"
+            let label = open ? (snapshot.streak.isPaused(at: now) ? String(localized: "Paused") : String(localized: "Open")) : String(localized: "Locked")
             HStack(spacing: 6) {
                 PixelArt(.lock, scale: 1.5)
                 Text(label).font(Theme.small).foregroundStyle(Theme.muted)

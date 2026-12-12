@@ -18,7 +18,7 @@ struct AccountView: View {
     private var isLocked: Bool { state.isLockedHere }
     /// Asked to be deleted while locked: it goes when the lock is over.
     private var deletionPending: Bool { state.snapshot?.me.deletionRequestedAt != nil }
-    private var holderName: String { state.snapshot?.keyholder?.profile.displayName ?? "Your keyholder" }
+    private var holderName: String { state.snapshot?.keyholder?.profile.displayName ?? String(localized: "Your keyholder") }
     private var hasSubscription: Bool { state.snapshot?.access?.isRenewingSubscription == true }
     private var holdsLockedKeys: Bool {
         state.snapshot?.held.contains { $0.block?.isActive == true } ?? false
@@ -52,7 +52,7 @@ struct AccountView: View {
             Button("Sign out", role: .destructive) { Task { await state.signOut() } }
         }
         .confirmationDialog("Delete your account?", isPresented: $confirmDelete, titleVisibility: .visible) {
-            Button(isLocked ? "Delete when my lock ends" : "Delete account and data", role: .destructive) {
+            Button(isLocked ? String(localized: "Delete when my lock ends") : String(localized: "Delete account and data"), role: .destructive) {
                 Task { _ = await state.deleteAccount() }
             }
             if hasSubscription {
@@ -67,13 +67,13 @@ struct AccountView: View {
     // MARK: Sections
 
     private var who: some View {
-        PanelSection("Signed in") {
-            InfoRow("Name", state.snapshot?.me.displayName ?? "")
+        PanelSection(String(localized: "Signed in")) {
+            InfoRow(String(localized: "Name"), state.snapshot?.me.displayName ?? "")
             RowDivider()
-            InfoRow("Sign-in", "Apple")
+            InfoRow(String(localized: "Sign-in"), "Apple")
             if let since = state.snapshot?.me.createdAt {
                 RowDivider()
-                InfoRow("Member since", since.formatted(.dateTime.day().month(.abbreviated).year()))
+                InfoRow(String(localized: "Member since"), since.formatted(.dateTime.day().month(.abbreviated).year()))
             }
         }
     }
@@ -83,7 +83,7 @@ struct AccountView: View {
     @ViewBuilder
     private var plusSection: some View {
         if let access = state.snapshot?.access, access.enforced || access.source != .none || access.status != nil {
-            PanelSection("Keyholder Plus", footer: plusFooter(access)) {
+            PanelSection(String(localized: "Keyholder Plus"), footer: plusFooter(access)) {
                 HStack {
                     Text("Plan").font(Theme.sans(16))
                     Spacer()
@@ -95,11 +95,11 @@ struct AccountView: View {
                 .frame(minHeight: 50)
                 if access.source == .subscription {
                     RowDivider()
-                    row("Manage subscription") { manage(access) }
+                    row(String(localized: "Manage subscription")) { manage(access) }
                 }
                 if plus.isAvailable {
                     RowDivider()
-                    row(plus.working ? "Checking…" : "Restore purchases") { Task { await restore() } }
+                    row(plus.working ? String(localized: "Checking…") : String(localized: "Restore purchases")) { Task { await restore() } }
                         .disabled(plus.working)
                 }
             }
@@ -111,19 +111,19 @@ struct AccountView: View {
         if let plusNote { return plusNote }
         switch access.source {
         case .subscription where access.status == .billingIssue:
-            return "Apple couldn't take the payment. Update your payment method in Manage subscription to keep locking."
+            return String(localized: "Apple couldn't take the payment. Update your payment method in Manage subscription to keep locking.")
         case .subscription:
             return access.willRenew
-                ? "Only locking your own phone needs it. Cancel in Manage subscription; it runs until the date shown."
-                : "It won't renew: it runs until the date shown. Holding keys stays free."
+                ? String(localized: "Only locking your own phone needs it. Cancel in Manage subscription; it runs until the date shown.")
+                : String(localized: "It won't renew: it runs until the date shown. Holding keys stays free.")
         case .lifetime:
-            return "Yours for good. Nothing more to pay."
+            return String(localized: "Yours for good. Nothing more to pay.")
         case .grant:
-            return "You have free access. Nothing to pay."
+            return String(localized: "You have free access. Nothing to pay.")
         case .none:
             return isLocked
-                ? "Your block carries on. Starting a new one needs Keyholder Plus. Holding keys stays free."
-                : "Locking your own phone needs Keyholder Plus; the plans show when you tap Lock. Holding keys stays free."
+                ? String(localized: "Your block carries on. Starting a new one needs Keyholder Plus. Holding keys stays free.")
+                : String(localized: "Locking your own phone needs Keyholder Plus; the plans show when you tap Lock. Holding keys stays free.")
         }
     }
 
@@ -142,17 +142,17 @@ struct AccountView: View {
         case .some(true):
             await state.syncPlus()
             if state.snapshot?.access?.hasPlus != true {
-                plusNote = "Found it. It shows here as soon as Keyholder catches up, usually within a minute."
+                plusNote = String(localized: "Found it. It shows here as soon as Keyholder catches up, usually within a minute.")
             }
         case .some(false):
-            plusNote = "No Keyholder Plus purchase found for this Apple ID."
+            plusNote = String(localized: "No Keyholder Plus purchase found for this Apple ID.")
         case .none:
-            plusNote = "The App Store isn't answering. Check your connection and try again."
+            plusNote = String(localized: "The App Store isn't answering. Check your connection and try again.")
         }
     }
 
     private var data: some View {
-        PanelSection("Your data", footer: "Everything Keyholder stores about you, as a file. Which apps you block is not in it: that never leaves your iPhone.") {
+        PanelSection(String(localized: "Your data"), footer: String(localized: "Everything Keyholder stores about you, as a file. Which apps you block is not in it: that never leaves your iPhone.")) {
             if let exported {
                 ShareLink(item: exported) {
                     Text("Share the file")
@@ -160,7 +160,7 @@ struct AccountView: View {
                 }
                 .buttonStyle(TextActionStyle(size: 16, weight: .regular))
             } else {
-                row(state.busy ? "Preparing…" : "Download my data") {
+                row(state.busy ? String(localized: "Preparing…") : String(localized: "Download my data")) {
                     Task { exported = await state.exportData() }
                 }
                 .disabled(state.busy)
@@ -169,18 +169,18 @@ struct AccountView: View {
     }
 
     private var help: some View {
-        PanelSection("Help") {
+        PanelSection(String(localized: "Help")) {
             if !SharedConfig.supportEmail.isEmpty,
                let mail = URL(string: "mailto:\(SharedConfig.supportEmail)?subject=Keyholder") {
-                row("Contact support") { openURL(mail) }
+                row(String(localized: "Contact support")) { openURL(mail) }
                 RowDivider()
             }
             if let terms = SharedConfig.siteURL("terms") {
-                row("Terms of Use") { openURL(terms) }
+                row(String(localized: "Terms of Use")) { openURL(terms) }
                 RowDivider()
             }
             if let privacy = SharedConfig.siteURL("privacy") {
-                row("Privacy Policy") { openURL(privacy) }
+                row(String(localized: "Privacy Policy")) { openURL(privacy) }
                 RowDivider()
             }
             // Something is always here, so the section is never empty.
@@ -194,14 +194,14 @@ struct AccountView: View {
 
     private var leave: some View {
         PanelSection(footer: leaveFooter) {
-            row("Sign out", color: Theme.danger) { confirmSignOut = true }
+            row(String(localized: "Sign out"), color: Theme.danger) { confirmSignOut = true }
                 .disabled(isLocked)
             RowDivider()
             if deletionPending {
-                row("Keep my account", color: Theme.text) { Task { await state.keepAccount() } }
+                row(String(localized: "Keep my account"), color: Theme.text) { Task { await state.keepAccount() } }
                     .disabled(state.busy)
             } else {
-                row("Delete account", color: Theme.danger) { confirmDelete = true }
+                row(String(localized: "Delete account"), color: Theme.danger) { confirmDelete = true }
                     .disabled(state.busy)
             }
         }
@@ -210,30 +210,30 @@ struct AccountView: View {
     private var leaveFooter: String {
         if deletionPending {
             if let endsAt = state.snapshot?.block?.breakGlassEndsAt {
-                return "Your account will be deleted when your lock ends, \(endsAt.shortDateTime) at the latest. Until then you can keep it."
+                return String(localized: "Your account will be deleted when your lock ends, \(endsAt.shortDateTime) at the latest. Until then you can keep it.")
             }
-            return "Your account will be deleted in a moment."
+            return String(localized: "Your account will be deleted in a moment.")
         }
         if isLocked {
-            return "You can't sign out while your apps are locked. Deleting your account starts your emergency unlock wait, and the account goes when your lock ends."
+            return String(localized: "You can't sign out while your apps are locked. Deleting your account starts your emergency unlock wait, and the account goes when your lock ends.")
         }
-        return "Deleting removes your account and everything stored for it, for good."
+        return String(localized: "Deleting removes your account and everything stored for it, for good.")
     }
 
     private var deleteWarning: String {
-        var parts = ["Your account, keys, history and streak are deleted for good. This can't be undone."]
+        var parts = [String(localized: "Your account, keys, history and streak are deleted for good. This can't be undone.")]
         if isLocked {
             let hours = state.snapshot?.block?.coolingOffHours ?? 24
             let wait = state.snapshot?.block?.breakGlassEndsAt == nil
-                ? "Your emergency unlock wait starts now: \(hours) hours."
-                : "Your emergency unlock is already counting down."
-            parts.insert("\(wait) \(holderName) is told and can unlock you sooner. Your account is deleted when your lock ends, and you can keep it until then.", at: 0)
+                ? String(localized: "Your emergency unlock wait starts now: \(hours) hours.")
+                : String(localized: "Your emergency unlock is already counting down.")
+            parts.insert(String(localized: "\(wait) \(holderName) is told and can unlock you sooner. Your account is deleted when your lock ends, and you can keep it until then."), at: 0)
         }
         if holdsLockedKeys {
-            parts.append("People whose key you hold are unlocked and told that you left.")
+            parts.append(String(localized: "People whose key you hold are unlocked and told that you left."))
         }
         if hasSubscription {
-            parts.append("Keyholder Plus is billed by Apple and is not cancelled by deleting: cancel it first, or it keeps renewing.")
+            parts.append(String(localized: "Keyholder Plus is billed by Apple and is not cancelled by deleting: cancel it first, or it keeps renewing."))
         }
         return parts.joined(separator: " ")
     }
@@ -253,11 +253,11 @@ struct AccountView: View {
     }
 
     private var diagnostics: some View {
-        PanelSection("Diagnostics") {
+        PanelSection(String(localized: "Diagnostics")) {
             HStack {
                 Text("Device").font(Theme.body).foregroundStyle(Theme.muted)
                 Spacer()
-                Text(SharedStore.deviceID.map { String($0.prefix(8)) } ?? "not registered")
+                Text(SharedStore.deviceID.map { String($0.prefix(8)) } ?? String(localized: "not registered"))
                     .font(Theme.pixel(14))
             }
             .frame(minHeight: 46)
@@ -265,13 +265,13 @@ struct AccountView: View {
             HStack {
                 Text("Shielding").font(Theme.body).foregroundStyle(Theme.muted)
                 Spacer()
-                Text(ShieldController.isShielding ? "Yes" : "No").font(Theme.body)
+                Text(ShieldController.isShielding ? String(localized: "Yes") : String(localized: "No")).font(Theme.body)
             }
             .frame(minHeight: 46)
             RowDivider()
             VStack(alignment: .leading, spacing: 4) {
                 Text("Last extension event").font(Theme.body).foregroundStyle(Theme.muted)
-                Text(SharedStore.lastExtensionEvent ?? "none")
+                Text(SharedStore.lastExtensionEvent ?? String(localized: "none"))
                     .font(Theme.label)
                     .fixedSize(horizontal: false, vertical: true)
             }

@@ -7,7 +7,7 @@ struct BreakGlassView: View {
 
     var body: some View {
         let block = state.snapshot?.block
-        let holder = state.snapshot?.keyholder?.profile.displayName ?? "your keyholder"
+        let holder = state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder")
         let hours = block?.coolingOffHours ?? 24
         let endsAt = state.serverNow.addingTimeInterval(TimeInterval(hours) * 3600)
 
@@ -15,11 +15,11 @@ struct BreakGlassView: View {
             VStack(alignment: .leading, spacing: 24) {
                 HStack(spacing: 12) {
                     PixelArt(.emergency, scale: 4)
-                    TitleText("Emergency *unlock*", size: 40)
+                    TitleText(String(localized: "Emergency *unlock*"), size: 40)
                 }
 
                 if let pendingEnd = block?.breakGlassEndsAt {
-                    Countdown(until: pendingEnd, offset: state.clockOffset, prefix: "Ends in ")
+                    Countdown(until: pendingEnd, offset: state.clockOffset, prefix: String(localized: "Ends in "))
                         .font(Theme.sans(22, .semibold))
                     Text("Already started. \(holder) knows. Cancel to keep your streak.")
                         .foregroundStyle(Theme.muted)
@@ -72,7 +72,7 @@ struct BreakGlassView: View {
         .nightSheet()
     }
 
-    private func row(_ icon: String, _ text: String) -> some View {
+    private func row(_ icon: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon).frame(width: 24).foregroundStyle(Theme.emergency)
             Text(text).fixedSize(horizontal: false, vertical: true)

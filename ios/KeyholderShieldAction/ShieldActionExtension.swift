@@ -35,19 +35,19 @@ final class ShieldActionExtension: ShieldActionDelegate {
 
     /// True when the apps were opened.
     private func primaryPressed() -> Bool {
-        let holder = SharedStore.holderName ?? "your keyholder"
+        let holder = SharedStore.holderName ?? String(localized: "your keyholder")
         let page = ShieldPage.current
         SharedStore.note("page button: \(page)")
 
         switch page {
         case .timeReady(_, saved: false):
             if ShieldUnlock.useKnownTime() { return true }
-            SharedStore.shieldNotice = "Couldn't start your time from here. Open Keyholder once and it starts."
+            SharedStore.shieldNotice = String(localized: "Couldn't start your time from here. Open Keyholder once and it starts.")
             return false
 
         case .timeReady(_, saved: true):
             if let answer = DeviceAPI.answer(to: .useTime), ShieldUnlock.apply(answer) == true { return true }
-            SharedStore.shieldNotice = "Couldn't start your time from here. Open Keyholder and tap Use my time."
+            SharedStore.shieldNotice = String(localized: "Couldn't start your time from here. Open Keyholder and tap Use my time.")
             return false
 
         case .asked:
@@ -73,26 +73,26 @@ final class ShieldActionExtension: ShieldActionDelegate {
         if asking {
             if DeviceAPI.answer(to: .requestUnlock) != nil {
                 SharedStore.pendingShieldRequestAt = Date()
-                SharedStore.shieldNotice = "Sent. \(holder) has been asked."
+                SharedStore.shieldNotice = String(localized: "Sent. \(holder) has been asked.")
             } else {
-                SharedStore.shieldNotice = "Couldn't send. Check your connection and try again."
+                SharedStore.shieldNotice = String(localized: "Couldn't send. Check your connection and try again.")
             }
             return false
         }
 
         guard let answer else {
-            SharedStore.shieldNotice = "Couldn't check. Look at your connection and try again."
+            SharedStore.shieldNotice = String(localized: "Couldn't check. Look at your connection and try again.")
             return false
         }
         if opened == nil {
             // A server that can't tell this page about time yet.
-            SharedStore.shieldNotice = "Open Keyholder to see if \(holder) has answered."
+            SharedStore.shieldNotice = String(localized: "Open Keyholder to see if \(holder) has answered.")
         } else if answer["waiting"] as? Bool == false {
             // Answered with no, or it ran out.
             SharedStore.pendingShieldRequestAt = nil
-            SharedStore.shieldNotice = "No time was given for that request. You can ask again."
+            SharedStore.shieldNotice = String(localized: "No time was given for that request. You can ask again.")
         } else {
-            SharedStore.shieldNotice = "No answer yet. Checked at \(ShieldPage.clock(Date()))."
+            SharedStore.shieldNotice = String(localized: "No answer yet. Checked at \(ShieldPage.clock(Date())).")
         }
         return false
     }

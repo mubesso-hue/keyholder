@@ -201,16 +201,17 @@ final class TourController: ObservableObject {
     private static func tip(_ anchor: TourAnchor) -> TourStep? {
         switch anchor {
         case .requestCard:
-            return TourStep(anchor: anchor, route: [], title: "Someone's asking",
-                            text: "Answer right here: give what they asked for, pick another amount, or say no. They hear straight away.")
+            return TourStep(anchor: anchor, route: [], title: String(localized: "Someone's asking"),
+                            text: String(localized: "Answer right here: give what they asked for, pick another amount, or say no. They hear straight away."))
         case .emergency:
-            return TourStep(anchor: anchor, route: [], title: "The way out",
-                            text: "Emergency unlock ends your block without your keyholder, after the wait you chose. It is always here, and nobody can take it away.")
+            return TourStep(anchor: anchor, route: [], title: String(localized: "The way out"),
+                            text: String(localized: "Emergency unlock ends your block without your keyholder, after the wait you chose. It is always here, and nobody can take it away."))
         case .allowance:
             // Picked apps: the allowance covers every blocked app.
-            let apps = SharedStore.blockMode == .selected ? "blocked apps" : "allowance apps"
-            return TourStep(anchor: anchor, route: [], title: "Today's allowance",
-                            text: "Each square is a slice of your daily allowance. It only runs down while you're in your \(apps), and it's back tomorrow.")
+            let text = SharedStore.blockMode == .selected
+                ? String(localized: "Each square is a slice of your daily allowance. It only runs down while you're in your blocked apps, and it's back tomorrow.")
+                : String(localized: "Each square is a slice of your daily allowance. It only runs down while you're in your allowance apps, and it's back tomorrow.")
+            return TourStep(anchor: anchor, route: [], title: String(localized: "Today's allowance"), text: text)
         default:
             return nil
         }
@@ -222,31 +223,31 @@ final class TourController: ObservableObject {
         var steps: [TourStep] = []
 
         if locked, let holder {
-            steps.append(TourStep(anchor: .homeAction, route: [], title: "Need a moment?",
-                                  text: "Ask \(holder) for a little time. They answer from their phone, and your apps open for as long as they give."))
+            steps.append(TourStep(anchor: .homeAction, route: [], title: String(localized: "Need a moment?"),
+                                  text: String(localized: "Ask \(holder) for a little time. They answer from their phone, and your apps open for as long as they give.")))
         } else if let holder {
-            steps.append(TourStep(anchor: .homeAction, route: [], title: "Lock your apps",
-                                  text: "Pick the apps that eat your time. Once they're locked, only \(holder) can give you time back."))
+            steps.append(TourStep(anchor: .homeAction, route: [], title: String(localized: "Lock your apps"),
+                                  text: String(localized: "Pick the apps that eat your time. Once they're locked, only \(holder) can give you time back.")))
         } else {
-            steps.append(TourStep(anchor: .homeAction, route: [], title: "Start here",
-                                  text: "You can't lock until someone can unlock you. Invite a person you trust to hold your key, or enter the code they sent you."))
+            steps.append(TourStep(anchor: .homeAction, route: [], title: String(localized: "Start here"),
+                                  text: String(localized: "You can't lock until someone can unlock you. Invite a person you trust to hold your key, or enter the code they sent you.")))
         }
-        steps.append(TourStep(anchor: .keysButton, route: [], title: "Keys in your hand",
-                              text: "The people whose key you hold. When one of them asks for time, the request appears on this screen for you to answer."))
-        steps.append(TourStep(anchor: .settingsButton, route: [], title: "Your settings",
-                              text: "The apps you block, your daily allowance and your account."))
-        steps.append(TourStep(anchor: .invite, route: [.keys], title: "Hold a key, or hand yours over",
-                              text: "Invite someone, or enter a code they sent you. Holding a key is free and takes a minute."))
-        steps.append(TourStep(anchor: .yourBlock, route: [.settings], title: "Your block",
-                              text: "Choose your apps here. The list stays on your iPhone: your keyholder sees how many, never which."))
-        steps.append(TourStep(anchor: .account, route: [.settings], title: "Your account",
-                              text: "Your name, a copy of your data, signing out, and deleting your account."))
+        steps.append(TourStep(anchor: .keysButton, route: [], title: String(localized: "Keys in your hand"),
+                              text: String(localized: "The people whose key you hold. When one of them asks for time, the request appears on this screen for you to answer.")))
+        steps.append(TourStep(anchor: .settingsButton, route: [], title: String(localized: "Your settings"),
+                              text: String(localized: "The apps you block, your daily allowance and your account.")))
+        steps.append(TourStep(anchor: .invite, route: [.keys], title: String(localized: "Hold a key, or hand yours over"),
+                              text: String(localized: "Invite someone, or enter a code they sent you. Holding a key is free and takes a minute.")))
+        steps.append(TourStep(anchor: .yourBlock, route: [.settings], title: String(localized: "Your block"),
+                              text: String(localized: "Choose your apps here. The list stays on your iPhone: your keyholder sees how many, never which.")))
+        steps.append(TourStep(anchor: .account, route: [.settings], title: String(localized: "Your account"),
+                              text: String(localized: "Your name, a copy of your data, signing out, and deleting your account.")))
         if showSubscription {
-            steps.append(TourStep(anchor: .subscription, route: [.settings, .account], title: "Keyholder Plus",
-                                  text: "Locking your own phone is the only thing that needs it. See what you have, restore a purchase, or change and cancel your plan here."))
+            steps.append(TourStep(anchor: .subscription, route: [.settings, .account], title: String(localized: "Keyholder Plus"),
+                                  text: String(localized: "Locking your own phone is the only thing that needs it. See what you have, restore a purchase, or change and cancel your plan here.")))
         }
-        steps.append(TourStep(anchor: nil, route: [], title: "That's the tour",
-                              text: "You can run it again from Settings. Phone down, look up."))
+        steps.append(TourStep(anchor: nil, route: [], title: String(localized: "That's the tour"),
+                              text: String(localized: "You can run it again from Settings. Phone down, look up.")))
         return steps
     }
 }
@@ -361,7 +362,8 @@ struct TourOverlay: View {
                             .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
                             .frame(minWidth: 44, minHeight: 40)
                     }
-                    Button(tour.steps.count == 1 ? "Got it" : (tour.isLast ? "Done" : "Next")) { tour.next() }
+                    Button(tour.steps.count == 1 ? String(localized: "Got it")
+                           : (tour.isLast ? String(localized: "Done") : String(localized: "Next"))) { tour.next() }
                         .buttonStyle(PrimaryButtonStyle(fullWidth: false, compact: true))
                 }
                 .padding(.top, 6)
@@ -374,7 +376,8 @@ struct TourOverlay: View {
         .frame(width: width, alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
-        .accessibilityLabel(tour.steps.count > 1 ? "Tour, step \(tour.index + 1) of \(tour.steps.count)" : "Tip")
+        .accessibilityLabel(tour.steps.count > 1 ? String(localized: "Tour, step \(tour.index + 1) of \(tour.steps.count)")
+                                                  : String(localized: "Tip"))
         .accessibilityFocused($bubbleFocused)
         .modifier(BubblePlacement(hole: hole, below: below, margin: margin, container: size))
     }

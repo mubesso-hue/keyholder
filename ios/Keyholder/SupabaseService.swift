@@ -414,7 +414,7 @@ enum KeyholderError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noSuchInvite: return "No invite found for that code. Check it and try again."
+        case .noSuchInvite: return String(localized: "No invite found for that code. Check it and try again.")
         }
     }
 }
@@ -438,7 +438,7 @@ extension Error {
             return Self.plain(message)
         }
         if isConnectionProblem {
-            return "No connection. Check your signal and try again."
+            return String(localized: "No connection. Check your signal and try again.")
         }
         return localizedDescription
     }
@@ -446,19 +446,19 @@ extension Error {
     /// The server's short reasons, as sentences for a person.
     private static func plain(_ message: String) -> String {
         let known: [(String, String)] = [
-            ("make your lock stricter", "Making your lock stricter needs Keyholder Plus."),
-            ("subscription required", "Locking your phone needs Keyholder Plus."),
-            ("too many wrong codes", "Too many wrong codes. Try again in an hour."),
-            ("too many invites", "That's a lot of invites for one day. Try again tomorrow."),
-            ("while locked", "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock."),
-            ("someone already holds that key", "Someone already holds that key."),
-            ("invite already used", "That invite was already used. Ask for a new one."),
-            ("invite expired", "That invite has expired. Ask for a new one."),
-            ("own invite", "That's your own invite. Send it to someone else."),
-            ("not authenticated", "You're signed out. Sign in again."),
+            ("make your lock stricter", String(localized: "Making your lock stricter needs Keyholder Plus.")),
+            ("subscription required", String(localized: "Locking your phone needs Keyholder Plus.")),
+            ("too many wrong codes", String(localized: "Too many wrong codes. Try again in an hour.")),
+            ("too many invites", String(localized: "That's a lot of invites for one day. Try again tomorrow.")),
+            ("while locked", String(localized: "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock.")),
+            ("someone already holds that key", String(localized: "Someone already holds that key.")),
+            ("invite already used", String(localized: "That invite was already used. Ask for a new one.")),
+            ("invite expired", String(localized: "That invite has expired. Ask for a new one.")),
+            ("own invite", String(localized: "That's your own invite. Send it to someone else.")),
+            ("not authenticated", String(localized: "You're signed out. Sign in again.")),
         ]
         for (needle, sentence) in known where message.localizedCaseInsensitiveContains(needle) { return sentence }
-        guard let first = message.first else { return "Something went wrong. Try again." }
+        guard let first = message.first else { return String(localized: "Something went wrong. Try again.") }
         return first.uppercased() + message.dropFirst() + (message.hasSuffix(".") ? "" : ".")
     }
 

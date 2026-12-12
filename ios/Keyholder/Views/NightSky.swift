@@ -344,7 +344,7 @@ struct HeaderNav: View {
         .padding(.trailing, -8)
     }
 
-    private func iconButton(_ sprite: PixelSprite, label: String, active: Bool,
+    private func iconButton(_ sprite: PixelSprite, label: LocalizedStringKey, active: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
             PixelArt(sprite, scale: 2.5, tint: active ? Theme.text : Theme.muted)

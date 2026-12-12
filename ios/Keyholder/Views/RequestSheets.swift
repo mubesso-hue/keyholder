@@ -6,7 +6,7 @@ struct RequestUnlockSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let holder = state.snapshot?.keyholder?.profile.displayName ?? "your keyholder"
+        let holder = state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder")
         NavigationStack {
             NightForm {
                 Section {
@@ -26,7 +26,7 @@ struct RequestUnlockSheet: View {
                         .disabled(state.busy)
                     }
                     CustomDurationPicker(
-                        actionTitle: { "Ask for \(UnlockDuration.format(minutes: $0))" },
+                        actionTitle: { String(localized: "Ask for \(UnlockDuration.format(minutes: $0))") },
                         disabled: state.busy
                     ) { minutes in
                         Task {
@@ -38,8 +38,8 @@ struct RequestUnlockSheet: View {
                     Text("How long?")
                 } footer: {
                     Text(state.snapshot?.block?.isAllExcept == true
-                         ? "\(holder) decides how much. Your apps open as soon as they give it; lock again to save the rest."
-                         : "\(holder) decides how much. Your apps open as soon as they give it, and it only counts while you use them.")
+                         ? String(localized: "\(holder) decides how much. Your apps open as soon as they give it; lock again to save the rest.")
+                         : String(localized: "\(holder) decides how much. Your apps open as soon as they give it, and it only counts while you use them."))
                 }
             }
             .navigationTitle("Ask \(holder)")
@@ -67,8 +67,8 @@ struct DecideRequestSheet: View {
             NightForm {
                 Section {
                     if let request {
-                        Text(request.requestedMinutes.map { "\(held.profile.displayName) is asking for \(UnlockDuration.format(minutes: $0))." }
-                             ?? "\(held.profile.displayName) is asking for time.")
+                        Text(request.requestedMinutes.map { String(localized: "\(held.profile.displayName) is asking for \(UnlockDuration.format(minutes: $0)).") }
+                             ?? String(localized: "\(held.profile.displayName) is asking for time."))
                     } else {
                         Text("\(held.profile.displayName) has not asked. You can still give time.")
                     }
@@ -76,7 +76,7 @@ struct DecideRequestSheet: View {
                         .foregroundStyle(Theme.muted)
                     if let endsAt = held.block?.breakGlassEndsAt {
                         Label {
-                            Countdown(until: endsAt, offset: state.clockOffset, prefix: "Emergency unlock in ")
+                            Countdown(until: endsAt, offset: state.clockOffset, prefix: String(localized: "Emergency unlock in "))
                         } icon: {
                             PixelArt(.emergency, scale: 2)
                         }
@@ -94,7 +94,7 @@ struct DecideRequestSheet: View {
                         .disabled(state.busy)
                     }
                     CustomDurationPicker(
-                        actionTitle: { "Give \(UnlockDuration.format(minutes: $0))" },
+                        actionTitle: { String(localized: "Give \(UnlockDuration.format(minutes: $0))") },
                         disabled: state.busy
                     ) { minutes in
                         Task {
@@ -106,8 +106,8 @@ struct DecideRequestSheet: View {
                     Text("Give time")
                 } footer: {
                     Text(held.block?.isAllExcept == true
-                         ? "Their apps open right away. They can lock again to save the rest for later."
-                         : "Their apps open right away, and it only counts down while they're using them.")
+                         ? String(localized: "Their apps open right away. They can lock again to save the rest for later.")
+                         : String(localized: "Their apps open right away, and it only counts down while they're using them."))
                 }
 
                 Section {
@@ -198,7 +198,7 @@ struct CustomDurationPicker: View {
                 .labelsHidden()
 
                 Button(isValid ? actionTitle(total)
-                       : (total < UnlockDuration.minimumMinutes ? "At least 15 minutes" : "At most 24 hours")) {
+                       : (total < UnlockDuration.minimumMinutes ? String(localized: "At least 15 minutes") : String(localized: "At most 24 hours"))) {
                     action(total)
                 }
                 .buttonStyle(PrimaryButtonStyle())

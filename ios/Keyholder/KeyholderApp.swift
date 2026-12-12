@@ -49,26 +49,26 @@ enum PushRegistrar {
 
     static func configureCategories() {
         // authenticationRequired: nobody approves from someone else's lock screen.
-        let approve15 = UNNotificationAction(identifier: Action.approve15, title: "Give 15 min",
+        let approve15 = UNNotificationAction(identifier: Action.approve15, title: String(localized: "Give 15 min"),
                                              options: [.authenticationRequired])
-        let approve60 = UNNotificationAction(identifier: Action.approve60, title: "Give 1 hour",
+        let approve60 = UNNotificationAction(identifier: Action.approve60, title: String(localized: "Give 1 hour"),
                                              options: [.authenticationRequired])
-        let deny = UNNotificationAction(identifier: Action.deny, title: "Say no",
+        let deny = UNNotificationAction(identifier: Action.deny, title: String(localized: "Say no"),
                                         options: [.authenticationRequired, .destructive])
         let category = UNNotificationCategory(identifier: unlockRequestCategory,
                                               actions: [approve15, approve60, deny],
                                               intentIdentifiers: [], options: [])
 
-        let approveApps = UNNotificationAction(identifier: Action.approveApps, title: "Approve",
+        let approveApps = UNNotificationAction(identifier: Action.approveApps, title: String(localized: "Approve"),
                                                options: [.authenticationRequired])
-        let denyApps = UNNotificationAction(identifier: Action.denyApps, title: "Say no",
+        let denyApps = UNNotificationAction(identifier: Action.denyApps, title: String(localized: "Say no"),
                                             options: [.authenticationRequired, .destructive])
         let appChange = UNNotificationCategory(identifier: appChangeRequestCategory,
                                                actions: [approveApps, denyApps],
                                                intentIdentifiers: [], options: [])
-        let approveAllowance = UNNotificationAction(identifier: Action.approveAllowance, title: "Approve",
+        let approveAllowance = UNNotificationAction(identifier: Action.approveAllowance, title: String(localized: "Approve"),
                                                     options: [.authenticationRequired])
-        let denyAllowance = UNNotificationAction(identifier: Action.denyAllowance, title: "Say no",
+        let denyAllowance = UNNotificationAction(identifier: Action.denyAllowance, title: String(localized: "Say no"),
                                                  options: [.authenticationRequired, .destructive])
         let allowance = UNNotificationCategory(identifier: allowanceRequestCategory,
                                                actions: [approveAllowance, denyAllowance],

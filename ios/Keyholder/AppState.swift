@@ -216,7 +216,7 @@ final class AppState: ObservableObject {
 
     func signOut() async {
         guard !isLockedHere else {
-            errorMessage = "You can't sign out while your apps are locked. Ask your keyholder to end the block first."
+            errorMessage = String(localized: "You can't sign out while your apps are locked. Ask your keyholder to end the block first.")
             return
         }
         await run { try await self.api.signOut() }
@@ -253,7 +253,7 @@ final class AppState: ObservableObject {
     /// Checked before anything changes on the phone, since the server refuses it.
     private func mayTighten() -> Bool {
         guard canLock else {
-            errorMessage = "Making your lock stricter needs Keyholder Plus."
+            errorMessage = String(localized: "Making your lock stricter needs Keyholder Plus.")
             return false
         }
         return true
@@ -301,7 +301,7 @@ final class AppState: ObservableObject {
         do {
             try await api.deleteAccount()
         } catch {
-            errorMessage = error.isConnectionProblem ? "No connection. Your account was not deleted." : error.userMessage
+            errorMessage = error.isConnectionProblem ? String(localized: "No connection. Your account was not deleted.") : error.userMessage
             return false
         }
         tour.forget(userID: userID)
@@ -627,14 +627,14 @@ final class AppState: ObservableObject {
 
     func lock(coolingOffHours: Int, denyAppRemoval: Bool = false) async {
         guard !lockedByAnotherAccount else {
-            errorMessage = "This iPhone is locked under another Keyholder account. Its block has to end first."
+            errorMessage = String(localized: "This iPhone is locked under another Keyholder account. Its block has to end first.")
             return
         }
         let mode = screenTime.mode
         let counts = screenTime.selectionCounts
         let allowedCount = screenTime.allowedCount
         if mode == .selected && counts.apps + counts.categories == 0 {
-            errorMessage = "Pick at least one app or category."
+            errorMessage = String(localized: "Pick at least one app or category.")
             return
         }
         screenTime.persistSelection()
@@ -998,7 +998,7 @@ final class AppState: ObservableObject {
         } catch let error where error.isConnectionProblem {
             // The request may or may not have reached the server: show what's true now.
             await refresh()
-            errorMessage = "The connection dropped. If nothing changed, try again."
+            errorMessage = String(localized: "The connection dropped. If nothing changed, try again.")
         } catch {
             errorMessage = error.userMessage
         }

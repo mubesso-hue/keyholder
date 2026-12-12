@@ -54,9 +54,12 @@ struct StreakState: Codable, Equatable {
         let days = total / 86_400
         let hours = (total % 86_400) / 3_600
         let minutes = (total % 3_600) / 60
-        if days > 0 { return "\(days)d \(hours)h" }
-        if hours > 0 { return String(format: "%dh %02dm", hours, minutes) }
-        return "\(minutes)m"
+        if days > 0 { return String(localized: "\(days)d \(hours)h") }
+        if hours > 0 {
+            let mm = String(format: "%02d", minutes)
+            return String(localized: "\(hours)h \(mm)m")
+        }
+        return String(localized: "\(minutes)m")
     }
 }
 

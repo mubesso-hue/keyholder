@@ -46,9 +46,10 @@ struct RequestCards: View {
         let main = request.requestedMinutes ?? 30
         let nth = item.requestsThisWeek
         return card(item,
-                    title: request.requestedMinutes.map { "\(name) is asking for \(UnlockDuration.format(minutes: $0))" }
-                        ?? "\(name) is asking for time",
-                    detail: ago(request.createdAt) + (nth > 1 ? " · \(KeyDetailView.ordinal(nth)) request this week" : "")) {
+                    title: request.requestedMinutes.map { String(localized: "\(name) is asking for \(UnlockDuration.format(minutes: $0))") }
+                        ?? String(localized: "\(name) is asking for time"),
+                    detail: ago(request.createdAt)
+                        + (nth > 1 ? " · " + String(localized: "\(KeyDetailView.ordinal(nth)) request this week") : "")) {
             Button("Give \(UnlockDuration.format(minutes: main))") {
                 Task { await state.decide(request, decision: .approvedTimed, duration: .custom(main)) }
             }
@@ -63,9 +64,10 @@ struct RequestCards: View {
     }
 
     private func appChangeCard(_ item: HeldKey, change: UnlockRequest) -> some View {
-        card(item,
-             title: "\(item.profile.displayName) wants to \(change.change?.request ?? "change their blocked apps")",
-             detail: "\(ago(change.createdAt)) · you see how many apps, not which") {
+        let wanted = change.change?.request ?? String(localized: "change their blocked apps")
+        return card(item,
+                    title: String(localized: "\(item.profile.displayName) wants to \(wanted)"),
+                    detail: String(localized: "\(ago(change.createdAt)) · you see how many apps, not which")) {
             Button("Approve") { Task { await state.decideAppChange(requestID: change.id, approve: true) } }
                 .buttonStyle(PrimaryButtonStyle(compact: true))
             Button("Say no") { Task { await state.decideAppChange(requestID: change.id, approve: false) } }
@@ -78,9 +80,9 @@ struct RequestCards: View {
     private func allowanceCard(_ item: HeldKey, ask: AllowanceRequest) -> some View {
         let current = item.block?.allowance ?? AllowanceSchedule(minutes: 0)
         return card(item,
-                    title: "\(item.profile.displayName) wants \(ask.schedule.summary.lowercasedFirst)",
+                    title: String(localized: "\(item.profile.displayName) wants \(ask.schedule.summary.lowercasedFirst)"),
                     detail: "\(ago(ask.createdAt)) · "
-                        + (current.isOff ? "no allowance now" : "now \(current.summary.lowercasedFirst)")) {
+                        + (current.isOff ? String(localized: "no allowance now") : String(localized: "now \(current.summary.lowercasedFirst)"))) {
             Button("Approve") { Task { await state.decideAllowance(requestID: ask.id, approve: true) } }
                 .buttonStyle(PrimaryButtonStyle(compact: true))
             Button("Say no") { Task { await state.decideAllowance(requestID: ask.id, approve: false) } }
@@ -137,9 +139,9 @@ struct RequestCards: View {
     /// "33 min ago".
     private func ago(_ date: Date) -> String {
         let seconds = Int(max(0, now.timeIntervalSince(date)))
-        if seconds < 60 { return "Just now" }
-        if seconds < 3600 { return "\(seconds / 60) min ago" }
-        if seconds < 86_400 { return "\(seconds / 3600) h ago" }
-        return "\(seconds / 86_400) d ago"
+        if seconds < 60 { return String(localized: "Just now") }
+        if seconds < 3600 { return String(localized: "\(seconds / 60) min ago") }
+        if seconds < 86_400 { return String(localized: "\(seconds / 3600) h ago") }
+        return String(localized: "\(seconds / 86_400) d ago")
     }
 }

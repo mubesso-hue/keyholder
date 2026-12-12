@@ -119,7 +119,7 @@ final class PlusStore: ObservableObject {
     // MARK: Buying
 
     func purchase(_ plan: Plan) async -> Outcome {
-        guard isAvailable else { return .failed("Purchases aren't available right now.") }
+        guard isAvailable else { return .failed(String(localized: "Purchases aren't available right now.")) }
         working = true
         defer { working = false }
         do {
@@ -134,7 +134,7 @@ final class PlusStore: ObservableObject {
             case ErrorCode.paymentPendingError.rawValue:
                 return .pending
             default:
-                return .failed("The App Store didn't finish the purchase. Nothing was charged. Try again.")
+                return .failed(String(localized: "The App Store didn't finish the purchase. Nothing was charged. Try again."))
             }
         }
     }
@@ -162,13 +162,13 @@ final class PlusStore: ObservableObject {
 
     private static func title(_ package: Package) -> String {
         switch package.packageType {
-        case .annual: return "Yearly"
-        case .monthly: return "Monthly"
-        case .lifetime: return "Lifetime"
-        case .weekly: return "Weekly"
-        case .sixMonth: return "6 months"
-        case .threeMonth: return "3 months"
-        case .twoMonth: return "2 months"
+        case .annual: return String(localized: "Yearly")
+        case .monthly: return String(localized: "Monthly")
+        case .lifetime: return String(localized: "Lifetime")
+        case .weekly: return String(localized: "Weekly")
+        case .sixMonth: return String(localized: "6 months")
+        case .threeMonth: return String(localized: "3 months")
+        case .twoMonth: return String(localized: "2 months")
         default: return package.storeProduct.localizedTitle
         }
     }
@@ -178,31 +178,37 @@ final class PlusStore: ObservableObject {
         let price = product.localizedPriceString
         guard let period = product.subscriptionPeriod else {
             // A one-time purchase: lifetime.
-            return Plan(package: package, title: title(package), detail: "Pay once, keep it",
+            return Plan(package: package, title: title(package), detail: String(localized: "Pay once, keep it"),
                         price: price, trial: nil,
-                        terms: "\(price), paid once. Not a subscription: nothing renews.",
+                        terms: String(localized: "\(price), paid once. Not a subscription: nothing renews."),
                         isSubscription: false)
         }
         let perPeriod = "\(price) \(every(period))"
         var detail = perPeriod
         if period.unit == .year, period.value == 1, let perMonth = product.localizedPricePerMonth {
-            detail += " · \(perMonth) a month"
+            detail += " · " + String(localized: "\(perMonth) a month")
         }
         var trial: String?
         if trialEligible, let intro = product.introductoryDiscount, intro.paymentMode == .freeTrial {
             trial = length(intro.subscriptionPeriod, times: intro.numberOfPeriods)
         }
-        let renewal = "Renews automatically unless you cancel at least 24 hours before the period ends."
-        let terms = trial.map { "\($0) free, then \(perPeriod). \(renewal)" } ?? "\(perPeriod). \(renewal)"
+        let renewal = String(localized: "Renews automatically unless you cancel at least 24 hours before the period ends.")
+        let terms = trial.map { String(localized: "\($0) free, then \(perPeriod). \(renewal)") } ?? "\(perPeriod). \(renewal)"
         return Plan(package: package, title: title(package), detail: detail, price: price,
                     trial: trial, terms: terms, isSubscription: true)
     }
 
     /// "a month", "a year", "every 3 months".
     static func every(_ period: SubscriptionPeriod) -> String {
-        if period.unit == .day && period.value == 7 { return "a week" }
-        let unit = unitName(period.unit)
-        return period.value == 1 ? "a \(unit)" : "every \(period.value) \(unit)s"
+        if period.unit == .day && period.value == 7 { return String(localized: "a week") }
+        let n = period.value
+        switch period.unit {
+        case .day: return n == 1 ? String(localized: "a day") : String(localized: "every \(n) days")
+        case .week: return n == 1 ? String(localized: "a week") : String(localized: "every \(n) weeks")
+        case .month: return n == 1 ? String(localized: "a month") : String(localized: "every \(n) months")
+        case .year: return n == 1 ? String(localized: "a year") : String(localized: "every \(n) years")
+        @unknown default: return n == 1 ? String(localized: "a period") : String(localized: "every \(n) periods")
+        }
     }
 
     /// "1 week", "3 days", "1 month".
@@ -213,17 +219,12 @@ final class PlusStore: ObservableObject {
             unit = .week
             total /= 7
         }
-        let name = unitName(unit)
-        return total == 1 ? "1 \(name)" : "\(total) \(name)s"
-    }
-
-    private static func unitName(_ unit: SubscriptionPeriod.Unit) -> String {
         switch unit {
-        case .day: return "day"
-        case .week: return "week"
-        case .month: return "month"
-        case .year: return "year"
-        @unknown default: return "period"
+        case .day: return total == 1 ? String(localized: "1 day") : String(localized: "\(total) days")
+        case .week: return total == 1 ? String(localized: "1 week") : String(localized: "\(total) weeks")
+        case .month: return total == 1 ? String(localized: "1 month") : String(localized: "\(total) months")
+        case .year: return total == 1 ? String(localized: "1 year") : String(localized: "\(total) years")
+        @unknown default: return total == 1 ? String(localized: "1 period") : String(localized: "\(total) periods")
         }
     }
 }
