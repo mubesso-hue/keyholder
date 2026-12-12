@@ -109,9 +109,10 @@ struct FocusSchedule: Codable, Equatable {
         return joined
     }
 
-    /// The focus time going on at `date`, joined with any it touches.
+    /// The focus time going on at `date`, joined with any that follow on
+    /// without a break (9-12 then 12-14 ends at 14:00), as the server does.
     func current(at date: Date, calendar: Calendar = .current) -> DateInterval? {
-        intervals(from: date, to: date, calendar: calendar)
+        intervals(from: date, to: date.addingTimeInterval(2 * 86_400), calendar: calendar)
             .first { $0.start <= date && date < $0.end }
     }
 

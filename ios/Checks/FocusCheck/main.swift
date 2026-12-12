@@ -61,6 +61,9 @@ let joined = schedule(FocusWindow(days: FocusWindow.everyDay, start: 9 * 60, end
 check(joined.current(at: at(2026, 12, 16, 11), calendar: calendar)
       == DateInterval(start: at(2026, 12, 16, 9), end: at(2026, 12, 16, 14)), "9-12 and 12-14 join to 9-14")
 check(joined.boundaries == [540, 720, 840], "boundaries of touching windows")
+let evening = schedule(FocusSchedule.Moment.evening.window, FocusSchedule.Moment.night.window)
+check(evening.current(at: at(2026, 12, 16, 20), calendar: calendar)?.end == at(2026, 12, 17, 7),
+      "evening then night: at 20:00, focus lasts until 7:00")
 
 // Overlap and next.
 let nine = schedule(FocusWindow(days: FocusWindow.weekdays, start: 9 * 60, end: 10 * 60))
