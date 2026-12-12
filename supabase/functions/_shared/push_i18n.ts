@@ -189,6 +189,13 @@ const RULES: Rule[] = [
   exact("Your apps are open. It only counts down while you're using them.",
     "Vos apps sont ouvertes. Le temps ne s’écoule que pendant que vous les utilisez."),
   exact("Added to the time you're using now.", "Ajouté au temps que vous utilisez en ce moment."),
+  // Focus times (migration 0021): time given during focus starts when it ends.
+  [rx("Your apps open at (\\d{2}:\\d{2}), after your focus time\\."),
+    (t) => `Vos apps s’ouvriront à ${t}, après votre plage de concentration.`],
+  [rx("It's yours from (\\d{2}:\\d{2}), after your focus time\\. It only counts down while you're using your apps\\."),
+    (t) => `Ce temps est à vous à partir de ${t}, après votre plage de concentration. Il ne s’écoule que pendant que vous utilisez vos apps.`],
+  [rx("You have (.+) from (\\d{2}:\\d{2}), after your focus time\\."),
+    (d, t) => `Vous avez ${minutes(d)} à partir de ${t}, après votre plage de concentration.`],
   exact("Your apps are open now. Lock again any time to keep the rest for later.",
     "Vos apps sont ouvertes. Reverrouillez à tout moment pour garder le reste pour plus tard."),
   exact("Your daily allowance is off.", "Votre quota quotidien est désactivé."),

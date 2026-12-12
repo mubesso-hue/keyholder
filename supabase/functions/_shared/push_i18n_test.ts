@@ -62,6 +62,9 @@ const SENTENCES: string[] = [
   "Léa gave you 2 h",
   "Your apps are open. It only counts down while you're using them.",
   "Added to the time you're using now.",
+  "Your apps open at 17:00, after your focus time.",
+  "It's yours from 09:30, after your focus time. It only counts down while you're using your apps.",
+  "You have 1 h 30 min from 17:00, after your focus time.",
   "Your apps are open now. Lock again any time to keep the rest for later.",
   "Léa changed your daily allowance",
   "Your daily allowance is off.",
@@ -111,6 +114,11 @@ Deno.test("specific French", () => {
   equal(translate("You hold the key. Everything is blocked except 1 app."),
     "Vous gardez la clé. Tout est verrouillé sauf 1 app.", "summary singular");
   equal(translate("Léa’s lock has ended"), "Le verrouillage de Léa a pris fin", "typographic apostrophe too");
+  equal(translate("You have 30 min from 17:00, after your focus time."),
+    "Vous avez 30 min à partir de 17:00, après votre plage de concentration.", "time after focus");
+  equal(translate("It’s yours from 09:30, after your focus time. It only counts down while you’re using your apps."),
+    "Ce temps est à vous à partir de 09:30, après votre plage de concentration. Il ne s’écoule que pendant que vous utilisez vos apps.",
+    "counted time after focus, typographic apostrophes");
   equal(translate("An English sentence nobody wrote a rule for."), null, "unknown stays null");
 });
 

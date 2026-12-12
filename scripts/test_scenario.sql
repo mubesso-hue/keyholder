@@ -837,6 +837,98 @@ select pg_temp.as_user(:'eve');
 select pg_temp.assert_raises('select public.request_account_deletion()', 'not locked');
 select pg_temp.as_nobody();
 
+-- Focus times -------------------------------------------------------------------
+\set fay 'f0000000-0000-0000-0000-000000000001'
+\set gus 'f0000000-0000-0000-0000-000000000002'
+insert into auth.users (id, raw_user_meta_data) values (:'fay', '{"full_name":"Fay"}'), (:'gus', '{"full_name":"Gus"}');
+select pg_temp.as_user(:'fay');
+select public.create_invite('hold_mine') as fay_code \gset
+select pg_temp.as_user(:'gus');
+select public.accept_invite(:'fay_code');
+select pg_temp.as_user(:'fay');
+
+-- Settings are checked.
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[]', 'UTC')$$, 'add a focus time first');
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[{"days":[0],"start":600,"end":610}]', 'UTC')$$, 'at least 15 minutes');
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[{"days":[],"start":600,"end":700}]', 'UTC')$$, 'at least one day');
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[{"days":[7],"start":600,"end":700}]', 'UTC')$$, 'at least one day');
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[{"days":["x"],"start":600,"end":700}]', 'UTC')$$, 'not valid');
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[{"days":[0],"start":600,"end":1440}]', 'UTC')$$, 'not valid');
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[{"days":[0],"start":0,"end":60},{"days":[0],"start":0,"end":60},{"days":[0],"start":0,"end":60},{"days":[0],"start":0,"end":60},{"days":[0],"start":0,"end":60},{"days":[0],"start":0,"end":60},{"days":[0],"start":0,"end":60}]', 'UTC')$$, 'at most 6');
+select pg_temp.assert_raises($$select public.set_focus_times(true, '[{"days":[0],"start":600,"end":700}]', 'Mars/Olympus')$$, 'unknown time zone');
+select pg_temp.ok((public.set_focus_times(false, '[{"days":[4,0,0],"start":540,"end":720}]', 'Europe/Paris') -> 'focus_windows') = '[{"days":[0,4],"start":540,"end":720}]'::jsonb, 'focus days are tidied');
+select pg_temp.ok((public.me_snapshot() -> 'me' ->> 'focus_tz') = 'Europe/Paris', 'the app reads its focus times back');
+select pg_temp.ok(public._focus_end_at(:'fay', now()) is null, 'off: never in focus');
+
+-- An overnight window on Mondays, 22:00 to 07:00 in Paris (UTC+1 in December).
+select public.set_focus_times(true, '[{"days":[0],"start":1320,"end":420}]', 'Europe/Paris');
+select pg_temp.ok(public._focus_ranges(:'fay', '2026-12-14 12:00+00', '2026-12-15 12:00+00')
+  = '{["2026-12-14 21:00:00+00","2026-12-15 06:00:00+00")}'::tstzmultirange, 'an overnight window runs into Tuesday');
+select pg_temp.ok(public._focus_ranges(:'fay', '2026-12-15 12:00+00', '2026-12-16 12:00+00') = '{}'::tstzmultirange, 'and not on Tuesday night');
+select pg_temp.ok(public._focus_end_at(:'fay', '2026-12-15 02:00+00') = '2026-12-15 06:00+00', 'in focus after midnight');
+select pg_temp.ok(public._focus_end_at(:'fay', '2026-12-15 06:00+00') is null, 'out of focus at the end');
+select pg_temp.ok(public._focus_shift(:'fay', '2026-12-14 20:30+00', 3600) = '2026-12-15 06:30+00', 'a clock pauses through focus');
+select pg_temp.ok(public._focus_shift(:'fay', '2026-12-14 19:00+00', 3600) = '2026-12-14 20:00+00', 'and runs as usual before it');
+select pg_temp.ok(public._focus_shift(:'fay', '2026-12-15 02:00+00', 600) = '2026-12-15 06:10+00', 'from inside focus it starts at the end');
+select pg_temp.ok(public._focus_overlap(:'fay', '2026-12-14 20:00+00', '2026-12-15 08:00+00') = 32400, 'nine hours of focus overlap');
+-- Summer time: 22:00 to 07:00 on a Monday in July is 20:00 to 05:00 UTC.
+select pg_temp.ok(public._focus_end_at(:'fay', '2027-07-12 21:00+00') = '2027-07-13 05:00+00', 'windows follow the time zone through summer time');
+-- Windows that touch join up.
+select public.set_focus_times(true, '[{"days":[0],"start":540,"end":720},{"days":[0],"start":720,"end":780}]', 'UTC');
+select pg_temp.ok(public._focus_end_at(:'fay', '2026-12-14 10:00+00') = '2026-12-14 13:00+00', 'touching windows make one focus time');
+
+-- Focus now, for the next hour: a window around the current minute, every day.
+select ((extract(hour from now() at time zone 'UTC') * 60 + extract(minute from now() at time zone 'UTC'))::int) as now_min \gset
+select (date_trunc('minute', now() at time zone 'UTC') + interval '60 minutes') at time zone 'UTC' as focus_end \gset
+select public.set_focus_times(true, jsonb_build_array(jsonb_build_object('days', '[0,1,2,3,4,5,6]'::jsonb,
+  'start', (:now_min - 30 + 1440) % 1440, 'end', (:now_min + 60) % 1440)), 'UTC');
+select pg_temp.ok(public._focus_end_at(:'fay', now()) = :'focus_end'::timestamptz, 'in focus now');
+select pg_temp.ok((public.me_snapshot() ->> 'focus_until')::timestamptz = :'focus_end'::timestamptz, 'the snapshot says until when');
+select id as fay_block from public.start_block(24, 0, 0, 'all_except', 3) \gset
+select pg_temp.as_user(:'gus');
+select pg_temp.ok((select (h ->> 'focus_until')::timestamptz = :'focus_end'::timestamptz
+                     from jsonb_array_elements(public.me_snapshot() -> 'held') h
+                    where h -> 'key' ->> 'locked_id' = :'fay'), 'the keyholder sees the focus time');
+
+-- Time given during focus starts when it ends.
+select unlock_until as fay_until from public.give_credit(:'fay', 30) \gset
+select pg_temp.ok(:'fay_until'::timestamptz = :'focus_end'::timestamptz + interval '30 minutes', 'given time starts after focus');
+select pg_temp.ok((select body from public.notifications where user_id = :'fay' order by id desc limit 1)
+  = 'Your apps open at ' || to_char(:'focus_end'::timestamptz at time zone 'UTC', 'HH24:MI') || ', after your focus time.', 'and the push says when');
+select pg_temp.as_user(:'fay');
+select credit_seconds as fay_saved from public.stop_credit() \gset
+select pg_temp.ok(:fay_saved between 1795 and 1800, 'stopping keeps the time not yet open, not the focus time');
+select pg_temp.assert_raises('select public.use_credit()', 'focus time');
+select pg_temp.as_user(:'gus');
+select unlock_until as fay_until2 from public.holder_unlock(:'fay', 'approved_timed', 15) \gset
+select pg_temp.ok(:'fay_until2'::timestamptz = :'focus_end'::timestamptz + interval '15 minutes', 'an approved unlock starts after focus too');
+select pg_temp.ok((select body from public.notifications where user_id = :'fay' order by id desc limit 1)
+  like 'You have 15 min from %, after your focus time.', 'and says so');
+
+-- A focus time ahead pauses a clock that runs into it.
+select pg_temp.as_user(:'fay');
+select public.stop_credit();
+select public.set_focus_times(true, jsonb_build_array(jsonb_build_object('days', '[0,1,2,3,4,5,6]'::jsonb,
+  'start', (:now_min + 10) % 1440, 'end', (:now_min + 40) % 1440)), 'UTC');
+select pg_temp.ok(public._focus_end_at(:'fay', now()) is null, 'out of focus now');
+-- 30 min given during focus + 15 min approved = 45 min saved, plus 30 min of focus ahead.
+select extract(epoch from (unlock_until - now()))::int as fay_span from public.use_credit() \gset
+select pg_temp.ok(:fay_span between 4500 - 120 and 4500 + 120, 'saved time pauses through the focus time ahead');
+-- Turning focus off doesn't turn the paused part into open time.
+select public.set_focus_times(false, '[]');
+select pg_temp.ok((select extract(epoch from (unlock_until - now()))::int from public.blocks where id = :'fay_block')
+  between 2700 - 120 and 2700 + 120, 'with focus off the clock is the time given, no more');
+-- And turning it on again pauses the clock again.
+select public.set_focus_times(true, jsonb_build_array(jsonb_build_object('days', '[0,1,2,3,4,5,6]'::jsonb,
+  'start', (:now_min + 10) % 1440, 'end', (:now_min + 40) % 1440)), 'UTC');
+select pg_temp.ok((select extract(epoch from (unlock_until - now()))::int from public.blocks where id = :'fay_block')
+  between 4500 - 120 and 4500 + 120, 'focus on again pauses it again');
+select pg_temp.ok((select (payload ->> 'on')::boolean from public.events where block_id = :'fay_block' and type = 'focus_changed' order by id desc limit 1), 'focus changes are logged');
+select pg_temp.as_nobody();
+set role anon;
+select pg_temp.assert_raises($$select public.set_focus_times(false, '[]')$$, 'permission denied');
+reset role;
+
 -- Nothing is callable without signing in.
 set role anon;
 select pg_temp.assert_raises('select public.me_snapshot()', 'permission denied');
