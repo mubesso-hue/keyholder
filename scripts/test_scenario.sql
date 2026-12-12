@@ -253,6 +253,10 @@ select pg_temp.as_user(:'sarah');
 select id as dev_id, device_secret as dev_secret from public.register_device('abc123') \gset
 select id as dev_id2 from public.register_device('def456', :'dev_id') \gset
 select pg_temp.ok(:'dev_id' = :'dev_id2', 'register_device updates in place');
+select pg_temp.ok((select lang from public.devices where id = :'dev_id') is null, 'a device starts with no language');
+select pg_temp.ok((public.register_device(null, :'dev_id', 'fr')).lang = 'fr', 'register_device records French');
+select pg_temp.ok((public.register_device('ghi789', :'dev_id')).lang = 'fr', 'an update without a language keeps it');
+select pg_temp.ok((public.register_device(null, :'dev_id', 'de')).lang = 'fr', 'an unsupported language is ignored');
 
 select pg_temp.as_nobody();
 select public.device_event(:'dev_secret', 'heartbeat', '{"authorized": true, "shielded": true}');

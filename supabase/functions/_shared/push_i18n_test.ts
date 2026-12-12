@@ -1,0 +1,137 @@
+// deno test supabase/functions/_shared/push_i18n_test.ts
+//
+// Every sentence the migrations can write into public.notifications (as of
+// 0019), each with a French rule. If a migration adds or rewords a push, add
+// it here: a sentence without a rule goes out in English to French phones.
+
+import { allowance, localizePush, opened, pushLang, translate } from "./push_i18n.ts";
+
+const NBSP = " ";
+
+function equal(a: unknown, b: unknown, what: string) {
+  if (JSON.stringify(a) !== JSON.stringify(b)) {
+    throw new Error(`${what}\n  got:  ${JSON.stringify(a)}\n  want: ${JSON.stringify(b)}`);
+  }
+}
+
+// English as public._notify receives it (ASCII apostrophes, as SQL writes them).
+const SENTENCES: string[] = [
+  "Léa unlocked you",
+  "You have 1 h 30 min. The block comes back on its own.",
+  "Léa ended your block",
+  "Your streak reset. Lock again whenever you want.",
+  "Léa said no",
+  "Your block stays on.",
+  "Your lock was lifted",
+  "Léa used an emergency unlock, so nobody holds your key. Lock again with a keyholder within 24 hours to keep your streak.",
+  "Léa's lock has ended",
+  "Their emergency unlock finished and their account is being deleted. You no longer hold their key.",
+  "Their emergency unlock finished. You no longer hold their key.",
+  "Your lock has ended",
+  "Your emergency unlock finished. Your streak was reset.",
+  "Your block ended",
+  "Screen Time access was turned off, so the block was removed and your streak reset.",
+  "Léa turned off Screen Time access",
+  "Their block is gone and their streak reset. You held their key.",
+  "Léa is asking for time",
+  "They want to be unlocked.",
+  "They are asking for 45 min.",
+  "Léa accepted your invite",
+  "They now hold your key.",
+  "You now hold their key.",
+  "You are in a mutual pact.",
+  "Léa is keeping their account",
+  "Léa cancelled their emergency unlock",
+  "Their lock continues, and so does their streak.",
+  "Léa is still waiting",
+  "They asked for time an hour ago. Open Keyholder to answer.",
+  "Léa said no to more allowance",
+  "You have no daily allowance.",
+  "It stays at 30 min a day.",
+  "Léa approved your allowance",
+  "It's now 30 min on weekdays, 1 h at weekends.",
+  "Léa approved your app change",
+  "Léa said no to your app change",
+  "Your apps are updated.",
+  "Your blocked apps stay as they were.",
+  "Keyholder was removed from Léa's phone",
+  "Their lock has ended and their streak was reset. You held their key.",
+  "Léa no longer holds your key",
+  "Léa removed you as keyholder",
+  "Nothing is blocked right now.",
+  "Léa gave you 2 h",
+  "Your apps are open. It only counts down while you're using them.",
+  "Added to the time you're using now.",
+  "Your apps are open now. Lock again any time to keep the rest for later.",
+  "Léa changed your daily allowance",
+  "Your daily allowance is off.",
+  "Your block was lifted",
+  "Léa deleted their account, so nobody holds your key. Lock again with a new keyholder within 24 hours to keep your streak.",
+  "Léa no longer holds your key",
+  "They deleted their account. Invite someone else to hold your key.",
+  "Léa deleted their account",
+  "You no longer hold their key.",
+  "Léa is deleting their account",
+  "Their lock ends in 48 hours, then their account is deleted. You can unlock them sooner.",
+  "Their lock ends when their emergency unlock finishes, then their account is deleted. You can unlock them sooner.",
+  "Léa wants a bigger daily allowance",
+  "They are asking for 1 h a day.",
+  "From 30 min to 1 h a day.",
+  "They are asking for up to 1 h a day, set day by day. Now: 30 min a day.",
+  "Léa wants to change their blocked apps",
+  "They are asking to keep 2 more apps and 1 more category open.",
+  "They are asking to unblock 1 app.",
+  "Léa locked their phone",
+  "You hold the key. Everything is blocked except 3 apps.",
+  "You hold the key. 4 apps, 2 categories.",
+  "Léa started an emergency unlock",
+  "Their lock ends in 24 hours unless you unlock them sooner.",
+];
+
+Deno.test("every English push sentence has French", () => {
+  const missing = SENTENCES.filter((s) => translate(s) === null);
+  equal(missing, [], "sentences without a French rule");
+});
+
+Deno.test("French keeps the names, durations and numbers", () => {
+  for (const s of SENTENCES) {
+    const fr = translate(s)!;
+    if (s.includes("Léa")) equal(fr.includes("Léa"), true, `name kept: ${s} -> ${fr}`);
+    for (const n of s.match(/\d+/g) ?? []) equal(fr.includes(n), true, `number ${n} kept: ${s} -> ${fr}`);
+    equal(/[A-Za-z]+ (you|your|their|they)\b/.test(fr), false, `no English left: ${fr}`);
+  }
+});
+
+Deno.test("specific French", () => {
+  equal(translate("Léa said no to more allowance"), "Léa a refusé d’augmenter votre quota", "said no to more allowance beats said no");
+  equal(translate("Someone's lock has ended"), "Le verrouillage de quelqu’un a pris fin", "default name");
+  equal(translate("Someone is asking for time"), "Quelqu’un demande du temps", "default name as subject");
+  equal(translate("They are asking for up to 1 h a day, set day by day. Now: 30 min a day."),
+    `Demande${NBSP}: jusqu’à 1 h par jour, réglé jour par jour. Actuellement${NBSP}: 30 min par jour.`, "allowance request");
+  equal(translate("You hold the key. Everything is blocked except 1 app."),
+    "Vous gardez la clé. Tout est verrouillé sauf 1 app.", "summary singular");
+  equal(translate("Léa’s lock has ended"), "Le verrouillage de Léa a pris fin", "typographic apostrophe too");
+  equal(translate("An English sentence nobody wrote a rule for."), null, "unknown stays null");
+});
+
+Deno.test("allowance and app-change phrases", () => {
+  equal(allowance("off"), "désactivé", "off");
+  equal(allowance("45 min a day"), "45 min par jour", "every day");
+  equal(allowance("none on weekdays, 2 h at weekends"), "rien en semaine, 2 h le week-end", "weekdays/weekends");
+  equal(allowance("1 h 30 min"), "1 h 30 min", "bare duration");
+  equal(opened("keep 1 more app open"), "Demande à laisser 1 app de plus ouverte.", "keep one");
+  equal(opened("unblock 2 apps and 1 category"), "Demande à ouvrir 2 apps et 1 catégorie.", "unblock");
+  equal(opened("something else"), null, "unknown");
+});
+
+Deno.test("language selection", () => {
+  equal(pushLang("fr"), "fr", "fr");
+  equal(pushLang("en"), "en", "en");
+  equal(pushLang(null), "en", "missing");
+  equal(pushLang("de"), "en", "unsupported");
+  const text = { title: "Léa said no", body: "Your block stays on." };
+  equal(localizePush(text, "en"), text, "English untouched");
+  equal(localizePush(text, "fr"), { title: "Léa a refusé", body: "Votre verrouillage continue." }, "French");
+  equal(localizePush({ title: "New thing", body: "Your block stays on." }, "fr"),
+    { title: "New thing", body: "Votre verrouillage continue." }, "unknown title stays English");
+});

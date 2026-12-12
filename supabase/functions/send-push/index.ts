@@ -23,9 +23,14 @@
 // purpose is Apple's answer. 410 Unregistered means Keyholder was deleted from
 // that phone; any push that gets that answer is reported to device_gone.
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected automatically.
+//
+// Notifications are written in English. Each device row carries the language
+// its app shows (devices.lang, migration 0020); a French device gets the
+// French from _shared/push_i18n.ts.
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { importPKCS8, SignJWT } from "npm:jose@5";
+import { localizePush, type PushLang, pushLang } from "../_shared/push_i18n.ts";
 
 type NotificationRow = {
   id: number;
@@ -134,9 +139,9 @@ async function postToApns(host: string, token: string, body: string, kind: PushK
   return { ok: false, status: res.status, reason, host };
 }
 
-async function sendToDevice(token: string, n: NotificationRow): Promise<SendResult> {
+async function sendToDevice(token: string, n: NotificationRow, lang: PushLang): Promise<SendResult> {
   const aps: Record<string, unknown> = {
-    alert: { title: n.title, body: n.body },
+    alert: localizePush({ title: n.title, body: n.body }, lang),
     sound: "default",
     category: n.category,
     "thread-id": n.category,
@@ -272,14 +277,14 @@ Deno.serve(async (req) => {
 
   const { data: devices, error } = await supabase
     .from("devices")
-    .select("id, apns_token")
+    .select("id, apns_token, lang")
     .eq("user_id", n.user_id)
     .not("apns_token", "is", null);
   if (error) return json({ error: error.message }, 500);
 
   const results: Array<{ device: string; ok: boolean; status: number; reason?: string }> = [];
   for (const d of devices ?? []) {
-    const r = await sendToDevice(d.apns_token as string, n as NotificationRow);
+    const r = await sendToDevice(d.apns_token as string, n as NotificationRow, pushLang(d.lang));
     results.push({ device: d.id, ...r });
     // Token is dead: forget it so we stop retrying; a deleted app may end a lock.
     await handleDeadToken(supabase, d.id as string, r);
