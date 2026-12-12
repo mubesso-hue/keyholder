@@ -463,9 +463,39 @@ extension Error {
             ("invite expired", String(localized: "That invite has expired. Ask for a new one.")),
             ("own invite", String(localized: "That's your own invite. Send it to someone else.")),
             ("not authenticated", String(localized: "You're signed out. Sign in again.")),
+            ("request already decided", String(localized: "That request was already answered.")),
+            ("request not found", String(localized: "That request is no longer there.")),
+            ("block already ended", String(localized: "That block has already ended.")),
+            ("block not active", String(localized: "That block has already ended.")),
+            ("already locked", String(localized: "Your apps are already locked.")),
+            ("not locked", String(localized: "Your apps aren't locked right now.")),
+            ("invalid code", String(localized: "That code doesn't work. Check it and try again.")),
+            ("nobody holds your key", String(localized: "Nobody holds your key yet. Invite someone first.")),
+            ("cannot end a key while a block is active", String(localized: "You can't stop holding this key while the block is on.")),
+            ("purchase belongs to another account", String(localized: "This purchase belongs to another Keyholder account. Sign in with that account to use it.")),
+            ("name must be 1 to 40 characters", String(localized: "Names can be 1 to 40 characters.")),
+            ("already using time", String(localized: "Your apps are already open.")),
+            ("no time to use", String(localized: "You have no granted time left.")),
+            ("break glass not due", String(localized: "The emergency unlock wait isn't over yet.")),
+            ("can only lengthen cooling off", String(localized: "The emergency unlock wait can only get longer.")),
+            ("ask for more than you have now", String(localized: "Ask for more than you have now.")),
+            ("only your keyholder can give you more time", String(localized: "Only your keyholder can give you more time.")),
+            ("you do not hold that key", String(localized: "You don't hold that key anymore.")),
+            ("not your key", String(localized: "You don't hold that key anymore.")),
+            ("key not active", String(localized: "You don't hold that key anymore.")),
+            ("you do not hold an active block", String(localized: "That block has already ended.")),
+            ("not connected to that person", String(localized: "You're not connected to that person anymore.")),
+            ("change your own name in Settings", String(localized: "Change your own name in Settings.")),
+            ("nothing selected", String(localized: "Choose at least one app.")),
         ]
         for (needle, sentence) in known where message.localizedCaseInsensitiveContains(needle) { return sentence }
         guard let first = message.first else { return String(localized: "Something went wrong. Try again.") }
+        // Anything else is shown as the server wrote it, in English. In another
+        // language, lead with a sentence the person can read and keep the
+        // server's words for a support message.
+        if Bundle.main.preferredLocalizations.first?.hasPrefix("en") == false {
+            return String(localized: "Something went wrong. Try again.") + " (\(message))"
+        }
         return first.uppercased() + message.dropFirst() + (message.hasSuffix(".") ? "" : ".")
     }
 

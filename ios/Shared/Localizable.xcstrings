@@ -1331,6 +1331,16 @@
         }
       }
     },
+    "Ask for more than you have now." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez plus que ce que vous avez déjà."
+          }
+        }
+      }
+    },
     "Asked %@ for %@. Waiting…" : {
       "localizations" : {
         "fr" : {
@@ -1581,6 +1591,16 @@
         }
       }
     },
+    "Change your own name in Settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifiez votre propre nom dans Réglages."
+          }
+        }
+      }
+    },
     "Check for an answer" : {
       "localizations" : {
         "fr" : {
@@ -1607,6 +1627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir les apps à verrouiller"
+          }
+        }
+      }
+    },
+    "Choose at least one app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez au moins une app."
           }
         }
       }
@@ -3131,6 +3161,16 @@
         }
       }
     },
+    "Names can be 1 to 40 characters." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le nom doit compter de 1 à 40 caractères."
+          }
+        }
+      }
+    },
     "Need a moment?" : {
       "localizations" : {
         "fr" : {
@@ -3267,6 +3307,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Personne ne garde\n*encore* votre clé"
+          }
+        }
+      }
+    },
+    "Nobody holds your key yet. Invite someone first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Personne ne garde votre clé pour l’instant. Invitez d’abord quelqu’un."
           }
         }
       }
@@ -3507,6 +3557,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce nom n’est visible que par vous. Son vrai nom est %@."
+          }
+        }
+      }
+    },
+    "Only your keyholder can give you more time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seule la personne qui garde votre clé peut vous accorder plus de temps."
           }
         }
       }
@@ -4451,6 +4511,26 @@
         }
       }
     },
+    "That block has already ended." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce verrouillage est déjà terminé."
+          }
+        }
+      }
+    },
+    "That code doesn't work. Check it and try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce code ne fonctionne pas. Vérifiez-le et réessayez."
+          }
+        }
+      }
+    },
     "That invite has expired. Ask for a new one." : {
       "localizations" : {
         "fr" : {
@@ -4467,6 +4547,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette invitation a déjà été utilisée. Demandez-en une nouvelle."
+          }
+        }
+      }
+    },
+    "That request is no longer there." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette demande n’existe plus."
+          }
+        }
+      }
+    },
+    "That request was already answered." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cette demande a déjà reçu une réponse."
           }
         }
       }
@@ -4537,6 +4637,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La connexion a été interrompue. Si rien n’a changé, réessayez."
+          }
+        }
+      }
+    },
+    "The emergency unlock wait can only get longer." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le délai de déverrouillage d’urgence ne peut qu’être allongé."
+          }
+        }
+      }
+    },
+    "The emergency unlock wait isn't over yet." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le délai de déverrouillage d’urgence n’est pas encore écoulé."
           }
         }
       }
@@ -4737,6 +4857,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette clé a *pris fin*"
+          }
+        }
+      }
+    },
+    "This purchase belongs to another Keyholder account. Sign in with that account to use it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cet achat appartient à un autre compte Keyholder. Connectez-vous avec ce compte pour l’utiliser."
           }
         }
       }
@@ -5411,12 +5541,32 @@
         }
       }
     },
+    "You can't stop holding this key while the block is on." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas arrêter de garder cette clé pendant le verrouillage."
+          }
+        }
+      }
+    },
     "You choose\nwhat to *lock*" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous choisissez\nquoi *verrouiller*"
+          }
+        }
+      }
+    },
+    "You don't hold that key anymore." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne gardez plus cette clé."
           }
         }
       }
@@ -5487,6 +5637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous n’avez pas de quota quotidien. Tout ce que vous avez verrouillé le reste toute la journée."
+          }
+        }
+      }
+    },
+    "You have no granted time left." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne vous reste plus de temps accordé."
           }
         }
       }
@@ -5571,6 +5731,16 @@
         }
       }
     },
+    "You're not connected to that person anymore." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’êtes plus en lien avec cette personne."
+          }
+        }
+      }
+    },
     "You're signed out. Sign in again." : {
       "localizations" : {
         "fr" : {
@@ -5637,6 +5807,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos apps"
+          }
+        }
+      }
+    },
+    "Your apps are already locked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos apps sont déjà verrouillées."
+          }
+        }
+      }
+    },
+    "Your apps are already open." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos apps sont déjà ouvertes."
+          }
+        }
+      }
+    },
+    "Your apps aren't locked right now." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos apps ne sont pas verrouillées en ce moment."
           }
         }
       }
