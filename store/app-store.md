@@ -1,0 +1,180 @@
+# App Store listing, English and French
+
+Text to paste into App Store Connect for version 1.0. Each field gives its
+limit in brackets; `scripts/check_store_text.py` checks the lengths. The words
+follow the website (keyholderlock.com and /fr/).
+
+Fields in App Store Connect › the app › 1.0 Prepare for Submission, once per
+language: add French under the language menu at the top right (Localizable
+Information), then fill the same fields.
+
+## App information (both languages)
+
+- Name [30]: keep the name already on the app record.
+- Category: Productivity. Secondary: Lifestyle.
+- Support URL: https://keyholderlock.com/support (French: https://keyholderlock.com/fr/support)
+- Marketing URL: https://keyholderlock.com (French: https://keyholderlock.com/fr/)
+- Privacy Policy URL: https://keyholderlock.com/privacy (French: https://keyholderlock.com/fr/privacy)
+- Copyright: 2026 Marc Besso
+
+## English (U.S.)
+
+### Subtitle [30]
+
+```text
+App blocker with a friend
+```
+
+### Promotional text [170]
+
+```text
+Block the apps that eat your time. Only a friend can give it back: they hold your key, you ask for time, and an emergency unlock means you are never stuck.
+```
+
+### Keywords [100]
+
+```text
+screen time,focus,accountability,detox,social media,limit,habit,distraction,pact,partner,lock apps
+```
+
+### Description [4000]
+
+```text
+Phone down, look up.
+
+Keyholder blocks the apps that eat your time, and hands the key to a friend. Only they can give you time back.
+
+HOW IT WORKS
+• Choose your keyholder. Invite a friend with a link or an 8-character code. They get Keyholder too, and from then on they hold your key.
+• Lock your apps. Pick the apps that eat your time, or lock everything except the few you need.
+• Ask for time. Need an app? Ask. Only your keyholder can give you time, change your daily allowance or approve changes to your apps.
+
+GIVEN TIME
+Time your keyholder gives is a balance, not a timer. Thirty minutes can be fifteen now and fifteen tonight.
+
+DAILY ALLOWANCE
+If you like, keep a few minutes a day in the apps you pick, without asking. It can differ between weekdays and weekends. Your keyholder sets it; you can always lower it, and ask for more.
+
+EMERGENCY UNLOCK
+You are never stuck. Start an emergency unlock and your lock ends by itself once the wait you chose is over: 12 to 72 hours. Your keyholder is told straight away, and you can change your mind while you wait.
+
+PACTS
+Two friends can hold each other's keys. That's a pact: you keep each other honest.
+
+PRIVATE BY DESIGN
+Keyholder never learns which apps you lock. Apple's Screen Time keeps that on your iPhone, and your keyholder only sees how many. No ads, no tracking.
+
+FREE TO HOLD A KEY
+Holding someone's key is always free. Locking your own phone needs Keyholder Plus: a monthly or yearly subscription, or a one-time lifetime purchase. Prices are shown in the app before you buy and vary by country.
+
+Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, and are charged to your Apple Account. Manage or cancel them in your Apple Account settings. If Plus ends while you are locked, your lock carries on until it ends normally.
+
+Terms of Use: https://keyholderlock.com/terms
+Privacy Policy: https://keyholderlock.com/privacy
+```
+
+### What's New in This Version [4000]
+
+```text
+First release.
+```
+
+## French (France)
+
+### Sous-titre [30]
+
+```text
+Bloqueur d’apps entre amis
+```
+
+### Texte promotionnel [170]
+
+```text
+Bloquez les apps qui dévorent votre temps. Seul un ami peut vous le rendre : il garde votre clé, vous lui demandez du temps. Et vous n’êtes jamais coincé.
+```
+
+### Mots-clés [100]
+
+```text
+temps d’écran,concentration,détox,réseaux sociaux,limite,habitude,distraction,pacte,verrouiller
+```
+
+### Description [4000]
+
+```text
+Téléphone posé, tête levée.
+
+Keyholder bloque les apps qui dévorent votre temps et confie la clé à un ami. Lui seul peut vous rendre du temps.
+
+COMMENT ÇA MARCHE
+• Choisissez votre keyholder. Invitez un ami avec un lien ou un code de 8 caractères. Il installe Keyholder à son tour et, dès lors, c’est lui qui garde votre clé.
+• Verrouillez vos apps. Choisissez les apps qui vous prennent votre temps, ou verrouillez tout sauf les quelques apps dont vous avez besoin.
+• Demandez du temps. Besoin d’une app ? Demandez. Seul votre keyholder peut vous accorder du temps, modifier votre quota quotidien ou approuver un changement d’apps.
+
+TEMPS ACCORDÉ
+Le temps que vous accorde votre keyholder est un crédit, pas un minuteur. Trente minutes peuvent devenir quinze maintenant et quinze ce soir.
+
+QUOTA QUOTIDIEN
+Si vous le souhaitez, gardez quelques minutes par jour dans les apps de votre choix, sans rien demander. Il peut changer entre la semaine et le week-end. Votre keyholder le fixe ; vous pouvez toujours le réduire, et demander plus.
+
+DÉVERROUILLAGE D’URGENCE
+Vous n’êtes jamais coincé. Lancez un déverrouillage d’urgence et votre verrouillage prend fin tout seul au bout du délai choisi : de 12 à 72 heures. Votre keyholder est prévenu aussitôt, et vous pouvez changer d’avis pendant l’attente.
+
+PACTES
+Deux amis peuvent garder chacun la clé de l’autre. C’est un pacte : chacun veille sur l’autre.
+
+CONFIDENTIEL PAR PRINCIPE
+Keyholder ne sait jamais quelles apps vous verrouillez. Temps d’écran d’Apple garde cette information sur votre iPhone, et votre keyholder n’en voit que le nombre. Ni pub ni pistage.
+
+GARDER UNE CLÉ EST GRATUIT
+Garder la clé de quelqu’un est toujours gratuit. Pour verrouiller votre propre téléphone, il faut Keyholder Plus : un abonnement mensuel ou annuel, ou un achat unique à vie. Les prix sont affichés dans l’app avant l’achat et dépendent de votre pays.
+
+Les abonnements se renouvellent automatiquement, sauf résiliation au moins 24 heures avant la fin de la période en cours, et sont facturés sur votre compte Apple. Gérez-les ou résiliez-les dans les réglages de votre compte Apple. Si Plus prend fin pendant un verrouillage, celui-ci continue jusqu’à sa fin normale.
+
+Conditions d’utilisation : https://keyholderlock.com/fr/terms
+Politique de confidentialité : https://keyholderlock.com/fr/privacy
+```
+
+### Nouveautés de cette version [4000]
+
+```text
+Première version.
+```
+
+## In-App Purchases
+
+Subscription group "Keyholder Plus": display name `Keyholder Plus` in both
+languages (App Store Connect › Subscriptions › the group › Localization).
+
+Each product: Display Name [30] and Description [45], English then French.
+Review screenshot: the paywall (Lock › Lock, on an account without Plus),
+the same image for all three.
+
+| Product | English name | English description | French name | French description |
+|---|---|---|---|---|
+| `keyholder.plus.monthly.a` | Keyholder Plus Monthly | Lock your own phone. Renews monthly. | Keyholder Plus mensuel | Verrouillez votre iPhone, mois par mois. |
+| `keyholder.plus.annual.a` | Keyholder Plus Yearly | Lock your own phone. Renews yearly. | Keyholder Plus annuel | Verrouillez votre iPhone, année par année. |
+| `keyholder.lifetime.a` | Keyholder Plus Lifetime | Lock your own phone. Pay once. | Keyholder Plus à vie | Verrouillez votre iPhone. Un seul paiement. |
+
+## App Review notes [4000]
+
+Before submitting: create the demo keyholder and code (README, "App Review"),
+then replace `<DEMO CODE>` below. The notes stay in English.
+
+```text
+Keyholder needs two people: one locks their apps, a friend (the "keyholder") holds the key. For review, a demo keyholder answers automatically.
+
+1. Sign in with Apple.
+2. Allow Screen Time access when asked (Keyholder uses Apple's FamilyControls with individual authorization; it never sees which apps are chosen).
+3. Tap the key icon at the top of the home screen, then "Enter a code", and enter: <DEMO CODE>
+   This pairs you with the demo keyholder and gives the account 30 days of Keyholder Plus, free.
+4. Tap Lock, choose one or more apps, and lock. Open a locked app to see the shield.
+5. Back in Keyholder, ask for time: the demo keyholder approves within a minute and the apps open.
+6. Emergency unlock (bottom right of the home screen) ends a lock by itself after the chosen wait (12 to 72 hours); it can be cancelled.
+
+In-app purchases: Keyholder Plus (two auto-renewable subscriptions in one group, and a lifetime non-consumable) is needed only to lock your own phone; holding someone's key is free. An account without Plus sees the paywall on the Lock button; because the demo code gives free access, use a second Sign in with Apple account, or skip step 3, to reach it. Restore purchases is under Settings › Account.
+
+Account deletion: Settings › Account › Delete account. While locked, deletion waits until the lock ends (the emergency unlock wait), then happens automatically; it can be cancelled.
+
+Notifications are used for requests and answers between the two people.
+```
