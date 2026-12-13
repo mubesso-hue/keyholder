@@ -98,6 +98,12 @@ final class AppState: ObservableObject {
     /// first view. Runs once.
     func start() {
         guard bootstrapTask == nil else { return }
+        #if DEBUG
+        if let shot = StoreShot.current {
+            showStoreShot(shot)
+            return
+        }
+        #endif
         plus.onChange = { [weak self] active in await self?.plusChanged(active) }
         pathMonitor.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }
@@ -186,6 +192,9 @@ final class AppState: ObservableObject {
     // MARK: Notifications permission
 
     func refreshNotificationStatus() async {
+        #if DEBUG
+        guard storeShot == nil else { return }
+        #endif
         notificationStatus = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
@@ -346,6 +355,9 @@ final class AppState: ObservableObject {
     /// out of order, and a burst of calls costs two requests, not one each.
     func refresh() async {
         guard phase == .signedIn else { return }
+        #if DEBUG
+        guard storeShot == nil else { return }
+        #endif
         refreshWanted = true
         if refreshLoop == nil {
             refreshLoop = Task { [weak self] in
@@ -748,7 +760,10 @@ final class AppState: ObservableObject {
     }
 
     func keyHistory(for held: HeldKey) async -> KeyHistory? {
-        try? await api.keyHistory(lockedID: held.profile.id)
+        #if DEBUG
+        if let storeShot { return storeShot.history }
+        #endif
+        return try? await api.keyHistory(lockedID: held.profile.id)
     }
 
     /// Your private name for someone you're tied to. Empty goes back to their own name.
@@ -803,6 +818,29 @@ final class AppState: ObservableObject {
         await run { _ = try await self.api.stopCredit() }
     }
 
+    // MARK: App Store screenshots
+
+    #if DEBUG
+    /// Set when launched for App Store screenshots (StoreShots.swift).
+    private(set) var storeShot: StoreShot?
+
+    /// Made-up people at 9:41, no account and no network. Debug builds only.
+    private func showStoreShot(_ shot: StoreShot) {
+        storeShot = shot
+        UserDefaults.standard.set(true, forKey: "askedForRating")
+        SharedStore.focusSchedule = shot.focusSchedule
+        notificationStatus = .authorized
+        snapshot = shot.snapshot
+        clockOffset = shot.now.timeIntervalSinceNow
+        phase = .signedIn
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            self?.path = shot.path
+            self?.sheet = shot.sheet
+        }
+    }
+    #endif
+
     // MARK: Focus times
 
     /// Saves focus times, then puts them in force on this phone. The refresh
@@ -821,6 +859,9 @@ final class AppState: ObservableObject {
     /// The focus time going on now on this phone, if locked.
     var currentFocus: DateInterval? {
         guard snapshot?.block?.isActive == true, !lockedByAnotherAccount else { return nil }
+        #if DEBUG
+        if let storeShot { return storeShot.focus }
+        #endif
         return SharedStore.focusSchedule.current(at: SharedStore.trustedNow)
     }
 

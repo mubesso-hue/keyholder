@@ -271,12 +271,13 @@ private struct HomeContent: View {
     /// waiting. On an everything-except block, a prompt to choose its apps.
     @ViewBuilder
     private var allowanceStatus: some View {
-        let total = SharedStore.allowanceMinutes
-        let hasApps = !AppChangePlan.isEmpty(MonitorScheduler.allowanceApps())
+        let today = allowanceToday
+        let total = today.total
+        let hasApps = today.hasApps
         VStack(alignment: .leading, spacing: 10) {
             if total > 0 && hasApps {
-                AllowanceBar(total: total, used: SharedStore.allowanceUsedToday,
-                             available: SharedStore.allowanceAvailableToday,
+                AllowanceBar(total: total, used: today.used,
+                             available: today.available,
                              clockMoved: SharedStore.clockLooksMoved)
                     .tourAnchor(.allowance)
                 if givenTimeWaiting {
@@ -295,6 +296,16 @@ private struct HomeContent: View {
                 note(String(localized: "Asked \(holderName) for \(asked.schedule.summary.lowercasedFirst). Waiting…"))
             }
         }
+    }
+
+    /// Today's allowance as Screen Time counts it on this phone.
+    private var allowanceToday: (total: Int, used: Int, available: Bool, hasApps: Bool) {
+        #if DEBUG
+        // App Store screenshots: the simulator has no apps picked.
+        if let shot = state.storeShot?.allowance { return (shot.total, shot.used, true, true) }
+        #endif
+        return (SharedStore.allowanceMinutes, SharedStore.allowanceUsedToday, SharedStore.allowanceAvailableToday,
+                !AppChangePlan.isEmpty(MonitorScheduler.allowanceApps()))
     }
 
     // MARK: Actions

@@ -1,0 +1,155 @@
+#if DEBUG
+import Foundation
+
+/// App Store screenshots, in Debug builds only. Launched with
+/// `-StoreShot home` (or decide, request, focus, focusHome, key), the app
+/// shows made-up people at 9:41 instead of an account: no sign-in, no
+/// network, nothing saved to a server. `scripts/store_screenshots.sh` runs
+/// every scene in the simulator.
+struct StoreShot {
+    enum Scene: String, CaseIterable {
+        /// Locked, with Alex asking for time and today's allowance.
+        case home
+        /// Answering Alex.
+        case decide
+        /// Asking Sam for time.
+        case request
+        /// Choosing focus times.
+        case focus
+        /// Home during a focus time.
+        case focusHome
+        /// Alex's page: their streak and their week.
+        case key
+    }
+
+    let scene: Scene
+    /// 9:41 today, the time in the status bar. The app's clock runs from it.
+    let now: Date
+    let snapshot: Snapshot
+    /// Today's allowance on the home screen: minutes a day, minutes used.
+    let allowance: (total: Int, used: Int)?
+    /// The focus time going on, for `focusHome`.
+    let focus: DateInterval?
+    let focusSchedule: FocusSchedule
+    let history: KeyHistory
+
+    static let current: StoreShot? = UserDefaults.standard.string(forKey: "StoreShot")
+        .flatMap(Scene.init(rawValue:))
+        .map(StoreShot.init(scene:))
+
+    /// What opens on top of the home screen.
+    var sheet: AppState.Sheet? {
+        switch scene {
+        case .decide: return snapshot.held.first.map { .decide($0) }
+        case .request: return .request
+        case .focus: return .focus
+        case .home, .focusHome, .key: return nil
+        }
+    }
+
+    var path: [AppState.Route] {
+        guard scene == .key, let alex = snapshot.held.first else { return [] }
+        return [.keys, .key(alex.id)]
+    }
+
+    // MARK: The story
+
+    private static let me = UUID(uuidString: "5A000000-0000-4000-8000-000000000001")!
+    private static let sam = UUID(uuidString: "5A000000-0000-4000-8000-000000000002")!
+    private static let alex = UUID(uuidString: "5A000000-0000-4000-8000-000000000003")!
+    private static let myBlock = UUID(uuidString: "5A000000-0000-4000-8000-000000000011")!
+    private static let alexBlock = UUID(uuidString: "5A000000-0000-4000-8000-000000000012")!
+
+    init(scene: Scene) {
+        self.scene = scene
+        let calendar = Calendar.current
+        let now = calendar.date(bySettingHour: 9, minute: 41, second: 0, of: Date()) ?? Date()
+        self.now = now
+        func ago(days: Double = 0, hours: Double = 0, minutes: Double = 0) -> Date {
+            now.addingTimeInterval(-(days * 86_400 + hours * 3_600 + minutes * 60))
+        }
+
+        let morning = FocusSchedule.Moment.morning.window
+        let evening = FocusSchedule.Moment.evening.window
+        let deepWork = FocusWindow(days: FocusWindow.weekdays, start: 14 * 60, end: 16 * 60 + 30)
+        let schedule = FocusSchedule(on: true, windows: [morning, evening, deepWork])
+        focusSchedule = scene == .focus || scene == .focusHome ? schedule : .off
+        focus = scene == .focusHome
+            ? DateInterval(start: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: now) ?? now,
+                           end: calendar.date(bySettingHour: 12, minute: 0, second: 0, of: now) ?? now)
+            : nil
+        allowance = (total: 45, used: 15)
+
+        let meProfile = Profile(id: Self.me, displayName: "Jordan",
+                                createdAt: ago(days: 40),
+                                focusOn: focusSchedule.on, focusWindows: focusSchedule.windows,
+                                focusTz: TimeZone.current.identifier)
+        let samProfile = Profile(id: Self.sam, displayName: "Sam")
+        let alexProfile = Profile(id: Self.alex, displayName: "Alex")
+
+        let myKey = Key(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000021")!, holderId: Self.sam,
+                        lockedId: Self.me, status: .active, createdAt: ago(days: 30), endedAt: nil, endedReason: nil)
+        let alexKey = Key(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000022")!, holderId: Self.me,
+                          lockedId: Self.alex, status: .active, createdAt: ago(days: 21), endedAt: nil, endedReason: nil)
+
+        let block = Block(id: Self.myBlock, userId: Self.me, keyId: myKey.id, status: .active, coolingOffHours: 24,
+                          appCount: 6, categoryCount: 1, startedAt: ago(days: 12, hours: 3, minutes: 20),
+                          endedAt: nil, endedReason: nil, unlockUntil: nil, breakGlassStartedAt: nil,
+                          breakGlassEndsAt: nil, lastHeartbeatAt: ago(minutes: 4), verified: true,
+                          mode: BlockMode.selected.rawValue, allowedCount: nil, allowanceMinutes: 45,
+                          allowanceDays: nil, allowanceSetAt: ago(days: 12), creditSeconds: nil, creditUsedSeconds: nil)
+        let alexBlockRow = Block(id: Self.alexBlock, userId: Self.alex, keyId: alexKey.id, status: .active,
+                                 coolingOffHours: 48, appCount: 4, categoryCount: 2,
+                                 startedAt: ago(days: 5, hours: 7), endedAt: nil, endedReason: nil, unlockUntil: nil,
+                                 breakGlassStartedAt: nil, breakGlassEndsAt: nil, lastHeartbeatAt: ago(minutes: 2),
+                                 verified: true, mode: BlockMode.selected.rawValue, allowedCount: nil,
+                                 allowanceMinutes: 30, allowanceDays: nil, allowanceSetAt: ago(days: 5),
+                                 creditSeconds: nil, creditUsedSeconds: nil)
+
+        // Alex asks for 20 minutes on home and in the answer sheet only.
+        let asking = scene == .home || scene == .decide
+        let alexRequest = UnlockRequest(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000031")!,
+                                        blockId: Self.alexBlock, requesterId: Self.alex, holderId: Self.me,
+                                        requestedMinutes: 20, status: .pending, decision: nil, approvedMinutes: nil,
+                                        unlockUntil: nil, createdAt: ago(minutes: 2), decidedAt: nil,
+                                        kind: .time, change: nil)
+
+        let myStreak = StreakState(startedAt: block.startedAt, pausedSeconds: 3_600, pauseStartedAt: nil,
+                                   pauseUntil: nil, bestSeconds: 12 * 86_400, graceUntil: nil)
+        let alexStreak = StreakState(startedAt: alexBlockRow.startedAt, pausedSeconds: 1_800, pauseStartedAt: nil,
+                                     pauseUntil: nil, bestSeconds: 9 * 86_400, graceUntil: nil)
+
+        let held = HeldKey(key: alexKey, profile: alexProfile, block: alexBlockRow, streak: alexStreak,
+                           pendingRequest: asking ? alexRequest : nil, pendingAppChange: nil, pendingAllowance: nil,
+                           requestsThisWeek: 2)
+
+        snapshot = Snapshot(serverTime: now, me: meProfile, streak: myStreak, block: block,
+                            keyholder: Keyholder(key: myKey, profile: samProfile),
+                            myPendingRequest: nil, myAppChange: nil, myAllowanceRequest: nil, held: [held],
+                            access: AccessState(enforced: true, hasAccess: true, active: true, source: .subscription,
+                                                status: .active, productId: "keyholder.plus.annual.a",
+                                                expiresAt: now.addingTimeInterval(300 * 86_400), willRenew: true),
+                            focusUntil: focus?.end)
+
+        // Alex's week: asked three times, given twice.
+        func answered(_ n: Int, daysAgo: Double, minutes: Int, given: Bool) -> UnlockRequest {
+            let asked = ago(days: daysAgo)
+            return UnlockRequest(id: UUID(uuidString: "5A000000-0000-4000-8000-00000000004\(n)")!,
+                                 blockId: Self.alexBlock, requesterId: Self.alex, holderId: Self.me,
+                                 requestedMinutes: minutes, status: given ? .approved : .denied,
+                                 decision: given ? .approvedTimed : .denied, approvedMinutes: given ? minutes : nil,
+                                 unlockUntil: given ? asked.addingTimeInterval(Double(minutes) * 60 + 120) : nil,
+                                 createdAt: asked, decidedAt: asked.addingTimeInterval(120), kind: .time, change: nil)
+        }
+        history = KeyHistory(requests: 3, given: 2, unlockedMinutes: 45,
+                             requestsList: [answered(1, daysAgo: 1.2, minutes: 15, given: true),
+                                            answered(2, daysAgo: 2.6, minutes: 60, given: false),
+                                            answered(3, daysAgo: 4.1, minutes: 30, given: true)],
+                             blocks: [HistoryBlock(startedAt: alexBlockRow.startedAt, endedAt: nil, endedReason: nil,
+                                                   mode: alexBlockRow.mode, allowedCount: nil,
+                                                   appCount: alexBlockRow.appCount,
+                                                   categoryCount: alexBlockRow.categoryCount)],
+                             lastBlock: nil)
+    }
+}
+#endif
