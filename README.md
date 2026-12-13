@@ -142,7 +142,9 @@ exactly as before.
 What has to exist before the paid app can ship. The code for all of it is in
 the repo; these are the steps only the account owner can do.
 
-Status on 12 Dec 2026. **Done:** migrations through 0020, `revenuecat-webhook`
+Status on 13 Dec 2026. **Done:** migrations through 0021 (focus times),
+`send-push` (pushes in French) and `delete-account` (also deletes the
+RevenueCat customer) as in the repo, `revenuecat-webhook`
 and `billing-sync` on the live project (the StoreKit functions deleted),
 `REVENUECAT_API_KEY` and `REVENUECAT_WEBHOOK_SECRET` set, the push webhook
 secret set; the three App Store products and the In-App Purchase key;
@@ -151,10 +153,8 @@ RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
 `ios/Config.xcconfig`; App Store Server Notifications pointed at RevenueCat;
 the site live on keyholderlock.com (Cloudflare Pages project
 `keyholder-7kn.pages.dev`); the Paid Apps agreement, bank account and tax
-forms submitted. **Left:** deploying the current `send-push` (pushes in French)
-and `delete-account` (also deletes the RevenueCat customer), review
-screenshots, the App Review demo keyholder (below), and `billing_enforced` at
-launch.
+forms submitted. **Left:** review screenshots, the App Review demo keyholder
+(below), and `billing_enforced` at launch.
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
 RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
