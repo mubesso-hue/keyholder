@@ -165,6 +165,26 @@ the same image for all three.
 | `keyholder.plus.annual.a` | Keyholder Plus Yearly | Lock your own phone. Renews yearly. | Keyholder Plus annuel | Verrouillez votre iPhone, année par année. |
 | `keyholder.lifetime.a` | Keyholder Plus Lifetime | Lock your own phone. Pay once. | Keyholder Plus à vie | Verrouillez votre iPhone. Un seul paiement. |
 
+## The other App Store Connect answers
+
+- **Age rating** (App Information › Age Rating): every content question "None"
+  or "No": no user-generated content, messaging, chat, ads, web browsing,
+  gambling or contests; not made for kids. Expected result: 4+.
+- **App Privacy**: as README › Billing › App Store Connect, step 5.
+- **Pricing and Availability**: free, all countries. The three in-app
+  purchases are added to version 1.0 (In-App Purchases section of the
+  version page) so they're reviewed with it.
+- **Encryption**: nothing to answer; the app declares
+  `ITSAppUsesNonExemptEncryption = NO`.
+- **App Review Information**: "Sign-in required" off. Reviewers sign in with
+  Apple using their own Apple ID, so there is no demo login; the notes below
+  say so. Contact: Marc's name, phone and email (Apple only).
+- **EU Digital Services Act** (Business › trader status): Marc's decision.
+  It has to be declared, or the app isn't offered in the EU. Selling in-app
+  purchases usually counts as trading; a trader's address, phone and email
+  are shown on the EU product page. The same address question is open for
+  the site's legal notice (`site/config.js`, TODO(publisher)).
+
 ## App Review notes [4000]
 
 Before submitting: the demo keyholder and its code `APPREVIEW` must be live
@@ -174,7 +194,7 @@ the paywall. The notes stay in English.
 ```text
 Keyholder needs two people: one locks their apps, a friend (the "keyholder") holds the key. For review, a demo keyholder answers automatically.
 
-1. Sign in with Apple. A short welcome comes first; a tour of the home screen may follow.
+1. Sign in with Apple, with any Apple ID (there is no demo login). A short welcome comes first; a tour of the home screen may follow.
 2. On the home screen, tap "Enter a code" and enter: APPREVIEW
    This pairs you with the demo keyholder, "Keyholder Bear".
 3. Tap "Lock my apps". Allow Screen Time access when asked (Keyholder uses Apple's FamilyControls with individual authorization; it never sees which apps are chosen). Choose one or more apps, go through the steps, then tap Lock. The Keyholder Plus paywall appears: subscribe with your sandbox account (any plan) and the lock starts. Open a locked app to see the shield.
