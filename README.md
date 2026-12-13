@@ -154,7 +154,8 @@ RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
 the site live on keyholderlock.com (Cloudflare Pages project
 `keyholder-7kn.pages.dev`); the Paid Apps agreement, bank account and tax
 forms submitted. **Left:** review screenshots, the App Review demo keyholder
-(below), and `billing_enforced` at launch.
+(below), and `billing_enforced` on before submitting (App Review has to find
+the paywall).
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
 RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
@@ -280,7 +281,9 @@ a sandbox account is the simpler test.
 **Switching Keyholder Plus on**
 
 The server only asks for Keyholder Plus once this is set, so everyone keeps
-locking for free until then:
+locking for free until then. Set it before submitting for review, so App Review
+meets the paywall; accounts with an `access_grants` row (the testers) are not
+affected:
 
 `update public.app_settings set value = 'true' where key = 'billing_enforced';`
 
@@ -292,24 +295,34 @@ never are. A block that is running when Keyholder Plus ends carries on.
 
 **App Review**
 
-Reviewers have one phone and no friend to hold their key. Create a spare account
-to act as the keyholder (sign in once on any iPhone, name it e.g. "Keyholder
-Bear"), then:
+Reviewers have one phone and no friend to hold their key. A demo keyholder,
+"Keyholder Bear", stands in: an account nobody can sign in to (no password,
+no Apple ID, banned from signing in), made in the database, with a code that
+pairs with it. Code `APPREVIEW`:
 
 ```sql
-insert into public.app_settings (key, value) values
-  ('demo_holder_id', '"<that account's user id>"'),
-  ('demo_code', '"<a code of your choice>"')
+with u as (
+  insert into auth.users (instance_id, id, aud, role, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                          confirmation_token, recovery_token, email_change_token_new, email_change, banned_until)
+  values ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated',
+          '{"provider":"demo","providers":[]}', '{"full_name":"Keyholder Bear"}', now(), now(),
+          '', '', '', '', '2999-12-31')
+  returning id)
+insert into public.app_settings (key, value)
+select 'demo_holder_id', to_jsonb(id::text) from u
+union all select 'demo_code', '"APPREVIEW"'
 on conflict (key) do update set value = excluded.value;
 ```
 
 Anyone who enters that code under "Enter a code" gets this keyholder, which
-answers every request within a minute, and 30 days of free access. Put the code
-in the review notes, with: sign in with Apple, tap Enter a code, lock, ask for time.
-Because the demo code gives free access, the reviewer won't meet the paywall on
-that path: say in the notes that Keyholder Plus is offered on the Lock button
-for accounts without it, and that Settings › Account › Keyholder Plus has
-Restore purchases.
+answers every request within a minute (`cron_tick`). Invite codes are 8
+characters without I or O, so `APPREVIEW` can never be one. Since 0022 the
+code gives no Keyholder Plus: the reviewer meets the paywall on Lock and buys
+in Apple's sandbox, which is how Apple finds the in-app purchases. For that,
+**`billing_enforced` must be on before the app is submitted for review**, not
+only at release. `demo_gives_plus = true` in `app_settings` brings back 30 free
+days with the code, should a review need it. The steps for the reviewer are in
+`store/app-store.md`. After approval, a new code (or none) can replace this one.
 
 ## 7. Languages
 

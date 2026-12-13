@@ -281,7 +281,7 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   After a purchase or restore the app calls `billing-sync`, which reads the
   person from RevenueCat's REST API into `apply_billing_snapshot`, so access
   opens at once. The app only reads `me_snapshot().access`. One switch:
-  `app_settings.billing_enforced` (false until launch).
+  `app_settings.billing_enforced` (false until submission for review).
 - **Where it's sold.** Only at the last step of the lock flow: tapping Lock
   without access shows the paywall (plans, price and period, trial terms when
   eligible, auto-renew terms, Restore purchases, Terms and Privacy, Close), and

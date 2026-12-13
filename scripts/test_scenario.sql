@@ -769,6 +769,10 @@ delete from public.access_grants where user_id = :'ben';
 select pg_temp.as_user(:'ben');
 select pg_temp.ok((public.get_invite('review22') ->> 'inviter_name') = 'Keyholder Bear', 'the demo code previews the demo keyholder');
 select pg_temp.ok((select count(*) from public.accept_invite('REVIEW22')) = 1, 'the demo keyholder takes the key');
+select pg_temp.ok((select count(*) from public.access_grants where user_id = :'ben') = 0, 'the demo code gives no Keyholder Plus (0022)');
+select pg_temp.assert_raises($$select public.start_block(24, 1, 0, 'selected', 0)$$, 'subscription required');
+-- App Review buys it in the sandbox.
+insert into public.access_grants (user_id, note) values (:'ben', 'sandbox purchase');
 select id as ben_block2 from public.start_block(24, 1, 0, 'selected', 0) \gset
 select public.request_unlock(15);
 select public.request_allowance(30);
@@ -776,6 +780,14 @@ select public.cron_tick();
 select pg_temp.as_user(:'ben');
 select pg_temp.ok((select unlock_until > now() from public.blocks where id = :'ben_block2'), 'the demo keyholder gave the time');
 select pg_temp.ok((select allowance_minutes = 30 from public.blocks where id = :'ben_block2'), 'and approved the allowance');
+-- demo_gives_plus brings back the 30 free days.
+\set gil 'a8888888-8888-8888-8888-888888888888'
+insert into auth.users (id, raw_user_meta_data) values (:'gil', '{"full_name":"Gil"}');
+insert into public.app_settings (key, value) values ('demo_gives_plus', 'true');
+select pg_temp.as_user(:'gil');
+select pg_temp.ok((select count(*) from public.accept_invite('REVIEW22')) = 1, 'the demo keyholder takes another key');
+select pg_temp.ok((select until > now() + interval '29 days' from public.access_grants where user_id = :'gil' and note = 'demo'), 'with demo_gives_plus, 30 days of Keyholder Plus');
+delete from public.app_settings where key = 'demo_gives_plus';
 update public.app_settings set value = 'false' where key = 'billing_enforced';
 
 -- Keyholder deleted from a locked phone: Apple reports its token gone.

@@ -167,23 +167,24 @@ the same image for all three.
 
 ## App Review notes [4000]
 
-Before submitting: create the demo keyholder and code (README, "App Review"),
-then replace `<DEMO CODE>` below. The notes stay in English.
+Before submitting: the demo keyholder and its code `APPREVIEW` must be live
+(README, "App Review"), and `billing_enforced` on, or the reviewer can't find
+the paywall. The notes stay in English.
 
 ```text
 Keyholder needs two people: one locks their apps, a friend (the "keyholder") holds the key. For review, a demo keyholder answers automatically.
 
-1. Sign in with Apple.
-2. Allow Screen Time access when asked (Keyholder uses Apple's FamilyControls with individual authorization; it never sees which apps are chosen).
-3. Tap the key icon at the top of the home screen, then "Enter a code", and enter: <DEMO CODE>
-   This pairs you with the demo keyholder and gives the account 30 days of Keyholder Plus, free.
-4. Tap Lock, choose one or more apps, and lock. Open a locked app to see the shield.
-5. Back in Keyholder, ask for time: the demo keyholder approves within a minute and the apps open.
-6. Emergency unlock (bottom right of the home screen) ends a lock by itself after the chosen wait (12 to 72 hours); it can be cancelled.
+1. Sign in with Apple. A short welcome comes first; a tour of the home screen may follow.
+2. On the home screen, tap "Enter a code" and enter: APPREVIEW
+   This pairs you with the demo keyholder, "Keyholder Bear".
+3. Tap "Lock my apps". Allow Screen Time access when asked (Keyholder uses Apple's FamilyControls with individual authorization; it never sees which apps are chosen). Choose one or more apps, go through the steps, then tap Lock. The Keyholder Plus paywall appears: subscribe with your sandbox account (any plan) and the lock starts. Open a locked app to see the shield.
+4. Back in Keyholder, tap "Ask Keyholder Bear for a little time": the demo keyholder approves within a minute and the apps open for that time.
+5. Emergency unlock (the red icon at the bottom right of the home screen) ends a lock by itself after the chosen wait (12 to 72 hours); it can be cancelled.
+6. Focus times (gear icon › Your block › Focus times) keep the blocked apps shut at chosen hours, even with time left.
 
-In-app purchases: Keyholder Plus (two auto-renewable subscriptions in one group, and a lifetime non-consumable) is needed only to lock your own phone; holding someone's key is free. An account without Plus sees the paywall on the Lock button; because the demo code gives free access, use a second Sign in with Apple account, or skip step 3, to reach it. Restore purchases is under Settings › Account.
+In-app purchases: Keyholder Plus (two auto-renewable subscriptions in one group, and a lifetime non-consumable) is needed only to lock your own phone; holding someone's key is free. The paywall appears on Lock, the last step of locking (step 3), for any account without Plus. Restore purchases is on the paywall and under the gear icon › Account.
 
-Account deletion: Settings › Account › Delete account. While locked, deletion waits until the lock ends (the emergency unlock wait), then happens automatically; it can be cancelled.
+Account deletion: gear icon › Account › Delete account. While locked, deletion waits until the lock ends (the emergency unlock wait), then happens automatically; it can be cancelled.
 
 Notifications are used for requests and answers between the two people.
 ```
