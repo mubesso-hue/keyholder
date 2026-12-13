@@ -68,6 +68,11 @@ struct StoreShot {
         func ago(days: Double = 0, hours: Double = 0, minutes: Double = 0) -> Date {
             now.addingTimeInterval(-(days * 86_400 + hours * 3_600 + minutes * 60))
         }
+        /// A daytime moment some days back: shown on Alex's page.
+        func on(daysAgo: Int, _ hour: Int, _ minute: Int) -> Date {
+            let day = calendar.date(byAdding: .day, value: -daysAgo, to: now) ?? now
+            return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
+        }
 
         let morning = FocusSchedule.Moment.morning.window
         let evening = FocusSchedule.Moment.evening.window
@@ -93,14 +98,14 @@ struct StoreShot {
                           lockedId: Self.alex, status: .active, createdAt: ago(days: 21), endedAt: nil, endedReason: nil)
 
         let block = Block(id: Self.myBlock, userId: Self.me, keyId: myKey.id, status: .active, coolingOffHours: 24,
-                          appCount: 6, categoryCount: 1, startedAt: ago(days: 12, hours: 3, minutes: 20),
+                          appCount: 6, categoryCount: 1, startedAt: on(daysAgo: 12, 20, 15),
                           endedAt: nil, endedReason: nil, unlockUntil: nil, breakGlassStartedAt: nil,
                           breakGlassEndsAt: nil, lastHeartbeatAt: ago(minutes: 4), verified: true,
                           mode: BlockMode.selected.rawValue, allowedCount: nil, allowanceMinutes: 45,
                           allowanceDays: nil, allowanceSetAt: ago(days: 12), creditSeconds: nil, creditUsedSeconds: nil)
         let alexBlockRow = Block(id: Self.alexBlock, userId: Self.alex, keyId: alexKey.id, status: .active,
                                  coolingOffHours: 48, appCount: 4, categoryCount: 2,
-                                 startedAt: ago(days: 5, hours: 7), endedAt: nil, endedReason: nil, unlockUntil: nil,
+                                 startedAt: on(daysAgo: 5, 21, 30), endedAt: nil, endedReason: nil, unlockUntil: nil,
                                  breakGlassStartedAt: nil, breakGlassEndsAt: nil, lastHeartbeatAt: ago(minutes: 2),
                                  verified: true, mode: BlockMode.selected.rawValue, allowedCount: nil,
                                  allowanceMinutes: 30, allowanceDays: nil, allowanceSetAt: ago(days: 5),
@@ -132,8 +137,7 @@ struct StoreShot {
                             focusUntil: focus?.end)
 
         // Alex's week: asked three times, given twice.
-        func answered(_ n: Int, daysAgo: Double, minutes: Int, given: Bool) -> UnlockRequest {
-            let asked = ago(days: daysAgo)
+        func answered(_ n: Int, asked: Date, minutes: Int, given: Bool) -> UnlockRequest {
             return UnlockRequest(id: UUID(uuidString: "5A000000-0000-4000-8000-00000000004\(n)")!,
                                  blockId: Self.alexBlock, requesterId: Self.alex, holderId: Self.me,
                                  requestedMinutes: minutes, status: given ? .approved : .denied,
@@ -142,9 +146,9 @@ struct StoreShot {
                                  createdAt: asked, decidedAt: asked.addingTimeInterval(120), kind: .time, change: nil)
         }
         history = KeyHistory(requests: 3, given: 2, unlockedMinutes: 45,
-                             requestsList: [answered(1, daysAgo: 1.2, minutes: 15, given: true),
-                                            answered(2, daysAgo: 2.6, minutes: 60, given: false),
-                                            answered(3, daysAgo: 4.1, minutes: 30, given: true)],
+                             requestsList: [answered(1, asked: on(daysAgo: 1, 18, 20), minutes: 15, given: true),
+                                            answered(2, asked: on(daysAgo: 2, 21, 5), minutes: 60, given: false),
+                                            answered(3, asked: on(daysAgo: 4, 13, 10), minutes: 30, given: true)],
                              blocks: [HistoryBlock(startedAt: alexBlockRow.startedAt, endedAt: nil, endedReason: nil,
                                                    mode: alexBlockRow.mode, allowedCount: nil,
                                                    appCount: alexBlockRow.appCount,

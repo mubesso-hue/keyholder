@@ -2381,6 +2381,16 @@
         }
       }
     },
+    "Focus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Concentration"
+          }
+        }
+      }
+    },
     "Focus time" : {
       "localizations" : {
         "fr" : {

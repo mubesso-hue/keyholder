@@ -20,7 +20,11 @@ struct RequestUnlockSheet: View {
                             HStack {
                                 Text(duration.label)
                                 Spacer()
-                                Text("\(duration.minutes(now: state.serverNow)) min").foregroundStyle(Theme.muted)
+                                // A set length says it all; "Rest of today" says how long that is.
+                                if case .restOfDay = duration {
+                                    Text(UnlockDuration.format(minutes: duration.minutes(now: state.serverNow)))
+                                        .foregroundStyle(Theme.muted)
+                                }
                             }
                         }
                         .disabled(state.busy)

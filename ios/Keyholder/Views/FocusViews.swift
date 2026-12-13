@@ -155,7 +155,8 @@ struct FocusTimesSheet: View {
                     }
                 }
             }
-            .navigationTitle("Focus times")
+            // Short: "Plages de concentration" does not fit between Annuler and Enregistrer.
+            .navigationTitle("Focus")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
