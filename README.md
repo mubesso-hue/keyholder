@@ -153,8 +153,8 @@ RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
 `ios/Config.xcconfig`; App Store Server Notifications pointed at RevenueCat;
 the site live on keyholderlock.com (Cloudflare Pages project
 `keyholder-7kn.pages.dev`); the Paid Apps agreement, bank account and tax
-forms submitted. **Left:** review screenshots, the App Review demo keyholder
-(below), and `billing_enforced` on before submitting (App Review has to find
+forms submitted; the App Review demo keyholder (below). **Left:** review
+screenshots, and `billing_enforced` on before submitting (App Review has to find
 the paywall).
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
@@ -298,7 +298,7 @@ never are. A block that is running when Keyholder Plus ends carries on.
 Reviewers have one phone and no friend to hold their key. A demo keyholder,
 "Keyholder Bear", stands in: an account nobody can sign in to (no password,
 no Apple ID, banned from signing in), made in the database, with a code that
-pairs with it. Code `APPREVIEW`:
+pairs with it. Live since 14 Dec 2026, code `APPREVIEW`:
 
 ```sql
 with u as (
