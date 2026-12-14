@@ -12,11 +12,10 @@
 //   on the App Store) and the two-letter code of the country they live in.
 //   They appear in the Terms of Use, the Privacy Policy and the footer.
 //
-// publisherAddress, publisherSiret: shown on the Legal notice page
-//   (/legal, /fr/legal). French law (LCEN, art. 6) asks a site that sells
-//   something to give the publisher's postal address and, if registered,
-//   the SIREN/SIRET number. While empty, those lines stay hidden.
-//   TODO(publisher): fill both in before launch.
+// publisherAddress, publisherSiret: would be shown on the Legal notice page
+//   (/legal, /fr/legal); while empty, those lines stay hidden. Left empty on
+//   purpose: the publisher does not want the address public, and this file
+//   (like the repository) is public. Don't put it here.
 window.KEYHOLDER = {
   appStoreUrl: "",
   supportEmail: "support@keyholderlock.com",

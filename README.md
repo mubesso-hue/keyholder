@@ -127,7 +127,9 @@ steps below are done, invites are shared by code (and a `keyholder://` link),
 exactly as before.
 
 1. Deploy the `site/` folder on Cloudflare Pages (connect the repo, no build
-   command, output directory `site`) and attach `keyholderlock.com`. Check that
+   command, output directory `site`) and attach `keyholderlock.com`. The
+   Pages project ("keyholder", `keyholder-7kn.pages.dev`) publishes the branch
+   `claude/adoring-planck-11vcsa`: every push there goes live. Check that
    `https://<your site>/.well-known/apple-app-site-association` loads; iOS reads
    it to know the links belong to the app. It names team `JSHZXWR2B4` and bundle
    id `com.keyholder.app`: edit it if either changes.
@@ -156,18 +158,22 @@ support, legal notice, invite) use `night.css`.
   no `style=` attribute; everything lives in the `.js` and `.css` files.
 - To look at it locally with the real headers: `npx wrangler pages dev site`.
 
-Before launch (account owner):
+- Apple's official badges are `site/badges/app-store-en.svg` and
+  `app-store-fr.svg`, unchanged. They show only once `appStoreUrl` is set.
+- The Legal notice shows no postal address, on purpose: the publisher does
+  not want it public, and the site and this repository are public. Leave
+  `publisherAddress` empty.
 
-- **French badge:** Apple's "Télécharger dans l'App Store" badge could not be
-  downloaded from here. Get it from Apple's marketing tools
-  (tools.applemarketingtools.com), save it as `site/badges/app-store-fr.svg`
-  and point the two badge images in `site/fr/index.html` at it (marked
-  `TODO(badge)`). Until then the French page shows the English badge.
-- **Legal notice:** `publisherAddress` (and `publisherSiret` if registered) in
-  `site/config.js`; `/legal` and `/fr/legal` show them.
-- **Smart App Banner:** once the app has its numeric Apple ID (App Store
-  Connect › App Information), add
-  `<meta name="apple-itunes-app" content="app-id=…">` to both home pages.
+**Changing the site:** pushing to `claude/adoring-planck-11vcsa` publishes on
+keyholderlock.com at once. Site changes go first to the branch
+`claude/site-preview`; Cloudflare builds other branches at
+`https://claude-site-preview.keyholder-7kn.pages.dev` (if preview builds are on
+for the project). They are merged into the live branch only after the
+publisher's OK.
+
+Before launch (account owner): **Smart App Banner.** Once the app has its
+numeric Apple ID (App Store Connect › App Information), add
+`<meta name="apple-itunes-app" content="app-id=…">` to both home pages.
 
 ## 6. Releasing on the App Store
 
