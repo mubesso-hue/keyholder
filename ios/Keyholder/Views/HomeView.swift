@@ -37,6 +37,9 @@ struct HomeView: View {
                 AllowanceSheet()
             case .focus:
                 FocusTimesSheet()
+            case .plus:
+                // Renewing stops the wait on the server; the snapshot it brings closes this.
+                PaywallSheet(onUnlocked: {})
             }
         }
     }
@@ -155,9 +158,15 @@ private struct HomeContent: View {
                     .padding(.top, 12)
             }
 
-            if let endsAt = block?.breakGlassEndsAt {
-                emergencyPanel(endsAt: endsAt)
-                    .padding(.top, 12)
+            if let block, let endsAt = block.breakGlassEndsAt {
+                Group {
+                    if block.endsForPlus {
+                        plusEndedPanel(endsAt: endsAt)
+                    } else {
+                        emergencyPanel(endsAt: endsAt)
+                    }
+                }
+                .padding(.top, 12)
             }
 
             // The open sky in the middle of the page, where the owl's branch is.
@@ -239,9 +248,13 @@ private struct HomeContent: View {
         let left = ends.timeIntervalSince(now)
         guard left > 0, left < 2 * 86_400 else { return nil }
         let when = left < 86_400 ? String(localized: "today") : String(localized: "tomorrow")
-        return access.willRenew
-            ? String(localized: "Your free trial ends \(when). Keyholder Plus starts then; manage it in Settings › Account.")
-            : String(localized: "Your free trial ends \(when). After that, locking again needs Keyholder Plus.")
+        if access.willRenew {
+            return String(localized: "Your free trial ends \(when). Keyholder Plus starts then; manage it in Settings › Account.")
+        }
+        if let block {
+            return String(localized: "Your free trial ends \(when). Without Keyholder Plus, your lock ends \(block.coolingOffHours) hours later.")
+        }
+        return String(localized: "Your free trial ends \(when). After that, locking again needs Keyholder Plus.")
     }
 
     // MARK: Emergency unlock running
@@ -258,6 +271,27 @@ private struct HomeContent: View {
                     .disabled(state.busy)
             }
             Text("Your streak resets when it completes. Cancel any time before \(endsAt.shortDateTime) to keep it.")
+                .font(Theme.small)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .panel()
+    }
+
+    // MARK: Keyholder Plus ended during the lock
+
+    private func plusEndedPanel(endsAt: Date) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Lock ends in \(StreakState.format(max(0, endsAt.timeIntervalSince(now))))")
+                    .font(Theme.sans(15, .semibold))
+                    .monospacedDigit()
+                Spacer()
+                Button("Renew") { state.sheet = .plus }
+                    .buttonStyle(TextActionStyle(weight: .semibold))
+                    .disabled(state.busy)
+            }
+            Text("Your Keyholder Plus has ended. Renew it before \(endsAt.shortDateTime) to keep your lock and your streak.")
                 .font(Theme.small)
                 .foregroundStyle(Theme.muted)
                 .fixedSize(horizontal: false, vertical: true)

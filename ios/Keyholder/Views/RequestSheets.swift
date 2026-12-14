@@ -89,7 +89,8 @@ struct DecideRequestSheet: View {
                     }
                     if let endsAt = held.block?.breakGlassEndsAt {
                         Label {
-                            Countdown(until: endsAt, offset: state.clockOffset, prefix: String(localized: "Emergency unlock in "))
+                            Countdown(until: endsAt, offset: state.clockOffset,
+                                      prefix: held.block?.endsForPlus == true ? String(localized: "Lock ends in ") : String(localized: "Emergency unlock in "))
                         } icon: {
                             PixelArt(.emergency, scale: 2)
                         }

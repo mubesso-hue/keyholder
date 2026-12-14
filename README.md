@@ -330,7 +330,14 @@ From then on, without Keyholder Plus or an access grant: Lock (the last step of
 the lock flow) shows the paywall and locks once the purchase goes through;
 adding apps, keeping fewer apps open, lengthening the cooling off and lowering
 the allowance are refused. Asking for time, loosening, ending and holding keys
-never are. A block that is running when Keyholder Plus ends carries on.
+never are. A lock never outlives Keyholder Plus for free (migration 0023):
+once Plus is over (the trial or the paid period ran out, or a refund), the
+next tick starts the person's emergency unlock wait, the 12 to 72 hours they
+chose, and tells them and their keyholder. Renewing before it is over stops
+it, and so does any access coming back; without access it can't be cancelled.
+When it runs out only that lock ends (reason `plus_ended`): keys stay, and a
+mutual-pact partner stays locked. Cancelling a subscription changes nothing
+until its period ends.
 
 **App Review**
 

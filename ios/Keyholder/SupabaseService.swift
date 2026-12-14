@@ -468,6 +468,7 @@ extension Error {
     private static func plain(_ message: String) -> String {
         let known: [(String, String)] = [
             ("make your lock stricter", String(localized: "Making your lock stricter needs Keyholder Plus.")),
+            ("keep your lock", String(localized: "Your Keyholder Plus has ended. Renew it to keep your lock.")),
             ("subscription required", String(localized: "Locking your phone needs Keyholder Plus.")),
             ("too many wrong codes", String(localized: "Too many wrong codes. Try again in an hour.")),
             ("too many invites", String(localized: "That's a lot of invites for one day. Try again tomorrow.")),

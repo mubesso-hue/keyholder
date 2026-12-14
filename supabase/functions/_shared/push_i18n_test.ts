@@ -1,7 +1,7 @@
 // deno test supabase/functions/_shared/push_i18n_test.ts
 //
 // Every sentence the migrations can write into public.notifications (as of
-// 0019), each with a French rule. If a migration adds or rewords a push, add
+// 0023), each with a French rule. If a migration adds or rewords a push, add
 // it here: a sentence without a rule goes out in English to French phones.
 
 import { allowance, localizePush, opened, pushLang, translate } from "./push_i18n.ts";
@@ -89,6 +89,16 @@ const SENTENCES: string[] = [
   "You hold the key. 4 apps, 2 categories.",
   "Léa started an emergency unlock",
   "Their lock ends in 24 hours unless you unlock them sooner.",
+  // 0023: Keyholder Plus ended during a lock.
+  "Keyholder Plus has ended",
+  "Your lock ends in 24 hours. Renew Keyholder Plus to keep it.",
+  "Léa's lock is ending",
+  "Their Keyholder Plus ended. Their lock ends in 48 hours unless they renew it.",
+  "Your lock continues",
+  "Keyholder Plus is active again.",
+  "Léa renewed Keyholder Plus",
+  "Your Keyholder Plus ended, so your lock did too. Renew it to lock again.",
+  "Their Keyholder Plus ended. You still hold their key.",
 ];
 
 Deno.test("every English push sentence has French", () => {
@@ -119,6 +129,8 @@ Deno.test("specific French", () => {
   equal(translate("It’s yours from 09:30, after your focus time. It only counts down while you’re using your apps."),
     "Ce temps est à vous à partir de 09:30, après votre plage de concentration. Il ne s’écoule que pendant que vous utilisez vos apps.",
     "counted time after focus, typographic apostrophes");
+  equal(translate("Someone's lock is ending"), "Le verrouillage de quelqu’un va prendre fin", "ending, default name");
+  equal(translate("Léa's lock is ending"), "Le verrouillage de Léa va prendre fin", "ending is not ended");
   equal(translate("An English sentence nobody wrote a rule for."), null, "unknown stays null");
 });
 

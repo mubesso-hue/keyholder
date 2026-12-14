@@ -658,8 +658,8 @@ select pg_temp.ok((public.apply_billing_event('ev-old', 'RENEWAL', :'ann', :'t0'
   'keyholder.plus.monthly.a', :'t7d'::timestamptz, null, 'NORMAL', 'APP_STORE', 'SANDBOX', null, true) ->> 'note') = 'older than what we have',
   'an event older than the last one applied changes nothing');
 select pg_temp.ok((select status = 'trial' and not will_renew from public.entitlements where user_id = :'ann'), 'still the cancelled trial');
--- It expires while locked: the block keeps running with all its rules, and
--- only making it stricter is refused.
+-- It expires while locked: the block keeps its rules, and only making it
+-- stricter is refused. The next tick starts its end (0023, below).
 select public.apply_billing_event('ev-3', 'EXPIRATION', :'ann', :'t0'::timestamptz + interval '3 minutes',
   'keyholder.plus.monthly.a', :'t0'::timestamptz + interval '3 minutes', null, 'TRIAL', 'APP_STORE', 'SANDBOX', 'UNSUBSCRIBE', true);
 select pg_temp.ok((select status = 'active' from public.blocks where id = :'ann_block'), 'the block outlives Keyholder Plus');
@@ -671,10 +671,28 @@ select pg_temp.ok((select allowance_minutes = 30 from public.set_block_allowance
 select pg_temp.assert_raises('select public.set_block_allowance(10)', 'make your lock stricter');
 select pg_temp.assert_raises('select public.set_block_allowance_days(array[30,30,30,30,30,30,0])', 'make your lock stricter');
 select pg_temp.ok((select app_count = 3 from public.update_block_apps(3, 0, 0)), 'loosening needs nothing');
+-- 0023: with access over, the tick starts the emergency unlock wait she chose.
+select pg_temp.ok((select break_glass_ends_at is null from public.blocks where id = :'ann_block'), 'nothing starts before the tick');
+select public.cron_tick();
+select pg_temp.ok((select plus_ended_wait and break_glass_ends_at between now() + interval '23 hours 59 minutes' and now() + interval '24 hours 1 minute'
+  from public.blocks where id = :'ann_block'), 'the tick starts her 24 hour wait');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ann' and category = 'PLUS_ENDED'
+  and title = 'Keyholder Plus has ended' and body = 'Your lock ends in 24 hours. Renew Keyholder Plus to keep it.') = 1, 'she is told');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ben' and title = 'Ann''s lock is ending'
+  and body = 'Their Keyholder Plus ended. Their lock ends in 24 hours unless they renew it.') = 1, 'and so is her keyholder');
+select public.cron_tick();
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ann' and category = 'PLUS_ENDED') = 1, 'once');
+select pg_temp.ok((public.me_snapshot() -> 'block' ->> 'plus_ended_wait')::boolean, 'the app sees why the wait runs');
+select pg_temp.assert_raises('select public.cancel_break_glass()', 'keep your lock');
+select pg_temp.ok((select plus_ended_wait from public.start_break_glass()), 'an emergency unlock now is the same wait');
 -- A lifetime purchase.
 select public.apply_billing_event('ev-4', 'NON_RENEWING_PURCHASE', :'ann', :'t0'::timestamptz + interval '4 minutes',
   'keyholder.lifetime.a', null, null, 'NORMAL', 'APP_STORE', 'SANDBOX', null, true);
 select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "source": "lifetime", "expires_at": null, "kind": "active"}', 'lifetime gives access for good');
+select pg_temp.ok((select not plus_ended_wait and break_glass_ends_at is null from public.blocks where id = :'ann_block'), 'buying stops the wait at once');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ann' and category = 'PLUS_RENEWED' and title = 'Your lock continues') = 1, 'her phone is told');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ben' and title = 'Ann renewed Keyholder Plus'
+  and body = 'Their lock continues, and so does their streak.') = 1, 'and so is her keyholder');
 select pg_temp.ok((public.apply_billing_event('ev-5', 'EXPIRATION', :'ann', :'t0'::timestamptz + interval '5 minutes',
   'keyholder.plus.monthly.a', :'t0'::timestamptz + interval '5 minutes', null, 'NORMAL', 'APP_STORE', 'SANDBOX', 'UNSUBSCRIBE', true) ->> 'note') = 'about another product',
   'an old plan expiring leaves lifetime alone');
@@ -686,11 +704,14 @@ select pg_temp.ok((select source = 'lifetime' from public.entitlements where use
 select public.apply_billing_event('ev-7', 'CANCELLATION', :'ann', :'t0'::timestamptz + interval '7 minutes',
   'keyholder.lifetime.a', null, null, 'NORMAL', 'APP_STORE', 'SANDBOX', 'CUSTOMER_SUPPORT', true);
 select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": false, "status": "refunded"}', 'a refund ends access at once');
+select public.cron_tick();
+select pg_temp.ok((select plus_ended_wait from public.blocks where id = :'ann_block'), 'and the wait starts at the next tick');
 -- Yearly, then a failed payment inside the grace period.
 select public.apply_billing_event('ev-8', 'RENEWAL', :'ann', :'t0'::timestamptz + interval '8 minutes',
   'keyholder.plus.annual.a', now() + interval '1 year', null, 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true);
 select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "source": "subscription", "status": "active", "will_renew": true, "product_id": "keyholder.plus.annual.a"}',
   'a resubscription gives access again');
+select pg_temp.ok((select not plus_ended_wait and break_glass_ends_at is null from public.blocks where id = :'ann_block'), 'and stops the wait');
 select public.apply_billing_event('ev-9', 'BILLING_ISSUE', :'ann', :'t0'::timestamptz + interval '9 minutes',
   'keyholder.plus.annual.a', :'t0'::timestamptz + interval '9 minutes', now() + interval '16 days', 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true);
 select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "status": "billing_issue", "kind": "grace"}', 'a payment problem keeps access through the grace period');
@@ -948,6 +969,73 @@ select pg_temp.as_nobody();
 set role anon;
 select pg_temp.assert_raises($$select public.set_focus_times(false, '[]')$$, 'permission denied');
 reset role;
+
+-- =============================================================================
+-- Keyholder Plus ends during a lock (0023)
+-- =============================================================================
+\set ida 'c0000000-0000-0000-0000-000000000001'
+\set jon 'c0000000-0000-0000-0000-000000000002'
+insert into auth.users (id, raw_user_meta_data) values (:'ida', '{"full_name":"Ida"}'), (:'jon', '{"full_name":"Jon"}');
+select pg_temp.as_user(:'ida');
+select public.create_invite('mutual') as icode \gset
+select pg_temp.as_user(:'jon');
+select count(*) from public.accept_invite(:'icode');
+-- Both lock while it's free, then billing is switched on; Jon has a grant.
+select id as jon_block from public.start_block(24, 2, 0, 'selected', 0) \gset
+select pg_temp.as_user(:'ida');
+select id as ida_block from public.start_block(12, 2, 0, 'selected', 0) \gset
+insert into public.access_grants (user_id, note) values (:'jon', 'tester');
+update public.app_settings set value = 'true' where key = 'billing_enforced';
+select public.cron_tick();
+select pg_temp.ok((select plus_ended_wait from public.blocks where id = :'ida_block'), 'ida has no access: her wait starts');
+select pg_temp.ok((select break_glass_ends_at is null from public.blocks where id = :'jon_block'), 'jon has a grant: his lock is left alone');
+-- Switching billing off stops the waits.
+update public.app_settings set value = 'false' where key = 'billing_enforced';
+select public.cron_tick();
+select pg_temp.ok((select not plus_ended_wait and break_glass_ends_at is null from public.blocks where id = :'ida_block'), 'with billing off, the wait stops');
+update public.app_settings set value = 'true' where key = 'billing_enforced';
+-- An emergency unlock she started stays one; cancelling it while access is
+-- over brings this wait back at the next tick.
+select public.start_break_glass();
+select public.cron_tick();
+select pg_temp.ok((select not plus_ended_wait and break_glass_ends_at is not null from public.blocks where id = :'ida_block'), 'her own emergency unlock is left as it is');
+select public.cancel_break_glass();
+select public.cron_tick();
+select pg_temp.ok((select plus_ended_wait from public.blocks where id = :'ida_block'), 'cancelled without access: the wait starts again');
+-- A grant arriving stops it at once (trigger), without waiting for the tick.
+insert into public.access_grants (user_id, note) values (:'ida', 'tester');
+select pg_temp.ok((select not plus_ended_wait and break_glass_ends_at is null from public.blocks where id = :'ida_block'), 'a grant stops it at once');
+delete from public.access_grants where user_id = :'ida';
+select public.cron_tick();
+-- The phone's timer can't end it early.
+select device_secret as ida_secret from public.register_device(null, null) \gset
+select pg_temp.assert_raises($$select public.device_event('$$ || :'ida_secret' || $$', 'break_glass_done')$$, 'not due');
+-- The wait is over: only her lock ends. Jon stays locked, the keys stay.
+update public.blocks set break_glass_ends_at = now() - interval '1 second' where id = :'ida_block';
+select pg_temp.ok((public.device_event(:'ida_secret', 'break_glass_done') ->> 'ok')::boolean, 'her phone reports the end');
+select pg_temp.ok((select status = 'ended' and ended_reason = 'plus_ended' from public.blocks where id = :'ida_block'), 'her lock ended: Keyholder Plus');
+select pg_temp.ok((select status = 'active' from public.blocks where id = :'jon_block'), 'jon, in a pact with her, stays locked');
+select pg_temp.ok((select count(*) = 2 from public.keys where status = 'active'
+  and holder_id in (:'ida', :'jon') and locked_id in (:'ida', :'jon')), 'both keys stay');
+select pg_temp.ok((select started_at is null from public.streaks where user_id = :'ida'), 'her streak resets');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'ida' and title = 'Your lock has ended'
+  and body = 'Your Keyholder Plus ended, so your lock did too. Renew it to lock again.') = 1, 'she is told');
+select pg_temp.ok((select count(*) from public.notifications where user_id = :'jon' and title = 'Ida''s lock has ended'
+  and body = 'Their Keyholder Plus ended. You still hold their key.') = 1, 'and so is jon');
+select pg_temp.assert_raises($$select public.start_block(12, 2, 0, 'selected', 0)$$, 'subscription required');
+-- Deleting the account while this wait runs ends like an emergency unlock (0019).
+select pg_temp.as_user(:'jon');
+delete from public.access_grants where user_id = :'jon';
+select public.cron_tick();
+select pg_temp.ok((select plus_ended_wait from public.blocks where id = :'jon_block'), 'jon''s grant is gone: his wait starts');
+select public.request_account_deletion();
+select pg_temp.ok((select deletion_requested_at is not null and not deletion_started_wait from public.profiles where id = :'jon'), 'deleting uses the wait already running');
+update public.blocks set break_glass_ends_at = now() - interval '1 second' where id = :'jon_block';
+select public.cron_tick();
+select pg_temp.ok((select status = 'ended' and ended_reason = 'break_glass' from public.blocks where id = :'jon_block'), 'and ends as an emergency unlock');
+select pg_temp.ok((select count(*) = 0 from public.keys where status = 'active' and :'jon' in (holder_id, locked_id)), 'his keys are released');
+update public.app_settings set value = 'false' where key = 'billing_enforced';
+select pg_temp.as_nobody();
 
 -- Nothing is callable without signing in.
 set role anon;

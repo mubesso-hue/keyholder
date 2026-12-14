@@ -97,6 +97,10 @@ struct AccountView: View {
                     RowDivider()
                     row(String(localized: "Manage subscription")) { manage(access) }
                 }
+                if isLocked && !access.hasAccess && plus.isAvailable {
+                    RowDivider()
+                    row(String(localized: "Renew Keyholder Plus")) { state.sheet = .plus }
+                }
                 if plus.isAvailable {
                     RowDivider()
                     row(plus.working ? String(localized: "Checking…") : String(localized: "Restore purchases")) { Task { await restore() } }
@@ -113,17 +117,24 @@ struct AccountView: View {
         case .subscription where access.status == .billingIssue:
             return String(localized: "Apple couldn't take the payment. Update your payment method in Manage subscription to keep locking.")
         case .subscription:
-            return access.willRenew
-                ? String(localized: "Only locking your own phone needs it. Cancel in Manage subscription; it runs until the date shown.")
+            if access.willRenew {
+                return String(localized: "Only locking your own phone needs it. Cancel in Manage subscription; it runs until the date shown.")
+            }
+            return isLocked
+                ? String(localized: "It won't renew: it runs until the date shown. Then your lock ends too, once your emergency unlock wait is over.")
                 : String(localized: "It won't renew: it runs until the date shown. Holding keys stays free.")
         case .lifetime:
             return String(localized: "Yours for good. Nothing more to pay.")
         case .grant:
             return String(localized: "You have free access. Nothing to pay.")
         case .none:
-            return isLocked
-                ? String(localized: "Your block carries on. Starting a new one needs Keyholder Plus. Holding keys stays free.")
-                : String(localized: "Locking your own phone needs Keyholder Plus; the plans show when you tap Lock. Holding keys stays free.")
+            if isLocked {
+                if let block = state.snapshot?.block, block.endsForPlus, let endsAt = block.breakGlassEndsAt {
+                    return String(localized: "Without it, your lock ends \(endsAt.shortDateTime). Renew it to keep your lock. Holding keys stays free.")
+                }
+                return String(localized: "Without it, your lock ends once your emergency unlock wait is over. Holding keys stays free.")
+            }
+            return String(localized: "Locking your own phone needs Keyholder Plus; the plans show when you tap Lock. Holding keys stays free.")
         }
     }
 

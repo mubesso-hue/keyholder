@@ -143,12 +143,17 @@ const RULES: Rule[] = [
   [rx("(.+) wants to change their blocked apps"), (n) => `${who(n)} veut modifier ses apps verrouillées`],
   [rx("(.+) locked their phone"), (n) => `${who(n)} a verrouillé son téléphone`],
   [rx("(.+) started an emergency unlock"), (n) => `${who(n)} a lancé un déverrouillage d’urgence`],
+  // Keyholder Plus ended during a lock (migration 0023).
+  [rx("(.+)'s lock is ending"), (n) => `Le verrouillage ${ofWho(n)} va prendre fin`],
+  [rx("(.+) renewed Keyholder Plus"), (n) => `${who(n)} a renouvelé Keyholder Plus`],
 
   // ---- titles without a name -------------------------------------------------
   exact("Your lock was lifted", "Votre verrouillage a été levé"),
   exact("Your block was lifted", "Votre verrouillage a été levé"),
   exact("Your lock has ended", "Votre verrouillage a pris fin"),
   exact("Your block ended", "Votre verrouillage a pris fin"),
+  exact("Keyholder Plus has ended", "Keyholder Plus a pris fin"),
+  exact("Your lock continues", "Votre verrouillage continue"),
 
   // ---- bodies ------------------------------------------------------------------
   [rx("You have (.+)\\. The block comes back on its own\\."),
@@ -211,6 +216,16 @@ const RULES: Rule[] = [
   [rx("From (.+) to (.+) a day\\."), (a, b) => `De ${minutes(a)} à ${minutes(b)} par jour.`],
   [rx("They are asking to (.+)\\."), (what) => opened(what) ?? `Demande un changement d’apps.`],
   [rx("You hold the key\\. (.+)"), (s) => `Vous gardez la clé. ${blockSummary(s) ?? ""}`.trim()],
+  // Keyholder Plus ended during a lock (migration 0023).
+  [rx("Your lock ends in (\\d+) hours\\. Renew Keyholder Plus to keep it\\."),
+    (h) => `Votre verrouillage prend fin dans ${h}${NBSP}heures. Renouvelez Keyholder Plus pour le garder.`],
+  [rx("Their Keyholder Plus ended\\. Their lock ends in (\\d+) hours unless they renew it\\."),
+    (h) => `Son Keyholder Plus a pris fin. Son verrouillage prend fin dans ${h}${NBSP}heures, sauf renouvellement.`],
+  exact("Keyholder Plus is active again.", "Keyholder Plus est de nouveau actif."),
+  exact("Your Keyholder Plus ended, so your lock did too. Renew it to lock again.",
+    "Votre Keyholder Plus a pris fin, et votre verrouillage aussi. Renouvelez-le pour verrouiller de nouveau."),
+  exact("Their Keyholder Plus ended. You still hold their key.",
+    "Son Keyholder Plus a pris fin. Vous gardez toujours sa clé."),
   [rx("Their lock ends in (\\d+) hours unless you unlock them sooner\\."),
     (h) => `Son verrouillage prend fin dans ${h}${NBSP}heures, sauf si vous le levez avant.`],
 ];

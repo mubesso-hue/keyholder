@@ -266,9 +266,14 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   (`set_block_allowance_days`, which `set_block_allowance` calls). Loosening,
   asking for time, ending, emergency unlock and everything a keyholder does are
   never gated.
-- **When it ends while locked (keep_running).** The block carries on under its
-  rules and can still be loosened or ended. Starting a new one or tightening it
-  is refused until there is access again. Cancelling is never a way out.
+- **When it ends while locked (migration 0023).** The lock keeps its rules and
+  can still be loosened or ended, but it no longer runs for free: cron_tick
+  starts the emergency unlock wait the person chose (12 to 72 hours, marked
+  `blocks.plus_ended_wait`) and tells both sides. Access coming back stops it
+  at once (triggers on `entitlements` and `access_grants`); without access it
+  can't be cancelled. When it runs out, only that lock ends (`plus_ended`):
+  keys stay and a pact partner stays locked. It is never a quicker way out than
+  an emergency unlock. Home shows the countdown with Renew.
 - **Who has access.** `_has_access`: billing not enforced, or a live `plus`
   entitlement (trial, active, or a billing issue within the store's grace
   period, until `expires_at`; lifetime never expires), or an unexpired
@@ -285,9 +290,10 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
 - **Where it's sold.** Only at the last step of the lock flow: tapping Lock
   without access shows the paywall (plans, price and period, trial terms when
   eligible, auto-renew terms, Restore purchases, Terms and Privacy, Close), and
-  locking carries on once the purchase or restore goes through. Nowhere else
-  offers it. Settings › Account › Keyholder Plus shows the plan, Restore
-  purchases and Manage subscription.
+  locking carries on once the purchase or restore goes through. The only other
+  place is Renew, shown while a lock is ending because Plus ended (Home, the
+  emergency unlock sheet, and Settings › Account). Settings › Account ›
+  Keyholder Plus shows the plan, Restore purchases and Manage subscription.
 - **Not in 1.0.** Analytics events, the "Want a pact?" card (`pact_cta`) and
   the Set B price experiment from the monetization branch.
 - **First run.** A welcome in nine short beats that follow the bear sideways

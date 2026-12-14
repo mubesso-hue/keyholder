@@ -115,6 +115,7 @@ struct KeysView: View {
         if !block.isAllExcept && block.credit > 0 {
             return String(localized: "Apps open · \(UnlockDuration.format(seconds: block.credit)) left")
         }
+        if block.endsForPlus { return String(localized: "Locked · Keyholder Plus ended") }
         if block.breakGlassEndsAt != nil { return String(localized: "Locked · emergency unlock started") }
         return block.verified ? String(localized: "Locked") : String(localized: "Locked · phone quiet")
     }

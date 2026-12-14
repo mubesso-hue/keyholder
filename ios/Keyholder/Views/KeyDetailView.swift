@@ -153,13 +153,20 @@ struct KeyDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 PixelArt(.emergency, scale: 2)
-                Text("\(held.profile.displayName) started an emergency unlock")
+                Text(held.block?.endsForPlus == true
+                     ? String(localized: "\(held.profile.displayName)'s Keyholder Plus has ended")
+                     : String(localized: "\(held.profile.displayName) started an emergency unlock"))
                     .font(Theme.sans(15, .semibold))
                     .fixedSize(horizontal: false, vertical: true)
             }
             Countdown(until: endsAt, offset: state.clockOffset, prefix: String(localized: "Their block ends in "))
                 .font(Theme.label)
                 .foregroundStyle(Theme.muted)
+            if held.block?.endsForPlus == true {
+                Text("Unless they renew it. You still hold their key either way.")
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.muted)
+            }
             Text("You can still give time, or end the block now.")
                 .font(Theme.small)
                 .foregroundStyle(Theme.muted)
@@ -414,7 +421,8 @@ struct KeyDetailView: View {
         case .breakGlass: return String(localized: "Emergency unlock")
         case .revoked: return String(localized: "Screen Time turned off")
         case .orphaned: return String(localized: "Pact ended")
-        case nil: return ""
+        case .plusEnded: return String(localized: "Keyholder Plus ended")
+        case .other, nil: return ""
         }
     }
 

@@ -67,7 +67,7 @@ Keyholder never learns which apps you lock. Apple's Screen Time keeps that on yo
 FREE TO HOLD A KEY
 Holding someone's key is always free. Locking your own phone needs Keyholder Plus: a monthly or yearly subscription, or a one-time lifetime purchase. Prices are shown in the app before you buy and vary by country.
 
-Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, and are charged to your Apple Account. Manage or cancel them in your Apple Account settings. If Plus ends while you are locked, your lock carries on until it ends normally.
+Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period, and are charged to your Apple Account. Manage or cancel them in your Apple Account settings. If Plus ends while you are locked, your lock ends too, after the emergency unlock wait you chose.
 
 Terms of Use: https://keyholderlock.com/terms
 Privacy Policy: https://keyholderlock.com/privacy
@@ -129,7 +129,7 @@ Keyholder ne sait jamais quelles apps vous verrouillez. Temps d’écran d’App
 GARDER UNE CLÉ EST GRATUIT
 Garder la clé de quelqu’un est toujours gratuit. Pour verrouiller votre propre téléphone, il faut Keyholder Plus : un abonnement mensuel ou annuel, ou un achat unique à vie. Les prix sont affichés dans l’app avant l’achat et dépendent de votre pays.
 
-Les abonnements se renouvellent automatiquement, sauf résiliation au moins 24 heures avant la fin de la période en cours, et sont facturés sur votre compte Apple. Gérez-les ou résiliez-les dans les réglages de votre compte Apple. Si Plus prend fin pendant un verrouillage, celui-ci continue jusqu’à sa fin normale.
+Les abonnements se renouvellent automatiquement, sauf résiliation au moins 24 heures avant la fin de la période en cours, et sont facturés sur votre compte Apple. Gérez-les ou résiliez-les dans les réglages de votre compte Apple. Si Plus prend fin pendant un verrouillage, celui-ci prend fin aussi, après le délai de déverrouillage d’urgence que vous avez choisi.
 
 Conditions d’utilisation : https://keyholderlock.com/fr/terms
 Politique de confidentialité : https://keyholderlock.com/fr/privacy

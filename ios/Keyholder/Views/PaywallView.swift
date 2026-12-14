@@ -62,7 +62,7 @@ struct PaywallContent: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 point("Subscriptions renew until you cancel. Cancel any time in your Apple account; you keep what you paid for until it ends.")
-                point("If it ends while you're locked, your block carries on. You just can't start a new one.")
+                point("If it ends while you're locked, your lock ends too, once the emergency unlock wait you chose is over.")
             }
             .padding(.top, 16)
 

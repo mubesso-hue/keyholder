@@ -41,6 +41,14 @@ enum BlockEndReason: String, Codable {
     case breakGlass = "break_glass"
     case revoked
     case orphaned
+    /// Keyholder Plus ended during the lock and the wait after it ran out.
+    case plusEnded = "plus_ended"
+    /// A reason added on the server after this build.
+    case other
+
+    init(from decoder: Decoder) throws {
+        self = BlockEndReason(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .other
+    }
 }
 
 struct Block: Codable, Identifiable, Equatable {
@@ -76,6 +84,9 @@ struct Block: Codable, Identifiable, Equatable {
     let creditSeconds: Int?
     /// Given time used on picked apps, as reported by the locked phone.
     let creditUsedSeconds: Int?
+    /// The emergency unlock wait running now was started because Keyholder
+    /// Plus ended: renewing stops it; it can't be cancelled otherwise.
+    var plusEndedWait: Bool? = nil
 
     var credit: Int { creditSeconds ?? 0 }
     var usedCredit: Int { creditUsedSeconds ?? 0 }
@@ -108,6 +119,9 @@ struct Block: Codable, Identifiable, Equatable {
     }
 
     var isBreakingGlass: Bool { breakGlassEndsAt != nil }
+
+    /// Keyholder Plus ended: the lock ends when the wait is over, unless it's renewed.
+    var endsForPlus: Bool { plusEndedWait == true && breakGlassEndsAt != nil }
 }
 
 enum RequestStatus: String, Codable { case pending, approved, denied, cancelled, expired }

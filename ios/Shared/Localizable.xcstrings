@@ -521,6 +521,16 @@
         }
       }
     },
+    "%@'s Keyholder Plus has ended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le Keyholder Plus de %@ a pris fin"
+          }
+        }
+      }
+    },
     "%@, paid once. Not a subscription: nothing renews." : {
       "localizations" : {
         "fr" : {
@@ -2751,12 +2761,12 @@
         }
       }
     },
-    "If it ends while you're locked, your block carries on. You just can't start a new one." : {
+    "If it ends while you're locked, your lock ends too, once the emergency unlock wait you chose is over." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Si Keyholder Plus prend fin pendant un verrouillage, celui-ci continue. Vous ne pourrez simplement pas en lancer un nouveau."
+            "value" : "S’il prend fin pendant un verrouillage, votre verrouillage prend fin aussi, une fois écoulé le délai de déverrouillage d’urgence que vous avez choisi."
           }
         }
       }
@@ -2881,6 +2891,16 @@
         }
       }
     },
+    "It won't renew: it runs until the date shown. Then your lock ends too, once your emergency unlock wait is over." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne sera pas renouvelé : il reste actif jusqu’à la date indiquée. Ensuite, votre verrouillage prendra fin lui aussi, une fois écoulé votre délai de déverrouillage d’urgence."
+          }
+        }
+      }
+    },
     "It's focus time. Your time waits until it ends." : {
       "localizations" : {
         "fr" : {
@@ -2937,6 +2957,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keyholder Plus"
+          }
+        }
+      }
+    },
+    "Keyholder Plus ended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder Plus terminé"
           }
         }
       }
@@ -3111,6 +3141,26 @@
         }
       }
     },
+    "Lock ends in " : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin du verrouillage dans "
+          }
+        }
+      }
+    },
+    "Lock ends in %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fin du verrouillage dans %@"
+          }
+        }
+      }
+    },
     "Lock my apps" : {
       "localizations" : {
         "fr" : {
@@ -3147,6 +3197,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verrouillé depuis %@"
+          }
+        }
+      }
+    },
+    "Locked · Keyholder Plus ended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillé · Keyholder Plus terminé"
           }
         }
       }
@@ -4237,6 +4297,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Renommer…"
+          }
+        }
+      }
+    },
+    "Renew" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renouveler"
+          }
+        }
+      }
+    },
+    "Renew Keyholder Plus" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Renouveler Keyholder Plus"
           }
         }
       }
@@ -5451,6 +5531,16 @@
         }
       }
     },
+    "Unless they renew it. You still hold their key either way." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sauf renouvellement. Vous gardez sa clé dans tous les cas."
+          }
+        }
+      }
+    },
     "Unlocked" : {
       "localizations" : {
         "fr" : {
@@ -5747,6 +5837,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Retirée"
+          }
+        }
+      }
+    },
+    "Without it, your lock ends %@. Renew it to keep your lock. Holding keys stays free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans lui, votre verrouillage prend fin le %@. Renouvelez-le pour garder votre verrouillage. Garder des clés reste gratuit."
+          }
+        }
+      }
+    },
+    "Without it, your lock ends once your emergency unlock wait is over. Holding keys stays free." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sans lui, votre verrouillage prend fin une fois écoulé votre délai de déverrouillage d’urgence. Garder des clés reste gratuit."
           }
         }
       }
@@ -6181,12 +6291,42 @@
         }
       }
     },
+    "Your Keyholder Plus has ended, so your lock ends then. %@ knows. Renew it to keep your lock and your streak." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Keyholder Plus a pris fin, votre verrouillage s’arrêtera donc à ce moment-là. %@ est au courant. Renouvelez-le pour garder votre verrouillage et votre série."
+          }
+        }
+      }
+    },
     "Your Keyholder Plus has ended. Locking again needs it." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre Keyholder Plus a pris fin. Il est nécessaire pour verrouiller de nouveau."
+          }
+        }
+      }
+    },
+    "Your Keyholder Plus has ended. Renew it before %@ to keep your lock and your streak." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Keyholder Plus a pris fin. Renouvelez-le avant le %@ pour garder votre verrouillage et votre série."
+          }
+        }
+      }
+    },
+    "Your Keyholder Plus has ended. Renew it to keep your lock." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre Keyholder Plus a pris fin. Renouvelez-le pour garder votre verrouillage."
           }
         }
       }
@@ -6281,16 +6421,6 @@
         }
       }
     },
-    "Your block carries on. Starting a new one needs Keyholder Plus. Holding keys stays free." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Votre verrouillage continue. En lancer un nouveau nécessite Keyholder Plus. Garder des clés reste gratuit."
-          }
-        }
-      }
-    },
     "Your block ends at %@, in %lld hours." : {
       "localizations" : {
         "fr" : {
@@ -6367,6 +6497,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre essai gratuit se termine %@. Keyholder Plus prendra alors le relais ; gérez-le dans Réglages › Compte."
+          }
+        }
+      }
+    },
+    "Your free trial ends %@. Without Keyholder Plus, your lock ends %lld hours later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre essai gratuit se termine %@. Sans Keyholder Plus, votre verrouillage prendra fin %lld heures plus tard."
           }
         }
       }

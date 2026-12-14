@@ -21,17 +21,27 @@ struct BreakGlassView: View {
                 if let pendingEnd = block?.breakGlassEndsAt {
                     Countdown(until: pendingEnd, offset: state.clockOffset, prefix: String(localized: "Ends in "))
                         .font(Theme.sans(22, .semibold))
-                    Text("Already started. \(holder) knows. Cancel to keep your streak.")
-                        .foregroundStyle(Theme.muted)
-                    Spacer()
-                    Button("Cancel emergency unlock") {
-                        Task {
-                            await state.cancelBreakGlass()
-                            dismiss()
+                    if block?.endsForPlus == true {
+                        // Started because Keyholder Plus ended: only renewing stops it.
+                        Text("Your Keyholder Plus has ended, so your lock ends then. \(holder) knows. Renew it to keep your lock and your streak.")
+                            .foregroundStyle(Theme.muted)
+                        Spacer()
+                        Button("Renew Keyholder Plus") { state.sheet = .plus }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(state.busy)
+                    } else {
+                        Text("Already started. \(holder) knows. Cancel to keep your streak.")
+                            .foregroundStyle(Theme.muted)
+                        Spacer()
+                        Button("Cancel emergency unlock") {
+                            Task {
+                                await state.cancelBreakGlass()
+                                dismiss()
+                            }
                         }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(state.busy)
                     }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(state.busy)
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
                         row("clock", "Your block ends at \(endsAt.shortDateTime), in \(hours) hours.")
