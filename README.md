@@ -15,7 +15,7 @@ keyholder/
 ├── scripts/
 │   ├── test_schema.sh                runs the migration + scenario on a scratch Postgres
 │   └── test_scenario.sql
-├── site/                             website: home, privacy, and the invite page (/invite/CODE)
+├── site/                             website: home, help and legal pages, the invite page (/invite/CODE)
 └── ios/
     ├── project.yml                   XcodeGen spec: app + 3 extensions
     ├── Config.xcconfig               team, bundle id, Supabase URL/key
@@ -136,6 +136,38 @@ exactly as before.
 3. Apple Developer › Identifiers › the app id: enable **Associated Domains**.
 4. When the app is public, put its App Store address in `site/config.js`
    (`appStoreUrl`). Until then the pages say "Coming soon to the App Store".
+
+### The website
+
+The home page (`site/index.html`, `site/fr/index.html`) is the app's night
+scene: `home.css` for the look, `home.js` for the movement (typed slogan, the
+hero phone's screens, the "How it works" story, the "Pause animations" button,
+which is remembered), and `scene.js`, which paints the pixel art on `<canvas>`
+from `sprites.js` (a copy of `store/design/sprites.js`). With reduced motion,
+or once paused, everything holds still. Help and legal pages (privacy, terms,
+support, legal notice, invite) use `night.css`.
+
+- The phone screens and the cards lifted from them (`site/img/en`, `site/img/fr`)
+  come from the store captures: `python3 scripts/site_images.py` makes them again
+  from `store/screenshots/raw/`.
+- `site/og.png` and `site/og-fr.png` are the link previews (the hero, without
+  the store line, so they stay true before and after launch).
+- `_headers` keeps a strict Content-Security-Policy: no inline script or style,
+  no `style=` attribute; everything lives in the `.js` and `.css` files.
+- To look at it locally with the real headers: `npx wrangler pages dev site`.
+
+Before launch (account owner):
+
+- **French badge:** Apple's "Télécharger dans l'App Store" badge could not be
+  downloaded from here. Get it from Apple's marketing tools
+  (tools.applemarketingtools.com), save it as `site/badges/app-store-fr.svg`
+  and point the two badge images in `site/fr/index.html` at it (marked
+  `TODO(badge)`). Until then the French page shows the English badge.
+- **Legal notice:** `publisherAddress` (and `publisherSiret` if registered) in
+  `site/config.js`; `/legal` and `/fr/legal` show them.
+- **Smart App Banner:** once the app has its numeric Apple ID (App Store
+  Connect › App Information), add
+  `<meta name="apple-itunes-app" content="app-id=…">` to both home pages.
 
 ## 6. Releasing on the App Store
 

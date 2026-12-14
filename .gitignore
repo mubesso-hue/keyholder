@@ -18,3 +18,5 @@ supabase/.branches/
 
 # Claude Code personal settings
 .claude/settings.local.json
+# Wrangler (local preview of site/)
+.wrangler/

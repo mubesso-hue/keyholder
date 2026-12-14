@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keyholder&nbsp;: téléphone posé, tête levée</title>
-<meta name="description" content="Verrouillez les apps qui dévorent votre temps. Seul un ami, votre keyholder, peut vous en redonner. Garder une clé est gratuit.">
-<meta name="theme-color" content="#22263F">
+<meta name="description" content="Keyholder est une app iPhone qui verrouille les apps qui dévorent votre temps. Seul un ami, votre keyholder, peut vous le rendre. Garder une clé est gratuit.">
+<meta name="theme-color" content="#1B1E34">
 <link rel="canonical" href="https://keyholderlock.com/fr/">
 <link rel="alternate" hreflang="en" href="https://keyholderlock.com/">
 <link rel="alternate" hreflang="fr" href="https://keyholderlock.com/fr/">
@@ -14,77 +14,311 @@
 <meta property="og:site_name" content="Keyholder">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:title" content="Keyholder&nbsp;: téléphone posé, tête levée">
-<meta property="og:description" content="Bloquez les apps qui dévorent votre temps. Seul un ami peut vous le rendre.">
+<meta property="og:description" content="Une app iPhone qui verrouille les apps qui dévorent votre temps. Seul un ami peut vous le rendre.">
 <meta property="og:url" content="https://keyholderlock.com/fr/">
-<meta property="og:image" content="https://keyholderlock.com/icon-180.png">
+<meta property="og:image" content="https://keyholderlock.com/og-fr.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/pixelify-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="stylesheet" href="/night.css">
+<link rel="stylesheet" href="/home.css">
 </head>
 <body>
-<main>
-  <header class="top">
-    <a class="wordmark" href="/fr/">keyholder</a>
-    <nav class="lang" aria-label="Langue">
-      <a href="/" lang="en" hreflang="en" aria-label="English">EN</a>
-      <a href="/fr/" lang="fr" hreflang="fr" aria-current="true" aria-label="Français">FR</a>
+<a class="skip" href="#main">Aller au contenu</a>
+
+<header class="bar">
+  <div class="wrap top">
+    <a class="wordmark" href="/fr/" aria-label="Keyholder, accueil"><img src="/icon-180.png" width="32" height="32" alt="">keyholder</a>
+    <nav class="menu" id="menu" aria-label="Sections">
+      <a href="#how">Fonctionnement</a><a href="#features">Fonctions</a><a href="#privacy">Confidentialité</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a>
     </nav>
-  </header>
+    <div class="right">
+      <nav class="lang" aria-label="Langue">
+        <a href="/" lang="en" hreflang="en" aria-label="English">EN</a>
+        <a href="/fr/" lang="fr" hreflang="fr" aria-current="true" aria-label="Français">FR</a>
+      </nav>
+      <a class="get" data-store-link data-if-store hidden><i aria-hidden="true"></i>Obtenir l’app</a>
+      <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+</header>
 
-  <h1>Téléphone <b>posé</b><br>Tête <b>levée</b></h1>
-  <p class="sub">Bloquez les apps qui dévorent votre temps. Seul un ami peut vous le rendre.</p>
-  <a class="btn second" data-store="Télécharger Keyholder sur l’App Store" data-store-primary aria-disabled="true">Bientôt sur l’App Store</a>
-  <p class="hint">Pour iPhone. Garder une clé est gratuit.</p>
+<main id="main">
+<!-- Le premier écran : le ciel de nuit de l'app, et l'app elle-même. -->
+<section class="hero" aria-labelledby="title">
+  <canvas class="sky-back" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="intro">
+      <p class="eyebrow"><img src="/icon-180.png" width="28" height="28" alt=""><span data-if-store hidden>Gratuit sur l’App Store</span><span data-if-no-store>Bientôt sur l’App Store</span><span class="sep" aria-hidden="true">·</span><span>pour iPhone</span><i class="dot" aria-hidden="true"></i></p>
+      <h1 id="title"><span class="line">Téléphone <b>posé.</b></span> <span class="line">Tête <b>levée.</b></span></h1>
+      <p class="slogan"><span data-type>Votre temps d’écran, entre les mains d’un ami.</span><span class="caret" aria-hidden="true"></span></p>
+      <p class="sub">Keyholder est une app iPhone qui verrouille les apps qui dévorent votre temps. Seul un ami, votre keyholder, peut vous le rendre.</p>
+      <div class="cta">
+        <!-- TODO(badge) : remplacer par le badge français d'Apple (badges/app-store-fr.svg) dès qu'il est téléchargé. -->
+        <a class="badge" data-store-link data-if-store hidden><img src="/badges/app-store-en.svg" width="186" height="62" alt="Télécharger Keyholder dans l’App Store"></a>
+        <span class="soon" data-if-no-store><i aria-hidden="true"></i>Bientôt sur l’App Store</span>
+        <p class="hint">Garder une clé est gratuit<br>Ni pub ni pistage</p>
+      </div>
+    </div>
+    <div class="stage" data-screen="0" role="img" aria-label="Keyholder sur iPhone&nbsp;: Sam garde votre clé et vous accorde du temps, et vous gardez un petit quota chaque jour.">
+      <canvas class="perch" aria-hidden="true"></canvas>
+      <div class="phone"><div class="screens">
+        <img src="/img/fr/1-home.webp" width="720" height="1564" alt="" fetchpriority="high">
+        <img src="/img/fr/3-focus.webp" width="720" height="1564" alt="" loading="lazy">
+        <img src="/img/fr/2-decide.webp" width="720" height="1564" alt="" loading="lazy">
+      </div></div>
+      <div class="pop notif p-gave s0" aria-hidden="true"><img src="/icon-180.png" alt=""><div><div class="t"><span>Sam vous a accordé 30&nbsp;min</span><small>maintenant</small></div><p>Vous avez 30&nbsp;min. Le verrouillage reviendra tout seul.</p></div></div>
+      <div class="pop allow p-allow s0" aria-hidden="true"><div class="row"><span>Quota du jour</span><span>Reste 30 sur 45&nbsp;min</span></div><div class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+      <img class="pop crop p-morning s1" src="/img/fr/morning.webp" width="960" height="166" alt="" loading="lazy">
+      <img class="pop crop p-custom s1" src="/img/fr/custom.webp" width="960" height="175" alt="" loading="lazy">
+      <img class="pop crop p-card s2" src="/img/fr/homeCard.webp" width="941" height="284" alt="" loading="lazy">
+    </div>
+  </div>
+  <canvas class="sky-front" aria-hidden="true"></canvas>
+  <button class="motion" type="button" data-motion data-pause="Mettre les animations en pause" data-play="Relancer les animations" aria-pressed="false" hidden><i aria-hidden="true"></i></button>
+</section>
 
-  <section class="section" aria-labelledby="how">
-    <h2 id="how">Comment ça marche</h2>
-    <ol class="steps">
-      <li><span><strong>Choisissez votre keyholder.</strong> Invitez un ami avec un lien ou un code de 8 caractères. Il installe Keyholder à son tour et, dès lors, c’est lui qui garde votre clé.</span></li>
-      <li><span><strong>Verrouillez vos apps.</strong> Choisissez les apps qui vous prennent votre temps, ou verrouillez tout sauf les quelques apps dont vous avez besoin. Vous choisissez aussi le délai de votre déverrouillage d’urgence&nbsp;: de 12 à 72 heures.</span></li>
-      <li><span><strong>Demandez du temps.</strong> Besoin d’une app&nbsp;? Demandez. Seul votre keyholder peut vous accorder du temps, modifier votre quota quotidien ou approuver un changement d’apps.</span></li>
-    </ol>
-  </section>
+<div class="ticker" role="presentation">
+  <div class="ticker-track" aria-hidden="true">
+    <span>Garder une clé est gratuit</span><span>Déverrouillage d’urgence, toujours</span><span>Plages de concentration</span><span>Un quota quotidien</span><span>Des pactes entre amis</span><span>Confidentiel par principe</span><span>Conçu pour l’iPhone</span>
+    <span>Garder une clé est gratuit</span><span>Déverrouillage d’urgence, toujours</span><span>Plages de concentration</span><span>Un quota quotidien</span><span>Des pactes entre amis</span><span>Confidentiel par principe</span><span>Conçu pour l’iPhone</span>
+    <span>Garder une clé est gratuit</span><span>Déverrouillage d’urgence, toujours</span><span>Plages de concentration</span><span>Un quota quotidien</span><span>Des pactes entre amis</span><span>Confidentiel par principe</span><span>Conçu pour l’iPhone</span>
+    <span>Garder une clé est gratuit</span><span>Déverrouillage d’urgence, toujours</span><span>Plages de concentration</span><span>Un quota quotidien</span><span>Des pactes entre amis</span><span>Confidentiel par principe</span><span>Conçu pour l’iPhone</span>
+  </div>
+</div>
 
-  <section class="section" aria-labelledby="rules">
-    <h2 id="rules">Un ami garde la clé</h2>
-    <ul class="cards">
-      <li>
-        <h3>Temps accordé</h3>
-        <p>Le temps que vous accorde votre keyholder est un crédit, pas un minuteur. Trente minutes peuvent devenir quinze maintenant et quinze ce soir.</p>
-      </li>
-      <li>
-        <h3>Quota quotidien</h3>
-        <p>Si vous le souhaitez, gardez quelques minutes par jour dans les apps de votre choix, sans rien demander. Il peut changer entre la semaine et le week-end. Votre keyholder le fixe&nbsp;; vous pouvez toujours le réduire, et demander plus.</p>
-      </li>
-      <li>
-        <h3>Déverrouillage d’urgence</h3>
-        <p>Vous n’êtes jamais coincé. Lancez un déverrouillage d’urgence et votre verrouillage prend fin tout seul au bout du délai choisi. Votre keyholder est prévenu aussitôt, et vous pouvez changer d’avis pendant l’attente.</p>
-      </li>
-      <li>
-        <h3>Pactes</h3>
-        <p>Deux amis peuvent garder chacun la clé de l’autre. C’est un pacte&nbsp;: chacun veille sur l’autre.</p>
-      </li>
-      <li>
-        <h3>Confidentiel par principe</h3>
-        <p>Keyholder ne sait jamais quelles apps vous verrouillez. Temps d’écran d’Apple garde cette information sur votre iPhone, et votre keyholder n’en voit que le nombre. Ni pub ni pistage.</p>
-      </li>
-    </ul>
-  </section>
+<section class="section problem center" aria-labelledby="why">
+  <canvas aria-hidden="true"></canvas>
+  <div class="wrap reveal">
+    <p class="kicker">Le problème</p>
+    <h2 id="why">Vous connaissez votre code Temps d’écran. <b>C’est bien le problème.</b></h2>
+    <p class="sub">Une limite que vous fixez vous-même, vous pouvez la contourner. Keyholder confie la clé à quelqu’un en qui vous avez confiance.</p>
+  </div>
+</section>
 
-  <section class="section" aria-labelledby="price">
-    <h2 id="price">Garder une clé est gratuit</h2>
-    <p class="sub">Garder la clé de quelqu’un est toujours gratuit. Pour verrouiller votre propre téléphone, il faut <span class="price">Keyholder Plus</span>&nbsp;: un abonnement mensuel ou annuel, ou un achat unique à vie, sur l’App Store. Les prix dépendent de votre pays et sont affichés avant l’achat.</p>
-  </section>
+<section class="story" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="head center reveal">
+      <p class="kicker">Comment ça marche</p>
+      <h2 id="how-title">Un ami, <b>une clé</b></h2>
+    </div>
+    <div class="story-grid">
+      <ol class="steps">
+        <li class="fill" aria-hidden="true"></li>
+        <li class="keymark" aria-hidden="true"><i></i></li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Étape 1 · Inviter</span>
+          <h3>Choisissez votre <b>keyholder</b></h3>
+          <p>Envoyez un lien ou un code à un ami. Il installe Keyholder à son tour, gratuitement, et dès lors c’est lui qui garde votre clé.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/fr/1-home.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <div class="pop notif q1"><img src="/icon-180.png" alt=""><div><div class="t"><span>Sam a accepté votre invitation</span><small>maintenant</small></div><p>Votre clé est désormais entre ses mains.</p></div></div></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Étape 2 · Verrouiller</span>
+          <h3>Vous choisissez quoi <b>verrouiller</b></h3>
+          <p>Choisissez les apps qui vous prennent votre temps. Ajoutez des plages de concentration, et vos matins restent à vous.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/fr/3-focus.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <img class="pop crop q2" src="/img/fr/morning.webp" width="960" height="166" alt="" loading="lazy"></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Étape 3 · Demander</span>
+          <h3>Besoin d’une app&nbsp;? <b>Demandez</b></h3>
+          <p>Choisissez la durée. Votre keyholder est prévenu aussitôt.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/fr/6-request.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <div class="pop notif q3"><span class="cap">Sur l’iPhone de Sam</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan demande du temps</span><small>maintenant</small></div><p>Demande&nbsp;: 30&nbsp;min.</p></div></div></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Étape 4 · Décider</span>
+          <h3>Du temps, ou un <b>non</b></h3>
+          <p>D’un seul geste. Le temps accordé ne s’écoule que pendant que les apps sont ouvertes.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/fr/2-decide.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <img class="pop crop q4" src="/img/fr/homeCard.webp" width="941" height="284" alt="" loading="lazy"></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Étape 5 · Porte de sortie</span>
+          <h3>Toujours une <b>porte de sortie</b></h3>
+          <p>Lancez un déverrouillage d’urgence et votre verrouillage prend fin tout seul au bout du délai choisi, de 12 à 72&nbsp;heures. Votre keyholder est prévenu aussitôt.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/fr/1-home.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <div class="pop notif q5"><span class="cap">Sur l’iPhone de Sam</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan a lancé un déverrouillage d’urgence</span><small>maintenant</small></div><p>Son verrouillage prend fin dans 48&nbsp;heures, sauf si vous le levez avant.</p></div></div></div>
+        </li>
+      </ol>
+      <div class="story-stage" data-step="1" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="phone"><div class="screens">
+          <img src="/img/fr/1-home.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/fr/3-focus.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/fr/6-request.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/fr/2-decide.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/fr/1-home.webp" width="720" height="1564" alt="" loading="lazy">
+        </div></div>
+        <div class="pop notif q1"><img src="/icon-180.png" alt=""><div><div class="t"><span>Sam a accepté votre invitation</span><small>maintenant</small></div><p>Votre clé est désormais entre ses mains.</p></div></div>
+        <img class="pop crop q2" src="/img/fr/morning.webp" width="960" height="166" alt="" loading="lazy">
+        <div class="pop notif q3"><span class="cap">Sur l’iPhone de Sam</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan demande du temps</span><small>maintenant</small></div><p>Demande&nbsp;: 30&nbsp;min.</p></div></div>
+        <img class="pop crop q4" src="/img/fr/homeCard.webp" width="941" height="284" alt="" loading="lazy">
+        <div class="pop notif q5"><span class="cap">Sur l’iPhone de Sam</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan a lancé un déverrouillage d’urgence</span><small>maintenant</small></div><p>Son verrouillage prend fin dans 48&nbsp;heures, sauf si vous le levez avant.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <img class="bear" src="/bear.svg" width="102" height="74" alt="Un petit ours en pixels qui tient une clé dorée">
-  <footer class="foot">
-    <p><a href="/fr/terms">Conditions d’utilisation</a> · <a href="/fr/privacy">Politique de confidentialité</a> · <a href="/fr/support">Assistance</a></p>
-    <p data-if-publisher hidden>© <span data-year>2026</span> <span data-publisher></span></p>
-  </footer>
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="center reveal">
+      <p class="kicker">Dans l’app</p>
+      <h2 id="features-title">Souple, mais <b>solide</b></h2>
+    </div>
+    <div class="bento">
+      <article class="card wide reveal">
+        <div>
+          <p class="tag">Temps accordé</p>
+          <h3>Un crédit, pas un <b>minuteur</b></h3>
+          <p class="sub">Le temps que vous accorde votre keyholder, vous le dépensez comme vous voulez. Trente minutes peuvent devenir quinze maintenant et quinze ce soir. Il ne s’écoule que pendant que les apps sont ouvertes.</p>
+        </div>
+        <div class="ring" aria-hidden="true"><p><span data-countdown>18:24</span><small>temps accordé restant</small></p></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Quota quotidien</p>
+        <h3>Un peu, chaque <b>jour</b></h3>
+        <p class="sub">Quelques minutes par jour, sans rien demander. Différent le week-end, si vous voulez.</p>
+        <div class="vis" aria-hidden="true"><div class="allow"><div class="row"><span>Quota du jour</span><span>Reste 30 sur 45&nbsp;min</span></div><div class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Concentration</p>
+        <h3>Protégez vos <b>matins</b></h3>
+        <p class="sub">Pendant une plage de concentration, toutes les apps verrouillées restent fermées, même s’il vous reste du temps.</p>
+        <div class="vis" aria-hidden="true"><img class="crop c1" src="/img/fr/morning.webp" width="960" height="166" alt="" loading="lazy"><img class="crop c2" src="/img/fr/custom.webp" width="960" height="175" alt="" loading="lazy"></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Déverrouillage d’urgence</p>
+        <h3>Jamais <b>coincé</b></h3>
+        <p class="sub">Votre verrouillage prend fin tout seul au bout du délai choisi. Votre keyholder est prévenu.</p>
+        <div class="vis" aria-hidden="true"><div class="slider"><span class="val">24&nbsp;h</span><div class="track"><i></i></div><span class="knob"></span><div class="ends"><span>12&nbsp;h</span><span>72&nbsp;h</span></div></div></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Pactes</p>
+        <h3>Chacun veille sur l’<b>autre</b></h3>
+        <p class="sub">Gardez la clé d’un ami pendant qu’il garde la vôtre. Garder une clé est toujours gratuit.</p>
+        <div class="vis pact" aria-hidden="true"><canvas class="pact-art"></canvas></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap privacy-grid">
+    <div class="lead reveal">
+      <p class="kicker">Confidentialité</p>
+      <h2 id="privacy-title">Confidentiel par <b>principe</b></h2>
+      <p class="sub">Keyholder ne sait jamais quelles apps vous verrouillez. Ni pub ni pistage, et nous ne vendons jamais vos données.</p>
+      <canvas class="privacy-lock" aria-hidden="true"></canvas>
+    </div>
+    <div class="pcards">
+      <div class="pcard reveal"><canvas data-icon="phone" aria-hidden="true"></canvas><h3>Vos apps restent sur votre iPhone</h3><p>Temps d’écran d’Apple garde votre choix d’apps sur votre téléphone. Keyholder ne le voit jamais.</p></div>
+      <div class="pcard reveal"><canvas data-icon="eye" aria-hidden="true"></canvas><h3>Votre keyholder voit un nombre</h3><p>Combien d’apps sont verrouillées, jamais lesquelles.</p></div>
+      <div class="pcard reveal"><canvas data-icon="noad" aria-hidden="true"></canvas><h3>Ni pub ni pistage</h3><p>Aucune publicité, rien qui vous suive. Nous ne vendons jamais vos données.</p></div>
+      <div class="pcard reveal"><canvas data-icon="trash" aria-hidden="true"></canvas><h3>Tout supprimer, à tout moment</h3><p>Réglages › Compte › Supprimer le compte efface tout ce qui est enregistré pour votre compte.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing" aria-labelledby="price">
+  <div class="wrap">
+    <div class="center reveal">
+      <p class="kicker">Tarifs</p>
+      <h2 id="price">Garder une clé est <b>gratuit</b></h2>
+    </div>
+    <div class="plans">
+      <div class="plan reveal">
+        <p class="who">Pour les keyholders</p>
+        <h3>Gratuit</h3>
+        <p class="big">Toujours</p>
+        <ul class="checks"><li>Garder la clé d’un ami</li><li>Accorder du temps, ou refuser</li><li>Fixer son quota quotidien</li><li>Approuver ses changements d’apps</li></ul>
+      </div>
+      <div class="plan plus reveal">
+        <span class="trial">Essai gratuit de 7&nbsp;jours</span>
+        <p class="who">Pour verrouiller votre propre téléphone</p>
+        <h3>Keyholder <b>Plus</b></h3>
+        <p class="big">Au mois, à l’année ou à vie</p>
+        <ul class="checks"><li>Verrouiller les apps de votre choix</li><li>Temps accordé et quota quotidien</li><li>Plages de concentration</li><li>Déverrouillage d’urgence et pactes</li></ul>
+        <p class="small">Pour les nouveaux abonnés, les abonnements commencent par un essai gratuit de 7&nbsp;jours. Les prix dépendent de votre pays et sont affichés dans l’App Store avant l’achat.</p>
+      </div>
+    </div>
+    <p class="legal">Les abonnements se renouvellent automatiquement pour la même durée, sauf résiliation au moins 24&nbsp;heures avant la fin de la période en cours. Gérez ou résiliez à tout moment dans les réglages de votre compte Apple. L’achat à vie ne se renouvelle jamais. Voir les <a href="/fr/terms#plus">Conditions d’utilisation</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div class="lead reveal">
+      <p class="kicker">FAQ</p>
+      <h2 id="faq-title">Vos questions, nos <b>réponses</b></h2>
+      <p data-if-email hidden>Autre chose&nbsp;? Écrivez à <a data-email></a>.</p>
+    </div>
+    <div class="faq reveal">
+      <details open>
+        <summary>Mon keyholder doit-il payer&nbsp;?</summary>
+        <p>Non. Garder la clé de quelqu’un est toujours gratuit. Seul le verrouillage de votre propre téléphone nécessite Keyholder Plus.</p>
+      </details>
+      <details>
+        <summary>Et si mon keyholder ne répond pas&nbsp;?</summary>
+        <p>Lancez un déverrouillage d’urgence. Votre verrouillage prend fin tout seul au bout du délai choisi (de 12 à 72&nbsp;heures), et votre keyholder est prévenu aussitôt.</p>
+      </details>
+      <details>
+        <summary>Mon keyholder voit-il quelles apps je verrouille&nbsp;?</summary>
+        <p>Non. Temps d’écran d’Apple garde votre choix d’apps sur votre iPhone. Keyholder ne le connaît jamais, et votre keyholder ne voit que le nombre d’apps verrouillées.</p>
+      </details>
+      <details>
+        <summary>Keyholder existe-t-il sur Android&nbsp;?</summary>
+        <p>Pas pour l’instant. Keyholder est fait pour l’iPhone.</p>
+      </details>
+      <details>
+        <summary>Comment résilier Keyholder Plus&nbsp;?</summary>
+        <p>Dans les réglages de votre compte Apple (sur iPhone&nbsp;: Réglages › votre nom › Abonnements), ou depuis les Réglages de l’app. Plus reste actif jusqu’à la fin de la période payée. Résilier ne met jamais fin à un verrouillage en cours.</p>
+      </details>
+      <details>
+        <summary>Comment supprimer mon compte et mes données&nbsp;?</summary>
+        <p>Dans l’app&nbsp;: Réglages › Compte › Supprimer le compte. Tout ce qui est enregistré pour votre compte est supprimé. Un abonnement doit être résilié à part, dans les réglages de votre compte Apple. <a href="/fr/support#delete-account">Plus de détails dans l’Assistance</a>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="cta-title">
+  <canvas aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 id="cta-title">Confiez la <b>clé</b> à quelqu’un</h2>
+    <p class="slogan">Votre temps d’écran, entre les mains d’un ami.</p>
+    <div class="cta">
+      <a class="badge" data-store-link data-if-store hidden><img src="/badges/app-store-en.svg" width="186" height="62" alt="Télécharger Keyholder dans l’App Store"></a>
+      <span class="soon" data-if-no-store><i aria-hidden="true"></i>Bientôt sur l’App Store</span>
+    </div>
+  </div>
+</section>
 </main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="about"><a class="wordmark" href="/fr/"><img src="/icon-180.png" width="32" height="32" alt="">keyholder</a><p>Une app iPhone qui confie la clé de votre temps d’écran à un ami.</p></div>
+      <nav aria-labelledby="f-app"><h2 id="f-app">L’app</h2><a href="#how">Fonctionnement</a><a href="#features">Fonctions</a><a href="#pricing">Tarifs</a><a href="#faq">FAQ</a></nav>
+      <nav aria-labelledby="f-help"><h2 id="f-help">Aide</h2><a href="/fr/support">Assistance</a><a data-email data-if-email hidden></a><a href="/" lang="en" hreflang="en">English</a></nav>
+      <nav aria-labelledby="f-legal"><h2 id="f-legal">Légal</h2><a href="/fr/terms">Conditions d’utilisation</a><a href="/fr/privacy">Politique de confidentialité</a><a href="/fr/legal">Mentions légales</a></nav>
+    </div>
+    <div class="tm">
+      <p data-if-publisher hidden>© <span data-year>2026</span> <span data-publisher></span></p>
+      <p>Apple, iPhone, App Store et Temps d’écran sont des marques d’Apple Inc., déposées aux États-Unis et dans d’autres pays.</p>
+    </div>
+    <div class="giant" aria-hidden="true">keyholder</div>
+  </div>
+</footer>
 <script src="/config.js"></script>
 <script src="/site.js"></script>
+<script src="/sprites.js"></script>
+<script src="/scene.js"></script>
+<script src="/home.js"></script>
 </body>
 </html>

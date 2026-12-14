@@ -11,12 +11,18 @@
 // publisher, publisherCountry: who publishes Keyholder (an individual, as
 //   on the App Store) and the two-letter code of the country they live in.
 //   They appear in the Terms of Use, the Privacy Policy and the footer.
-//   TODO(publisher): France expects a postal address on a site that sells
-//   something ("mentions légales"); add it to the Terms before launch.
+//
+// publisherAddress, publisherSiret: shown on the Legal notice page
+//   (/legal, /fr/legal). French law (LCEN, art. 6) asks a site that sells
+//   something to give the publisher's postal address and, if registered,
+//   the SIREN/SIRET number. While empty, those lines stay hidden.
+//   TODO(publisher): fill both in before launch.
 window.KEYHOLDER = {
   appStoreUrl: "",
   supportEmail: "support@keyholderlock.com",
   siteUrl: "https://keyholderlock.com",
   publisher: "Marc Besso",
-  publisherCountry: "FR"
+  publisherCountry: "FR",
+  publisherAddress: "",
+  publisherSiret: ""
 };
