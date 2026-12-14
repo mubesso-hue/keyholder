@@ -486,6 +486,7 @@ private struct WelcomeHeavyLine: View {
             ForEach(0..<Self.directions.count, id: \.self) { index in
                 WelcomeProps.typed(text, shown)
                     .font(Theme.title(size))
+                    .tracking(size * 0.04)
                     .offset(x: Self.directions[index].0 * spread, y: Self.directions[index].1 * spread)
             }
         }
