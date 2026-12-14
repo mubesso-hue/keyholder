@@ -48,7 +48,7 @@ a:focus-visible, .btn:focus-visible { outline:2px solid var(--allowance); outlin
 .lang a[aria-current="true"] { color:var(--text); text-decoration:underline; text-decoration-thickness:2px; text-underline-offset:6px; }
 
 h1 { margin:40px 0 8px; font:italic 400 48px/1.02 "Instrument Serif",Georgia,serif; letter-spacing:-.5px; }
-h1 b { font-weight:400; -webkit-text-stroke:2.2px currentColor; }
+h1 b { font-weight:400; -webkit-text-stroke:2.2px currentColor; letter-spacing:calc(-.5px + .04em); }   /* room for the stroke */
 .sub { margin:0; color:var(--muted); }
 .panel { background:var(--panel); border-radius:16px; padding:18px; margin-top:28px; }
 .label { color:var(--muted); font-size:13px; margin:0 0 4px; }

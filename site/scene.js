@@ -5,7 +5,7 @@
 //
 // Everything is drawn in device pixels with whole "art pixels", so the art
 // stays crisp on any screen. The hero and the closing animate while they are
-// on screen; with reduced motion, or after "Pause animations", they hold still.
+// on screen; with reduced motion, they hold still.
 (function () {
   "use strict";
   var INKS = window.INKS, SPRITES = window.SPRITES;
@@ -137,8 +137,7 @@
 
   // ---- animation clock -----------------------------------------------------
   var scenes = [];
-  var paused = false;
-  function still() { return paused || reduce.matches; }
+  function still() { return reduce.matches; }
   function loop(now) {
     var any = false;
     scenes.forEach(function (s) { if (s.visible && s.ready) { s.draw(now / 1000); any = true; } });
@@ -333,8 +332,5 @@
   (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(relayout);
   relayout();
 
-  window.KeyholderScene = {
-    pause: function (on) { paused = !!on; wake(); },
-    relayout: relayout
-  };
+  window.KeyholderScene = { relayout: relayout };
 })();

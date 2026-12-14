@@ -145,8 +145,8 @@ The home page (`site/index.html`, `site/fr/index.html`) is the app's night
 scene: `home.css` for the look, `home.js` for the movement (typed slogan, the
 hero phone's screens, the "How it works" story, the "Pause animations" button,
 which is remembered), and `scene.js`, which paints the pixel art on `<canvas>`
-from `sprites.js` (a copy of `store/design/sprites.js`). With reduced motion,
-or once paused, everything holds still. Help and legal pages (privacy, terms,
+from `sprites.js` (a copy of `store/design/sprites.js`). With reduced motion
+(the system setting), everything holds still. Help and legal pages (privacy, terms,
 support, legal notice, invite) use `night.css`.
 
 - The phone screens and the cards lifted from them (`site/img/en`, `site/img/fr`)
@@ -157,6 +157,10 @@ support, legal notice, invite) use `night.css`.
 - `_headers` keeps a strict Content-Security-Policy: no inline script or style,
   no `style=` attribute; everything lives in the `.js` and `.css` files.
 - To look at it locally with the real headers: `npx wrangler pages dev site`.
+- Browsers may keep `.js` and `.css` files for 4 hours (Cloudflare's browser
+  cache), so pages link them as `/scene.js?v=<hash>`. After changing any of
+  them, run `python3 scripts/site_versions.py` before committing (`--check`
+  only reports stale links).
 
 - Apple's official badges are `site/badges/app-store-en.svg` and
   `app-store-fr.svg`, unchanged. They show only once `appStoreUrl` is set.
