@@ -153,9 +153,10 @@ RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
 `ios/Config.xcconfig`; App Store Server Notifications pointed at RevenueCat;
 the site live on keyholderlock.com (Cloudflare Pages project
 `keyholder-7kn.pages.dev`); the Paid Apps agreement, bank account and tax
-forms submitted; the App Review demo keyholder (below). **Left:** review
-screenshots, and `billing_enforced` on before submitting (App Review has to find
-the paywall).
+forms submitted; the App Review demo keyholder (below); the store screenshots
+in English and French (`store/screenshots/`). **Left:** the paywall screenshot
+for the three products' review, and `billing_enforced` on before submitting
+(App Review has to find the paywall).
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
 RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
