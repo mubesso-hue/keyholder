@@ -1,16 +1,13 @@
 // The home page's movement, apart from the pixel scenes (scene.js):
 // the header, the phone menu, sections fading in, the typed slogan, the hero
-// phone's screens, the "How it works" story, the given-time ring, the parallax
-// and the "Pause animations" button. With reduced motion, or once paused,
-// everything holds still and every text is shown whole.
+// phone's screens, the "How it works" story, the given-time ring and the
+// parallax. With reduced motion (the system setting), everything holds still
+// and every text is shown whole.
 (function () {
   "use strict";
   var root = document.documentElement;
   var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var KEY = "keyholder-still";
-  var paused = false;
-  try { paused = localStorage.getItem(KEY) === "1"; } catch (e) { /* private mode */ }
-  function still() { return paused || reduce.matches; }
+  function still() { return reduce.matches; }
   function each(sel, fn) { Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
   root.classList.add("js");
 
@@ -133,28 +130,12 @@
   }, { passive: true });
   onScrollBar();
 
-  // ---- the "Pause animations" button ----------------------------------------
-  var toggle = document.querySelector("[data-motion]");
+  // ---- reduced motion, also when it is switched on or off while the page is open
   function apply() {
     root.classList.toggle("still", still());
-    if (toggle) {
-      toggle.setAttribute("aria-pressed", String(paused));
-      var label = toggle.getAttribute(paused ? "data-play" : "data-pause");
-      toggle.setAttribute("aria-label", label);
-      toggle.title = label;
-    }
-    if (window.KeyholderScene) window.KeyholderScene.pause(paused);
     if (still() && slogan) slogan.textContent = slogan.parentNode.getAttribute("aria-label") || slogan.textContent;
     runHero();
     parallax();
-  }
-  if (toggle) {
-    toggle.hidden = false;
-    toggle.addEventListener("click", function () {
-      paused = !paused;
-      try { localStorage.setItem(KEY, paused ? "1" : "0"); } catch (e) { /* private mode */ }
-      apply();
-    });
   }
   if (reduce.addEventListener) reduce.addEventListener("change", apply);
   showHero(0);
