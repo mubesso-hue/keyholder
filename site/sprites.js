@@ -135,33 +135,6 @@ window.SPRITES = {
    ]
   ]
  },
- "owlFlying": {
-  "rows": [
-   "oo......o.........o......oo",
-   "ohoo...owo.......owo...ooho",
-   "ohhhoo.owwooooooowwo.oohhho",
-   ".ohhhhoowwwwwwwwwwwoohhhho.",
-   "..ohhhhowgggwwwgggwohhhho..",
-   "...ohhhowgggwawgggwohhho...",
-   "....oohowgggwawgggwohoo....",
-   "......oowwwwwwwwwwwoo......",
-   ".......ohwwswwwswwho.......",
-   ".......ohhwwwswwwhho.......",
-   "........ohwwwwwwwho........",
-   ".........oowwwwwoo.........",
-   "...........aa.aa..........."
-  ],
-  "pupils": [
-   [
-    10,
-    5
-   ],
-   [
-    16,
-    5
-   ]
-  ]
- },
  "bird": {
   "rows": [
    "..uu.....",

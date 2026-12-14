@@ -1,5 +1,5 @@
 // The home page's pixel night, painted on <canvas> elements with the app's own
-// sprites (sprites.js): the hero's sky and ground with the bear and the owls,
+// sprites (sprites.js): the hero's sky and ground with the bear and the owl,
 // the closing scene where the key flies between two bears, and the small
 // pictures (lock and key, pact, privacy icons).
 //
@@ -183,8 +183,6 @@
         ? [[W - 150, p.top + 40, 5, 4], [-20, p.top + 250, 6, 3], [W - 120, p.top + 330, 5, 5]]
         : [[W * 0.04, 110, 8, 4], [W - 250, 330, 8, 3], [W * 0.45, 690, 9, 5], [W * 0.5, 120, 6, 6], [W * 0.22, 745, 7, 4]];
       S.birds = mobile ? [] : [[W / 2 + 40, 560, 4], [W / 2 + 90, 586, 3]];
-      // The owl flies in the sky above the words (behind them if there's no room).
-      S.owlY = Math.max(84, Math.min(150, box(intro, sec).top - 76));
       // The perched owl sits on the phone's top edge and moves with it.
       var ou = mobile ? 4 : 5, owl = pixels("owl");
       var pc = fit(perch, owl.w * ou, owl.h * ou);
@@ -213,18 +211,6 @@
         var bob = Math.round(Math.sin(t * 3 + i) * 2);
         f.g.drawImage(art("bird", unit(bd[2], k)), Math.round(bd[0] * k), Math.round((bd[1] + bob) * k));
       });
-      // Every 12 s the owl flies across the sky, wings beating. It is drawn on
-      // the back layer, so it passes behind the words and the phone.
-      var period = 12, run = 7, phase = t % period;
-      if (t > 0 && phase < run && !S.mobile) {   // a phone has the perched owl only
-        var ou = unit(4, k), owl = art("owlFlying", ou), q = phase / run;
-        var x = -owl.width / k + q * (W + 2 * owl.width / k);
-        var y = S.owlY + Math.sin(q * Math.PI * 2) * 12 + (Math.floor(t * 6) % 2) * 4;
-        b.g.drawImage(owl, Math.round(x * k), Math.round(y * k));
-      } else if (still() && !S.mobile) {
-        var o = art("owlFlying", unit(4, k));
-        b.g.drawImage(o, Math.round((W / 2 - 40) * k), Math.round(S.owlY * k));
-      }
     };
     watch(S, sec);
     return layout;
