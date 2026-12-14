@@ -143,15 +143,25 @@ Première version.
 
 ## Screenshots
 
-iPhone 6.9" (1320 x 2868), English and French: `scripts/store_screenshots.sh`
-on the Mac builds a Debug copy for the simulator and shows each scene of
-`ios/Keyholder/StoreShots.swift` (made-up people at 9:41, no account). It
-writes `store/screenshots/en/` and `store/screenshots/fr/`, in store order:
-home, decide, focus times, focus home, a held key, asking for time. It sets
-the simulator's own region for each language, so the status bar reads 9:41
-in English and 09:41 in French. Drag each folder into App Store Connect ›
-1.0 › Previews and Screenshots › iPhone 6.9", for its language, keeping the
-numbers' order. Only Debug builds have the scenes.
+Six designed panels per language, iPhone 6.9" (1320 x 2868), in
+`store/screenshots/en/` and `store/screenshots/fr/`: one long night scene cut
+into six, each with a headline, a phone and one part of its screen brought
+forward. Drag each folder into App Store Connect › 1.0 › Previews and
+Screenshots › iPhone 6.9", for its language, in the files' order (the first
+three show in search results).
+
+How they are made:
+
+1. `scripts/store_screenshots.sh` on the Mac builds a Debug copy for the
+   simulator and captures each scene of `ios/Keyholder/StoreShots.swift`
+   (made-up people at 9:41, no account) into `store/screenshots/raw/<lang>/`.
+   It sets the simulator's own region per language, so the status bar reads
+   9:41 in English and 09:41 in French. Only Debug builds have the scenes.
+2. `node store/design/render.js` (Playwright with Chromium) renders
+   `store/design/carousel.html` from those captures. The headlines are in
+   `store/design/copy.js`; the pixel art in `store/design/sprites.js` comes
+   from the app's Swift drawings. After new captures, check the `CROPS` in
+   `carousel.html` still frame the right cards.
 
 ## In-App Purchases
 

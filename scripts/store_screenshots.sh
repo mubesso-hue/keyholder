@@ -2,11 +2,12 @@
 # App Store screenshots, on a Mac with Xcode: builds Keyholder (Debug) for the
 # iPhone 6.9" simulator and runs each scene of ios/Keyholder/StoreShots.swift
 # in English and French, with made-up people at 9:41. No account, no network.
+# These are the raw captures; store/design/render.js frames them for the store.
 #
 #   scripts/store_screenshots.sh            # every scene, en and fr
 #   scripts/store_screenshots.sh home focus # some scenes
 #
-# Writes store/screenshots/<en|fr>/<n>-<scene>.png at 1320 x 2868.
+# Writes store/screenshots/raw/<en|fr>/<n>-<scene>.png at 1320 x 2868.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -52,7 +53,7 @@ use_language() {
 }
 
 for lang in "${LANGS[@]}"; do
-  out="store/screenshots/$lang"
+  out="store/screenshots/raw/$lang"
   mkdir -p "$out"
   locale=$([ "$lang" = fr ] && echo fr_FR || echo en_US)
   use_language "$lang" "$locale"
