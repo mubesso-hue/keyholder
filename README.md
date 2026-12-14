@@ -142,7 +142,7 @@ exactly as before.
 What has to exist before the paid app can ship. The code for all of it is in
 the repo; these are the steps only the account owner can do.
 
-Status on 13 Dec 2026. **Done:** migrations through 0021 (focus times),
+Status on 14 Dec 2026. **Done:** migrations through 0022 (demo code without Plus),
 `send-push` (pushes in French) and `delete-account` (also deletes the
 RevenueCat customer) as in the repo, `revenuecat-webhook`
 and `billing-sync` on the live project (the StoreKit functions deleted),
@@ -210,8 +210,8 @@ grants access itself: it reads `me_snapshot().access`.
 2. In-App Purchases, with these exact product ids:
    - Subscription group "Keyholder Plus" with two auto-renewable subscriptions:
      `keyholder.plus.monthly.a` ($1.99 a month) and `keyholder.plus.annual.a`
-     ($19.99 a year). A free trial, if you want one, is an introductory offer
-     on each; the paywall shows it to people who are eligible.
+     ($19.99 a year). Each has a **7-day free trial** (an introductory offer);
+     the paywall shows it to people who are eligible.
    - Non-consumable `keyholder.lifetime.a` ($39, once).
    Each needs a display name, a description and a review screenshot (the
    paywall), and goes to review with the app version.
@@ -320,8 +320,10 @@ characters without I or O, so `APPREVIEW` can never be one. Since 0022 the
 code gives no Keyholder Plus: the reviewer meets the paywall on Lock and buys
 in Apple's sandbox, which is how Apple finds the in-app purchases. For that,
 **`billing_enforced` must be on before the app is submitted for review**, not
-only at release. `demo_gives_plus = true` in `app_settings` brings back 30 free
-days with the code, should a review need it. The steps for the reviewer are in
+only at release. The reviewer then sees the 7-day free trial like anyone
+else. As a fallback, `demo_gives_plus = true` in `app_settings` makes the code
+also grant free access (an `access_grants` row for 30 days, separate from the
+App Store trial), should a review need it. The steps for the reviewer are in
 `store/app-store.md`. After approval, a new code (or none) can replace this one.
 
 ## 7. Languages
