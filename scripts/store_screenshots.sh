@@ -10,7 +10,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-SCENES=(home decide focus key request focusHome)
+# In store order: the first three show in search results.
+ALL=(home decide focus focusHome key request)
+SCENES=("${ALL[@]}")
 [ $# -gt 0 ] && SCENES=("$@")
 LANGS=(en fr)
 DEVICE_NAMES=("iPhone 17 Pro Max" "iPhone 16 Pro Max")
@@ -30,25 +32,43 @@ bundle=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$app/Info.plist"
 
 xcrun simctl boot "$udid" 2>/dev/null || true
 xcrun simctl bootstatus "$udid" -b >/dev/null
-xcrun simctl ui "$udid" appearance dark
-xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
-  --cellularMode active --cellularBars 4 --operatorName "" --batteryState charged --batteryLevel 100
 xcrun simctl install "$udid" "$app"
+
+# The status bar follows the simulator's own region, not the app's: English
+# shots need a 12-hour "9:41", French ones "09:41". Set it, then restart.
+use_language() {
+  xcrun simctl spawn "$udid" defaults write -g AppleLanguages -array "$1"
+  xcrun simctl spawn "$udid" defaults write -g AppleLocale -string "$2"
+  xcrun simctl spawn "$udid" defaults delete -g AppleICUForce24HourTime 2>/dev/null || true
+  xcrun simctl spawn "$udid" defaults delete -g AppleICUForce12HourTime 2>/dev/null || true
+  xcrun simctl shutdown "$udid"
+  xcrun simctl boot "$udid"
+  xcrun simctl bootstatus "$udid" -b >/dev/null
+  xcrun simctl ui "$udid" appearance dark
+  xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+    --cellularMode active --cellularBars 4 --operatorName "" --batteryState charged --batteryLevel 100
+  # Let the springboard settle after the restart.
+  sleep 3
+}
 
 for lang in "${LANGS[@]}"; do
   out="store/screenshots/$lang"
   mkdir -p "$out"
   locale=$([ "$lang" = fr ] && echo fr_FR || echo en_US)
-  n=1
+  use_language "$lang" "$locale"
   for scene in "${SCENES[@]}"; do
+    # Each scene keeps its place in the store order, also when run alone.
+    n=0
+    for i in "${!ALL[@]}"; do [ "${ALL[$i]}" = "$scene" ] && n=$((i + 1)); done
+    [ "$n" -gt 0 ] || { echo "Unknown scene: $scene" >&2; exit 1; }
+    rm -f "$out"/[0-9]-"$scene".png
     xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
     xcrun simctl launch "$udid" "$bundle" -StoreShot "$scene" \
       -AppleLanguages "($lang)" -AppleLocale "$locale" >/dev/null
-    # The sheet opens 0.6 s in; the bear and the sky settle after that.
+    # The sheet opens 0.6 s in, and the push needs a moment more.
     sleep 5
     xcrun simctl io "$udid" screenshot --type=png "$out/$n-$scene.png" >/dev/null 2>&1
     echo "$out/$n-$scene.png"
-    n=$((n + 1))
   done
 done
 xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true

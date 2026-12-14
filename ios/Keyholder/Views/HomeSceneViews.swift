@@ -19,6 +19,14 @@ struct HomeScenery: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
 
+    /// Reduce Motion, or a store screenshot: the bear at home, the owl on its branch.
+    private var holdsStill: Bool {
+        #if DEBUG
+        if state.storeShot != nil { return true }
+        #endif
+        return reduceMotion
+    }
+
     var body: some View {
         // Nothing moves while the screen is covered or the app is in the background.
         let paused = reduceMotion || scenePhase != .active || !state.path.isEmpty || state.sheet != nil
@@ -29,7 +37,7 @@ struct HomeScenery: View {
             let origin = CGPoint(x: frame.minX - insets.leading, y: frame.minY - insets.top)
             TimelineView(.animation(minimumInterval: scene.lively ? nil : HomeScene.idleInterval, paused: paused)) { timeline in
                 Canvas { context, size in
-                    scene.still = reduceMotion
+                    scene.still = holdsStill
                     scene.place(HomeScene.Layout(size: size, topInset: insets.top, bottomInset: insets.bottom,
                                                  displayScale: displayScale),
                                 origin: origin)
@@ -57,6 +65,14 @@ struct BearStage: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.nightPageHeight) private var pageHeight
+
+    /// Reduce Motion, or a store screenshot: the bear at home, the owl on its branch.
+    private var holdsStill: Bool {
+        #if DEBUG
+        if state.storeShot != nil { return true }
+        #endif
+        return reduceMotion
+    }
 
     /// Where the strip is right now.
     private struct Spot {
@@ -103,7 +119,7 @@ struct BearStage: View {
                 // Read again on every tick, so a lift is noticed even between scroll frames.
                 let now = spot(geo)
                 Canvas { context, _ in
-                    scene.still = reduceMotion
+                    scene.still = holdsStill
                     scene.placeBear(home: CGPoint(x: now.corner.x, y: now.corner.y - now.pull),
                                     room: geo.size.width, unit: unit, lift: now.lift)
                     scene.advance(to: timeline.date)

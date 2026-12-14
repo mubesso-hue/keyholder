@@ -146,9 +146,12 @@ Première version.
 iPhone 6.9" (1320 x 2868), English and French: `scripts/store_screenshots.sh`
 on the Mac builds a Debug copy for the simulator and shows each scene of
 `ios/Keyholder/StoreShots.swift` (made-up people at 9:41, no account). It
-writes `store/screenshots/en/` and `store/screenshots/fr/`, in store order.
-Drag each folder into App Store Connect › 1.0 › Previews and Screenshots ›
-iPhone 6.9", for its language. Only Debug builds have the scenes.
+writes `store/screenshots/en/` and `store/screenshots/fr/`, in store order:
+home, decide, focus times, focus home, a held key, asking for time. It sets
+the simulator's own region for each language, so the status bar reads 9:41
+in English and 09:41 in French. Drag each folder into App Store Connect ›
+1.0 › Previews and Screenshots › iPhone 6.9", for its language, keeping the
+numbers' order. Only Debug builds have the scenes.
 
 ## In-App Purchases
 
