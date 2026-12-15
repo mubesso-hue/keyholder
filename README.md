@@ -29,7 +29,8 @@ keyholder/
 ## 1. Supabase
 
 The live backend is project `keyholder` (ref `apatxdwaozoozkigrgbt`, eu-west-1).
-The migrations in `supabase/migrations`, the per-minute `cron_tick` job, the
+The migrations in `supabase/migrations`, the per-minute `cron_tick` and
+`keyholder_given_time` jobs, the
 edge functions in `supabase/functions` and the pg_net trigger that hands new
 `notifications` rows to `send-push` run there. Check what is applied with
 `supabase migration list` (or the dashboard) before a release: the repo can be
@@ -439,6 +440,14 @@ English and French; the device's language picks one.
   each boundary with one daily 15-minute interval, so up to 12 of the ~20
   activities iOS allows can be focus wake-ups. If iOS is late to wake it, the
   next app launch, heartbeat or repair puts the shields right.
+- Given time (migration 0024) ends at midnight in the locked person's time
+  zone, on the day it is given (or the day a focus time running then ends);
+  whatever is unused is gone. The phone sends its zone with
+  `register_device`; until it has, the focus-time zone, then UTC, is used.
+  The `keyholder_given_time` job clears ended balances every minute, and the
+  phone treats time past `credit_expires_at` as gone even offline. Credit
+  counting that started within about 15 minutes of midnight can leave the
+  apps open a few minutes past it, until the next Screen Time mark.
 - A force-quit app does not receive background pushes; shields drop when the
   user next opens the app or taps the notification.
 - Rest-of-day is computed in the keyholder's timezone when they choose it.
