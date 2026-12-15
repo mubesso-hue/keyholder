@@ -23,7 +23,7 @@ enum ShieldPage: Equatable {
 
     static var current: ShieldPage {
         current(mode: SharedStore.blockMode, creditLeft: SharedStore.creditLeftSeconds,
-                savedCredit: SharedStore.creditSeconds, askedAt: SharedStore.pendingShieldRequestAt,
+                savedCredit: SharedStore.savedCreditSeconds, askedAt: SharedStore.pendingShieldRequestAt,
                 focusUntil: SharedStore.currentFocus()?.end)
     }
 
@@ -44,7 +44,7 @@ enum ShieldPage: Equatable {
         switch self {
         case .timeReady(let seconds, _):
             title = String(localized: "You have \(Self.minutes(seconds))")
-            subtitle = String(localized: "\(holder) gave you time.")
+            subtitle = String(localized: "\(holder) gave you time until midnight.")
             primary = String(localized: "Use my time")
         case .asked(let at):
             title = String(localized: "Waiting for \(holder)")
@@ -120,6 +120,12 @@ enum ShieldUnlock {
         }
         let credit = (answer["credit_seconds"] as? NSNumber)?.intValue ?? 0
         let used = (answer["credit_used_seconds"] as? NSNumber)?.intValue ?? 0
+        // When it ends: midnight on the day it was given. Absent from older
+        // servers (nothing ends), null when nothing is left.
+        if answer.keys.contains("credit_expires_at") {
+            SharedStore.creditExpiresAt = (answer["credit_expires_at"] as? NSNumber)
+                .map { Date(timeIntervalSince1970: $0.doubleValue) }
+        }
         SharedStore.creditSeconds = credit
         guard SharedStore.blockMode == .selected, SharedStore.creditBlockID?.lowercased() == blockID.lowercased() else { return false }
         SharedStore.noteCreditUsed(used)

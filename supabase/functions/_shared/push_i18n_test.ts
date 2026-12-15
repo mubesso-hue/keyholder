@@ -99,6 +99,9 @@ const SENTENCES: string[] = [
   "Léa renewed Keyholder Plus",
   "Your Keyholder Plus ended, so your lock did too. Renew it to lock again.",
   "Their Keyholder Plus ended. You still hold their key.",
+  // 0024: given time ends at midnight.
+  "Your apps are open until midnight. It only counts down while you're using them.",
+  "Your apps are open now. Lock again any time to keep the rest until midnight.",
 ];
 
 Deno.test("every English push sentence has French", () => {

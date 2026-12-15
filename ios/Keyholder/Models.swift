@@ -84,6 +84,9 @@ struct Block: Codable, Identifiable, Equatable {
     let creditSeconds: Int?
     /// Given time used on picked apps, as reported by the locked phone.
     let creditUsedSeconds: Int?
+    /// When given time ends: midnight where the locked person lives, on the
+    /// day it was given. Nil when none is left, or from servers before 0024.
+    var creditExpiresAt: Date? = nil
     /// The emergency unlock wait running now was started because Keyholder
     /// Plus ended: renewing stops it; it can't be cancelled otherwise.
     var plusEndedWait: Bool? = nil

@@ -197,7 +197,23 @@ enum SharedStore {
         }
     }
 
-    static var creditLeftSeconds: Int { max(0, creditTotalSeconds - creditUsedSeconds) }
+    /// When given time ends: midnight where this phone is, on the day it was
+    /// given (the server works it out). Nil from servers before that rule.
+    static var creditExpiresAt: Date? {
+        get { defaults.object(forKey: "creditExpiresAt") as? Date }
+        set { defaults.set(newValue, forKey: "creditExpiresAt") }
+    }
+
+    /// Given time is over for the day. Judged by the trusted clock, so
+    /// setting the phone's clock back doesn't bring it back.
+    static var givenTimeExpired: Bool { GivenTime.expired(creditExpiresAt, now: trustedNow) }
+
+    static var creditLeftSeconds: Int {
+        GivenTime.left(total: creditTotalSeconds, used: creditUsedSeconds, expiresAt: creditExpiresAt, now: trustedNow)
+    }
+
+    /// Everything-except: time saved with Lock again, until it ends at midnight.
+    static var savedCreditSeconds: Int { givenTimeExpired ? 0 : creditSeconds }
 
     /// True while given time is left and Screen Time is counting it: the
     /// blocked apps stay open.
@@ -473,6 +489,7 @@ enum SharedStore {
         creditReportedSeconds = 0
         creditCountingTotal = nil
         creditCountedSelection = nil
+        creditExpiresAt = nil
         denyAppRemoval = false
     }
 }

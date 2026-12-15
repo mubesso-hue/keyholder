@@ -2,8 +2,8 @@ import Foundation
 
 // Runs the focus-time arithmetic for real on the CI Mac (the app's own tests
 // are only compiled there). Built with Shared/FocusSchedule.swift and
-// Shared/AllowanceSchedule.swift:
-//   swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Checks/FocusCheck/main.swift
+// Shared/AllowanceSchedule.swift and Shared/GivenTime.swift:
+//   swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Shared/GivenTime.swift Checks/FocusCheck/main.swift
 
 var failures = 0
 func check(_ ok: Bool, _ what: String, line: Int = #line) {
@@ -101,6 +101,17 @@ for minute in 0..<1440 {
         break
     }
 }
+
+// Given time ends at midnight (migration 0024).
+let midnight = at(2026, 12, 16, 0)
+check(GivenTime.left(total: 3600, used: 600, expiresAt: midnight, now: at(2026, 12, 15, 23, 59)) == 3000,
+      "before midnight what's left is given less used")
+check(GivenTime.left(total: 3600, used: 600, expiresAt: midnight, now: midnight) == 0, "at midnight nothing is left")
+check(GivenTime.left(total: 3600, used: 600, expiresAt: midnight, now: at(2026, 12, 18, 9)) == 0, "days later nothing is left")
+check(GivenTime.left(total: 3600, used: 600, expiresAt: nil, now: at(2026, 12, 18, 9)) == 3000,
+      "with no end (an older server) it stays")
+check(GivenTime.left(total: 600, used: 900, expiresAt: midnight, now: at(2026, 12, 15, 12)) == 0, "never below zero")
+check(!GivenTime.expired(nil, now: midnight) && GivenTime.expired(midnight, now: midnight), "expired from midnight on")
 
 print(failures == 0 ? "all focus checks passed" : "\(failures) focus checks FAILED")
 exit(failures == 0 ? 0 : 1)

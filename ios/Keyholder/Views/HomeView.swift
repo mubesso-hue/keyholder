@@ -210,8 +210,8 @@ private struct HomeContent: View {
             return String(localized: "Focus time until \(focus.end.shortTime). Your blocked apps stay shut, and any time you have waits.")
         }
         if counting {
-            // "18 min left. It only counts while you're in your blocked apps."
-            return String(localized: "\(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) left. It only counts while you're in your blocked apps.")
+            // "18 min left until midnight. It only counts while you're in your blocked apps."
+            return String(localized: "\(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) left until midnight. It only counts while you're in your blocked apps.")
         }
         if unlocked, let until = block.unlockUntil {
             // "24 min left · locks at 15:42".
@@ -389,7 +389,7 @@ private struct HomeContent: View {
                 Button("Lock again now") { Task { await state.stopCredit() } }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(state.busy)
-                note(String(localized: "What's left stays yours for later."))
+                note(String(localized: "What's left stays yours until midnight."))
             } else if useSaved {
                 // Time saved with Lock again. New time starts on its own.
                 Button("Use my time · \(UnlockDuration.format(seconds: block.credit))") {

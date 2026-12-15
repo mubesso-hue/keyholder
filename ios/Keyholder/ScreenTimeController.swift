@@ -155,6 +155,8 @@ final class ScreenTimeController: ObservableObject {
         SharedStore.noteCreditUsed(used)
         SharedStore.creditReportedSeconds = max(SharedStore.creditReportedSeconds, used)
         SharedStore.creditTotalSeconds = block.isAllExcept ? 0 : used + block.credit
+        // Given time ends at midnight; past it, what's left counts as none.
+        SharedStore.creditExpiresAt = block.creditExpiresAt
     }
 
     /// Used seconds counted on this phone that the server hasn't heard yet.

@@ -193,6 +193,11 @@ const RULES: Rule[] = [
   exact("Nothing is blocked right now.", "Rien n’est verrouillé pour le moment."),
   exact("Your apps are open. It only counts down while you're using them.",
     "Vos apps sont ouvertes. Le temps ne s’écoule que pendant que vous les utilisez."),
+  // Given time ends at midnight (migration 0024).
+  exact("Your apps are open until midnight. It only counts down while you're using them.",
+    "Vos apps sont ouvertes jusqu’à minuit. Le temps ne s’écoule que pendant que vous les utilisez."),
+  exact("Your apps are open now. Lock again any time to keep the rest until midnight.",
+    "Vos apps sont ouvertes. Reverrouillez à tout moment pour garder le reste jusqu’à minuit."),
   exact("Added to the time you're using now.", "Ajouté au temps que vous utilisez en ce moment."),
   // Focus times (migration 0021): time given during focus starts when it ends.
   [rx("Your apps open at (\\d{2}:\\d{2}), after your focus time\\."),

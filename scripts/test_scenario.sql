@@ -28,6 +28,14 @@ begin
   end;
   raise exception 'expected error containing "%" but statement succeeded: %', expected, sql;
 end $$;
+-- A fixed-offset zone where the local hour is `local_hour` right now, so tests
+-- of given time (which ends at local midnight) don't depend on when they run.
+create or replace function pg_temp.zone_at(local_hour int) returns text language plpgsql as $$
+declare x int := (((local_hour - extract(hour from now() at time zone 'UTC')::int) % 24) + 24) % 24;
+begin
+  if x > 14 then x := x - 24; end if;
+  return case when x = 0 then 'Etc/GMT' when x > 0 then 'Etc/GMT-' || x else 'Etc/GMT+' || (-x) end;
+end $$;
 
 -- New functions start closed to everyone but their owner (migration 0015);
 -- the helpers above are used under `set role` too.
@@ -257,6 +265,12 @@ select pg_temp.ok((select lang from public.devices where id = :'dev_id') is null
 select pg_temp.ok((public.register_device(null, :'dev_id', 'fr')).lang = 'fr', 'register_device records French');
 select pg_temp.ok((public.register_device('ghi789', :'dev_id')).lang = 'fr', 'an update without a language keeps it');
 select pg_temp.ok((public.register_device(null, :'dev_id', 'de')).lang = 'fr', 'an unsupported language is ignored');
+select pg_temp.ok((public.register_device(null, :'dev_id', null, 'Europe/Paris')).tz = 'Europe/Paris', 'register_device records the time zone');
+select pg_temp.ok((public.register_device(null, :'dev_id', 'fr', 'Mars/Olympus')).tz = 'Europe/Paris', 'an unknown time zone is ignored');
+select pg_temp.ok((public.register_device('jkl012', :'dev_id')).tz = 'Europe/Paris', 'an update without a time zone keeps it');
+select pg_temp.ok(public._next_midnight(:'sarah', '2026-12-15 22:30+00') = '2026-12-15 23:00+00', 'midnight where they live: Paris in winter');
+select pg_temp.ok(public._next_midnight(:'sarah', '2027-07-12 21:30+00') = '2027-07-12 22:00+00', 'and in summer');
+select pg_temp.ok(public._next_midnight(:'sarah', '2026-12-15 23:30+00') = '2026-12-16 23:00+00', 'just after midnight it is the next one');
 
 select pg_temp.as_nobody();
 select public.device_event(:'dev_secret', 'heartbeat', '{"authorized": true, "shielded": true}');
@@ -490,6 +504,8 @@ select pg_temp.ok(:tom_back = 30, 'back to 30 min a day');
 select pg_temp.as_user(:'marc');
 
 -- Time is a balance ------------------------------------------------------------------
+select pg_temp.zone_at(12) as noon_tz \gset
+insert into public.devices (user_id, tz) values (:'tom', :'noon_tz'), (:'marc', :'noon_tz');
 -- Tom is in the middle of an hour Marc gave him earlier. More time extends it.
 select extract(epoch from unlock_until)::int as until_before from public.blocks where id = :'tom_block' \gset
 select public.give_credit(:'tom', 30);
@@ -529,6 +545,29 @@ select pg_temp.ok(:started_len between :left2 + 1190 and :left2 + 1200 and :left
 select pg_temp.ok((select pause_until is not null from public.streaks where user_id = :'tom'), 'streak pauses while it runs');
 select pg_temp.ok((select status = 'approved' and approved_minutes = 20 from public.unlock_requests where id = :'tom_ask'), 'it answers the request');
 select pg_temp.ok((select body like 'Your apps are open now.%' from public.notifications where category = 'CREDIT_GIVEN' order by id desc limit 1), 'told the apps are open');
+select pg_temp.ok((select body = 'Your apps are open now. Lock again any time to keep the rest until midnight.' from public.notifications where category = 'CREDIT_GIVEN' order by id desc limit 1), 'and that the rest keeps until midnight');
+
+-- Given time ends at midnight (0024): an everything-except clock stops then.
+select pg_temp.zone_at(23) as late_tz \gset
+update public.devices set tz = :'late_tz' where user_id = :'tom' and tz is not null;
+select pg_temp.as_user(:'tom');
+select public.stop_credit();
+-- (Its end was worked out in the noon zone; phones don't move zones mid-test.)
+update public.blocks set credit_expires_at = null where id = :'tom_block';
+select pg_temp.as_user(:'marc');
+select unlock_until as tom_until, credit_expires_at as tom_expires from public.give_credit(:'tom', 120) \gset
+select pg_temp.ok(:'tom_expires'::timestamptz = ((now() at time zone :'late_tz')::date + 1)::timestamp at time zone :'late_tz', 'time given ends at the next midnight where they live');
+select pg_temp.ok(:'tom_until'::timestamptz = :'tom_expires'::timestamptz, 'late in the evening the clock stops at midnight');
+select pg_temp.as_user(:'tom');
+select credit_seconds as tom_saved from public.stop_credit() \gset
+select pg_temp.ok(:tom_saved <= 3600, 'locking again keeps only what is left before midnight');
+update public.blocks set credit_expires_at = now() - interval '1 second' where id = :'tom_block';
+select pg_temp.assert_raises('select public.use_credit()', 'no time to use');
+select public.expire_given_time();
+select pg_temp.ok((select credit_seconds = 0 and credit_expires_at is null from public.blocks where id = :'tom_block'), 'saved time is gone after midnight');
+select pg_temp.ok((select (payload ->> 'seconds')::int = :tom_saved from public.events where block_id = :'tom_block' and type = 'credit_expired' order by id desc limit 1), 'and what went is logged');
+update public.devices set tz = :'noon_tz' where user_id = :'tom' and tz is not null;
+select pg_temp.as_user(:'marc');
 select pg_temp.as_user(:'sarah');
 select pg_temp.assert_raises($$select public.give_credit('$$ || :'tom' || $$', 10)$$, 'do not hold an active block');
 
@@ -544,7 +583,7 @@ select paused_seconds as marc_paused0 from public.streaks where user_id = :'marc
 select pg_temp.as_user(:'sarah');
 select credit_seconds as m1, (unlock_until is null)::text as m1_closed from public.give_credit(:'marc', 30) \gset
 select pg_temp.ok(:m1 = 1800 and :'m1_closed' = 'true', 'picked apps: time goes into the balance, no clock');
-select pg_temp.ok((select body like 'Your apps are open. It only counts down%' from public.notifications where category = 'CREDIT_GIVEN' order by id desc limit 1), 'told it counts only while used');
+select pg_temp.ok((select body like 'Your apps are open until midnight. It only counts down%' from public.notifications where category = 'CREDIT_GIVEN' order by id desc limit 1), 'told it counts only while used, until midnight');
 
 select pg_temp.as_nobody();
 select public.device_event(:'marc_secret', 'credit_used', jsonb_build_object('block_id', :'marc_block2', 'used_seconds', 900));
@@ -562,6 +601,36 @@ select pg_temp.as_user(:'marc');
 select credit_seconds as m3 from public.report_credit_used(:'marc_block2', 3600) \gset
 select pg_temp.ok(:m3 = 0, 'the balance stops at zero');
 select pg_temp.ok((select paused_seconds - :marc_paused0 = 2700 from public.streaks where user_id = :'marc'), 'minutes used do not count toward the streak');
+
+-- Given time ends at midnight (0024): picked apps ----------------------------------
+select pg_temp.as_user(:'sarah');
+select credit_seconds as e1, credit_expires_at as e1_at from public.give_credit(:'marc', 30) \gset
+select pg_temp.ok(:e1 = 1800 and :'e1_at'::timestamptz = ((now() at time zone :'noon_tz')::date + 1)::timestamp at time zone :'noon_tz', 'picked apps: the balance ends at midnight where they live');
+select credit_expires_at as e2_at from public.give_credit(:'marc', 15) \gset
+select pg_temp.ok(:'e2_at'::timestamptz = :'e1_at'::timestamptz, 'more time the same day ends at the same midnight');
+select pg_temp.as_nobody();
+select pg_temp.ok((public.device_event(:'marc_secret', 'status') ->> 'credit_expires_at')::numeric = extract(epoch from :'e1_at'::timestamptz), 'the phone is told when it ends');
+-- Midnight passes: the minute job drops it.
+update public.blocks set credit_expires_at = now() - interval '1 second' where id = :'marc_block2';
+select pg_temp.ok(public.expire_given_time() = 1, 'the minute job finds it');
+select pg_temp.ok((select credit_seconds = 0 and credit_expires_at is null from public.blocks where id = :'marc_block2'), 'given time is gone at midnight');
+select pg_temp.ok((select (payload ->> 'seconds')::int = 2700 from public.events where block_id = :'marc_block2' and type = 'credit_expired' order by id desc limit 1), 'and the lost minutes are logged');
+select pg_temp.ok(public.expire_given_time() = 0, 'nothing left to drop');
+-- A report counted before midnight but sent after takes nothing more.
+select credit_used_seconds as used_before from public.blocks where id = :'marc_block2' \gset
+select public.device_event(:'marc_secret', 'credit_used', jsonb_build_object('block_id', :'marc_block2', 'used_seconds', :used_before + 300));
+select pg_temp.ok((select credit_seconds = 0 and credit_used_seconds = :used_before + 300 from public.blocks where id = :'marc_block2'), 'a late report takes nothing off');
+-- Yesterday's leftovers don't add to today's time, even before the job runs.
+update public.blocks set credit_seconds = 600, credit_expires_at = now() - interval '1 second' where id = :'marc_block2';
+select pg_temp.as_user(:'sarah');
+select credit_seconds as e3 from public.give_credit(:'marc', 15) \gset
+select pg_temp.ok(:e3 = 900, 'a new day starts from what is given today');
+-- The phone asking after midnight sees it gone too.
+update public.blocks set credit_expires_at = now() - interval '1 second' where id = :'marc_block2';
+select pg_temp.as_nobody();
+select pg_temp.ok((public.device_event(:'marc_secret', 'status') ->> 'credit_seconds')::int = 0
+                  and public.device_event(:'marc_secret', 'status') ->> 'credit_expires_at' is null, 'status says nothing is left');
+select pg_temp.as_user(:'marc');
 select pg_temp.as_user(:'marc');
 
 -- Unauthenticated callers are rejected.
@@ -932,6 +1001,7 @@ select pg_temp.ok((select display_name from public.profiles where id = :'fay') i
 reset role;
 
 -- Time given during focus starts when it ends.
+insert into public.devices (user_id, tz) values (:'fay', :'noon_tz');
 select unlock_until as fay_until from public.give_credit(:'fay', 30) \gset
 select pg_temp.ok(:'fay_until'::timestamptz = :'focus_end'::timestamptz + interval '30 minutes', 'given time starts after focus');
 select pg_temp.ok((select body from public.notifications where user_id = :'fay' order by id desc limit 1)

@@ -42,8 +42,8 @@ struct RequestUnlockSheet: View {
                     Text("How long?")
                 } footer: {
                     Text(state.snapshot?.block?.isAllExcept == true
-                         ? String(localized: "\(holder) decides how much. Your apps open as soon as they give it; lock again to save the rest.")
-                         : String(localized: "\(holder) decides how much. Your apps open as soon as they give it, and it only counts while you use them."))
+                         ? String(localized: "\(holder) decides how much. Your apps open as soon as they give it; lock again to save the rest until midnight.")
+                         : String(localized: "\(holder) decides how much. Your apps open as soon as they give it. It only counts while you use them, and ends at midnight."))
                 }
             }
             .navigationTitle("Ask \(holder)")
@@ -123,8 +123,8 @@ struct DecideRequestSheet: View {
                         Text("Their apps open at \(focusUntil.shortTime), when their focus time ends.")
                     } else {
                         Text(held.block?.isAllExcept == true
-                             ? String(localized: "Their apps open right away. They can lock again to save the rest for later.")
-                             : String(localized: "Their apps open right away, and it only counts down while they're using them."))
+                             ? String(localized: "Their apps open right away. They can lock again to save the rest until midnight.")
+                             : String(localized: "Their apps open right away. It only counts down while they're using them, and ends at midnight."))
                     }
                 }
 

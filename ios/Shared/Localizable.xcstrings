@@ -111,22 +111,22 @@
         }
       }
     },
-    "%@ decides how much. Your apps open as soon as they give it, and it only counts while you use them." : {
+    "%@ decides how much. Your apps open as soon as they give it. It only counts while you use them, and ends at midnight." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ décide de la durée. Vos apps s’ouvrent dès que le temps est accordé, et il ne compte que pendant que vous les utilisez."
+            "value" : "%@ décide de la durée. Vos apps s’ouvrent dès que le temps est accordé. Il ne compte que pendant que vous les utilisez, et s’arrête à minuit."
           }
         }
       }
     },
-    "%@ decides how much. Your apps open as soon as they give it; lock again to save the rest." : {
+    "%@ decides how much. Your apps open as soon as they give it; lock again to save the rest until midnight." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ décide de la durée. Vos apps s’ouvrent dès que le temps est accordé ; reverrouillez pour garder le reste."
+            "value" : "%@ décide de la durée. Vos apps s’ouvrent dès que le temps est accordé ; reverrouillez pour garder le reste jusqu’à minuit."
           }
         }
       }
@@ -171,12 +171,12 @@
         }
       }
     },
-    "%@ gave you time." : {
+    "%@ gave you time until midnight." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ vous a accordé du temps."
+            "value" : "%@ vous a accordé du temps jusqu’à minuit."
           }
         }
       }
@@ -301,22 +301,22 @@
         }
       }
     },
+    "%@ left until midnight. It only counts while you're in your blocked apps." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il reste %@ jusqu’à minuit. Seul le temps passé dans vos apps verrouillées compte."
+          }
+        }
+      }
+    },
     "%@ left · locks at %@." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il reste %@ · verrouillage à %@."
-          }
-        }
-      }
-    },
-    "%@ left. It only counts while you're in your blocked apps." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il reste %@. Seul le temps passé dans vos apps verrouillées compte."
           }
         }
       }
@@ -5111,22 +5111,22 @@
         }
       }
     },
-    "Their apps open right away, and it only counts down while they're using them." : {
+    "Their apps open right away. It only counts down while they're using them, and ends at midnight." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ses apps s’ouvrent tout de suite, et le temps ne diminue que pendant leur utilisation."
+            "value" : "Ses apps s’ouvrent tout de suite. Le temps ne diminue que pendant leur utilisation, et s’arrête à minuit."
           }
         }
       }
     },
-    "Their apps open right away. They can lock again to save the rest for later." : {
+    "Their apps open right away. They can lock again to save the rest until midnight." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ses apps s’ouvrent tout de suite, et le reste peut être mis de côté en reverrouillant."
+            "value" : "Ses apps s’ouvrent tout de suite, et le reste peut être mis de côté jusqu’à minuit en reverrouillant."
           }
         }
       }
@@ -5791,12 +5791,12 @@
         }
       }
     },
-    "What's left stays yours for later." : {
+    "What's left stays yours until midnight." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Le temps restant vous est gardé pour plus tard."
+            "value" : "Le temps restant vous est gardé jusqu’à minuit."
           }
         }
       }

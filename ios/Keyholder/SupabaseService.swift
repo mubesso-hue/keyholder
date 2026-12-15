@@ -380,6 +380,8 @@ final class SupabaseService {
         let pApnsToken: String?
         let pDeviceId: String?
         let pLang: String
+        /// The phone's time zone, so given time ends at midnight where it is.
+        let pTz: String
     }
 
     /// The language the app is showing, so the server sends pushes in it.
@@ -390,7 +392,8 @@ final class SupabaseService {
 
     func registerDevice(apnsToken: String?, deviceID: String?) async throws -> Device {
         try await client.rpc("register_device", params: RegisterDeviceParams(
-            pApnsToken: apnsToken, pDeviceId: deviceID, pLang: Self.appLanguage
+            pApnsToken: apnsToken, pDeviceId: deviceID, pLang: Self.appLanguage,
+            pTz: TimeZone.current.identifier
         )).execute().value
     }
 
