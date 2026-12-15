@@ -25,7 +25,9 @@ final class PlusStore: ObservableObject {
 
     /// One choice on the paywall, priced by the App Store for this person.
     struct Plan: Identifiable {
-        let package: Package
+        let id: String
+        /// What RevenueCat sells. Nil only for the App Store screenshot samples.
+        let package: Package?
         /// "Yearly", "Monthly", "Lifetime".
         let title: String
         /// "$19.99 a year · $1.67 a month", "$1.99 a month", "Pay once, keep it".
@@ -37,8 +39,6 @@ final class PlusStore: ObservableObject {
         /// Everything that will be charged, in full, for under the button.
         let terms: String
         let isSubscription: Bool
-
-        var id: String { package.identifier }
     }
 
     /// The current offering's packages: yearly, monthly, lifetime, then any others.
@@ -56,7 +56,36 @@ final class PlusStore: ObservableObject {
     private var lastActive: Bool?
 
     /// Whether RevenueCat is set up in this build.
-    var isAvailable: Bool { Purchases.isConfigured }
+    var isAvailable: Bool {
+        #if DEBUG
+        if storeShotPlans { return true }
+        #endif
+        return Purchases.isConfigured
+    }
+
+    #if DEBUG
+    /// Set by `showStoreShotPlans()`: the plans are samples, not the App Store's.
+    private var storeShotPlans = false
+
+    /// The paywall for the App Store review screenshot (StoreShots.swift):
+    /// the launch prices in US dollars, with the free week, instead of asking
+    /// the App Store. Nothing can be bought from them.
+    func showStoreShotPlans() {
+        storeShotPlans = true
+        func usd(cents: Int) -> String { (Decimal(cents) / 100).formatted(.currency(code: "USD")) }
+        let week = String(localized: "1 week")
+        plans = [
+            Self.subscriptionPlan(id: "$rc_annual", package: nil, title: String(localized: "Yearly"),
+                                  price: usd(cents: 1999), every: String(localized: "a year"),
+                                  perMonth: usd(cents: 167), trial: week),
+            Self.subscriptionPlan(id: "$rc_monthly", package: nil, title: String(localized: "Monthly"),
+                                  price: usd(cents: 199), every: String(localized: "a month"),
+                                  perMonth: nil, trial: week),
+            Self.lifetimePlan(id: "$rc_lifetime", package: nil, title: String(localized: "Lifetime"),
+                              price: usd(cents: 3900)),
+        ]
+    }
+    #endif
 
     // MARK: Account
 
@@ -101,6 +130,9 @@ final class PlusStore: ObservableObject {
     // MARK: Plans
 
     func loadPlans() async {
+        #if DEBUG
+        if storeShotPlans { return }
+        #endif
         guard isAvailable, !loading else { return }
         loading = true
         loadFailed = false
@@ -119,11 +151,13 @@ final class PlusStore: ObservableObject {
     // MARK: Buying
 
     func purchase(_ plan: Plan) async -> Outcome {
-        guard isAvailable else { return .failed(String(localized: "Purchases aren't available right now.")) }
+        guard Purchases.isConfigured, let package = plan.package else {
+            return .failed(String(localized: "Purchases aren't available right now."))
+        }
         working = true
         defer { working = false }
         do {
-            let result = try await Purchases.shared.purchase(package: plan.package)
+            let result = try await Purchases.shared.purchase(package: package)
             if result.userCancelled { return .cancelled }
             let active = result.customerInfo.entitlements[Self.entitlementID]?.isActive == true
             return active ? .purchased : .pending
@@ -142,7 +176,7 @@ final class PlusStore: ObservableObject {
     /// "Restore purchases". True if this Apple ID has Keyholder Plus, false if
     /// not, nil if the App Store couldn't be asked.
     func restore() async -> Bool? {
-        guard isAvailable else { return nil }
+        guard Purchases.isConfigured else { return nil }
         working = true
         defer { working = false }
         guard let info = try? await Purchases.shared.restorePurchases() else { return nil }
@@ -178,24 +212,37 @@ final class PlusStore: ObservableObject {
         let price = product.localizedPriceString
         guard let period = product.subscriptionPeriod else {
             // A one-time purchase: lifetime.
-            return Plan(package: package, title: title(package), detail: String(localized: "Pay once, keep it"),
-                        price: price, trial: nil,
-                        terms: String(localized: "\(price), paid once. Not a subscription: nothing renews."),
-                        isSubscription: false)
+            return lifetimePlan(id: package.identifier, package: package, title: title(package), price: price)
         }
-        let perPeriod = "\(price) \(every(period))"
-        var detail = perPeriod
-        if period.unit == .year, period.value == 1, let perMonth = product.localizedPricePerMonth {
-            detail += " · " + String(localized: "\(perMonth) a month")
-        }
+        let perMonth = period.unit == .year && period.value == 1 ? product.localizedPricePerMonth : nil
         var trial: String?
         if trialEligible, let intro = product.introductoryDiscount, intro.paymentMode == .freeTrial {
             trial = length(intro.subscriptionPeriod, times: intro.numberOfPeriods)
         }
+        return subscriptionPlan(id: package.identifier, package: package, title: title(package), price: price,
+                                every: every(period), perMonth: perMonth, trial: trial)
+    }
+
+    /// A subscription's row and the terms under the button, from its prices in words.
+    private static func subscriptionPlan(id: String, package: Package?, title: String, price: String,
+                                         every: String, perMonth: String?, trial: String?) -> Plan {
+        let perPeriod = "\(price) \(every)"
+        var detail = perPeriod
+        if let perMonth {
+            detail += " · " + String(localized: "\(perMonth) a month")
+        }
         let renewal = String(localized: "Renews automatically unless you cancel at least 24 hours before the period ends.")
         let terms = trial.map { String(localized: "\($0) free, then \(perPeriod). \(renewal)") } ?? "\(perPeriod). \(renewal)"
-        return Plan(package: package, title: title(package), detail: detail, price: price,
+        return Plan(id: id, package: package, title: title, detail: detail, price: price,
                     trial: trial, terms: terms, isSubscription: true)
+    }
+
+    /// The lifetime purchase's row and terms.
+    private static func lifetimePlan(id: String, package: Package?, title: String, price: String) -> Plan {
+        Plan(id: id, package: package, title: title, detail: String(localized: "Pay once, keep it"),
+             price: price, trial: nil,
+             terms: String(localized: "\(price), paid once. Not a subscription: nothing renews."),
+             isSubscription: false)
     }
 
     /// "a month", "a year", "every 3 months".

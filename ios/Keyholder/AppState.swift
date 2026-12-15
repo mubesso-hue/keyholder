@@ -833,6 +833,7 @@ final class AppState: ObservableObject {
         UserDefaults.standard.set(true, forKey: "askedForRating")
         SharedStore.focusSchedule = shot.focusSchedule
         notificationStatus = .authorized
+        if shot.scene == .paywall { plus.showStoreShotPlans() }
         snapshot = shot.snapshot
         clockOffset = shot.now.timeIntervalSinceNow
         phase = .signedIn

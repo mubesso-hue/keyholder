@@ -169,8 +169,14 @@ Subscription group "Keyholder Plus": display name `Keyholder Plus` in both
 languages (App Store Connect › Subscriptions › the group › Localization).
 
 Each product: Display Name [30] and Description [45], English then French.
-Review screenshot: the paywall (Lock › Lock, on an account without Plus),
-the same image for all three.
+Review screenshot: the paywall, the same image for all three. Until
+`billing_enforced` is on the paywall doesn't show on a phone, so it comes
+from the screenshot scenes: `scripts/store_screenshots.sh paywall` writes
+`store/screenshots/raw/en/review-paywall.png` (sample plans at the launch
+prices, with the free week).
+
+Introductory offer on both subscriptions: a free trial of one week, in every
+territory, with no end date. The site and the review notes promise it.
 
 | Product | English name | English description | French name | French description |
 |---|---|---|---|---|

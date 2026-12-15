@@ -6,13 +6,17 @@
 #
 #   scripts/store_screenshots.sh            # every scene, en and fr
 #   scripts/store_screenshots.sh home focus # some scenes
+#   scripts/store_screenshots.sh paywall    # the in-app purchases' review screenshot
 #
-# Writes store/screenshots/raw/<en|fr>/<n>-<scene>.png at 1320 x 2868.
+# Writes store/screenshots/raw/<en|fr>/<n>-<scene>.png at 1320 x 2868, and
+# review-paywall.png for the paywall, which isn't one of the store's.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 # In store order: the first three show in search results.
 ALL=(home decide focus focusHome key request)
+# Not in the store: App Review's screenshot of the in-app purchases.
+REVIEW=(paywall)
 SCENES=("${ALL[@]}")
 [ $# -gt 0 ] && SCENES=("$@")
 LANGS=(en fr)
@@ -61,15 +65,19 @@ for lang in "${LANGS[@]}"; do
     # Each scene keeps its place in the store order, also when run alone.
     n=0
     for i in "${!ALL[@]}"; do [ "${ALL[$i]}" = "$scene" ] && n=$((i + 1)); done
-    [ "$n" -gt 0 ] || { echo "Unknown scene: $scene" >&2; exit 1; }
-    rm -f "$out"/[0-9]-"$scene".png
+    name="$n-$scene"
+    if [ "$n" -eq 0 ]; then
+      printf '%s\n' "${REVIEW[@]}" | grep -qx "$scene" || { echo "Unknown scene: $scene" >&2; exit 1; }
+      name="review-$scene"
+    fi
+    rm -f "$out"/[0-9]-"$scene".png "$out/review-$scene.png"
     xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
     xcrun simctl launch "$udid" "$bundle" -StoreShot "$scene" \
       -AppleLanguages "($lang)" -AppleLocale "$locale" >/dev/null
     # The sheet opens 0.6 s in, and the push needs a moment more.
     sleep 5
-    xcrun simctl io "$udid" screenshot --type=png "$out/$n-$scene.png" >/dev/null 2>&1
-    echo "$out/$n-$scene.png"
+    xcrun simctl io "$udid" screenshot --type=png "$out/$name.png" >/dev/null 2>&1
+    echo "$out/$name.png"
   done
 done
 xcrun simctl terminate "$udid" "$bundle" 2>/dev/null || true
