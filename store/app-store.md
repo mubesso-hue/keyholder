@@ -15,7 +15,7 @@ Information), then fill the same fields.
 - Support URL: https://keyholderlock.com/support (French: https://keyholderlock.com/fr/support)
 - Marketing URL: https://keyholderlock.com (French: https://keyholderlock.com/fr/)
 - Privacy Policy URL: https://keyholderlock.com/privacy (French: https://keyholderlock.com/fr/privacy)
-- Copyright: 2026 Marc Besso
+- Copyright: 2026 Keyholder
 
 ## English (U.S.)
 
@@ -47,7 +47,7 @@ Keyholder blocks the apps that eat your time, and hands the key to a friend. Onl
 HOW IT WORKS
 • Choose your keyholder. Invite a friend with a link or an 8-character code. They get Keyholder too, and from then on they hold your key.
 • Lock your apps. Pick the apps that eat your time, or lock everything except the few you need.
-• Ask for time. Need an app? Ask. Only your keyholder can give you time, change your daily allowance or approve changes to your apps.
+• Need time? Just ask. Only your keyholder can give you time, change your daily allowance or approve changes to your apps.
 
 GIVEN TIME
 Time your keyholder gives is a balance, not a timer. Thirty minutes can be fifteen now and fifteen tonight.
@@ -109,7 +109,7 @@ Keyholder bloque les apps qui dévorent votre temps et confie la clé à un ami.
 COMMENT ÇA MARCHE
 • Choisissez votre keyholder. Invitez un ami avec un lien ou un code de 8 caractères. Il installe Keyholder à son tour et, dès lors, c’est lui qui garde votre clé.
 • Verrouillez vos apps. Choisissez les apps qui vous prennent votre temps, ou verrouillez tout sauf les quelques apps dont vous avez besoin.
-• Demandez du temps. Besoin d’une app ? Demandez. Seul votre keyholder peut vous accorder du temps, modifier votre quota quotidien ou approuver un changement d’apps.
+• Besoin de temps ? Demandez. Seul votre keyholder peut vous accorder du temps, modifier votre quota quotidien ou approuver un changement d’apps.
 
 TEMPS ACCORDÉ
 Le temps que vous accorde votre keyholder est un crédit, pas un minuteur. Trente minutes peuvent devenir quinze maintenant et quinze ce soir.
@@ -124,7 +124,7 @@ PACTES
 Deux amis peuvent garder chacun la clé de l’autre. C’est un pacte : chacun veille sur l’autre.
 
 CONFIDENTIEL PAR PRINCIPE
-Keyholder ne sait jamais quelles apps vous verrouillez. Temps d’écran d’Apple garde cette information sur votre iPhone, et votre keyholder n’en voit que le nombre. Ni pub ni pistage.
+Keyholder ne sait jamais quelles apps vous verrouillez. Temps d’écran d’Apple garde cette information sur votre iPhone, et votre keyholder n’en voit que le nombre. Ni pub ni pistage de données.
 
 GARDER UNE CLÉ EST GRATUIT
 Garder la clé de quelqu’un est toujours gratuit. Pour verrouiller votre propre téléphone, il faut Keyholder Plus : un abonnement mensuel ou annuel, ou un achat unique à vie. Les prix sont affichés dans l’app avant l’achat et dépendent de votre pays.
