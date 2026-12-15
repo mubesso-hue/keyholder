@@ -2621,6 +2621,26 @@
         }
       }
     },
+    "Given time from %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps accordé par %@"
+          }
+        }
+      }
+    },
+    "Given time from %@: %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps accordé par %@ : %@"
+          }
+        }
+      }
+    },
     "Got it" : {
       "localizations" : {
         "fr" : {
@@ -5407,6 +5427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quota du jour"
+          }
+        }
+      }
+    },
+    "Today's allowance is used up. It's back at midnight." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le quota du jour est épuisé. Il revient à minuit."
           }
         }
       }

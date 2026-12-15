@@ -120,6 +120,8 @@ enum ShieldUnlock {
         }
         let credit = (answer["credit_seconds"] as? NSNumber)?.intValue ?? 0
         let used = (answer["credit_used_seconds"] as? NSNumber)?.intValue ?? 0
+        // Judged before the new figures: time arriving when none was left starts a new bar.
+        let barAfresh = SharedStore.creditBarStartsAfresh
         // When it ends: midnight on the day it was given. Absent from older
         // servers (nothing ends), null when nothing is left.
         if answer.keys.contains("credit_expires_at") {
@@ -131,6 +133,7 @@ enum ShieldUnlock {
         SharedStore.noteCreditUsed(used)
         SharedStore.creditReportedSeconds = max(SharedStore.creditReportedSeconds, used)
         SharedStore.creditTotalSeconds = used + credit
+        if barAfresh { SharedStore.startCreditBar() }
         return useKnownTime()
     }
 }

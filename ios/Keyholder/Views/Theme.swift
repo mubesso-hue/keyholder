@@ -21,6 +21,9 @@ enum Theme {
     static let allowance = Color(hex: 0xF3C977)
     static let emergency = Color(hex: 0x9DB8F2)
     static let success = Color(hex: 0xA8DDB5)
+    /// The bar of time the keyholder gave: mint, apart from the allowance's
+    /// gold and the buttons' lavender.
+    static var given: Color { success }
     static let danger = Color(hex: 0xF2A3A8)
 
     // MARK: Fonts

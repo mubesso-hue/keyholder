@@ -1,9 +1,9 @@
 import Foundation
 
 // Runs the focus-time arithmetic for real on the CI Mac (the app's own tests
-// are only compiled there). Built with Shared/FocusSchedule.swift and
-// Shared/AllowanceSchedule.swift and Shared/GivenTime.swift:
-//   swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Shared/GivenTime.swift Checks/FocusCheck/main.swift
+// are only compiled there). Built with Shared/FocusSchedule.swift,
+// Shared/AllowanceSchedule.swift, Shared/GivenTime.swift and Shared/UsageMarks.swift:
+//   swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Shared/GivenTime.swift Shared/UsageMarks.swift Checks/FocusCheck/main.swift
 
 var failures = 0
 func check(_ ok: Bool, _ what: String, line: Int = #line) {
@@ -112,6 +112,23 @@ check(GivenTime.left(total: 3600, used: 600, expiresAt: nil, now: at(2026, 12, 1
       "with no end (an older server) it stays")
 check(GivenTime.left(total: 600, used: 900, expiresAt: midnight, now: at(2026, 12, 15, 12)) == 0, "never below zero")
 check(!GivenTime.expired(nil, now: midnight) && GivenTime.expired(midnight, now: midnight), "expired from midnight on")
+
+// The given-time bar's whole: today's time, however it compares with the allowance.
+check(GivenTime.barTotal(left: 1020, used: 180, baseUsed: 0) == 1200, "20 min given, 3 used: 17 of 20")
+check(GivenTime.barTotal(left: 1020, used: 1380, baseUsed: 1200) == 1200, "yesterday's 20 min used don't count today")
+check(GivenTime.barTotal(left: 2220, used: 1380, baseUsed: 1200) == 2400, "20 more on top: 37 of 40")
+check(GivenTime.barTotal(left: 7200, used: 0, baseUsed: 0) == 7200, "2 h given, more than any allowance: a full bar")
+check(GivenTime.barTotal(left: 600, used: 900, baseUsed: nil) == 600, "no base yet: the bar starts full from what's left")
+check(GivenTime.barTotal(left: 600, used: 100, baseUsed: 900) == 600, "a base above used never shrinks the bar below what's left")
+check(GivenTime.barTotal(left: 0, used: 900, baseUsed: 0) == 0, "nothing left: no bar")
+
+// Screen Time progress marks: every minute up to an hour, never more than 60.
+check(UsageMarks.marks(minutes: 45) == Array(1...44), "45 min: a mark every minute")
+check(UsageMarks.step(minutes: 60) == 1 && UsageMarks.step(minutes: 61) == 2, "every minute up to an hour, then 2")
+check(UsageMarks.step(minutes: 240) == 4 && UsageMarks.step(minutes: 241) == 5, "4 hours: every 4 minutes")
+check(UsageMarks.marks(minutes: 1).isEmpty && UsageMarks.marks(minutes: 2) == [1], "short counts")
+check((1...1440).allSatisfy { UsageMarks.marks(minutes: $0).count < 60 }, "never 60 marks or more, up to a day")
+check((1...1440).allSatisfy { m in UsageMarks.marks(minutes: m).allSatisfy { $0 > 0 && $0 < m } }, "marks fall inside the count")
 
 print(failures == 0 ? "all focus checks passed" : "\(failures) focus checks FAILED")
 exit(failures == 0 ? 0 : 1)

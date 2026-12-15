@@ -308,14 +308,24 @@ private struct HomeContent: View {
         let today = allowanceToday
         let total = today.total
         let hasApps = today.hasApps
+        let hasAllowance = total > 0 && hasApps
+        let given = givenTimeBar
         VStack(alignment: .leading, spacing: 10) {
-            if total > 0 && hasApps {
+            // The allowance while it lasts (and while it's paused by a moved
+            // clock); after it, or without one, the time the keyholder gave.
+            if hasAllowance && (today.available || SharedStore.clockLooksMoved || given == nil) {
                 AllowanceBar(total: total, used: today.used,
                              available: today.available,
                              clockMoved: SharedStore.clockLooksMoved)
                     .tourAnchor(.allowance)
                 if givenTimeWaiting {
                     note(String(localized: "Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up."))
+                }
+            } else if let given {
+                GivenTimeBar(left: given.left, total: given.total, holder: holderName)
+                    .tourAnchor(.allowance)
+                if hasAllowance {
+                    note(String(localized: "Today's allowance is used up. It's back at midnight."))
                 }
             } else if total > 0 {
                 Button {
@@ -330,6 +340,16 @@ private struct HomeContent: View {
                 note(String(localized: "Asked \(holderName) for \(asked.schedule.summary.lowercasedFirst). Waiting…"))
             }
         }
+    }
+
+    /// Given time on a block of picked apps, for its bar: seconds left and
+    /// the bar's whole. Nil under a minute, and on everything-except blocks,
+    /// where given time is a clock shown above.
+    private var givenTimeBar: (left: Int, total: Int)? {
+        guard let block, !block.isAllExcept else { return nil }
+        let left = SharedStore.creditLeftSeconds
+        guard left >= 60 else { return nil }
+        return (left, max(left, SharedStore.creditBarTotalSeconds))
     }
 
     /// Today's allowance as Screen Time counts it on this phone.

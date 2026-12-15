@@ -16,4 +16,12 @@ enum GivenTime {
     static func left(total: Int, used: Int, expiresAt: Date?, now: Date) -> Int {
         expired(expiresAt, now: now) ? 0 : max(0, total - used)
     }
+
+    /// The whole of the bar that shows given time: what's left plus what was
+    /// used since it last started from nothing (`baseUsed`, the running used
+    /// figure then). Never less than what's left; with no base, just that.
+    static func barTotal(left: Int, used: Int, baseUsed: Int?) -> Int {
+        guard left > 0 else { return 0 }
+        return left + max(0, used - (baseUsed ?? used))
+    }
 }

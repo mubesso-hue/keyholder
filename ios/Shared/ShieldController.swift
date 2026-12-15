@@ -27,7 +27,7 @@ extension DeviceActivityName {
 extension DeviceActivityEvent.Name {
     /// Today's allowance is used up.
     static let allowanceDone = Self("allowance.done")
-    /// Progress marks every 5 minutes, so the app can show roughly what's left.
+    /// Progress marks (see UsageMarks), so the app can show what's left.
     static func allowanceUsed(_ minutes: Int) -> Self { Self("allowance.used.\(minutes)") }
 
     /// 15 for "allowance.used.15".
@@ -235,7 +235,7 @@ enum MonitorScheduler {
                                 threshold: DateComponents(minute: m))
         }
         var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [.allowanceDone: event(after: minutes)]
-        for m in stride(from: 5, to: minutes, by: 5) {
+        for m in UsageMarks.marks(minutes: minutes) {
             events[.allowanceUsed(m)] = event(after: m)
         }
         let schedule = DeviceActivitySchedule(
@@ -244,6 +244,7 @@ enum MonitorScheduler {
             repeats: true
         )
         try center.startMonitoring(.allowance, during: schedule, events: events)
+        SharedStore.allowanceMarksVersion = UsageMarks.version
     }
 
     /// Changes the allowance's size or apps mid-day without forgetting what's
@@ -291,7 +292,7 @@ enum MonitorScheduler {
                                 threshold: DateComponents(minute: m))
         }
         var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [.allowanceDone: event(after: remaining)]
-        for m in stride(from: 5, to: remaining, by: 5) {
+        for m in UsageMarks.marks(minutes: remaining) {
             events[.allowanceUsed(usedToday + m)] = event(after: m)
         }
         let components: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]
@@ -366,8 +367,17 @@ enum MonitorScheduler {
             cancel(.allowance, .allowanceToday)
             return
         }
-        guard !DeviceActivityCenter().activities.contains(.allowance) else { return }
-        try? startAllowance(minutes: SharedStore.allowanceMinutes, selection: selection)
+        guard DeviceActivityCenter().activities.contains(.allowance) else {
+            try? startAllowance(minutes: SharedStore.allowanceMinutes, selection: selection)
+            return
+        }
+        // Started by an older version with fewer marks: again, keeping what's used today.
+        guard SharedStore.allowanceMarksVersion != UsageMarks.version else { return }
+        SharedStore.note("allowance: new progress marks")
+        if !restartAllowance(minutes: SharedStore.allowanceMinutes, selection: selection) {
+            // Uncounted allowance apps would stay open all day: block them for today.
+            SharedStore.allowanceExhaustedDay = SharedStore.today
+        }
     }
 
     // MARK: Given time on blocks of picked apps
@@ -433,7 +443,6 @@ enum MonitorScheduler {
         if center.activities.contains(.credit) { center.stopMonitoring([.credit]) }
 
         let minutes = max(1, Int((Double(total - base) / 60).rounded()))
-        let step = minutes <= 60 ? 1 : (minutes <= 240 ? 5 : 15)
         func event(after m: Int) -> DeviceActivityEvent {
             DeviceActivityEvent(applications: selection.applicationTokens,
                                 categories: selection.categoryTokens,
@@ -441,7 +450,7 @@ enum MonitorScheduler {
                                 threshold: DateComponents(minute: m))
         }
         var events: [DeviceActivityEvent.Name: DeviceActivityEvent] = [.creditUsed(total): event(after: minutes)]
-        for m in stride(from: step, to: minutes, by: step) {
+        for m in UsageMarks.marks(minutes: minutes) {
             events[.creditUsed(base + m * 60)] = event(after: m)
         }
         let components: Set<Calendar.Component> = [.year, .month, .day, .hour, .minute, .second]

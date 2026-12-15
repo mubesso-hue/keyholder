@@ -113,7 +113,7 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Shared/GivenTime.swift Checks/FocusCheck/main.swift 2>&1 | tee focus-check.txt
+          swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Shared/GivenTime.swift Shared/UsageMarks.swift Checks/FocusCheck/main.swift 2>&1 | tee focus-check.txt
           ./focus-check 2>&1 | tee -a focus-check.txt
 
       # The log and artifact blobs are not reachable from every network, so

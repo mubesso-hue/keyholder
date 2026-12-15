@@ -11,12 +11,7 @@ struct AllowanceBar: View {
     /// The phone's date or time looks set by hand: the apps stay shut until it's right.
     var clockMoved = false
 
-    private static let blocks = 6
     private var left: Int { available ? max(0, total - min(used, total)) : 0 }
-    private var filled: Int {
-        guard total > 0, left > 0 else { return 0 }
-        return max(1, Int((Double(left) / Double(total) * Double(Self.blocks)).rounded()))
-    }
     private var leftText: String {
         if total < 60 { return String(localized: "\(left) of \(total) min left") }
         return String(localized: "\(UnlockDuration.format(minutes: left)) of \(UnlockDuration.format(minutes: total)) left")
@@ -32,7 +27,7 @@ struct AllowanceBar: View {
                     .foregroundStyle(available ? Theme.text : Theme.allowance)
                     .monospacedDigit()
             }
-            AllowanceBlocks(filled: filled)
+            AllowanceBlocks(fraction: total > 0 ? Double(left) / Double(total) : 0)
             if !available {
                 Text(clockMoved
                      ? String(localized: "Your iPhone's date or time was changed. Turn on Set Automatically in Settings › General › Date & Time to use your allowance.")
@@ -49,20 +44,69 @@ struct AllowanceBar: View {
     }
 }
 
-/// Six square-cornered blocks; `filled` of them yellow.
+/// Six square-cornered blocks, filled from the left up to `fraction` of the
+/// whole. The block where it stops is filled in part, so the bar drains a
+/// minute at a time rather than a block at a time.
 struct AllowanceBlocks: View {
-    let filled: Int
+    let fraction: Double
+    var color = Theme.allowance
     var count = 6
+
+    /// Any time left shows, if only as a sliver.
+    private var shown: Double { fraction > 0 ? min(1, max(fraction, 0.02)) : 0 }
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<count, id: \.self) { i in
+                let part = min(1, max(0, shown * Double(count) - Double(i)))
                 Rectangle()
-                    .fill(i < filled ? Theme.allowance : Theme.divider)
+                    .fill(Theme.divider)
+                    .overlay(alignment: .leading) {
+                        GeometryReader { proxy in
+                            Rectangle()
+                                .fill(color)
+                                .frame(width: proxy.size.width * part)
+                        }
+                    }
                     .frame(height: 8)
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Time the keyholder gave, once today's allowance is used up or when there
+/// is none: the same blocks in mint, filled to what was given and draining
+/// as it's used. Its whole is what was given, however it compares with the
+/// allowance: 2 hours given after a 30-minute allowance fills the bar too.
+struct GivenTimeBar: View {
+    /// Seconds still to use.
+    let left: Int
+    /// Seconds given since the balance last started from nothing.
+    let total: Int
+    let holder: String
+
+    private var leftMinutes: Int { left / 60 }
+    private var totalMinutes: Int { max(leftMinutes, total / 60) }
+    private var leftText: String {
+        if totalMinutes < 60 { return String(localized: "\(leftMinutes) of \(totalMinutes) min left") }
+        return String(localized: "\(UnlockDuration.format(minutes: leftMinutes)) of \(UnlockDuration.format(minutes: totalMinutes)) left")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Given time from \(holder)").font(Theme.label).foregroundStyle(Theme.muted)
+                Spacer()
+                Text(leftText)
+                    .font(Theme.sans(14, .semibold))
+                    .foregroundStyle(Theme.text)
+                    .monospacedDigit()
+            }
+            AllowanceBlocks(fraction: total > 0 ? Double(left) / Double(total) : 0, color: Theme.given)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Given time from \(holder): \(leftText)"))
     }
 }
 
