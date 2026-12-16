@@ -6,6 +6,7 @@ struct SettingsView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
     @EnvironmentObject private var tour: TourController
+    @Environment(\.openURL) private var openURL
 
     @State private var name = ""
     @State private var choosingWait = false
@@ -204,19 +205,32 @@ struct SettingsView: View {
         }
     }
 
-    /// The account page, and the tour again for anyone who wants it.
+    /// The account page, the app's language, and the tour again for anyone
+    /// who wants it.
     private var accountSection: some View {
-        PanelSection {
+        PanelSection(footer: String(localized: "Keyholder speaks English and French. Tap Language to choose one in your iPhone's Settings. If it isn't listed there, add the language in General › Language & Region first.")) {
             navRow(String(localized: "Account"), value: state.snapshot?.me.displayName ?? "", enabled: true) {
                 state.path.append(.account)
             }
             .tourAnchor(.account)
+            RowDivider()
+            // iOS keeps each app's language in its own Settings page, which
+            // also restarts the app in the new language. Each name is written
+            // in its own language, so it can be found whatever is showing now.
+            navRow(String(localized: "Language"), value: appLanguageName, enabled: true) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
             RowDivider()
             actionRow(String(localized: "Show the tour again")) {
                 guard let snapshot = state.snapshot else { return }
                 tour.replay(snapshot: snapshot, showSubscription: snapshot.access?.enforced == true)
             }
         }
+    }
+
+    /// The language the app is showing, in that language.
+    private var appLanguageName: String {
+        Bundle.main.preferredLocalizations.first?.hasPrefix("fr") == true ? "Français" : "English"
     }
 
     // MARK: Rows

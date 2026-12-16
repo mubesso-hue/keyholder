@@ -236,12 +236,13 @@ struct NightSky: View {
         // The moon keeps its distance from the right edge, under the header icons.
         // The header starts below the status area, which is taller on phones
         // with a Dynamic Island: there the moon moves down with it, instead
-        // of touching the key icon. (The designs' 88 is a 47-point status area.)
+        // of touching the key icon. It sits 6 points lower than the designs'
+        // 88 (a 47-point status area) so it clears the pill behind the icons.
         var moonLeft = size.width - 90
         if travel.moonLoop > 0 {
             moonLeft = (wrap(moonLeft - travel.moonShift + 60, travel.moonLoop) - 60).rounded()
         }
-        PixelArt.draw(.moon, in: &context, at: CGPoint(x: moonLeft, y: max(88, topInset + 41)),
+        PixelArt.draw(.moon, in: &context, at: CGPoint(x: moonLeft, y: max(94, topInset + 47)),
                       scale: 4, tint: Theme.muted)
 
         beforeGround?(&context)
@@ -339,6 +340,9 @@ struct HeaderNav: View {
             }
             .tourAnchor(.settingsButton)
         }
+        // One pill behind both icons, so they read as buttons against the
+        // sky. It sits 2 points inside the 44 pt targets: 88 by 40.
+        .background { Capsule().fill(Theme.panel).padding(2) }
         // The icons are smaller than their 44 pt targets; pull the row out so
         // the gear lines up with the right edge of the content below.
         .padding(.trailing, -8)

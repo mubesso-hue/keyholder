@@ -3041,6 +3041,16 @@
         }
       }
     },
+    "Keyholder speaks English and French. Tap Language to choose one in your iPhone's Settings. If it isn't listed there, add the language in General › Language & Region first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keyholder parle anglais et français. Touchez Langue pour choisir dans les Réglages de l’iPhone. Si l’option n’y figure pas, ajoutez d’abord la langue dans Général › Langue et région."
+          }
+        }
+      }
+    },
     "Keys in your *hand*" : {
       "localizations" : {
         "fr" : {
@@ -3057,6 +3067,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les clés que vous gardez"
+          }
+        }
+      }
+    },
+    "Language" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langue"
           }
         }
       }
