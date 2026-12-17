@@ -453,16 +453,59 @@ struct NightPage<Content: View>: View {
     }
 }
 
-/// Swipe from the left edge to go back. iOS turns that gesture off when the
-/// navigation bar is hidden, as it is on every main page; this turns it back
-/// on whenever there is a page to go back to.
+/// Swipe right to go back: from the left edge, and since iOS 26 from
+/// anywhere on the page. iOS turns both gestures off when the navigation bar
+/// is hidden, as it is on every main page; this turns them back on whenever
+/// there is a page to go back to.
 extension UINavigationController: UIGestureRecognizerDelegate {
     override open func viewDidLoad() {
         super.viewDidLoad()
         interactivePopGestureRecognizer?.delegate = self
+        if #available(iOS 26.0, *), let swipe = interactiveContentPopGestureRecognizer {
+            BackSwipe.attach(to: swipe, in: self)
+        }
     }
 
     public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         viewControllers.count > 1
+    }
+}
+
+/// Decides when the swipe that starts away from the edge may go back. Away
+/// from the edge a finger is usually scrolling, so only a clear swipe to the
+/// right counts: moving right, and mostly sideways. Everything else UIKit
+/// asks is passed on to its own delegate, which keeps the gesture out of the
+/// way of scrolling and of the controls on the page.
+private final class BackSwipe: NSObject, UIGestureRecognizerDelegate {
+    private weak var navigation: UINavigationController?
+    private weak var system: UIGestureRecognizerDelegate?
+    private static var key: UInt8 = 0
+
+    static func attach(to swipe: UIGestureRecognizer, in navigation: UINavigationController) {
+        let delegate = BackSwipe()
+        delegate.navigation = navigation
+        delegate.system = swipe.delegate
+        // A gesture holds its delegate weakly: the gesture keeps this one.
+        objc_setAssociatedObject(swipe, &key, delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        swipe.delegate = delegate
+    }
+
+    func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+        guard let navigation, navigation.viewControllers.count > 1 else { return false }
+        guard let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
+        return Self.isClearSwipeRight(pan.velocity(in: navigation.view))
+    }
+
+    /// Right, and within about 30 degrees of level.
+    static func isClearSwipeRight(_ velocity: CGPoint) -> Bool {
+        velocity.x > 0 && abs(velocity.y) < velocity.x * 0.6
+    }
+
+    override func responds(to aSelector: Selector!) -> Bool {
+        super.responds(to: aSelector) || system?.responds(to: aSelector) == true
+    }
+
+    override func forwardingTarget(for aSelector: Selector!) -> Any? {
+        system?.responds(to: aSelector) == true ? system : super.forwardingTarget(for: aSelector)
     }
 }
