@@ -218,7 +218,7 @@ Keyholder needs two people: one locks their apps, a friend (the "keyholder") hol
    This pairs you with the demo keyholder, "Keyholder Bear".
 3. Tap "Lock my apps". Allow Screen Time access when asked (Keyholder uses Apple's FamilyControls with individual authorization; it never sees which apps are chosen). Choose one or more apps, go through the steps, then tap Lock. The Keyholder Plus paywall appears (the subscriptions start with a 7-day free trial): subscribe with your sandbox account (any plan) and the lock starts. Open a locked app to see the shield.
 4. Back in Keyholder, tap "Ask Keyholder Bear for a little time": the demo keyholder approves within a minute and the apps open for that time.
-5. Emergency unlock (the red icon at the bottom right of the home screen) ends a lock by itself after the chosen wait (12 to 72 hours); it can be cancelled.
+5. Emergency unlock (the triangle icon at the bottom right of the home screen, while locked) ends a lock by itself after the chosen wait (12 to 72 hours); it can be cancelled.
 6. Focus times (gear icon › Your block › Focus times) keep the blocked apps shut at chosen hours, even with time left.
 
 In-app purchases: Keyholder Plus (two auto-renewable subscriptions in one group, and a lifetime non-consumable) is needed only to lock your own phone; holding someone's key is free. The paywall appears on Lock, the last step of locking (step 3), for any account without Plus. Restore purchases is on the paywall and under the gear icon › Account.
