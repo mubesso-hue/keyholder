@@ -92,7 +92,7 @@ targets:
         # Invite links (https://<INVITE_HOST>/invite/CODE) open the app.
         com.apple.developer.associated-domains: ["applinks:$(INVITE_HOST)"]
     scheme:
-      testTargets: [KeyholderTests]
+      testTargets: [KeyholderTests, KeyholderUITests]
       # Local purchases when run from Xcode. TestFlight and the App Store use the real products.
       storeKitConfiguration: Keyholder.storekit
 
@@ -107,6 +107,20 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
         GENERATE_INFOPLIST_FILE: YES
+
+  # Run in the simulator by .github/workflows/ui-check.yml, on Debug builds.
+  KeyholderUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: KeyholderUITests
+    dependencies:
+      - target: Keyholder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Keyholder
 
   KeyholderMonitor:
     type: app-extension
