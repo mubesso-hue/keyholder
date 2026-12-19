@@ -1107,10 +1107,32 @@ select pg_temp.ok((select count(*) = 0 from public.keys where status = 'active' 
 update public.app_settings set value = 'false' where key = 'billing_enforced';
 select pg_temp.as_nobody();
 
+-- Feedback (0025): saved trimmed, checked, in the person's data, and not
+-- readable through the API.
+select pg_temp.as_user(:'ida');
+select public.send_feedback('bug', '  The shield stayed on.  ', '1.0 (22)', '26.2', 'iPhone17,2', 'en');
+select pg_temp.ok((select count(*) = 1 and min(message) = 'The shield stayed on.' and min(kind) = 'bug'
+  from public.feedback where user_id = :'ida'), 'feedback is saved, trimmed');
+select public.send_feedback('idea', 'Dark mode for the shield');
+select pg_temp.assert_raises($$select public.send_feedback('bug', '   ')$$, 'empty message');
+select pg_temp.assert_raises($$select public.send_feedback('rant', 'x')$$, 'unknown kind');
+select pg_temp.assert_raises($$select public.send_feedback('idea', repeat('x', 4001))$$, 'message too long');
+select pg_temp.ok((select jsonb_array_length(public.export_my_data() -> 'feedback') = 2), 'and is in her data');
+insert into public.feedback (user_id, kind, message, created_at)
+  select :'ida', 'idea', 'old ' || g, now() - interval '2 days' from generate_series(1, 30) g;
+insert into public.feedback (user_id, kind, message) select :'ida', 'idea', 'today ' || g from generate_series(1, 18) g;
+select pg_temp.assert_raises($$select public.send_feedback('idea', 'one more')$$, 'too many messages today');
+set role authenticated;
+select pg_temp.assert_raises('select count(*) from public.feedback', 'permission denied');
+reset role;
+select pg_temp.as_nobody();
+select pg_temp.assert_raises($$select public.send_feedback('bug', 'x')$$, 'not authenticated');
+
 -- Nothing is callable without signing in.
 set role anon;
 select pg_temp.assert_raises('select public.me_snapshot()', 'permission denied');
 select pg_temp.assert_raises($$select public.get_invite('X')$$, 'permission denied');
+select pg_temp.assert_raises($$select public.send_feedback('bug', 'x')$$, 'permission denied');
 reset role;
 
 select 'scenario ok';
