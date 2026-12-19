@@ -15,6 +15,7 @@ struct HomeView: View {
                     case .key(let keyID): KeyDetailView(keyID: keyID)
                     case .settings: SettingsView()
                     case .account: AccountView()
+                    case .feedback: FeedbackView()
                     }
                 }
         }

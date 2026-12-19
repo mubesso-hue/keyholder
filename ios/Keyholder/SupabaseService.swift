@@ -1,5 +1,6 @@
 import Foundation
 import Supabase
+import UIKit
 
 /// All network access. One method per RPC in supabase/migrations/0001_init.sql.
 final class SupabaseService {
@@ -397,6 +398,45 @@ final class SupabaseService {
         )).execute().value
     }
 
+    // MARK: Feedback
+
+    private struct FeedbackParams: Encodable {
+        let pKind: String
+        let pMessage: String
+        let pAppVersion: String?
+        let pOsVersion: String
+        let pDevice: String
+        let pLang: String
+    }
+
+    /// A bug report or an idea from Settings, with what it takes to find a
+    /// bug: the app's version and build, the iOS version and the iPhone model.
+    func sendFeedback(kind: String, message: String) async throws {
+        try await client.rpc("send_feedback", params: FeedbackParams(
+            pKind: kind, pMessage: message, pAppVersion: Self.appVersion,
+            pOsVersion: UIDevice.current.systemVersion, pDevice: Self.deviceModel,
+            pLang: Self.appLanguage
+        )).execute()
+    }
+
+    /// "1.0 (22)".
+    private static var appVersion: String? {
+        let info = Bundle.main.infoDictionary
+        guard let version = info?["CFBundleShortVersionString"] as? String else { return nil }
+        guard let build = info?["CFBundleVersion"] as? String else { return version }
+        return "\(version) (\(build))"
+    }
+
+    /// The model's identifier, such as "iPhone17,1"; the simulated one in the simulator.
+    private static var deviceModel: String {
+        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return simulated }
+        var system = utsname()
+        uname(&system)
+        return withUnsafeBytes(of: &system.machine) { bytes in
+            String(decoding: bytes.prefix(while: { $0 != 0 }), as: UTF8.self)
+        }
+    }
+
     func updateDisplayName(_ name: String) async throws -> Profile {
         try await client.rpc("update_display_name", params: ["p_name": name]).execute().value
     }
@@ -509,6 +549,8 @@ extension Error {
             ("a focus time lasts at least 15 minutes", String(localized: "A focus time lasts at least 15 minutes.")),
             ("at most 6 focus times", String(localized: "You can have up to 6 focus times.")),
             ("pick at least one day for each focus time", String(localized: "Pick at least one day for each focus time.")),
+            ("too many messages today", String(localized: "That's a lot of messages for one day. Try again tomorrow.")),
+            ("message too long", String(localized: "Messages can be up to 4,000 characters.")),
             ("focus time", String(localized: "It's focus time. Your time waits until it ends.")),
         ]
         for (needle, sentence) in known where message.localizedCaseInsensitiveContains(needle) { return sentence }

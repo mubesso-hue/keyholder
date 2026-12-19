@@ -22,6 +22,8 @@ final class AppState: ObservableObject {
         case settings
         /// Your account: name, data, sign out, delete.
         case account
+        /// "Report a bug or suggest an idea", from Settings.
+        case feedback
     }
 
     enum Sheet: Identifiable {
@@ -342,6 +344,23 @@ final class AppState: ObservableObject {
         } catch {
             errorMessage = error.userMessage
             return nil
+        }
+    }
+
+    /// Sends a bug report or an idea from Settings. Nil once it is saved,
+    /// otherwise what to show under the box; the message stays there.
+    func sendFeedback(kind: FeedbackKind, message: String) async -> String? {
+        #if DEBUG
+        // The screenshots' made-up story sends nothing anywhere.
+        if storeShot != nil { return nil }
+        #endif
+        do {
+            try await api.sendFeedback(kind: kind.rawValue, message: message)
+            return nil
+        } catch {
+            return error.isConnectionProblem
+                ? String(localized: "Couldn't send. Check your connection and try again.")
+                : error.userMessage
         }
     }
 

@@ -221,6 +221,10 @@ struct SettingsView: View {
                 if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
             }
             RowDivider()
+            navRow(String(localized: "Report a bug or suggest an idea"), value: "", enabled: true) {
+                state.path.append(.feedback)
+            }
+            RowDivider()
             actionRow(String(localized: "Show the tour again")) {
                 guard let snapshot = state.snapshot else { return }
                 tour.replay(snapshot: snapshot, showSubscription: snapshot.access?.enforced == true)

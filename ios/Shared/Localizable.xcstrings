@@ -1211,6 +1211,16 @@
         }
       }
     },
+    "An idea" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une idée"
+          }
+        }
+      }
+    },
     "Answer on home" : {
       "localizations" : {
         "fr" : {
@@ -2681,6 +2691,16 @@
         }
       }
     },
+    "Help make it *better*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aidez-nous à *l’améliorer*"
+          }
+        }
+      }
+    },
     "Hides the list" : {
       "localizations" : {
         "fr" : {
@@ -2927,6 +2947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plage de concentration en cours. Votre temps vous attend jusqu’à sa fin."
+          }
+        }
+      }
+    },
+    "It's on its way. You can send another whenever you like." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il est bien parti. Vous pouvez en envoyer un autre quand vous voulez."
           }
         }
       }
@@ -3367,6 +3397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Membre depuis"
+          }
+        }
+      }
+    },
+    "Messages can be up to 4,000 characters." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un message peut faire jusqu’à 4 000 caractères."
           }
         }
       }
@@ -4371,6 +4411,16 @@
         }
       }
     },
+    "Report a bug or suggest an idea" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signaler un bug ou proposer une idée"
+          }
+        }
+      }
+    },
     "Resets their streak. Their record is kept." : {
       "localizations" : {
         "fr" : {
@@ -4491,6 +4541,16 @@
         }
       }
     },
+    "Send" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyer"
+          }
+        }
+      }
+    },
     "Send invite" : {
       "localizations" : {
         "fr" : {
@@ -4511,12 +4571,42 @@
         }
       }
     },
+    "Sending…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoi…"
+          }
+        }
+      }
+    },
+    "Sent with your app version, iOS version and iPhone model. For a reply, use Contact support in Account." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyé avec la version de l’app, la version d’iOS et le modèle d’iPhone. Pour obtenir une réponse, utilisez Contacter l’assistance dans Compte."
+          }
+        }
+      }
+    },
     "Sent. %@ has been asked." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Envoyé. %@ a reçu votre demande."
+          }
+        }
+      }
+    },
+    "Sent. Thank you!" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyé. Merci !"
           }
         }
       }
@@ -4727,6 +4817,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un problème est survenu. Réessayez."
+          }
+        }
+      }
+    },
+    "Something's wrong" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quelque chose ne va pas"
           }
         }
       }
@@ -4951,6 +5051,16 @@
         }
       }
     },
+    "Tell us what went wrong or what you'd like. Every message is read." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dites-nous ce qui ne va pas ou ce qui vous plairait. Chaque message est lu."
+          }
+        }
+      }
+    },
     "Terms of Use" : {
       "localizations" : {
         "fr" : {
@@ -5027,6 +5137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cela fait beaucoup d’invitations pour une journée. Réessayez demain."
+          }
+        }
+      }
+    },
+    "That's a lot of messages for one day. Try again tomorrow." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cela fait beaucoup de messages pour une journée. Réessayez demain."
           }
         }
       }
@@ -5821,12 +5941,32 @@
         }
       }
     },
+    "What happened, and what did you expect?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Que s’est-il passé, et à quoi vous attendiez-vous ?"
+          }
+        }
+      }
+    },
     "What stays open" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ce qui reste ouvert"
+          }
+        }
+      }
+    },
+    "What would make Keyholder better for you?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Qu’est-ce qui rendrait Keyholder meilleur pour vous ?"
           }
         }
       }
