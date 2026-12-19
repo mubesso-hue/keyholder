@@ -185,7 +185,7 @@ numeric Apple ID (App Store Connect › App Information), add
 What has to exist before the paid app can ship. The code for all of it is in
 the repo; these are the steps only the account owner can do.
 
-Status on 19 Dec 2026. **Done:** migrations through 0024 (given time ends at midnight),
+Status on 19 Dec 2026. **Done:** migrations through 0025 (feedback from Settings),
 `send-push` (pushes in French) and `delete-account` (also deletes the
 RevenueCat customer) as in the repo, `revenuecat-webhook`
 and `billing-sync` on the live project (the StoreKit functions deleted),
@@ -266,8 +266,10 @@ grants access itself: it reads `me_snapshot().access`.
 4. App Information › App Store Server Notifications, Production and Sandbox:
    the URL RevenueCat shows on its App Store app page (it replaces the old
    `appstore-notifications` URL). Version 2.
-5. App Privacy: data linked to the person, none used for tracking: name, user
-   id, device id, purchase history, product interaction. Matches
+5. App Privacy: data linked to the person, none used for tracking, all for
+   App Functionality: name, user id, device id, purchase history, product
+   interaction, customer support (what people send from Settings › Report a
+   bug or suggest an idea, with the app and iOS versions and iPhone model). Matches
    `ios/Shared/PrivacyInfo.xcprivacy`; the RevenueCat SDK ships its own manifest.
 6. Privacy Policy URL, Terms of Use (EULA) URL and Support URL: the site's
    `/privacy`, `/terms` and `/support`. The paywall links
