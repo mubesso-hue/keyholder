@@ -108,7 +108,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
         GENERATE_INFOPLIST_FILE: YES
 
-  # Run in the simulator by .github/workflows/ui-check.yml, on Debug builds.
+  # Run in the simulator by .github/workflows/ios.yml (job "ui"), on Debug builds.
   KeyholderUITests:
     type: bundle.ui-testing
     platform: iOS

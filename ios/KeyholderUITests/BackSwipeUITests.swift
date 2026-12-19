@@ -1,6 +1,7 @@
 import XCTest
 
-/// Going back by swiping right, run in the simulator by `.github/workflows/ui-check.yml`.
+/// Going back by swiping right. Run in the simulator by the iOS build
+/// workflow (`.github/workflows/ios.yml`, job "ui").
 /// It uses the made-up story of the store screenshots (`-StoreShot key`):
 /// Alex's page, on top of Keys in your hand, on top of home. No account and
 /// no network.
