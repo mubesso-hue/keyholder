@@ -470,15 +470,14 @@ extension UINavigationController: UIGestureRecognizerDelegate {
 }
 
 /// Swipe right from anywhere on a page to go back a page. The edge keeps its
-/// own swipe, which follows the finger; elsewhere a clear swipe to the right
-/// goes back once it has travelled far enough, or on a quick flick. A finger
+/// own swipe, which follows the finger: this one waits for it to pass on the
+/// touch. Then a clear swipe to the right goes back once it has travelled far
+/// enough, or on a quick flick. A finger
 /// away from the edge is usually scrolling, so the swipe has to head right
 /// and stay close to level; scrolling up and down never goes back.
 /// (iOS 26 has a swipe like this of its own, but not with the navigation bar
 /// hidden, and it can't be turned back on the way the edge one can.)
 final class BackSwipe: NSObject, UIGestureRecognizerDelegate {
-    /// Left of this the edge swipe takes over.
-    static let edge: CGFloat = 30
     /// How far a swipe travels before it goes back.
     static let distance: CGFloat = 56
     /// The speed of a flick that goes back sooner.
@@ -494,6 +493,8 @@ final class BackSwipe: NSObject, UIGestureRecognizerDelegate {
         let pan = UIPanGestureRecognizer(target: swipe, action: #selector(handle(_:)))
         pan.delegate = swipe
         pan.maximumNumberOfTouches = 1
+        // A touch at the edge is the edge swipe's; this one gets the rest.
+        if let edge = navigation.interactivePopGestureRecognizer { pan.require(toFail: edge) }
         navigation.view.addGestureRecognizer(pan)
         // A gesture doesn't keep its target or delegate: the controller keeps it.
         objc_setAssociatedObject(navigation, &key, swipe, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
@@ -534,8 +535,6 @@ final class BackSwipe: NSObject, UIGestureRecognizerDelegate {
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
         guard canGoBack, let pan = gestureRecognizer as? UIPanGestureRecognizer, let view = pan.view else { return false }
-        let start = pan.location(in: view).x - pan.translation(in: view).x
-        guard start > Self.edge else { return false }
         return Self.headsRight(pan.velocity(in: view), slope: 1)
     }
 
