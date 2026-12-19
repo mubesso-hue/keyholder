@@ -190,9 +190,12 @@ territory, with no end date. The site and the review notes promise it.
   or "No": no user-generated content, messaging, chat, ads, web browsing,
   gambling or contests; not made for kids. Expected result: 4+.
 - **App Privacy**: as README › Billing › App Store Connect, step 5.
-- **Pricing and Availability**: free, all countries. The three in-app
-  purchases are added to version 1.0 (In-App Purchases section of the
-  version page) so they're reviewed with it.
+- **Pricing and Availability**: free, every country but China mainland
+  (174). China needs a Security Assessment report and an AIGC declaration
+  first. The three in-app purchases go into the same review submission as
+  version 1.0 ("Add for Review"), so they're reviewed with it.
+- **Release**: manual. After approval the version waits until it is
+  released by hand, planned for 2 January 2027.
 - **Encryption**: nothing to answer; the app declares
   `ITSAppUsesNonExemptEncryption = NO`.
 - **App Review Information**: "Sign-in required" off. Reviewers sign in with
