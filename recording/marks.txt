@@ -1,32 +1,58 @@
-RECORDING_STARTED 1797788850.967
-TEST_ENDED 1797789226.027
-RECORDING_STOPPED 1797789228.342
+RECORDING_STARTED 1797789949.658
+TEST_ENDED 1797790176.761
+RECORDING_STOPPED 1797790181.666
 simulator: iPhone 17 Pro (iOS 26.2.0)
 test status: 0
-    t =     0.01s Start Test at 2026-12-20 17:51:48.153
-WELCOME_MARK 1797789156.851 launched
-    t =    48.73s WELCOME_MARK 1797789156.851 launched
-WELCOME_MARK 1797789159.306 next at 201,778
-    t =    51.16s WELCOME_MARK 1797789159.306 next at 201,778
-WELCOME_MARK 1797789165.039 tapped Next, flying to beat 2
-    t =    56.89s WELCOME_MARK 1797789165.039 tapped Next, flying to beat 2
-WELCOME_MARK 1797789171.129 tapped Next, flying to beat 3
-    t =    62.98s WELCOME_MARK 1797789171.129 tapped Next, flying to beat 3
-WELCOME_MARK 1797789178.046 tapped Next, flying to beat 4
-    t =    69.90s WELCOME_MARK 1797789178.046 tapped Next, flying to beat 4
-WELCOME_MARK 1797789184.265 tapped Next, flying to beat 5
-    t =    76.12s WELCOME_MARK 1797789184.265 tapped Next, flying to beat 5
-WELCOME_MARK 1797789190.511 tapped Next, flying to beat 6
-    t =    82.36s WELCOME_MARK 1797789190.511 tapped Next, flying to beat 6
-WELCOME_MARK 1797789196.318 tapped Next, flying to beat 7
-    t =    88.17s WELCOME_MARK 1797789196.318 tapped Next, flying to beat 7
-WELCOME_MARK 1797789203.788 tapped Next, flying to beat 8
-    t =    95.64s WELCOME_MARK 1797789203.788 tapped Next, flying to beat 8
-WELCOME_MARK 1797789210.977 tapped Next, flying to beat 9
-    t =   102.83s WELCOME_MARK 1797789210.977 tapped Next, flying to beat 9
-WELCOME_MARK 1797789216.397 tapped Get started
-    t =   108.25s WELCOME_MARK 1797789216.397 tapped Get started
-WELCOME_MARK 1797789221.404 done
-    t =   113.26s WELCOME_MARK 1797789221.404 done
-Test Case '-[KeyholderUITests.WelcomeRecordingUITests testWalkThroughTheWelcome]' passed (113.712 seconds).
+    t =     0.00s Start Test at 2026-12-20 18:06:44.166
+WELCOME_MARK 1797790020.332 launched
+    t =    16.46s WELCOME_MARK 1797790020.332 launched
+WELCOME_MARK 1797790024.915 next at 201,778
+    t =    20.75s WELCOME_MARK 1797790024.915 next at 201,778
+WELCOME_MARK 1797790065.664 warm-up done
+    t =    61.50s WELCOME_MARK 1797790065.664 warm-up done
+WELCOME_MARK 1797790066.800 how at 333,88
+    t =    62.63s WELCOME_MARK 1797790066.800 how at 333,88
+WELCOME_MARK 1797790070.808 tapping How it works
+    t =    66.64s WELCOME_MARK 1797790070.808 tapping How it works
+WELCOME_MARK 1797790071.236 welcome restarted
+    t =    67.07s WELCOME_MARK 1797790071.236 welcome restarted
+WELCOME_MARK 1797790076.342 tapping Next on beat 1
+    t =    72.18s WELCOME_MARK 1797790076.342 tapping Next on beat 1
+WELCOME_MARK 1797790076.880 tapped Next, flying to beat 2
+    t =    72.72s WELCOME_MARK 1797790076.880 tapped Next, flying to beat 2
+WELCOME_MARK 1797790081.784 tapping Next on beat 2
+    t =    77.62s WELCOME_MARK 1797790081.784 tapping Next on beat 2
+WELCOME_MARK 1797790082.339 tapped Next, flying to beat 3
+    t =    78.17s WELCOME_MARK 1797790082.339 tapped Next, flying to beat 3
+WELCOME_MARK 1797790088.240 tapping Next on beat 3
+    t =    84.08s WELCOME_MARK 1797790088.240 tapping Next on beat 3
+WELCOME_MARK 1797790088.837 tapped Next, flying to beat 4
+    t =    84.67s WELCOME_MARK 1797790088.837 tapped Next, flying to beat 4
+WELCOME_MARK 1797790093.942 tapping Next on beat 4
+    t =    89.78s WELCOME_MARK 1797790093.942 tapping Next on beat 4
+WELCOME_MARK 1797790094.586 tapped Next, flying to beat 5
+    t =    90.42s WELCOME_MARK 1797790094.586 tapped Next, flying to beat 5
+WELCOME_MARK 1797790099.797 tapping Next on beat 5
+    t =    95.63s WELCOME_MARK 1797790099.797 tapping Next on beat 5
+WELCOME_MARK 1797790100.381 tapped Next, flying to beat 6
+    t =    96.22s WELCOME_MARK 1797790100.381 tapped Next, flying to beat 6
+WELCOME_MARK 1797790105.387 tapping Next on beat 6
+    t =   101.22s WELCOME_MARK 1797790105.387 tapping Next on beat 6
+WELCOME_MARK 1797790105.970 tapped Next, flying to beat 7
+    t =   101.81s WELCOME_MARK 1797790105.970 tapped Next, flying to beat 7
+WELCOME_MARK 1797790112.573 tapping Next on beat 7
+    t =   108.41s WELCOME_MARK 1797790112.573 tapping Next on beat 7
+WELCOME_MARK 1797790113.270 tapped Next, flying to beat 8
+    t =   109.11s WELCOME_MARK 1797790113.270 tapped Next, flying to beat 8
+WELCOME_MARK 1797790119.479 tapping Next on beat 8
+    t =   115.31s WELCOME_MARK 1797790119.479 tapping Next on beat 8
+WELCOME_MARK 1797790120.063 tapped Next, flying to beat 9
+    t =   115.90s WELCOME_MARK 1797790120.063 tapped Next, flying to beat 9
+WELCOME_MARK 1797790124.565 tapping Get started
+    t =   120.40s WELCOME_MARK 1797790124.565 tapping Get started
+WELCOME_MARK 1797790125.314 tapped Get started
+    t =   121.15s WELCOME_MARK 1797790125.314 tapped Get started
+WELCOME_MARK 1797790130.321 done
+    t =   126.16s WELCOME_MARK 1797790130.321 done
+Test Case '-[KeyholderUITests.WelcomeRecordingUITests testWalkThroughTheWelcome]' passed (126.375 seconds).
 ** TEST EXECUTE SUCCEEDED **

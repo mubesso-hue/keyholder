@@ -1,59 +1,59 @@
-    t =    87.78s         Find the Application 'com.apple.springboard'
-    t =    88.17s     Wait for com.apple.springboard to idle
-WELCOME_MARK 1797789196.318 tapped Next, flying to beat 7
-    t =    88.17s WELCOME_MARK 1797789196.318 tapped Next, flying to beat 7
-    t =    94.78s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 778.0)
-    t =    94.79s     Wait for com.apple.springboard to idle
-    t =    94.82s     Find the Application 'com.apple.springboard'
-    t =    94.90s     Check for interrupting elements affecting " " Application
-    t =    94.93s         Wait for com.keyholder.app to idle
-    t =    95.01s     Synthesize event
-    t =    95.02s         Find the Application 'com.apple.springboard'
-    t =    95.08s         Find the Application 'com.apple.springboard'
-    t =    95.23s         Find the Application 'com.apple.springboard'
-    t =    95.60s     Wait for com.apple.springboard to idle
-WELCOME_MARK 1797789203.788 tapped Next, flying to beat 8
-    t =    95.64s WELCOME_MARK 1797789203.788 tapped Next, flying to beat 8
-    t =   101.85s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 778.0)
-    t =   101.85s     Wait for com.apple.springboard to idle
-    t =   101.87s     Find the Application 'com.apple.springboard'
-    t =   101.98s     Check for interrupting elements affecting " " Application
-    t =   102.01s         Wait for com.keyholder.app to idle
-    t =   102.14s     Synthesize event
-    t =   102.15s         Find the Application 'com.apple.springboard'
-    t =   102.31s         Find the Application 'com.apple.springboard'
-    t =   102.42s         Find the Application 'com.apple.springboard'
-    t =   102.82s     Wait for com.apple.springboard to idle
-WELCOME_MARK 1797789210.977 tapped Next, flying to beat 9
-    t =   102.83s WELCOME_MARK 1797789210.977 tapped Next, flying to beat 9
-    t =   107.34s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 778.0)
-    t =   107.34s     Wait for com.apple.springboard to idle
-    t =   107.35s     Find the Application 'com.apple.springboard'
-    t =   107.41s     Check for interrupting elements affecting " " Application
-    t =   107.44s         Wait for com.keyholder.app to idle
-    t =   107.71s     Synthesize event
-    t =   107.72s         Find the Application 'com.apple.springboard'
-    t =   107.78s         Find the Application 'com.apple.springboard'
-    t =   107.87s         Find the Application 'com.apple.springboard'
-    t =   108.24s     Wait for com.apple.springboard to idle
-WELCOME_MARK 1797789216.397 tapped Get started
-    t =   108.25s WELCOME_MARK 1797789216.397 tapped Get started
-WELCOME_MARK 1797789221.404 done
-    t =   113.26s WELCOME_MARK 1797789221.404 done
-    t =   113.26s Tear Down
-Test Case '-[KeyholderUITests.WelcomeRecordingUITests testWalkThroughTheWelcome]' passed (113.712 seconds).
-Test Suite 'WelcomeRecordingUITests' passed at 2026-12-20 17:53:41.864.
-	 Executed 1 test, with 0 failures (0 unexpected) in 113.712 (113.718) seconds
-Test Suite 'KeyholderUITests.xctest' passed at 2026-12-20 17:53:41.866.
-	 Executed 1 test, with 0 failures (0 unexpected) in 113.712 (113.720) seconds
-Test Suite 'Selected tests' passed at 2026-12-20 17:53:41.866.
-	 Executed 1 test, with 0 failures (0 unexpected) in 113.712 (113.735) seconds
-2026-12-20 17:53:44.574 xcodebuild[12193:40577] [MT] IDETestOperationsObserverDebug: 295.090 elapsed -- Testing started completed.
-2026-12-20 17:53:44.575 xcodebuild[12193:40577] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-20 17:53:44.575 xcodebuild[12193:40577] [MT] IDETestOperationsObserverDebug: 295.090 sec, +295.090 sec -- end
+    t =   108.41s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 778.0)
+    t =   108.41s     Wait for com.apple.springboard to idle
+    t =   108.42s     Find the Application 'com.apple.springboard'
+    t =   108.54s     Check for interrupting elements affecting " " Application
+    t =   108.58s         Wait for com.keyholder.app to idle
+    t =   108.66s     Synthesize event
+    t =   108.66s         Find the Application 'com.apple.springboard'
+    t =   108.71s         Find the Application 'com.apple.springboard'
+    t =   108.76s         Find the Application 'com.apple.springboard'
+    t =   109.10s     Wait for com.apple.springboard to idle
+WELCOME_MARK 1797790113.270 tapped Next, flying to beat 8
+    t =   109.11s WELCOME_MARK 1797790113.270 tapped Next, flying to beat 8
+WELCOME_MARK 1797790119.479 tapping Next on beat 8
+    t =   115.31s WELCOME_MARK 1797790119.479 tapping Next on beat 8
+    t =   115.32s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 778.0)
+    t =   115.32s     Wait for com.apple.springboard to idle
+    t =   115.32s     Find the Application 'com.apple.springboard'
+    t =   115.37s     Check for interrupting elements affecting " " Application
+    t =   115.38s         Wait for com.keyholder.app to idle
+    t =   115.48s     Synthesize event
+    t =   115.48s         Find the Application 'com.apple.springboard'
+    t =   115.52s         Find the Application 'com.apple.springboard'
+    t =   115.56s         Find the Application 'com.apple.springboard'
+    t =   115.89s     Wait for com.apple.springboard to idle
+WELCOME_MARK 1797790120.063 tapped Next, flying to beat 9
+    t =   115.90s WELCOME_MARK 1797790120.063 tapped Next, flying to beat 9
+WELCOME_MARK 1797790124.565 tapping Get started
+    t =   120.40s WELCOME_MARK 1797790124.565 tapping Get started
+    t =   120.41s Tap Application 'com.apple.springboard'[0.00, 0.00] -> (201.0, 778.0)
+    t =   120.41s     Wait for com.apple.springboard to idle
+    t =   120.42s     Find the Application 'com.apple.springboard'
+    t =   120.50s     Check for interrupting elements affecting " " Application
+    t =   120.53s         Wait for com.keyholder.app to idle
+    t =   120.66s     Synthesize event
+    t =   120.66s         Find the Application 'com.apple.springboard'
+    t =   120.73s         Find the Application 'com.apple.springboard'
+    t =   120.79s         Find the Application 'com.apple.springboard'
+    t =   121.14s     Wait for com.apple.springboard to idle
+WELCOME_MARK 1797790125.314 tapped Get started
+    t =   121.15s WELCOME_MARK 1797790125.314 tapped Get started
+WELCOME_MARK 1797790130.321 done
+    t =   126.16s WELCOME_MARK 1797790130.321 done
+    t =   126.16s Tear Down
+Test Case '-[KeyholderUITests.WelcomeRecordingUITests testWalkThroughTheWelcome]' passed (126.375 seconds).
+Test Suite 'WelcomeRecordingUITests' passed at 2026-12-20 18:08:50.541.
+	 Executed 1 test, with 0 failures (0 unexpected) in 126.375 (126.376) seconds
+Test Suite 'KeyholderUITests.xctest' passed at 2026-12-20 18:08:50.541.
+	 Executed 1 test, with 0 failures (0 unexpected) in 126.375 (126.377) seconds
+Test Suite 'Selected tests' passed at 2026-12-20 18:08:50.542.
+	 Executed 1 test, with 0 failures (0 unexpected) in 126.375 (126.378) seconds
+2026-12-20 18:09:32.878 xcodebuild[15537:50068] [MT] IDETestOperationsObserverDebug: 200.792 elapsed -- Testing started completed.
+2026-12-20 18:09:32.881 xcodebuild[15537:50068] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-20 18:09:32.881 xcodebuild[15537:50068] [MT] IDETestOperationsObserverDebug: 200.792 sec, +200.792 sec -- end
 
 Test session results, code coverage, and logs:
-	/Users/runner/work/keyholder/keyholder/ios/welcome.xcresult
+	/Users/runner/Library/Developer/Xcode/DerivedData/Keyholder-cpxocetzopmqzebthppxmqtcrtvv/Logs/Test/Test-Keyholder-2026.12.20_18-05-58-+0000.xcresult
 
 ** TEST EXECUTE SUCCEEDED **
 

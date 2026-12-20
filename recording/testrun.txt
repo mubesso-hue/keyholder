@@ -1,0 +1,16 @@
+test run file: DerivedData/Build/Products/Keyholder_iphonesimulator26.2-arm64.xctestrun targets patched: 2
+	   SystemAttachmentLifetime <string>
+	   How long automatic UI testing screenshots should be kept. Should be
+	   one of the following string values:
+--
+	   UserAttachmentLifetime <string>
+	   How long custom file attachments should be kept. Should be one of
+	   the string values specified in the SystemAttachmentLifetime
+	   section.
+
+--
+				    <key>SystemAttachmentLifetime</key>
+				    <string>deleteOnSuccess</string>
+				    <key>UserAttachmentLifetime</key>
+				    <string>deleteOnSuccess</string>
+			       </dict>
