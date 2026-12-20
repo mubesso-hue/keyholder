@@ -97,14 +97,36 @@ jobs:
           done
           python3 -c 'import time; print("RECORDING_STARTED %.3f" % time.time())' | tee out/marks.txt
 
+          # The test tool would otherwise film the screen itself as well,
+          # which slows the simulator down: switch that off for this run.
+          RUN="$(ls DerivedData/Build/Products/*.xctestrun | head -1)"
+          python3 - "$RUN" <<'PY' | tee out/testrun.txt
+          import plistlib, sys
+          path = sys.argv[1]
+          with open(path, "rb") as f:
+              data = plistlib.load(f)
+          count = 0
+          def patch(target):
+              global count
+              target["SystemAttachmentLifetime"] = "keepNever"
+              target["PreferredScreenCaptureFormat"] = "screenshots"
+              count += 1
+          for config in data.get("TestConfigurations", []):
+              for target in config.get("TestTargets", []):
+                  patch(target)
+          for value in data.values():
+              if isinstance(value, dict) and "TestBundlePath" in value:
+                  patch(value)
+          with open(path, "wb") as f:
+              plistlib.dump(data, f)
+          print("test run file:", path, "targets patched:", count)
+          PY
+          man xcodebuild.xctestrun 2>/dev/null | col -b | grep -i -A2 "ScreenCapture\|AttachmentLifetime" | head -30 >> out/testrun.txt
+
           xcodebuild test-without-building \
-            -project Keyholder.xcodeproj \
-            -scheme Keyholder \
+            -xctestrun "$RUN" \
             -destination "id=$UDID" \
             -only-testing:KeyholderUITests/WelcomeRecordingUITests \
-            -derivedDataPath DerivedData \
-            -resultBundlePath welcome.xcresult \
-            CODE_SIGNING_ALLOWED=NO \
             > test.log 2>&1
           status=$?
           python3 -c 'import time; print("TEST_ENDED %.3f" % time.time())' | tee -a out/marks.txt
