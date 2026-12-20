@@ -1,0 +1,32 @@
+RECORDING_STARTED 1797788850.967
+TEST_ENDED 1797789226.027
+RECORDING_STOPPED 1797789228.342
+simulator: iPhone 17 Pro (iOS 26.2.0)
+test status: 0
+    t =     0.01s Start Test at 2026-12-20 17:51:48.153
+WELCOME_MARK 1797789156.851 launched
+    t =    48.73s WELCOME_MARK 1797789156.851 launched
+WELCOME_MARK 1797789159.306 next at 201,778
+    t =    51.16s WELCOME_MARK 1797789159.306 next at 201,778
+WELCOME_MARK 1797789165.039 tapped Next, flying to beat 2
+    t =    56.89s WELCOME_MARK 1797789165.039 tapped Next, flying to beat 2
+WELCOME_MARK 1797789171.129 tapped Next, flying to beat 3
+    t =    62.98s WELCOME_MARK 1797789171.129 tapped Next, flying to beat 3
+WELCOME_MARK 1797789178.046 tapped Next, flying to beat 4
+    t =    69.90s WELCOME_MARK 1797789178.046 tapped Next, flying to beat 4
+WELCOME_MARK 1797789184.265 tapped Next, flying to beat 5
+    t =    76.12s WELCOME_MARK 1797789184.265 tapped Next, flying to beat 5
+WELCOME_MARK 1797789190.511 tapped Next, flying to beat 6
+    t =    82.36s WELCOME_MARK 1797789190.511 tapped Next, flying to beat 6
+WELCOME_MARK 1797789196.318 tapped Next, flying to beat 7
+    t =    88.17s WELCOME_MARK 1797789196.318 tapped Next, flying to beat 7
+WELCOME_MARK 1797789203.788 tapped Next, flying to beat 8
+    t =    95.64s WELCOME_MARK 1797789203.788 tapped Next, flying to beat 8
+WELCOME_MARK 1797789210.977 tapped Next, flying to beat 9
+    t =   102.83s WELCOME_MARK 1797789210.977 tapped Next, flying to beat 9
+WELCOME_MARK 1797789216.397 tapped Get started
+    t =   108.25s WELCOME_MARK 1797789216.397 tapped Get started
+WELCOME_MARK 1797789221.404 done
+    t =   113.26s WELCOME_MARK 1797789221.404 done
+Test Case '-[KeyholderUITests.WelcomeRecordingUITests testWalkThroughTheWelcome]' passed (113.712 seconds).
+** TEST EXECUTE SUCCEEDED **

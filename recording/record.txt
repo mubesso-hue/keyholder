@@ -1,0 +1,5 @@
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+Recording started
+Recording completed. Writing to disk.
+
+Wrote video to: out/welcome.mov
