@@ -1,0 +1,138 @@
+name: Welcome recording (temporary)
+
+# TEMPORARY, on a throwaway branch only: records the simulator's screen while
+# a UI test goes through the welcome, and saves the video to this branch.
+
+on:
+  push:
+    branches: ["claude/welcome-recording-*"]
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    name: Record the welcome in the simulator
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+
+      # The newest iOS the image has, on an ordinary-sized iPhone Pro if there is one.
+      - name: Pick a simulator
+        id: sim
+        run: |
+          xcrun simctl list devices available -j > devices.json
+          python3 - devices.json >> "$GITHUB_OUTPUT" <<'PY'
+          import json, re, sys
+          devices = json.load(open(sys.argv[1]))["devices"]
+          def version(runtime):
+              m = re.search(r"iOS-(\d+)-(\d+)(?:-(\d+))?", runtime)
+              return tuple(int(x or 0) for x in m.groups()) if m else None
+          best = None
+          for runtime, items in devices.items():
+              v = version(runtime)
+              if not v:
+                  continue
+              for d in items:
+                  name = d["name"]
+                  if d.get("isAvailable") and name.startswith("iPhone"):
+                      plain_pro = name.endswith(" Pro")
+                      key = (v, plain_pro, "Pro" in name, name)
+                      if best is None or key > best[0]:
+                          best = (key, d["udid"], name, ".".join(map(str, v)))
+          if not best:
+              sys.exit("no iPhone simulator")
+          print(f"udid={best[1]}")
+          print(f"name={best[2]} (iOS {best[3]})")
+          PY
+          cat "$GITHUB_OUTPUT"
+
+      - name: Build the app and the UI test
+        working-directory: ios
+        run: |
+          set +e
+          xcodebuild build-for-testing \
+            -project Keyholder.xcodeproj \
+            -scheme Keyholder \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -derivedDataPath DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            > build.log 2>&1
+          status=$?
+          grep -E "error:|\*\* TEST BUILD (SUCCEEDED|FAILED) \*\*" build.log | sort -u | head -40
+          exit $status
+
+      - name: Record the welcome
+        working-directory: ios
+        run: |
+          set +e
+          UDID="${{ steps.sim.outputs.udid }}"
+          mkdir -p out
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b > /dev/null
+          xcrun simctl ui "$UDID" appearance dark
+          xcrun simctl status_bar "$UDID" override --time "9:41" --dataNetwork wifi --wifiMode active --wifiBars 3 \
+            --cellularMode active --cellularBars 4 --operatorName "" --batteryState charged --batteryLevel 100
+          sleep 5
+
+          xcrun simctl io "$UDID" recordVideo --codec=h264 --force out/welcome.mov > out/record.txt 2>&1 &
+          REC=$!
+          for i in $(seq 1 60); do
+            grep -q "Recording started" out/record.txt && break
+            sleep 0.5
+          done
+          python3 -c 'import time; print("RECORDING_STARTED %.3f" % time.time())' | tee out/marks.txt
+
+          xcodebuild test-without-building \
+            -project Keyholder.xcodeproj \
+            -scheme Keyholder \
+            -destination "id=$UDID" \
+            -only-testing:KeyholderUITests/WelcomeRecordingUITests \
+            -derivedDataPath DerivedData \
+            -resultBundlePath welcome.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            > test.log 2>&1
+          status=$?
+          python3 -c 'import time; print("TEST_ENDED %.3f" % time.time())' | tee -a out/marks.txt
+          sleep 2
+          kill -INT "$REC"
+          wait "$REC"
+          python3 -c 'import time; print("RECORDING_STOPPED %.3f" % time.time())' | tee -a out/marks.txt
+
+          echo "simulator: ${{ steps.sim.outputs.name }}" >> out/marks.txt
+          echo "test status: $status" >> out/marks.txt
+          grep -E "WELCOME_MARK|Start Test at|Test Case .*(passed|failed)|error:|\*\* TEST (EXECUTE )?(SUCCEEDED|FAILED) \*\*" test.log \
+            | sed -E 's#/Users/runner/work/keyholder/keyholder/##g' >> out/marks.txt
+          tail -60 test.log > out/test-tail.txt
+          xcrun simctl io "$UDID" screenshot out/after.png > /dev/null 2>&1
+          ls -la out
+          cat out/marks.txt
+          # Pieces small enough for any git host.
+          (cd out && split -b 40m welcome.mov welcome.mov.part- && rm welcome.mov && ls -la)
+
+      - name: Save the recording to this branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p recording
+          cp ios/out/* recording/ 2>/dev/null || true
+          tail -80 ios/build.log > recording/build-tail.txt 2>/dev/null || true
+          git add -f recording
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Welcome recording $GITHUB_RUN_ID"
+          git push -q origin "HEAD:${GITHUB_REF_NAME}"
