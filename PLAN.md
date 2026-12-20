@@ -257,7 +257,8 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
 - **Who pays.** Holding a key is always free. Locking your own phone needs
   **Keyholder Plus**: the RevenueCat entitlement `plus`, from
   `keyholder.plus.monthly.a` ($1.99 a month), `keyholder.plus.annual.a`
-  ($19.99 a year) or `keyholder.lifetime.a` ($39 once). Prices and any free
+  ($19.99 a year) or `keyholder.lifetime.a` ($49.99 once); in euros 1,99 €,
+  19,99 € and 49,99 €, set by hand. Prices and any free
   trial come from the App Store through RevenueCat's current offering; the app
   hard-codes none. In a mutual pact both lock, so both need it.
 - **What it gates.** Without access: `start_block`, and making a running block

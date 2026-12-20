@@ -137,11 +137,23 @@ struct PaywallContent: View {
                             .fill(isSelected ? Theme.allowance : Theme.divider)
                             .frame(width: 10, height: 10)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(plan.title)
-                                .font(Theme.sans(17, .semibold))
+                            HStack(spacing: 6) {
+                                Text(plan.title)
+                                    .font(Theme.sans(17, .semibold))
+                                if let badge = plan.badge {
+                                    Text(badge)
+                                        .font(Theme.sans(12, .semibold))
+                                        .foregroundStyle(Theme.night)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 1)
+                                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                            .fill(Theme.success))
+                                }
+                            }
                             Text(plan.detail)
                                 .font(Theme.label)
                                 .foregroundStyle(Theme.muted)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let trial = plan.trial {
                                 Text("\(trial) free")
                                     .font(Theme.label)
@@ -149,8 +161,15 @@ struct PaywallContent: View {
                             }
                         }
                         Spacer(minLength: 8)
-                        Text(plan.price)
-                            .font(Theme.sans(17, .semibold))
+                        // The amount billed is the biggest price on the row (Apple's rule).
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(plan.price)
+                                .font(Theme.sans(17, .semibold))
+                            Text(plan.unit)
+                                .font(Theme.small)
+                                .foregroundStyle(Theme.muted)
+                        }
+                        .fixedSize()
                     }
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous)

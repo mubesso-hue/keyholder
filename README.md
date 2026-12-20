@@ -201,7 +201,10 @@ in English and French (`store/screenshots/`); the paywall screenshot for the
 three products' review; `billing_enforced` on (19 Dec 2026). Version 1.0 in
 App Store Connect (20 Dec 2026): build 22, the screenshots, App Review details,
 manual release, 174 territories (no China mainland), and App Privacy published
-with six data types (Customer Support added for the feedback page). **Left:**
+with six data types (Customer Support added for the feedback page). A sandbox
+purchase tested end to end, and the prices fixed (20 Dec 2026): euros set by
+hand, Yearly at 19,99 € / $19.99, Lifetime at 49,99 € / $49.99. **Left:** a
+TestFlight build with the new plan rows and a new paywall review screenshot,
 the DAC7 form, then the submission of version 1.0 with the subscription group
 and the three products.
 
@@ -257,10 +260,18 @@ grants access itself: it reads `me_snapshot().access`.
    and tax details. Nothing can be sold or tested in TestFlight without it.
 2. In-App Purchases, with these exact product ids:
    - Subscription group "Keyholder Plus" with two auto-renewable subscriptions:
-     `keyholder.plus.monthly.a` ($1.99 a month) and `keyholder.plus.annual.a`
-     ($19.99 a year). Each has a **7-day free trial** (an introductory offer);
-     the paywall shows it to people who are eligible.
-   - Non-consumable `keyholder.lifetime.a` ($39, once).
+     `keyholder.plus.monthly.a` ($1.99 / 1,99 € a month) and
+     `keyholder.plus.annual.a` ($19.99 / 19,99 € a year). Each has a **7-day
+     free trial** (an introductory offer); Apple gives one per Apple ID across
+     the group, and the paywall shows it only to people who are still eligible.
+   - Non-consumable `keyholder.lifetime.a` ($49.99 / 49,99 €, once).
+   - Euro prices are set by hand, not converted from dollars. Apple's
+     conversion made Yearly 22,99 € (4% under twelve months of Monthly), so
+     Yearly is set by hand wherever it saved under 10%: 19,99 € in euro
+     stores, $19.99 in dollar stores, about ten months of Monthly elsewhere.
+     Lifetime has manual prices in the US and every euro store; the others
+     follow Apple's conversion of $49.99. Subscriptions are never repriced by
+     Apple, so check them by hand if taxes or exchange rates move a lot.
    Each needs a display name, a description and a review screenshot (the
    paywall), and goes to review with the app version.
 3. Users and Access › Integrations › **In-App Purchase**: generate a key and

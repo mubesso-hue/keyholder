@@ -30,10 +30,16 @@ final class PlusStore: ObservableObject {
         let package: Package?
         /// "Yearly", "Monthly", "Lifetime".
         let title: String
-        /// "$19.99 a year · $1.67 a month", "$1.99 a month", "Pay once, keep it".
+        /// "Save 16%": what Yearly saves over twelve months of Monthly, in this
+        /// store. Nil when it saves under 5% or there is no Monthly to compare.
+        let badge: String?
+        /// "$1.67 a month, billed annually", "Billed monthly", "Pay once, keep it".
+        /// Smaller than the price: Apple wants the amount billed to stand out most.
         let detail: String
-        /// The price at the right of the row.
+        /// The amount billed, the biggest price on the row: "$19.99".
         let price: String
+        /// Under the price: "a year", "a month", "once".
+        let unit: String
         /// The free trial's length ("1 week"), when this person can have it.
         let trial: String?
         /// Everything that will be charged, in full, for under the button.
@@ -77,12 +83,13 @@ final class PlusStore: ObservableObject {
         plans = [
             Self.subscriptionPlan(id: "$rc_annual", package: nil, title: String(localized: "Yearly"),
                                   price: usd(cents: 1999), every: String(localized: "a year"),
-                                  perMonth: usd(cents: 167), trial: week),
+                                  detail: String(localized: "\(usd(cents: 167)) a month, billed annually"),
+                                  badge: Self.saveBadge(percent: 16), trial: week),
             Self.subscriptionPlan(id: "$rc_monthly", package: nil, title: String(localized: "Monthly"),
                                   price: usd(cents: 199), every: String(localized: "a month"),
-                                  perMonth: nil, trial: week),
+                                  detail: String(localized: "Billed monthly"), badge: nil, trial: week),
             Self.lifetimePlan(id: "$rc_lifetime", package: nil, title: String(localized: "Lifetime"),
-                              price: usd(cents: 3900)),
+                              price: usd(cents: 4999)),
         ]
     }
     #endif
@@ -141,7 +148,10 @@ final class PlusStore: ObservableObject {
             let offerings = try await Purchases.shared.offerings()
             let packages = (offerings.current?.availablePackages ?? []).sorted { Self.rank($0) < Self.rank($1) }
             let eligibility = await Purchases.shared.checkTrialOrIntroDiscountEligibility(packages: packages)
-            plans = packages.map { Self.plan($0, trialEligible: eligibility[$0]?.status == .eligible) }
+            let monthly = packages.first { $0.packageType == .monthly }?.storeProduct
+            plans = packages.map {
+                Self.plan($0, trialEligible: eligibility[$0]?.status == .eligible, monthly: monthly)
+            }
             loadFailed = plans.isEmpty
         } catch {
             loadFailed = true
@@ -207,40 +217,61 @@ final class PlusStore: ObservableObject {
         }
     }
 
-    private static func plan(_ package: Package, trialEligible: Bool) -> Plan {
+    private static func plan(_ package: Package, trialEligible: Bool, monthly: StoreProduct?) -> Plan {
         let product = package.storeProduct
-        let price = product.localizedPriceString
+        let price = format(product.price, like: product) ?? product.localizedPriceString
         guard let period = product.subscriptionPeriod else {
             // A one-time purchase: lifetime.
             return lifetimePlan(id: package.identifier, package: package, title: title(package), price: price)
         }
-        let perMonth = period.unit == .year && period.value == 1 ? product.localizedPricePerMonth : nil
+        let cadence = Self.every(period)
+        var detail = "\(price) \(cadence)"
+        var badge: String?
+        if period.unit == .year && period.value == 1 {
+            // Per month, from the same price and in the same format as the
+            // price itself, rounded to the nearest cent.
+            if let perMonth = format(product.price / 12, like: product) {
+                detail = String(localized: "\(perMonth) a month, billed annually")
+            }
+            if let monthly, monthly.currencyCode == product.currencyCode, monthly.price > 0 {
+                let saving = 1 - NSDecimalNumber(decimal: product.price / (monthly.price * 12)).doubleValue
+                if saving >= 0.05 { badge = saveBadge(percent: Int((saving * 100).rounded(.down))) }
+            }
+        } else if period.unit == .month && period.value == 1 {
+            detail = String(localized: "Billed monthly")
+        }
         var trial: String?
         if trialEligible, let intro = product.introductoryDiscount, intro.paymentMode == .freeTrial {
             trial = length(intro.subscriptionPeriod, times: intro.numberOfPeriods)
         }
         return subscriptionPlan(id: package.identifier, package: package, title: title(package), price: price,
-                                every: every(period), perMonth: perMonth, trial: trial)
+                                every: cadence, detail: detail, badge: badge, trial: trial)
     }
 
-    /// A subscription's row and the terms under the button, from its prices in words.
+    /// An amount in this product's currency and storefront format ("19,99 €", "$1.67").
+    private static func format(_ amount: Decimal, like product: StoreProduct) -> String? {
+        product.priceFormatter?.string(from: NSDecimalNumber(decimal: amount))
+    }
+
+    /// "Save 16%".
+    static func saveBadge(percent: Int) -> String {
+        String(localized: "Save \(percent)%")
+    }
+
+    /// A subscription's row and the terms under the button.
     private static func subscriptionPlan(id: String, package: Package?, title: String, price: String,
-                                         every: String, perMonth: String?, trial: String?) -> Plan {
+                                         every: String, detail: String, badge: String?, trial: String?) -> Plan {
         let perPeriod = "\(price) \(every)"
-        var detail = perPeriod
-        if let perMonth {
-            detail += " · " + String(localized: "\(perMonth) a month")
-        }
         let renewal = String(localized: "Renews automatically unless you cancel at least 24 hours before the period ends.")
         let terms = trial.map { String(localized: "\($0) free, then \(perPeriod). \(renewal)") } ?? "\(perPeriod). \(renewal)"
-        return Plan(id: id, package: package, title: title, detail: detail, price: price,
-                    trial: trial, terms: terms, isSubscription: true)
+        return Plan(id: id, package: package, title: title, badge: badge, detail: detail, price: price,
+                    unit: every, trial: trial, terms: terms, isSubscription: true)
     }
 
     /// The lifetime purchase's row and terms.
     private static func lifetimePlan(id: String, package: Package?, title: String, price: String) -> Plan {
-        Plan(id: id, package: package, title: title, detail: String(localized: "Pay once, keep it"),
-             price: price, trial: nil,
+        Plan(id: id, package: package, title: title, badge: nil, detail: String(localized: "Pay once, keep it"),
+             price: price, unit: String(localized: "once"), trial: nil,
              terms: String(localized: "\(price), paid once. Not a subscription: nothing renews."),
              isSubscription: false)
     }

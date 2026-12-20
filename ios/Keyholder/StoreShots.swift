@@ -20,7 +20,7 @@ struct StoreShot {
         case focusHome
         /// Alex's page: their streak and their week.
         case key
-        /// The Keyholder Plus paywall, with sample plans at the launch prices and
+        /// The Keyholder Plus paywall, with sample plans at the US launch prices and
         /// the free week. Not a store screenshot: it's the review screenshot for
         /// the in-app purchases (App Store Connect › each purchase › Review Information).
         case paywall

@@ -81,12 +81,12 @@
         }
       }
     },
-    "%@ a month" : {
+    "%@ a month, billed annually" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ par mois"
+            "value" : "%@ par mois, facturé annuellement"
           }
         }
       }
@@ -1527,6 +1527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ici et *maintenant*"
+          }
+        }
+      }
+    },
+    "Billed monthly" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Facturé mensuellement"
           }
         }
       }
@@ -4491,6 +4501,16 @@
         }
       }
     },
+    "Save %lld%%" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Économisez %lld %%"
+          }
+        }
+      }
+    },
     "Save and ask %@" : {
       "localizations" : {
         "fr" : {
@@ -7081,6 +7101,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "actuellement %@"
+          }
+        }
+      }
+    },
+    "once" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "une fois"
           }
         }
       }
