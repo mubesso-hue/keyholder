@@ -205,7 +205,9 @@ with six data types (Customer Support added for the feedback page). A sandbox
 purchase tested end to end, and the prices fixed (20 Dec 2026): euros set by
 hand, Yearly at 19,99 € / $19.99, Lifetime at 49,99 € / $49.99; the three
 products' review screenshot replaced with the new plan rows; TestFlight build
-23 (d0c8673, the new plan rows) in Testers and Friends (21 Dec 2026). **Left:**
+23 (d0c8673, the new plan rows) in Testers and Friends (21 Dec 2026); test
+build 24 (2797465) with a TestFlight-only "Website test" page in Settings, to
+see whether a website block reaches Chrome (22 Dec 2026). **Left:**
 build 23 on version 1.0 once it's checked on a phone, the DAC7 form, then the
 submission of version 1.0 with the subscription group and the three products.
 
