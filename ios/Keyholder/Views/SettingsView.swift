@@ -12,6 +12,8 @@ struct SettingsView: View {
     @State private var choosingWait = false
     @State private var choosingApps = false
     @State private var renameTarget: Profile?
+    /// TestFlight builds show the website test (WebsiteTestView).
+    @State private var showsTests = false
 
     private var block: Block? { state.snapshot?.block?.isActive == true ? state.snapshot?.block : nil }
     private var isLocked: Bool { block != nil }
@@ -38,6 +40,7 @@ struct SettingsView: View {
         }
         .renameAlert($renameTarget)
         .onAppear { name = state.snapshot?.me.displayName ?? "" }
+        .task { showsTests = await BuildChannel.showsTests() }
         .sheet(isPresented: $choosingApps) { YourAppsSheet() }
     }
 
@@ -228,6 +231,13 @@ struct SettingsView: View {
             actionRow(String(localized: "Show the tour again")) {
                 guard let snapshot = state.snapshot else { return }
                 tour.replay(snapshot: snapshot, showSubscription: snapshot.access?.enforced == true)
+            }
+            if showsTests {
+                RowDivider()
+                // TestFlight only, English only: not a feature.
+                navRow("Website test (TestFlight)", value: "", enabled: true) {
+                    state.path.append(.websiteTest)
+                }
             }
         }
     }

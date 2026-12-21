@@ -24,6 +24,8 @@ final class AppState: ObservableObject {
         case account
         /// "Report a bug or suggest an idea", from Settings.
         case feedback
+        /// TestFlight only: does a website block reach every browser?
+        case websiteTest
     }
 
     enum Sheet: Identifiable {
