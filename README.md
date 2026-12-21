@@ -203,10 +203,11 @@ App Store Connect (20 Dec 2026): build 22, the screenshots, App Review details,
 manual release, 174 territories (no China mainland), and App Privacy published
 with six data types (Customer Support added for the feedback page). A sandbox
 purchase tested end to end, and the prices fixed (20 Dec 2026): euros set by
-hand, Yearly at 19,99 € / $19.99, Lifetime at 49,99 € / $49.99. **Left:** a
-TestFlight build with the new plan rows and a new paywall review screenshot,
-the DAC7 form, then the submission of version 1.0 with the subscription group
-and the three products.
+hand, Yearly at 19,99 € / $19.99, Lifetime at 49,99 € / $49.99; the three
+products' review screenshot replaced with the new plan rows (21 Dec 2026).
+**Left:** a TestFlight build with the new plan rows on version 1.0, the DAC7
+form, then the submission of version 1.0 with the subscription group and the
+three products.
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
 RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
