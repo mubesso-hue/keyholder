@@ -961,6 +961,26 @@
         }
       }
     },
+    "A clear midday sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel clair de midi, en permanence."
+          }
+        }
+      }
+    },
+    "A dawn sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel d’aube, en permanence."
+          }
+        }
+      }
+    },
     "A few apps, or everything except the ones you need." : {
       "localizations" : {
         "fr" : {
@@ -1021,12 +1041,42 @@
         }
       }
     },
+    "A morning sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel du matin, en permanence."
+          }
+        }
+      }
+    },
+    "A night sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel de nuit, en permanence."
+          }
+        }
+      }
+    },
     "A partner, a sibling, a flatmate. Holding a key is free." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un conjoint, une sœur, un colocataire. Garder une clé est gratuit."
+          }
+        }
+      }
+    },
+    "A sunset sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel de coucher de soleil, en permanence."
           }
         }
       }
@@ -1207,6 +1257,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toujours. Pour autant de personnes que vous voulez."
+          }
+        }
+      }
+    },
+    "An afternoon sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel d’après-midi, en permanence."
           }
         }
       }
@@ -1507,6 +1567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "24 heures maximum"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
           }
         }
       }
@@ -1967,6 +2037,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quota quotidien : %@"
+          }
+        }
+      }
+    },
+    "Dawn" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aube"
+          }
+        }
+      }
+    },
+    "Dawn, day, sunset and night follow the sun in your time zone's main city." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aube, le jour, le coucher du soleil et la nuit suivent le soleil de la grande ville de votre fuseau horaire."
           }
         }
       }
@@ -3241,6 +3331,16 @@
         }
       }
     },
+    "Location is off for Keyholder, so the sky follows your time zone. You can allow it in the Settings app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localisation est désactivée pour Keyholder : le ciel suit donc votre fuseau horaire. Vous pouvez l’autoriser dans l’app Réglages."
+          }
+        }
+      }
+    },
     "Lock" : {
       "localizations" : {
         "fr" : {
@@ -3441,6 +3541,16 @@
         }
       }
     },
+    "Match my exact sunset" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre mon coucher de soleil exact"
+          }
+        }
+      }
+    },
     "Member since" : {
       "localizations" : {
         "fr" : {
@@ -3457,6 +3567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un message peut faire jusqu’à 4 000 caractères."
+          }
+        }
+      }
+    },
+    "Midday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midi"
           }
         }
       }
@@ -4841,6 +4961,16 @@
         }
       }
     },
+    "Sky" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciel"
+          }
+        }
+      }
+    },
     "Someone already holds that key." : {
       "localizations" : {
         "fr" : {
@@ -5097,6 +5227,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dimanche"
+          }
+        }
+      }
+    },
+    "Sunset" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coucher de soleil"
           }
         }
       }
@@ -5877,6 +6017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Épuisé jusqu’à minuit"
+          }
+        }
+      }
+    },
+    "Uses your approximate location to time dawn and sunset. It stays on this iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise votre position approximative pour caler l’aube et le coucher du soleil. Elle reste sur cet iPhone."
           }
         }
       }

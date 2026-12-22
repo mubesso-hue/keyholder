@@ -101,6 +101,29 @@ struct SkyTests {
         }
     }
 
+    @Test func heldSkiesShowTheirTimeOfDay() {
+        for phase in SkyPhase.allCases {
+            let look = SkyLook.held(at: phase)
+            #expect(look.phase == phase)
+            #expect(look.weights[phase.rawValue] == 1)
+        }
+        // Dawn is only a glow; the sun shows from morning to sunset.
+        #expect(SkyLook.held(at: .dawn).sun == nil)
+        #expect(SkyLook.held(at: .night).sun == nil)
+        #expect(SkyLook.held(at: .morning).sun != nil)
+        #expect(SkyLook.held(at: .sunset).sun?.stripes == true)
+        #expect(SkyLook.held(at: .midday).sun?.rays == true)
+    }
+
+    @Test func everyChoiceHoldsOnePhase() {
+        #expect(SkyMode.automatic.phase == nil)
+        #expect(SkyMode.allCases.compactMap(\.phase).count == SkyPhase.allCases.count)
+        // The first version saved "day" for Always day.
+        #expect(SkyMode(saved: "day") == .midday)
+        #expect(SkyMode(saved: "night") == .night)
+        #expect(SkyMode(saved: "noon") == nil)
+    }
+
     @Test func owlSleepsByDay() {
         #expect(SkyLook.midday.owl == .asleep)
         #expect(SkyLook.night.owl == .awake)
