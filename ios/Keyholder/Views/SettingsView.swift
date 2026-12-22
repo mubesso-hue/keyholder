@@ -7,6 +7,8 @@ struct SettingsView: View {
     @EnvironmentObject private var screenTime: ScreenTimeController
     @EnvironmentObject private var tour: TourController
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SceneMotion.choiceKey) private var sceneMotion = SceneMotion.Choice.followIPhone
 
     @State private var name = ""
     @State private var choosingWait = false
@@ -33,6 +35,7 @@ struct SettingsView: View {
                 if let block { emergencyWait(block) }
                 keyholderSection
                 heldSection
+                if SceneMotion.showsSetting(reduceMotion: reduceMotion) { sceneMotionSection }
                 accountSection
             }
             .padding(.top, 20)
@@ -205,6 +208,22 @@ struct SettingsView: View {
                     .frame(minHeight: 50)
                 }
             }
+        }
+    }
+
+    /// Only while Reduce Motion is on: the bear, the owl and the birds can
+    /// move here anyway. The same choice as the note on Home.
+    private var sceneMotionSection: some View {
+        PanelSection(String(localized: "Animations"),
+                     footer: String(localized: "Reduce Motion is on in your iPhone's settings. This lets the bear, the owl and the birds move in Keyholder anyway.")) {
+            Toggle(isOn: Binding(get: { sceneMotion == .always },
+                                 set: { sceneMotion = $0 ? .always : .followIPhone })) {
+                Text("Let the scene move")
+                    .font(Theme.sans(16))
+                    .foregroundStyle(Theme.text)
+            }
+            .tint(Theme.accent)
+            .frame(minHeight: 50)
         }
     }
 

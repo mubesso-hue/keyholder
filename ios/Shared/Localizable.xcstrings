@@ -1221,6 +1221,16 @@
         }
       }
     },
+    "Animations" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animations"
+          }
+        }
+      }
+    },
     "Answer on home" : {
       "localizations" : {
         "fr" : {
@@ -2991,6 +3001,16 @@
         }
       }
     },
+    "Keep them still" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les garder immobiles"
+          }
+        }
+      }
+    },
     "Keyholder %@ (%@)" : {
       "localizations" : {
         "fr" : {
@@ -3167,6 +3187,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une baisse s’applique tout de suite. Une hausse est envoyée à %@, qui décide. Le week-end peut avoir sa propre durée, ou chaque jour la sienne."
+          }
+        }
+      }
+    },
+    "Let the scene move" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Animer la scène"
+          }
+        }
+      }
+    },
+    "Let them move" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les laisser bouger"
           }
         }
       }
@@ -4331,6 +4371,26 @@
         }
       }
     },
+    "Reduce Motion is on in your iPhone's settings. This lets the bear, the owl and the birds move in Keyholder anyway." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Réduire les animations » est activé dans les réglages de votre iPhone. Activez cette option pour que l’ourson, la chouette et les oiseaux bougent quand même dans Keyholder."
+          }
+        }
+      }
+    },
+    "Reduce Motion is on, so the bear, the owl and the birds stay put. They can move in Keyholder alone. The rest of your iPhone stays as it is." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "« Réduire les animations » est activé, alors l’ourson, la chouette et les oiseaux restent immobiles. Vous pouvez les laisser bouger, dans Keyholder uniquement. Le reste de votre iPhone ne change pas."
+          }
+        }
+      }
+    },
     "Refunded" : {
       "localizations" : {
         "fr" : {
@@ -5217,6 +5277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les apps que vous verrouillez, votre quota quotidien et votre compte."
+          }
+        }
+      }
+    },
+    "The bear is keeping still for you" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’ourson reste immobile pour vous"
           }
         }
       }

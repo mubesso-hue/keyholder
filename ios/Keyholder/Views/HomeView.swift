@@ -102,6 +102,9 @@ private struct HomePage: View {
 
 private struct HomeContent: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SceneMotion.choiceKey) private var sceneMotion = SceneMotion.Choice.followIPhone
+    @AppStorage(SceneMotion.noteDismissedKey) private var sceneMotionNoteDismissed = false
     let snapshot: Snapshot
     let now: Date
     let scene: HomeScene
@@ -157,6 +160,11 @@ private struct HomeContent: View {
             }
             if let ending = trialEnding {
                 note(ending, color: Theme.allowance)
+                    .padding(.top, 12)
+            }
+            if SceneMotion.offersNote(reduceMotion: reduceMotion, choice: sceneMotion,
+                                      dismissed: sceneMotionNoteDismissed) {
+                sceneMotionPanel
                     .padding(.top, 12)
             }
 
@@ -241,6 +249,37 @@ private struct HomeContent: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .panel()
+    }
+
+    /// Reduce Motion holds the scene still. Once, the choice to let it move in
+    /// Keyholder only; Settings keeps the same choice afterwards.
+    private var sceneMotionPanel: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("The bear is keeping still for you")
+                .font(Theme.sans(15, .semibold))
+            Text("Reduce Motion is on, so the bear, the owl and the birds stay put. They can move in Keyholder alone. The rest of your iPhone stays as it is.")
+                .font(Theme.small)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            // Side by side where they fit (not in French on the smallest phones).
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 18) { sceneMotionButtons }
+                VStack(alignment: .leading, spacing: 10) { sceneMotionButtons }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .panel()
+    }
+
+    @ViewBuilder
+    private var sceneMotionButtons: some View {
+        Button("Let them move") {
+            scene.letMove()
+            sceneMotion = .always
+        }
+        .buttonStyle(SecondaryButtonStyle())
+        Button("Keep them still") { sceneMotionNoteDismissed = true }
+            .buttonStyle(TextActionStyle(color: Theme.muted))
     }
 
     /// "Your free trial ends tomorrow…", from two days before the first charge.

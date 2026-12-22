@@ -8,7 +8,7 @@ import SwiftUI
 ///
 /// How often things happen: something small a few seconds after the screen
 /// opens, on most visits, then roughly one event a minute. With Reduce Motion
-/// on, everyone holds still.
+/// on, everyone holds still, unless the person lets the scene move (SceneMotion).
 final class HomeScene: ObservableObject {
     /// True while something is moving. The views redraw every frame then, and
     /// only a few times a second while everyone is just standing about.
@@ -17,9 +17,17 @@ final class HomeScene: ObservableObject {
     /// Seconds between redraws while nothing is moving: often enough for a blink to start on time.
     static let idleInterval = 0.1
 
-    /// Reduce Motion: everyone holds still and nothing is scheduled.
+    /// Reduce Motion (unless the person lets the scene move): everyone holds
+    /// still and nothing is scheduled.
     var still = false {
         didSet { if still && !oldValue { holdStill() } }
+    }
+
+    /// The person has just let a still scene move: the bear waves at once,
+    /// rather than leaving them to wait for the first event.
+    func letMove() {
+        still = false
+        wave()
     }
 
     // MARK: - Where things are
@@ -127,7 +135,24 @@ final class HomeScene: ObservableObject {
     }
 
     func markOpenSky(top: Bool, at y: CGFloat) {
+        guard (top ? openSkyTop : openSkyBottom) != y else { return }
         if top { openSkyTop = y } else { openSkyBottom = y }
+        // Moving, the next frame reads it. Held still, nothing redraws by
+        // itself, so the owl wouldn't notice it has room again (or lost it).
+        if still { redrawSoon() }
+    }
+
+    private var redrawPending = false
+
+    /// Called while a view is being drawn, so the redraw waits for the next turn.
+    private func redrawSoon() {
+        guard !redrawPending else { return }
+        redrawPending = true
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            self.redrawPending = false
+            self.objectWillChange.send()
+        }
     }
 
     /// The owl only sits where the page leaves it clear: on a crowded page a

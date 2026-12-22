@@ -12,6 +12,7 @@ struct KeyholderApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
+                .followsSceneMotion()
                 .environmentObject(state)
                 .environmentObject(state.screenTime)
                 .environmentObject(state.plus)

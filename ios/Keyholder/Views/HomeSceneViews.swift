@@ -16,20 +16,21 @@ struct HomeScenery: View {
 
     @EnvironmentObject private var state: AppState
     @Environment(\.displayScale) private var displayScale
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sceneHoldsStill) private var sceneHoldsStill
     @Environment(\.scenePhase) private var scenePhase
 
-    /// Reduce Motion, or a store screenshot: the bear at home, the owl on its branch.
+    /// Reduce Motion (unless the person lets the scene move), or a store
+    /// screenshot: the bear at home, the owl on its branch.
     private var holdsStill: Bool {
         #if DEBUG
         if state.storeShot != nil { return true }
         #endif
-        return reduceMotion
+        return sceneHoldsStill
     }
 
     var body: some View {
         // Nothing moves while the screen is covered or the app is in the background.
-        let paused = reduceMotion || scenePhase != .active || !state.path.isEmpty || state.sheet != nil
+        let paused = sceneHoldsStill || scenePhase != .active || !state.path.isEmpty || state.sheet != nil
         GeometryReader { geo in
             let insets = geo.safeAreaInsets
             let frame = geo.frame(in: .global)
@@ -62,16 +63,17 @@ struct BearStage: View {
 
     @EnvironmentObject private var state: AppState
     @Environment(\.displayScale) private var displayScale
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sceneHoldsStill) private var sceneHoldsStill
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.nightPageHeight) private var pageHeight
 
-    /// Reduce Motion, or a store screenshot: the bear at home, the owl on its branch.
+    /// Reduce Motion (unless the person lets the scene move), or a store
+    /// screenshot: the bear at home, the owl on its branch.
     private var holdsStill: Bool {
         #if DEBUG
         if state.storeShot != nil { return true }
         #endif
-        return reduceMotion
+        return sceneHoldsStill
     }
 
     /// Where the strip is right now.
@@ -99,7 +101,7 @@ struct BearStage: View {
         // The same snapping as PixelArt at 3.5 points: a drawing pixel is whole screen pixels.
         let unit = max(1, (3.5 * displayScale).rounded()) / displayScale
         let bear = CGSize(width: CGFloat(BearArt.width) * unit, height: CGFloat(BearArt.height) * unit)
-        let paused = reduceMotion || scenePhase != .active || !state.path.isEmpty || state.sheet != nil
+        let paused = sceneHoldsStill || scenePhase != .active || !state.path.isEmpty || state.sheet != nil
 
         GeometryReader { geo in
             // Read here, so this runs again on every frame of a scroll.
