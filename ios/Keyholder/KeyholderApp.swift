@@ -8,16 +8,23 @@ import ManagedSettings
 struct KeyholderApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var state = AppState.shared
+    /// The sky over the signed-in pages, following the sun.
+    @StateObject private var sky = SkyClock.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             RootView()
+                .followsSceneMotion()
                 .environmentObject(state)
                 .environmentObject(state.screenTime)
                 .environmentObject(state.plus)
                 .environmentObject(state.tour)
-                .task { state.start() }
+                .environmentObject(sky)
+                .task {
+                    sky.start()
+                    state.start()
+                }
                 .onOpenURL { url in state.handle(url: url) }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {

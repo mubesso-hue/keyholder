@@ -20,11 +20,11 @@ struct AllowanceBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(Theme.label).foregroundStyle(Theme.muted)
+                Text(title).font(Theme.label).foregroundStyle(.skyMuted)
                 Spacer()
                 Text(available ? leftText : clockMoved ? String(localized: "Paused") : String(localized: "Used up"))
                     .font(Theme.sans(14, .semibold))
-                    .foregroundStyle(available ? Theme.text : Theme.allowance)
+                    .foregroundStyle(available ? SkyInkStyle(tone: .text) : SkyInkStyle(tone: .allowance))
                     .monospacedDigit()
             }
             AllowanceBlocks(fraction: total > 0 ? Double(left) / Double(total) : 0)
@@ -33,7 +33,7 @@ struct AllowanceBar: View {
                      ? String(localized: "Your iPhone's date or time was changed. Turn on Set Automatically in Settings › General › Date & Time to use your allowance.")
                      : String(localized: "Those apps open again at midnight."))
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -54,17 +54,19 @@ struct AllowanceBlocks: View {
 
     /// Any time left shows, if only as a sliver.
     private var shown: Double { fraction > 0 ? min(1, max(fraction, 0.02)) : 0 }
+    /// Gold and slate in a panel; on the sky, what reads against it.
+    @Environment(\.skyInk) private var ink
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<count, id: \.self) { i in
                 let part = min(1, max(0, shown * Double(count) - Double(i)))
                 Rectangle()
-                    .fill(Theme.divider)
+                    .fill(ink.allowanceEmpty.color)
                     .overlay(alignment: .leading) {
                         GeometryReader { proxy in
                             Rectangle()
-                                .fill(color)
+                                .fill(color == Theme.allowance ? ink.allowanceFull.color : color)
                                 .frame(width: proxy.size.width * part)
                         }
                     }
@@ -134,7 +136,7 @@ struct AllowanceSheet: View {
                 Section {
                     if schedule.isOff {
                         Text("You have no daily allowance. Everything in your block stays blocked all day.")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                     } else {
                         if schedule.isUniform {
                             LabeledContent("Each day", value: UnlockDuration.format(minutes: minutes))
@@ -195,7 +197,7 @@ struct AllowanceSheet: View {
                                 Text("Plan your allowance")
                                 Text("Set each day's amount, or ask \(holder) for more")
                                     .font(Theme.small)
-                                    .foregroundStyle(Theme.muted)
+                                    .foregroundStyle(.skyMuted)
                             }
                             .padding(.vertical, 2)
                         }

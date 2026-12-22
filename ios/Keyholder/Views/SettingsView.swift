@@ -7,6 +7,9 @@ struct SettingsView: View {
     @EnvironmentObject private var screenTime: ScreenTimeController
     @EnvironmentObject private var tour: TourController
     @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SceneMotion.choiceKey) private var sceneMotion = SceneMotion.Choice.followIPhone
+    @EnvironmentObject private var sky: SkyClock
 
     @State private var name = ""
     @State private var choosingWait = false
@@ -22,6 +25,7 @@ struct SettingsView: View {
             Text("Settings")
                 .font(Theme.title(40))
                 .accessibilityAddTraits(.isHeader)
+                .followsSky()
                 .padding(.top, 4)
 
             VStack(alignment: .leading, spacing: 24) {
@@ -31,6 +35,8 @@ struct SettingsView: View {
                 if let block { emergencyWait(block) }
                 keyholderSection
                 heldSection
+                skySection
+                if SceneMotion.showsSetting(reduceMotion: reduceMotion) { sceneMotionSection }
                 accountSection
             }
             .padding(.top, 20)
@@ -119,7 +125,7 @@ struct SettingsView: View {
             HStack(spacing: 12) {
                 TextField("Name", text: $name)
                     .font(Theme.sans(16))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(.skyText)
                     .submitLabel(.done)
                 Button("Save") { Task { await state.updateDisplayName(name) } }
                     .buttonStyle(SecondaryButtonStyle())
@@ -211,6 +217,60 @@ struct SettingsView: View {
                     .frame(minHeight: 50)
                 }
             }
+        }
+    }
+
+    // MARK: Sky
+
+    /// Day and night: following the sun, or one of them all the time.
+    private var skySection: some View {
+        PanelSection(String(localized: "Sky"), footer: skyFooter) {
+            HStack(spacing: 8) {
+                ForEach(SkyMode.allCases) { mode in
+                    ChoiceChip(label: mode.label, selected: sky.mode == mode, idle: Theme.night) { sky.setMode(mode) }
+                }
+            }
+            .padding(.vertical, 12)
+            if sky.mode == .automatic {
+                RowDivider()
+                Toggle(isOn: Binding(get: { sky.followsLocation }, set: { sky.setFollowsLocation($0) })) {
+                    Text("Match my exact sunset")
+                        .font(Theme.sans(16))
+                        .foregroundStyle(Theme.text)
+                }
+                .tint(Theme.accent)
+                .frame(minHeight: 50)
+            }
+        }
+    }
+
+    private var skyFooter: String {
+        switch sky.mode {
+        case .night: return String(localized: "The night sky, all day.")
+        case .day: return String(localized: "A clear midday sky, all the time.")
+        case .automatic:
+            if sky.locationRefused {
+                return String(localized: "Location is off for Keyholder, so the sky follows your time zone. You can allow it in the Settings app.")
+            }
+            return sky.followsLocation
+                ? String(localized: "Uses your approximate location to time dawn and sunset. It stays on this iPhone.")
+                : String(localized: "Dawn, day, sunset and night follow the sun in your time zone's main city.")
+        }
+    }
+
+    /// Only while Reduce Motion is on: the bear, the owl and the birds can
+    /// move here anyway. The same choice as the note on Home.
+    private var sceneMotionSection: some View {
+        PanelSection(String(localized: "Animations"),
+                     footer: String(localized: "Reduce Motion is on in your iPhone's settings. This lets the bear, the owl and the birds move in Keyholder anyway.")) {
+            Toggle(isOn: Binding(get: { sceneMotion == .always },
+                                 set: { sceneMotion = $0 ? .always : .followIPhone })) {
+                Text("Let the scene move")
+                    .font(Theme.sans(16))
+                    .foregroundStyle(Theme.text)
+            }
+            .tint(Theme.accent)
+            .frame(minHeight: 50)
         }
     }
 

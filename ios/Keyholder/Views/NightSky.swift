@@ -17,15 +17,18 @@ struct SkyTravel {
     var moonLoop: CGFloat = 0
 }
 
-/// The background of every screen: a flat night with pixel stars, a moon under
+/// The background of every screen: the sky with pixel stars, a moon under
 /// the header icons, a few clouds and a strip of ground along the bottom.
-/// Drawn at 2 points per pixel, from the coordinates in the designs.
+/// Drawn at 2 points per pixel, from the coordinates in the designs. On the
+/// signed-in pages it follows the sun (`SkyLook`): a gradient sky, the sun
+/// on its way across, and the ground and tree in daylight colours.
 struct NightSky: View {
     /// Home only: the tree on the left, standing behind the ground. Its leaves
     /// and the owl in it move, so they are drawn by `HomeScenery` on top.
     var tree = false
 
     @Environment(\.displayScale) private var displayScale
+    @Environment(\.skyLook) private var look
 
     /// Dots at 55% opacity, in pixels from the top-left.
     private static let dots: [(CGFloat, CGFloat)] = [
@@ -73,11 +76,8 @@ struct NightSky: View {
     }
 
     private static let star = Color(hex: 0xE9E4F7)
-    private static let ground = Color(hex: 0x2C3354)
-    private static let grass = Color(hex: 0x353D62)
-
-    private static let soil = Color(hex: 0x272D4B)
-    private static let deepSoil = Color(hex: 0x222742)
+    /// The one bright star of a sunset, high on the right.
+    private static let eveningStar = Color(hex: 0xFFF6C2)
 
     /// Height of the ground strip above the bottom safe area.
     static let groundHeight: CGFloat = NightGround.height
@@ -86,7 +86,11 @@ struct NightSky: View {
     /// with tufts, then soil that darkens in pixel steps, with stones and
     /// specks scattered through it. The scatter is the same on every launch.
     private static func drawGround(in context: inout GraphicsContext, size: CGSize, top: CGFloat, stretch: CGFloat,
-                                   shift: CGFloat = 0) {
+                                   shift: CGFloat = 0, colors: SkyLook.Ground) {
+        let ground = colors.base.color
+        let grass = colors.grass.color
+        let soil = colors.soil.color
+        let deepSoil = colors.deep.color
         let px: CGFloat = 2
         let flat = FillStyle(antialiased: false)
         let height = size.height - top
@@ -172,13 +176,13 @@ struct NightSky: View {
         }
         context.fill(shade, with: .color(deepSoil.opacity(0.7)), style: flat)
         context.fill(grassPath, with: .color(grass), style: flat)
-        context.fill(stones, with: .color(Theme.divider), style: flat)
+        context.fill(stones, with: .color(colors.stones.color), style: flat)
     }
 
     /// Draws the whole sky. `travel` slides it sideways; left alone, it is the still sky.
     /// `beforeGround` draws anything that stands on the ground (Home's tree).
     static func paint(in context: inout GraphicsContext, size: CGSize, topInset: CGFloat = 0, bottomInset: CGFloat,
-                      travel: SkyTravel = SkyTravel(),
+                      travel: SkyTravel = SkyTravel(), look: SkyLook = .night,
                       beforeGround: ((inout GraphicsContext) -> Void)? = nil) {
         let px: CGFloat = 2
         // The designs are 195 pixels wide; wider phones spread the sky out.
@@ -204,6 +208,8 @@ struct NightSky: View {
             context.fill(faintTails, with: .color(Self.star.opacity(0.12)), style: flat)
         }
 
+        // Stars fade out at dawn and come back after sunset.
+        let starlight = look.stars
         var dots = Path()
         var tails = Path()
         let dotStreak = streak(travel.speed, near: 0.3)
@@ -214,23 +220,40 @@ struct NightSky: View {
                 tails.addRect(CGRect(x: trailsRight ? left + px : left - dotStreak, y: y * px, width: dotStreak, height: px))
             }
         }
-        context.fill(dots, with: .color(Self.star.opacity(0.55)), style: flat)
+        if starlight > 0.01 {
+            context.fill(dots, with: .color(Self.star.opacity(0.55 * starlight)), style: flat)
+        }
 
         let sparkleStreak = streak(travel.speed, near: 0.62)
-        for (x, y) in Self.sparkles {
+        for (x, y) in Self.sparkles where starlight > 0.01 {
             let left = wrap(x * px * stretch - travel.x * 0.62, width).rounded()
-            PixelArt.draw(.star, in: &context, at: CGPoint(x: left, y: y * px), scale: px, tint: Self.star)
+            PixelArt.draw(.star, in: &context, at: CGPoint(x: left, y: y * px), scale: px, tint: Self.star,
+                          opacity: starlight)
             if sparkleStreak > 0 {
                 tails.addRect(CGRect(x: trailsRight ? left + px * 3 : left - sparkleStreak, y: (y + 1) * px,
                                      width: sparkleStreak, height: px))
             }
         }
-        context.fill(tails, with: .color(Self.star.opacity(0.22)), style: flat)
+        context.fill(tails, with: .color(Self.star.opacity(0.22 * starlight)), style: flat)
 
-        for (x, y, scale) in Self.clouds {
-            let left = wrap(x * px * stretch - travel.x * 0.6 + 80, width + 160) - 80
-            PixelArt.draw(.cloud, in: &context, at: CGPoint(x: left.rounded(), y: y * px),
-                          scale: scale * px, tint: Theme.muted)
+        if look.eveningStar > 0.01 {
+            PixelArt.draw(.star, in: &context, at: CGPoint(x: (width * 0.77 / px).rounded() * px, y: 196),
+                          scale: px, tint: Self.eveningStar, opacity: look.eveningStar,
+                          recolor: [0xE9E4F7: Self.eveningStar])
+        }
+
+        // Clouds: the top two rows in the cloud's colour, the bottom row lit
+        // by a low sun (dawn, sunset) or shaded (day). At night they are one colour.
+        for (index, (x, y, scale)) in Self.clouds.enumerated() {
+            let left = (wrap(x * px * stretch - travel.x * 0.6 + 80, width + 160) - 80).rounded()
+            let unit = scale * px
+            let colors = look.clouds[index % look.clouds.count]
+            var body = Path()
+            body.addRect(CGRect(x: left + 2 * unit, y: y * px, width: 4 * unit, height: unit))
+            body.addRect(CGRect(x: left + unit, y: y * px + unit, width: 7 * unit, height: unit))
+            context.fill(body, with: .color(colors.body.color), style: flat)
+            context.fill(Path(CGRect(x: left, y: y * px + 2 * unit, width: 10 * unit, height: unit)),
+                         with: .color(colors.under.color), style: flat)
         }
 
         // The moon keeps its distance from the right edge, under the header icons.
@@ -242,13 +265,40 @@ struct NightSky: View {
         if travel.moonLoop > 0 {
             moonLeft = (wrap(moonLeft - travel.moonShift + 60, travel.moonLoop) - 60).rounded()
         }
-        PixelArt.draw(.moon, in: &context, at: CGPoint(x: moonLeft, y: max(94, topInset + 47)),
-                      scale: 4, tint: Theme.muted)
+        if look.moon > 0.01 {
+            PixelArt.draw(.moon, in: &context, at: CGPoint(x: moonLeft, y: max(88, topInset + 41)),
+                          scale: 4, tint: Theme.muted, opacity: look.moon)
+        }
+
+        let groundTop = size.height - bottomInset - Self.groundHeight
+        if let sun = look.sun {
+            drawSun(sun, in: &context, width: width, top: max(topInset + 104, groundTop * 0.14), horizon: groundTop)
+        }
 
         beforeGround?(&context)
 
-        Self.drawGround(in: &context, size: size, top: size.height - bottomInset - Self.groundHeight,
-                        stretch: stretch, shift: travel.x)
+        Self.drawGround(in: &context, size: size, top: groundTop, stretch: stretch, shift: travel.x,
+                        colors: look.ground)
+    }
+
+    /// The sun, 3 points to a pixel, on its arc from the left (sunrise) to
+    /// the right (sunset). Low, it is bigger and sinks behind the ground,
+    /// which is drawn after it; at sunset flat bands cross its lower half.
+    private static func drawSun(_ sun: SkyLook.SunSpot, in context: inout GraphicsContext, width: CGFloat,
+                                top: CGFloat, horizon: CGFloat) {
+        let unit: CGFloat = 3
+        let art = SunArt.shared(radius: sun.radius, rays: sun.rays, stripes: sun.stripes)
+        let size = CGFloat(sun.radius * 2) * unit
+        let centreY = horizon - CGFloat(sun.height) * (horizon - top - size / 2)
+        let origin = CGPoint(x: ((CGFloat(sun.across) * width - size / 2) / unit).rounded() * unit,
+                             y: ((centreY - size / 2) / unit).rounded() * unit)
+        let place = CGAffineTransform(a: unit, b: 0, c: 0, d: unit, tx: origin.x, ty: origin.y)
+        let flat = FillStyle(antialiased: false)
+        context.fill(art.rim.applying(place), with: .color(sun.rim.color), style: flat)
+        context.fill(art.core.applying(place), with: .color(sun.core.color), style: flat)
+        if sun.rays {
+            context.fill(art.rays.applying(place), with: .color(sun.ray.color), style: flat)
+        }
     }
 
     var body: some View {
@@ -256,17 +306,80 @@ struct NightSky: View {
             let topInset = geo.safeAreaInsets.top
             let bottomInset = geo.safeAreaInsets.bottom
             Canvas { context, size in
-                Self.paint(in: &context, size: size, topInset: topInset, bottomInset: bottomInset) { context in
+                // The one gradient in the design: the sky, from the top of the screen to the ground.
+                let groundTop = size.height - bottomInset - Self.groundHeight
+                context.fill(Path(CGRect(x: 0, y: 0, width: size.width, height: groundTop + 1)),
+                             with: .linearGradient(Gradient(colors: look.sky.map(\.color)),
+                                                   startPoint: .zero, endPoint: CGPoint(x: 0, y: groundTop)))
+                Self.paint(in: &context, size: size, topInset: topInset, bottomInset: bottomInset,
+                           look: look) { context in
                     guard tree else { return }
                     HomeScene.drawWood(in: &context,
                                        layout: HomeScene.Layout(size: size, topInset: topInset,
-                                                                bottomInset: bottomInset, displayScale: displayScale))
+                                                                bottomInset: bottomInset, displayScale: displayScale),
+                                       colors: look.tree)
                 }
             }
             .ignoresSafeArea()
         }
-        .background(Theme.night.ignoresSafeArea())
+        .background((look.sky.first?.color ?? Theme.night).ignoresSafeArea())
         .accessibilityHidden(true)
+    }
+}
+
+/// The sun's pixels for one size: a round core with a one-pixel rim, eight
+/// short rays when it is high, flat gaps across its lower half when it sets.
+struct SunArt {
+    let core: Path
+    let rim: Path
+    let rays: Path
+
+    private static var made: [Int: SunArt] = [:]
+
+    static func shared(radius: Int, rays: Bool, stripes: Bool) -> SunArt {
+        let key = radius * 4 + (rays ? 2 : 0) + (stripes ? 1 : 0)
+        if let art = made[key] { return art }
+        let art = SunArt(radius: radius, rays: rays, stripes: stripes)
+        made[key] = art
+        return art
+    }
+
+    init(radius r: Int, rays: Bool, stripes: Bool) {
+        var core = Path()
+        var rim = Path()
+        let size = r * 2
+        let radius = Double(r)
+        for j in 0..<size {
+            for i in 0..<size {
+                let dx = Double(i) + 0.5 - radius
+                let dy = Double(j) + 0.5 - radius
+                let d = (dx * dx + dy * dy).squareRoot()
+                guard d <= radius - 0.15 else { continue }
+                if stripes && j > r && (j - r) % 3 == 1 && j < size - 1 { continue }
+                let pixel = CGRect(x: i, y: j, width: 1, height: 1)
+                if d > radius - 1.2 { rim.addRect(pixel) } else { core.addRect(pixel) }
+            }
+        }
+        var beams = Path()
+        if rays {
+            let o = r - 1
+            for k in 1...2 {
+                for (x, y) in [(o, -1 - k), (o + 1, -1 - k), (o, size + k), (o + 1, size + k),
+                               (-1 - k, o), (-1 - k, o + 1), (size + k, o), (size + k, o + 1)] {
+                    beams.addRect(CGRect(x: x, y: y, width: 1, height: 1))
+                }
+            }
+            let diagonal = Int((Double(r) * 0.78).rounded())
+            for (sx, sy) in [(-1, -1), (1, -1), (-1, 1), (1, 1)] {
+                let cx = r + sx * (diagonal + 1) - (sx > 0 ? 1 : 0)
+                let cy = r + sy * (diagonal + 1) - (sy > 0 ? 1 : 0)
+                beams.addRect(CGRect(x: cx, y: cy, width: 1, height: 1))
+                beams.addRect(CGRect(x: cx + sx, y: cy + sy, width: 1, height: 1))
+            }
+        }
+        self.core = core
+        self.rim = rim
+        self.rays = beams
     }
 }
 
@@ -286,13 +399,13 @@ struct AppHeader: View {
                 Text("keyholder")
                     .font(Theme.pixel(18))
                     .tracking(0.5)
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(.skyText)
                     .accessibilityAddTraits(.isHeader)
                 if state.isOffline {
                     // Shown instead of an alert: the block and timer keep working offline.
                     Text("Offline")
                         .font(Theme.sans(12, .medium))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                         .padding(.leading, 8)
                 }
                 Spacer()
@@ -309,7 +422,7 @@ struct AppHeader: View {
                             Image(systemName: "chevron.left").font(.system(size: 13, weight: .semibold))
                             Text("Back").font(Theme.label)
                         }
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                         .frame(minWidth: 44, minHeight: 44, alignment: .leading)
                         .contentShape(Rectangle())
                     }
@@ -319,6 +432,7 @@ struct AppHeader: View {
                 }
             }
         }
+        .followsSky()
     }
 }
 
@@ -351,7 +465,7 @@ struct HeaderNav: View {
     private func iconButton(_ sprite: PixelSprite, label: LocalizedStringKey, active: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            PixelArt(sprite, scale: 2.5, tint: active ? Theme.text : Theme.muted)
+            SkyPixelArt(sprite, scale: 2.5, tone: active ? .text : .muted)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }
@@ -394,6 +508,7 @@ struct NightPage<Content: View>: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var tour: TourController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.skyLook) private var look
     var showsBack = true
     var trailing: AnyView?
     /// Home only: the tree, the owl and the birds, between the sky and the page.
@@ -427,6 +542,8 @@ struct NightPage<Content: View>: View {
                         .frame(minHeight: geo.size.height, alignment: .top)
                         .coordinateSpace(name: NightPageSpace.content)
                         .environment(\.nightPageHeight, geo.size.height)
+                        // The ground starts this far above the bottom of the safe area.
+                        .environment(\.skyGround, geo.frame(in: .global).maxY - NightGround.height)
                     }
                     .scrollIndicators(.hidden)
                     .refreshable { await state.refresh() }
@@ -445,11 +562,14 @@ struct NightPage<Content: View>: View {
             }
             .coordinateSpace(name: NightPageSpace.viewport)
         }
-        .foregroundStyle(Theme.text)
+        // Anything not placed with `followsSky()` reads as if near the top.
+        .environment(\.skyInk, look.ink(top: 0.08, bottom: 0.3))
+        .foregroundStyle(.skyText)
         .font(Theme.body)
         .tint(Theme.accent)
         .toolbar(.hidden, for: .navigationBar)
-        .preferredColorScheme(.dark)
+        // Controls keep their night look; the status bar follows the sky (`HomeView`).
+        .environment(\.colorScheme, .dark)
     }
 }
 

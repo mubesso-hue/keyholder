@@ -123,20 +123,20 @@ struct RequestCards: View {
                                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 2 }
                             Text(title)
                                 .font(Theme.sans(14, .semibold))
-                                .foregroundStyle(Theme.text)
+                                .foregroundStyle(.skyText)
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Text(detail)
                             .font(Theme.sans(12))
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                         .accessibilityHidden(true)
                 }
                 .contentShape(Rectangle())

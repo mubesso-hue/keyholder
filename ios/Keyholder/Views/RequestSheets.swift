@@ -23,7 +23,7 @@ struct RequestUnlockSheet: View {
                                 // A set length says it all; "Rest of today" says how long that is.
                                 if case .restOfDay = duration {
                                     Text(UnlockDuration.format(minutes: duration.minutes(now: state.serverNow)))
-                                        .foregroundStyle(Theme.muted)
+                                        .foregroundStyle(.skyMuted)
                                 }
                             }
                         }
@@ -82,10 +82,10 @@ struct DecideRequestSheet: View {
                         Text("\(held.profile.displayName) has not asked. You can still give time.")
                     }
                     Text("\(held.requestsThisWeek) requests this week.")
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                     if let focusUntil {
                         Text("\(held.profile.displayName) is in a focus time until \(focusUntil.shortTime).")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                     }
                     if let endsAt = held.block?.breakGlassEndsAt {
                         Label {
@@ -230,7 +230,7 @@ struct CustomDurationPicker: View {
                 HStack {
                     Text("Custom…")
                     Spacer()
-                    Image(systemName: "chevron.down").foregroundStyle(Theme.muted)
+                    Image(systemName: "chevron.down").foregroundStyle(.skyMuted)
                 }
             }
             .disabled(disabled)

@@ -18,27 +18,34 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         let page = ShieldPage.current
         let words = page.text(holder: holder, notice: SharedStore.shieldNotice, emergencyEnds: emergency)
 
-        // The night pixel palette, as in the app's Theme.
+        // The app's sky right now, flat: the colour a third of the way down,
+        // where iOS puts the words, with the ink that reads on it. At night
+        // this is the night pixel palette, as in the app's Theme.
+        let look = SkySettings.look()
+        let ink = look.ink(top: 0.3, bottom: 0.6)
+        let sky = Self.color(look.skyColor(at: 0.42))
         let night = UIColor(red: 0x22 / 255, green: 0x26 / 255, blue: 0x3F / 255, alpha: 1)
-        let text = UIColor(red: 0xE6 / 255, green: 0xEC / 255, blue: 0xFB / 255, alpha: 1)
-        let muted = UIColor(red: 0xA6 / 255, green: 0xB2 / 255, blue: 0xD9 / 255, alpha: 1)
-        let accent = UIColor(red: 0xCB / 255, green: 0xC3 / 255, blue: 0xF0 / 255, alpha: 1)
-        let gold = UIColor(red: 0xF3 / 255, green: 0xC9 / 255, blue: 0x77 / 255, alpha: 1)
+        let gold = Self.color(ink.allowanceFull)
 
         // Gold when there is time to use, as time is everywhere in the app.
         var ready = false
         if case .timeReady = page { ready = true }
 
         return ShieldConfiguration(
-            backgroundBlurStyle: .systemUltraThinMaterialDark,
-            backgroundColor: night.withAlphaComponent(0.96),
+            backgroundBlurStyle: ink.isLight ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight,
+            backgroundColor: sky.withAlphaComponent(0.96),
             icon: Self.pixelKey,
-            title: ShieldConfiguration.Label(text: words.title, color: text),
-            subtitle: ShieldConfiguration.Label(text: words.subtitle, color: muted),
-            primaryButtonLabel: ShieldConfiguration.Label(text: words.primary, color: night),
-            primaryButtonBackgroundColor: ready ? gold : accent,
-            secondaryButtonLabel: ShieldConfiguration.Label(text: words.secondary, color: muted)
+            title: ShieldConfiguration.Label(text: words.title, color: Self.color(ink.text)),
+            subtitle: ShieldConfiguration.Label(text: words.subtitle, color: Self.color(ink.muted)),
+            primaryButtonLabel: ShieldConfiguration.Label(text: words.primary,
+                                                          color: ready ? night : Self.color(ink.buttonText)),
+            primaryButtonBackgroundColor: ready ? gold : Self.color(ink.buttonFill),
+            secondaryButtonLabel: ShieldConfiguration.Label(text: words.secondary, color: Self.color(ink.muted))
         )
+    }
+
+    private static func color(_ color: SkyColor) -> UIColor {
+        UIColor(red: color.red, green: color.green, blue: color.blue, alpha: color.alpha)
     }
 
     /// The app icon's key, drawn pixel by pixel: (x, y, width, height, colour).

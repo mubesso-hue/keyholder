@@ -9,7 +9,7 @@ struct WelcomeView: View {
     /// Called when the person is ready to sign up.
     let onDone: () -> Void
     @StateObject private var stage = WelcomeStage()
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sceneHoldsStill) private var sceneHoldsStill
 
     var body: some View {
         GeometryReader { geo in
@@ -33,8 +33,8 @@ struct WelcomeView: View {
         .gesture(swipe)
         .sensoryFeedback(.selection, trigger: stage.beat)
         .sensoryFeedback(.impact(weight: .light), trigger: stage.locks)
-        .onAppear { stage.begin(calm: reduceMotion) }
-        .onChange(of: reduceMotion) { _, calm in stage.setCalm(calm) }
+        .onAppear { stage.begin(calm: sceneHoldsStill) }
+        .onChange(of: sceneHoldsStill) { _, calm in stage.setCalm(calm) }
         .onDisappear { stage.stop() }
     }
 
@@ -508,7 +508,7 @@ private struct WelcomeTapCue: ViewModifier {
     let radius: CGFloat
     var active = true
     @State private var lit = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sceneHoldsStill) private var sceneHoldsStill
 
     func body(content: Content) -> some View {
         content
@@ -516,11 +516,11 @@ private struct WelcomeTapCue: ViewModifier {
                 RoundedRectangle(cornerRadius: radius + 3, style: .continuous)
                     .stroke(Theme.allowance, lineWidth: 2)
                     .padding(-3)
-                    .opacity(active && (lit || reduceMotion) ? 1 : 0)
+                    .opacity(active && (lit || sceneHoldsStill) ? 1 : 0)
                     .allowsHitTesting(false)
             )
             .onAppear {
-                guard !reduceMotion else { return }
+                guard !sceneHoldsStill else { return }
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
                     lit = true
                 }

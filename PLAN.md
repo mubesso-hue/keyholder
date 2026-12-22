@@ -301,7 +301,8 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   across the night sky (one headline, one line and a small scene each; Next,
   swipe or Skip), then sign up, then a tour of the real screens. Someone
   arriving by invite link skips the welcome. With Reduce Motion on, the beats
-  are stills that cross-fade.
+  are stills that cross-fade, unless the person has let the scenes move in
+  Keyholder (a note on Home, then Settings › Animations).
 - **Permissions when they matter.** Screen Time is asked in the lock flow;
   notifications once there is someone to hear from.
 - **Account.** Settings › Account: Keyholder Plus, download my data, delete

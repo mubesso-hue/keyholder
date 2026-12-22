@@ -83,7 +83,7 @@ struct InviteView: View {
         Text(hasKeyholder
              ? String(localized: "Someone already holds your key, so you can offer to hold theirs.")
              : String(localized: "Pick what you're asking for. They see it before they accept."))
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
 
         VStack(spacing: 10) {
@@ -101,7 +101,7 @@ struct InviteView: View {
                             Text(option.title).font(Theme.sans(17, .semibold))
                             Text(option.detail)
                                 .font(Theme.label)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(.skyMuted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
@@ -132,14 +132,14 @@ struct InviteView: View {
         let link = InviteLink.url(code: code)
         TitleText(String(localized: "Send the *key*"), size: 40)
         Text(mode.title + ". " + mode.detail)
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
 
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 BearAvatar(size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Invite code").font(Theme.small).foregroundStyle(Theme.muted)
+                    Text("Invite code").font(Theme.small).foregroundStyle(.skyMuted)
                     Text(code)
                         .font(Theme.sans(26, .semibold))
                         .tracking(3)
@@ -149,7 +149,7 @@ struct InviteView: View {
             if InviteLink.host != nil {
                 Text(link.absoluteString)
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -174,7 +174,7 @@ struct InviteView: View {
              ? String(localized: "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid for 7 days.")
              : String(localized: "They open Keyholder, tap Enter a code, and type this code. Valid for 7 days."))
             .font(Theme.small)
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -237,11 +237,11 @@ struct AcceptInviteView: View {
                                 BearAvatar(size: 44)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(preview.inviterName).font(Theme.sans(17, .semibold))
-                                    Text(preview.mode.title).font(Theme.label).foregroundStyle(Theme.muted)
+                                    Text(preview.mode.title).font(Theme.label).foregroundStyle(.skyMuted)
                                 }
                             }
                             Text(describe(preview))
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(.skyMuted)
                                 .fixedSize(horizontal: false, vertical: true)
                             if preview.usable {
                                 Button("Accept") {
@@ -260,7 +260,7 @@ struct AcceptInviteView: View {
                         .panel(radius: 18, padding: 18)
                     } else if lookedUp {
                         Text("No invite found for that code. Check it and try again.")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                     }
                 }
                 .padding(.horizontal, 24)
