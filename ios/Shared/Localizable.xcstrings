@@ -1701,6 +1701,16 @@
         }
       }
     },
+    "Blocked for the whole lock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillés jusqu’au bout"
+          }
+        }
+      }
+    },
     "Blocked in Safari, Chrome and every other browser until you're unlocked." : {
       "localizations" : {
         "fr" : {
@@ -7087,6 +7097,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos apps verrouillées se ferment tout de suite. Il n’y aura que %@ pour le réactiver."
+          }
+        }
+      }
+    },
+    "Your daily allowance and time %@ gives you open your apps, not these websites." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre quota quotidien et le temps accordé par %@ ouvrent vos apps, pas ces sites."
           }
         }
       }

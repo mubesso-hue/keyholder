@@ -341,6 +341,31 @@ struct WebsiteChooser: View {
     }
 }
 
+/// The daily allowance and given time open the apps, never the websites
+/// (ShieldController.applyWebsites: Screen Time can't count minutes on a
+/// typed address). Shown wherever websites are chosen, above the search.
+struct WebsiteWarning: View {
+    let holder: String
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Rectangle().fill(Theme.allowance).frame(width: 6, height: 6).padding(.top, 6)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Blocked for the whole lock")
+                    .font(Theme.sans(14, .semibold))
+                Text("Your daily allowance and time \(holder) gives you open your apps, not these websites.")
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(14)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Theme.panel))
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Settings
 
 /// Settings › Websites to block (before locking) or Blocked websites (locked).
@@ -367,8 +392,10 @@ struct WebsitesSheet: View {
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
 
+                    WebsiteWarning(holder: holder).padding(.top, 16)
+
                     if locked && !waiting.isEmpty {
-                        waitingBanner.padding(.top, 16)
+                        waitingBanner.padding(.top, 12)
                     }
 
                     Group {

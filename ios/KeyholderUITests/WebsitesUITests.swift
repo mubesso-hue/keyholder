@@ -27,6 +27,14 @@ final class WebsitesUITests: XCTestCase {
         app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", text)).firstMatch
     }
 
+    /// The card is one element, so its label holds both lines.
+    func testWarningSaysWebsitesStayBlocked() {
+        let card = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@", "Blocked for the whole lock")).firstMatch
+        XCTAssertTrue(card.exists, "No warning card")
+        XCTAssertTrue(card.label.contains("not these websites"), "The warning doesn't say what stays blocked")
+    }
+
     func testPopularSitesShowBeforeTyping() {
         XCTAssertTrue(label("Popular").exists, "No popular sites")
         XCTAssertTrue(app.buttons["Instagram"].exists, "Instagram isn't a popular chip")

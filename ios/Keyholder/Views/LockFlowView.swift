@@ -156,7 +156,11 @@ struct LockFlowView: View {
         switch step {
         case .mode: modeContent
         case .apps: EmptyView()
-        case .websites: WebsiteChooser(chosen: $screenTime.websites)
+        case .websites:
+            VStack(alignment: .leading, spacing: 16) {
+                WebsiteWarning(holder: holder)
+                WebsiteChooser(chosen: $screenTime.websites)
+            }
         case .allowance: allowanceContent
         case .wait: waitContent
         }
