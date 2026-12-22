@@ -37,7 +37,7 @@ struct PaywallContent: View {
                 .padding(.bottom, 12)
             TitleText(title, size: 44)
             Text("Locking your own phone needs Keyholder Plus. Holding someone's key stays free.")
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
 
@@ -88,7 +88,7 @@ struct PaywallContent: View {
             if let selected {
                 Text(selected.terms)
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
@@ -137,7 +137,7 @@ struct PaywallContent: View {
                                 .font(Theme.sans(17, .semibold))
                             Text(plan.detail)
                                 .font(Theme.label)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(.skyMuted)
                             if let trial = plan.trial {
                                 Text("\(trial) free")
                                     .font(Theme.label)
@@ -162,7 +162,7 @@ struct PaywallContent: View {
     private var loadingPrices: some View {
         HStack(spacing: 10) {
             ProgressView().tint(Theme.muted)
-            Text("Loading prices…").foregroundStyle(Theme.muted)
+            Text("Loading prices…").foregroundStyle(.skyMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .panel(radius: 16, padding: 16)
@@ -171,7 +171,7 @@ struct PaywallContent: View {
     private func unavailable(_ text: String, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(text)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
             if retry {
                 Button("Try again") { Task { await plus.loadPlans() } }
@@ -235,7 +235,7 @@ struct PaywallContent: View {
                 .accessibilityHidden(true)
             Text(text)
                 .font(Theme.label)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -278,7 +278,7 @@ struct LegalLinks: View {
     var body: some View {
         VStack(spacing: 2) {
             if let prefix {
-                Text(prefix).font(Theme.small).foregroundStyle(Theme.muted)
+                Text(prefix).font(Theme.small).foregroundStyle(.skyMuted)
             }
             HStack(spacing: 10) {
                 Link("Terms of Use", destination: SharedConfig.termsURL)

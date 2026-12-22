@@ -66,6 +66,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [DMSans.ttf, InstrumentSerif-Italic.ttf, PixelifySans.ttf]
         UIUserInterfaceStyle: Dark
+        # Only if "Match my exact sunset" is turned on in Settings. The fix stays on the phone.
+        NSLocationWhenInUseUsageDescription: Keyholder uses your approximate location to match the sky to your sunset. It never leaves your iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes: [keyholder]

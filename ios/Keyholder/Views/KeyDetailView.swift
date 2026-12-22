@@ -31,7 +31,7 @@ struct KeyDetailView: View {
         .renameAlert($renameTarget)
         .overlay {
             if state.busy {
-                ProgressView().tint(Theme.text).controlSize(.large)
+                ProgressView().tint(Theme.text).controlSize(.large).onPanel()
                     .padding(22)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
             }
@@ -52,7 +52,7 @@ struct KeyDetailView: View {
             }
             .disabled(held.block?.isActive == true)
         } label: {
-            PixelArt(.more, scale: 2)
+            SkyPixelArt(.more, scale: 2)
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -77,7 +77,7 @@ struct KeyDetailView: View {
             if block == nil {
                 Text("When \(name) locks, you'll get a notification. Their requests show up on your home screen.")
                     .font(Theme.label)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .panel()
             }
@@ -86,6 +86,7 @@ struct KeyDetailView: View {
             }
             weekSection(held)
             bottomAction(held, block: block)
+                .followsSky()
         }
         .padding(.top, 4)
         .padding(.bottom, NightSky.groundHeight)
@@ -102,13 +103,14 @@ struct KeyDetailView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Button { renameTarget = held.profile } label: {
-                    PixelArt(.edit, scale: 2)
+                    SkyPixelArt(.edit, scale: 2)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Rename \(held.profile.displayName)")
             }
+            .followsSky()
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 statusLine(held, block: block, now: context.date.addingTimeInterval(state.clockOffset))
             }
@@ -136,12 +138,13 @@ struct KeyDetailView: View {
             return "Locked since \(Self.since(block.startedAt))"
         }()
         return HStack(spacing: 8) {
-            if block != nil { PixelArt(.lock, scale: 2) }
+            if block != nil { SkyPixelArt(.lock, scale: 2) }
             Text(text)
                 .font(Theme.body)
-                .foregroundStyle(block?.verified == false ? Theme.allowance : Theme.muted)
+                .foregroundStyle(block?.verified == false ? SkyInkStyle(tone: .allowance) : SkyInkStyle(tone: .muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .followsSky()
     }
 
     // MARK: Notes
@@ -156,10 +159,10 @@ struct KeyDetailView: View {
             }
             Countdown(until: endsAt, offset: state.clockOffset, prefix: "Their block ends in ")
                 .font(Theme.label)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
             Text("You can still give time, or end the block now.")
                 .font(Theme.small)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
         }
         .panel()
     }
@@ -173,7 +176,7 @@ struct KeyDetailView: View {
                 Rectangle().fill(Theme.allowance).frame(width: 6, height: 6)
                 Text("\(name) is waiting for your answer")
                     .font(Theme.sans(14, .semibold))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(.skyText)
                 Spacer(minLength: 4)
                 Text("Answer on home").font(Theme.sans(14, .medium)).foregroundStyle(Theme.accent)
             }
@@ -193,7 +196,7 @@ struct KeyDetailView: View {
             RowDivider()
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Daily allowance").font(Theme.body).foregroundStyle(Theme.muted)
+                    Text("Daily allowance").font(Theme.body).foregroundStyle(.skyMuted)
                     Text(allowance.summary)
                         .font(Theme.sans(15, .semibold))
                 }
@@ -259,7 +262,7 @@ struct KeyDetailView: View {
                         RowDivider()
                         Text("Nothing else this week.")
                             .font(Theme.label)
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                             .padding(.vertical, 14)
                     }
                     ForEach(items) { item in
@@ -267,7 +270,7 @@ struct KeyDetailView: View {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title).font(Theme.body)
-                                Text(Self.dayTime(item.date)).font(Theme.sans(12)).foregroundStyle(Theme.muted)
+                                Text(Self.dayTime(item.date)).font(Theme.sans(12)).foregroundStyle(.skyMuted)
                             }
                             Spacer()
                             Text(item.outcome)
@@ -287,7 +290,7 @@ struct KeyDetailView: View {
     private func weekStat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(Theme.sans(20, .medium)).lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(Theme.sans(12)).foregroundStyle(Theme.muted)
+            Text(label).font(Theme.sans(12)).foregroundStyle(.skyMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -302,7 +305,7 @@ struct KeyDetailView: View {
                     .disabled(state.busy)
                 Text("Resets their streak. Their record is kept.")
                     .font(Theme.sans(12))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
             } else {
                 Button("Stop holding their key") { confirmStop = true }
                     .buttonStyle(TextActionStyle(color: Theme.danger))
@@ -310,7 +313,7 @@ struct KeyDetailView: View {
                     .disabled(state.busy)
                 Text("They'll need a new keyholder before they can lock.")
                     .font(Theme.sans(12))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
             }
         }
         .frame(maxWidth: .infinity)

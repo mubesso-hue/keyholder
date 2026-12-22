@@ -20,7 +20,7 @@ struct RequestUnlockSheet: View {
                             HStack {
                                 Text(duration.label)
                                 Spacer()
-                                Text("\(duration.minutes(now: state.serverNow)) min").foregroundStyle(Theme.muted)
+                                Text("\(duration.minutes(now: state.serverNow)) min").foregroundStyle(.skyMuted)
                             }
                         }
                         .disabled(state.busy)
@@ -73,7 +73,7 @@ struct DecideRequestSheet: View {
                         Text("\(held.profile.displayName) has not asked. You can still give time.")
                     }
                     Text("\(held.requestsThisWeek) requests this week.")
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                     if let endsAt = held.block?.breakGlassEndsAt {
                         Label {
                             Countdown(until: endsAt, offset: state.clockOffset, prefix: "Emergency unlock in ")
@@ -212,7 +212,7 @@ struct CustomDurationPicker: View {
                 HStack {
                     Text("Custom…")
                     Spacer()
-                    Image(systemName: "chevron.down").foregroundStyle(Theme.muted)
+                    Image(systemName: "chevron.down").foregroundStyle(.skyMuted)
                 }
             }
             .disabled(disabled)

@@ -25,11 +25,11 @@ struct AllowanceBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(Theme.label).foregroundStyle(Theme.muted)
+                Text(title).font(Theme.label).foregroundStyle(.skyMuted)
                 Spacer()
                 Text(available ? leftText : clockMoved ? "Paused" : "Used up")
                     .font(Theme.sans(14, .semibold))
-                    .foregroundStyle(available ? Theme.text : Theme.allowance)
+                    .foregroundStyle(available ? SkyInkStyle(tone: .text) : SkyInkStyle(tone: .allowance))
                     .monospacedDigit()
             }
             AllowanceBlocks(filled: filled)
@@ -38,7 +38,7 @@ struct AllowanceBar: View {
                      ? "Your iPhone's date or time was changed. Turn on Set Automatically in Settings › General › Date & Time to use your allowance."
                      : "Those apps open again at midnight.")
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -54,11 +54,14 @@ struct AllowanceBlocks: View {
     let filled: Int
     var count = 6
 
+    /// Gold and slate in a panel; on the sky, what reads against it.
+    @Environment(\.skyInk) private var ink
+
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<count, id: \.self) { i in
                 Rectangle()
-                    .fill(i < filled ? Theme.allowance : Theme.divider)
+                    .fill(i < filled ? ink.allowanceFull.color : ink.allowanceEmpty.color)
                     .frame(height: 8)
             }
         }
@@ -90,7 +93,7 @@ struct AllowanceSheet: View {
                 Section {
                     if schedule.isOff {
                         Text("You have no daily allowance. Everything in your block stays blocked all day.")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                     } else {
                         if schedule.isUniform {
                             LabeledContent("Each day", value: UnlockDuration.format(minutes: minutes))
@@ -151,7 +154,7 @@ struct AllowanceSheet: View {
                                 Text("Plan your allowance")
                                 Text("Set each day's amount, or ask \(holder) for more")
                                     .font(Theme.small)
-                                    .foregroundStyle(Theme.muted)
+                                    .foregroundStyle(.skyMuted)
                             }
                             .padding(.vertical, 2)
                         }

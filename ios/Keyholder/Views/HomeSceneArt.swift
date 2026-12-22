@@ -12,6 +12,7 @@ struct PixelStamp {
     }
 
     private struct Layer {
+        let ink: Character
         let color: Color
         let path: Path
     }
@@ -82,7 +83,7 @@ struct PixelStamp {
                 }
                 path.addRect(CGRect(x: start, y: y, width: end - start + 1, height: 1))
             }
-            built.append(Layer(color: Color(hex: hex), path: path))
+            built.append(Layer(ink: ink, color: Color(hex: hex), path: path))
         }
         layers = built
     }
@@ -103,10 +104,13 @@ struct PixelStamp {
     }
 
     /// Draws with hard edges. `origin` and `unit` should sit on whole screen pixels.
-    func draw(in context: inout GraphicsContext, at origin: CGPoint, unit: CGFloat) {
+    /// `recolor` draws some inks in other colours: the tree in daylight.
+    func draw(in context: inout GraphicsContext, at origin: CGPoint, unit: CGFloat,
+              recolor: [Character: Color] = [:]) {
         let place = CGAffineTransform(a: unit, b: 0, c: 0, d: unit, tx: origin.x, ty: origin.y)
         for layer in layers {
-            context.fill(layer.path.applying(place), with: .color(layer.color), style: FillStyle(antialiased: false))
+            context.fill(layer.path.applying(place), with: .color(recolor[layer.ink] ?? layer.color),
+                         style: FillStyle(antialiased: false))
         }
     }
 }

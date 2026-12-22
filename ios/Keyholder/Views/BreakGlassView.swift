@@ -22,7 +22,7 @@ struct BreakGlassView: View {
                     Countdown(until: pendingEnd, offset: state.clockOffset, prefix: "Ends in ")
                         .font(Theme.sans(22, .semibold))
                     Text("Already started. \(holder) knows. Cancel to keep your streak.")
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                     Spacer()
                     Button("Cancel emergency unlock") {
                         Task {

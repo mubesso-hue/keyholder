@@ -29,6 +29,7 @@ struct AccountView: View {
             Text("Account")
                 .font(Theme.title(40))
                 .accessibilityAddTraits(.isHeader)
+                .followsSky()
                 .padding(.top, 4)
 
             VStack(alignment: .leading, spacing: 24) {
@@ -186,7 +187,7 @@ struct AccountView: View {
             // Something is always here, so the section is never empty.
             Text("Is someone pressuring you with this app? Emergency unlock and removing a keyholder are always yours to use. Nobody can switch them off.")
                 .font(Theme.label)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, 12)
         }
@@ -255,7 +256,7 @@ struct AccountView: View {
     private var diagnostics: some View {
         PanelSection("Diagnostics") {
             HStack {
-                Text("Device").font(Theme.body).foregroundStyle(Theme.muted)
+                Text("Device").font(Theme.body).foregroundStyle(.skyMuted)
                 Spacer()
                 Text(SharedStore.deviceID.map { String($0.prefix(8)) } ?? "not registered")
                     .font(Theme.pixel(14))
@@ -263,14 +264,14 @@ struct AccountView: View {
             .frame(minHeight: 46)
             RowDivider()
             HStack {
-                Text("Shielding").font(Theme.body).foregroundStyle(Theme.muted)
+                Text("Shielding").font(Theme.body).foregroundStyle(.skyMuted)
                 Spacer()
                 Text(ShieldController.isShielding ? "Yes" : "No").font(Theme.body)
             }
             .frame(minHeight: 46)
             RowDivider()
             VStack(alignment: .leading, spacing: 4) {
-                Text("Last extension event").font(Theme.body).foregroundStyle(Theme.muted)
+                Text("Last extension event").font(Theme.body).foregroundStyle(.skyMuted)
                 Text(SharedStore.lastExtensionEvent ?? "none")
                     .font(Theme.label)
                     .fixedSize(horizontal: false, vertical: true)

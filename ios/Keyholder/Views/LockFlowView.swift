@@ -35,6 +35,9 @@ struct LockFlowView: View {
         .font(Theme.body)
         .tint(Theme.accent)
         .preferredColorScheme(.dark)
+        // Locking is a night sky, whatever the time.
+        .environment(\.skyLook, .night)
+        .onPanel()
         .animation(.easeInOut(duration: 0.25), value: step)
         .sheet(isPresented: $choosingAllowanceApps) { allowanceAppsSheet }
     }

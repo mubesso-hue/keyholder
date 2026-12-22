@@ -3,6 +3,9 @@ import UIKit
 import CoreText
 
 /// The night pixel look: flat colours, no shadows, no gradients, no borders.
+/// (The one gradient is the sky itself, which follows the sun: see `Sky.swift`.
+/// Type and buttons straight on the sky take its ink; everything in a panel
+/// or a sheet keeps these night colours.)
 enum Theme {
     // Surfaces
     static let night = Color(hex: 0x22263F)
@@ -175,8 +178,9 @@ struct TitleText: View {
                 }
             }
         }
-        .foregroundStyle(Theme.text)
+        .foregroundStyle(.skyText)
         .fixedSize()
+        .followsSky()
     }
 }
 
@@ -213,6 +217,7 @@ struct Panel: ViewModifier {
             .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: radius, style: .continuous).fill(Theme.panel))
+            .onPanel()
     }
 }
 
@@ -231,8 +236,9 @@ struct SectionLabel: View {
     var body: some View {
         Text(text)
             .font(Theme.sans(14, .medium))
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(.skyMuted)
             .accessibilityAddTraits(.isHeader)
+            .followsSky()
     }
 }
 
@@ -262,12 +268,14 @@ struct PanelSection<Content: View>: View {
                 .padding(.horizontal, 16)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
+                .onPanel()
             if let footer {
                 Text(footer)
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, 4)
+                    .followsSky()
             }
         }
     }
@@ -299,21 +307,23 @@ struct InfoRow: View {
 
 // MARK: - Buttons
 
-/// The one main action on a screen: accent fill, night type.
+/// The one main action on a screen: accent fill, night type. On a daytime
+/// sky it turns navy with light type, like a night panel.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.skyInk) private var ink
     var fullWidth = true
     var compact = false
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Theme.sans(compact ? 14 : 16, .semibold))
-            .foregroundStyle(Theme.night)
+            .foregroundStyle(ink.buttonText.color)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, compact ? 14 : 18)
             .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: compact ? 40 : 44)
-            .background(RoundedRectangle(cornerRadius: compact ? 10 : 12, style: .continuous).fill(Theme.accent))
+            .background(RoundedRectangle(cornerRadius: compact ? 10 : 12, style: .continuous).fill(ink.buttonFill.color))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
     }
 }
@@ -342,14 +352,30 @@ struct SecondaryButtonStyle: ButtonStyle {
 /// Words that act: "Rename", "Say no", "End their block".
 struct TextActionStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.skyInk) private var ink
     var color: Color = Theme.accent
     var size: CGFloat = 15
     var weight: Font.Weight = .medium
 
+    /// On the sky, the night colours become the sky's: lavender becomes navy by day.
+    private var shown: Color {
+        guard ink != SkyPalette.nightInk else { return isEnabled ? color : Theme.disabled }
+        guard isEnabled else { return ink.muted.color.opacity(0.6) }
+        switch color {
+        case Theme.text: return ink.text.color
+        case Theme.muted: return ink.muted.color
+        case Theme.accent: return ink.accent.color
+        case Theme.allowance: return ink.allowance.color
+        // Rose on a dark sky, deep red on a light one.
+        case Theme.danger: return ink.isLight ? color : Color(hex: 0x7F1D1F)
+        default: return color
+        }
+    }
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Theme.sans(size, weight))
-            .foregroundStyle(isEnabled ? color : Theme.disabled)
+            .foregroundStyle(shown)
             .opacity(configuration.isPressed ? 0.6 : 1)
             .contentShape(Rectangle())
     }
@@ -374,6 +400,8 @@ struct DangerButtonStyle: ButtonStyle {
 struct ChoiceChip: View {
     let label: String
     let selected: Bool
+    /// The unselected fill: `night` when the chip sits inside a panel.
+    var idle: Color = Theme.panel
     let action: () -> Void
 
     var body: some View {
@@ -385,7 +413,7 @@ struct ChoiceChip: View {
                 .foregroundStyle(selected ? Theme.night : Theme.text)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                    .fill(selected ? Theme.accent : Theme.panel))
+                    .fill(selected ? Theme.accent : idle))
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(selected ? [.isSelected] : [])
@@ -413,9 +441,12 @@ struct NightForm<Content: View>: View {
 }
 
 extension View {
-    /// Type, tint and colour scheme for anything presented as a sheet.
+    /// Type, tint and colour scheme for anything presented as a sheet. Sheets
+    /// are night whatever the sky: they are panels the size of the screen.
     func nightSheet() -> some View {
         self
+            .environment(\.skyLook, .night)
+            .onPanel()
             .font(Theme.body)
             .foregroundStyle(Theme.text)
             .tint(Theme.accent)
