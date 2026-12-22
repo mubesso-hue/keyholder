@@ -214,7 +214,8 @@ Settings row, Keyholder's own list of 159 sites plus any typed address
 page removed. `0026_websites.sql` applied and `send-push` deployed with the
 French wording for website requests (22 Dec 2026). TestFlight builds 25 and
 26 came from `build25-local` (Follow the sun, the Reduce Motion setting);
-build 27 (a523dc0) merges that with website blocking, in Testers.
+build 27 (a523dc0) merges that with website blocking, in Testers and
+Friends (beta review approved).
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
