@@ -1,163 +1,163 @@
-run: 50915586860  sha: 2797465eaaa58d1abd07bfab993271bd0b05cab9  2026-12-21T23:02:14Z
+run: 51018942091  sha: 74654a19d3c80388210946e0f0a89552d9e34c97  2026-12-22T09:26:43Z
 simulator: iPhone 17 Pro Max (iOS 26.2.0)
 status=0
 
 === tests ===
-Test Case '-[KeyholderUITests.BackSwipeUITests testQuickFlickFromTheMiddleGoesBack]' passed (44.008 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testScrollingUpAndDownStaysOnThePage]' passed (11.349 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeFromTheLeftEdgeStillGoesBack]' passed (9.238 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeRightFromTheMiddleGoesBackOnePage]' passed (9.981 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testSwipingLeftStaysOnThePage]' passed (8.765 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testTwoSwipesGoBackToHome]' passed (19.318 seconds).
-Test Case '-[KeyholderUITests.FeedbackUITests testSendingClearsTheBoxAndSaysThanks]' passed (27.051 seconds).
-Test Case '-[KeyholderUITests.FeedbackUITests testSendStaysOffUntilSomethingIsWritten]' passed (19.177 seconds).
-Test Case '-[KeyholderUITests.FeedbackUITests testSwipeRightFromTheMiddleGoesBackToSettings]' passed (17.340 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testQuickFlickFromTheMiddleGoesBack]' passed (27.141 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testScrollingUpAndDownStaysOnThePage]' passed (11.861 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeFromTheLeftEdgeStillGoesBack]' passed (19.296 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeRightFromTheMiddleGoesBackOnePage]' passed (9.645 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testSwipingLeftStaysOnThePage]' passed (8.046 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testTwoSwipesGoBackToHome]' passed (10.837 seconds).
+Test Case '-[KeyholderUITests.FeedbackUITests testSendingClearsTheBoxAndSaysThanks]' passed (66.002 seconds).
+Test Case '-[KeyholderUITests.FeedbackUITests testSendStaysOffUntilSomethingIsWritten]' passed (25.298 seconds).
+Test Case '-[KeyholderUITests.FeedbackUITests testSwipeRightFromTheMiddleGoesBackToSettings]' passed (16.809 seconds).
 ** TEST SUCCEEDED **
 
 === last 150 lines of the log ===
-    t =    23.40s     Find the "Send" Button
-    t =    23.53s     Check for interrupting elements affecting "Send" Button
-    t =    23.76s     Synthesize event
-    t =    24.56s     Wait for com.keyholder.app to idle
-    t =    24.93s Waiting 5.0s for Any (First Match) to exist
-    t =    25.98s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
-    t =    25.98s         Checking existence of `Any (First Match)`
-    t =    26.53s Find the "Send" Button
-    t =    26.69s Tear Down
-Test Case '-[KeyholderUITests.FeedbackUITests testSendingClearsTheBoxAndSaysThanks]' passed (27.051 seconds).
+    t =    63.28s     Find the "Send" Button
+    t =    63.36s     Check for interrupting elements affecting "Send" Button
+    t =    63.47s     Synthesize event
+    t =    63.89s     Wait for com.keyholder.app to idle
+    t =    64.21s Waiting 5.0s for Any (First Match) to exist
+    t =    65.28s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    65.29s         Checking existence of `Any (First Match)`
+    t =    65.47s Find the "Send" Button
+    t =    65.52s Tear Down
+Test Case '-[KeyholderUITests.FeedbackUITests testSendingClearsTheBoxAndSaysThanks]' passed (66.002 seconds).
 Test Case '-[KeyholderUITests.FeedbackUITests testSendStaysOffUntilSomethingIsWritten]' started.
-    t =     0.00s Start Test at 2026-12-21 23:00:09.723
+    t =     0.00s Start Test at 2026-12-22 09:25:17.248
     t =     0.08s Set Up
     t =     0.09s     Open com.keyholder.app
     t =     0.09s         Launch com.keyholder.app
-    t =     0.09s             Terminate com.keyholder.app:33209
-    t =     2.72s             Setting up automation session
-    t =     4.81s             Wait for com.keyholder.app to idle
-    t =     7.13s     Waiting 20.0s for "Settings" Button to exist
-    t =     8.17s         Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
-    t =     8.17s             Checking existence of `"Settings" Button`
-    t =     8.29s     Tap "Settings" Button
-    t =     8.29s         Wait for com.keyholder.app to idle
-    t =     8.29s         Find the "Settings" Button
-    t =     8.33s         Check for interrupting elements affecting "Settings" Button
-    t =     8.38s         Synthesize event
-    t =     8.70s         Wait for com.keyholder.app to idle
-    t =     8.89s     Waiting 5.0s for Button (First Match) to exist
-    t =     9.92s         Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
-    t =     9.92s             Checking existence of `Button (First Match)`
-    t =    10.07s     Find the Button (First Match)
-    t =    10.24s     Swipe up Target Application 'com.keyholder.app'
-    t =    10.24s         Wait for com.keyholder.app to idle
-    t =    10.24s         Find the Target Application 'com.keyholder.app'
-    t =    10.28s         Check for interrupting elements affecting "Keyholder" Application
-    t =    10.32s         Synthesize event
-    t =    10.74s         Wait for com.keyholder.app to idle
-    t =    11.60s     Find the "Report a bug or suggest an idea" Button
-    t =    11.74s     Find the "Report a bug or suggest an idea" Button
-    t =    11.83s     Find the "Report a bug or suggest an idea" Button
-    t =    11.92s     Find the "Report a bug or suggest an idea" Button
-    t =    12.06s     Find the "Report a bug or suggest an idea" Button
-    t =    12.23s     Tap "Report a bug or suggest an idea" Button
-    t =    12.23s         Wait for com.keyholder.app to idle
-    t =    12.24s         Find the "Report a bug or suggest an idea" Button
-    t =    12.42s         Check for interrupting elements affecting "Report a bug or suggest an idea" Button
-    t =    12.46s         Synthesize event
-    t =    12.77s         Wait for com.keyholder.app to idle
-    t =    13.19s     Waiting 5.0s for "Send" Button to exist
-    t =    14.21s         Checking `Expect predicate `existsNoRetry == 1` for object "Send" Button`
-    t =    14.21s             Checking existence of `"Send" Button`
-    t =    14.26s Find the "Send" Button
-    t =    14.29s Tap TextView (First Match)
-    t =    14.29s     Wait for com.keyholder.app to idle
-    t =    14.29s     Find the TextView (First Match)
-    t =    14.37s     Check for interrupting elements affecting "What happened, and what did you expect?" TextView
-    t =    14.42s     Synthesize event
-    t =    14.74s     Wait for com.keyholder.app to idle
-    t =    15.55s Type '   ' into "What happened, and what did you expect?" TextView
-    t =    15.55s     Wait for com.keyholder.app to idle
-    t =    15.57s     Find the "What happened, and what did you expect?" TextView
-    t =    16.79s     Check for interrupting elements affecting "What happened, and what did you expect?" TextView
-    t =    16.87s     Synthesize event
-    t =    17.16s     Wait for com.keyholder.app to idle
-    t =    17.24s Find the "Send" Button
-    t =    17.41s Type 'The shield stayed ...' into "What happened, and what did you expect?" TextView
-    t =    17.41s     Wait for com.keyholder.app to idle
-    t =    17.44s     Find the "What happened, and what did you expect?" TextView
-    t =    18.20s     Check for interrupting elements affecting "What happened, and what did you expect?" TextView
-    t =    18.28s     Synthesize event
-    t =    18.83s     Wait for com.keyholder.app to idle
-    t =    18.84s Find the "Send" Button
-    t =    18.93s Tear Down
-Test Case '-[KeyholderUITests.FeedbackUITests testSendStaysOffUntilSomethingIsWritten]' passed (19.177 seconds).
+    t =     0.09s             Terminate com.keyholder.app:27401
+    t =     7.40s             Setting up automation session
+    t =     7.67s             Wait for com.keyholder.app to idle
+    t =     9.52s     Waiting 20.0s for "Settings" Button to exist
+    t =    10.56s         Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =    10.57s             Checking existence of `"Settings" Button`
+    t =    10.99s     Tap "Settings" Button
+    t =    10.99s         Wait for com.keyholder.app to idle
+    t =    11.00s         Find the "Settings" Button
+    t =    13.70s         Check for interrupting elements affecting "Settings" Button
+    t =    14.05s         Synthesize event
+    t =    14.45s         Wait for com.keyholder.app to idle
+    t =    14.64s     Waiting 5.0s for Button (First Match) to exist
+    t =    15.67s         Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =    15.67s             Checking existence of `Button (First Match)`
+    t =    16.50s     Find the Button (First Match)
+    t =    16.86s     Swipe up Target Application 'com.keyholder.app'
+    t =    16.86s         Wait for com.keyholder.app to idle
+    t =    16.87s         Find the Target Application 'com.keyholder.app'
+    t =    16.94s         Check for interrupting elements affecting "Keyholder" Application
+    t =    17.03s         Synthesize event
+    t =    17.48s         Wait for com.keyholder.app to idle
+    t =    18.31s     Find the "Report a bug or suggest an idea" Button
+    t =    18.45s     Find the "Report a bug or suggest an idea" Button
+    t =    18.58s     Find the "Report a bug or suggest an idea" Button
+    t =    18.78s     Find the "Report a bug or suggest an idea" Button
+    t =    18.91s     Find the "Report a bug or suggest an idea" Button
+    t =    19.04s     Tap "Report a bug or suggest an idea" Button
+    t =    19.04s         Wait for com.keyholder.app to idle
+    t =    19.04s         Find the "Report a bug or suggest an idea" Button
+    t =    19.19s         Check for interrupting elements affecting "Report a bug or suggest an idea" Button
+    t =    19.45s         Synthesize event
+    t =    20.12s         Wait for com.keyholder.app to idle
+    t =    20.61s     Waiting 5.0s for "Send" Button to exist
+    t =    21.62s         Checking `Expect predicate `existsNoRetry == 1` for object "Send" Button`
+    t =    21.62s             Checking existence of `"Send" Button`
+    t =    21.71s Find the "Send" Button
+    t =    21.74s Tap TextView (First Match)
+    t =    21.74s     Wait for com.keyholder.app to idle
+    t =    21.74s     Find the TextView (First Match)
+    t =    21.80s     Check for interrupting elements affecting "What happened, and what did you expect?" TextView
+    t =    21.86s     Synthesize event
+    t =    22.16s     Wait for com.keyholder.app to idle
+    t =    22.79s Type '   ' into "What happened, and what did you expect?" TextView
+    t =    22.79s     Wait for com.keyholder.app to idle
+    t =    22.99s     Find the "What happened, and what did you expect?" TextView
+    t =    23.39s     Check for interrupting elements affecting "What happened, and what did you expect?" TextView
+    t =    23.45s     Synthesize event
+    t =    23.73s     Wait for com.keyholder.app to idle
+    t =    23.74s Find the "Send" Button
+    t =    23.81s Type 'The shield stayed ...' into "What happened, and what did you expect?" TextView
+    t =    23.81s     Wait for com.keyholder.app to idle
+    t =    23.81s     Find the "What happened, and what did you expect?" TextView
+    t =    24.00s     Check for interrupting elements affecting "What happened, and what did you expect?" TextView
+    t =    24.08s     Synthesize event
+    t =    24.67s     Wait for com.keyholder.app to idle
+    t =    24.67s Find the "Send" Button
+    t =    24.89s Tear Down
+Test Case '-[KeyholderUITests.FeedbackUITests testSendStaysOffUntilSomethingIsWritten]' passed (25.298 seconds).
 Test Case '-[KeyholderUITests.FeedbackUITests testSwipeRightFromTheMiddleGoesBackToSettings]' started.
-    t =     0.00s Start Test at 2026-12-21 23:00:28.900
-    t =     0.04s Set Up
-    t =     0.04s     Open com.keyholder.app
-    t =     0.04s         Launch com.keyholder.app
-    t =     0.04s             Terminate com.keyholder.app:33909
-    t =     3.21s             Setting up automation session
-    t =     4.68s             Wait for com.keyholder.app to idle
-    t =     6.86s     Waiting 20.0s for "Settings" Button to exist
-    t =     7.90s         Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
-    t =     7.90s             Checking existence of `"Settings" Button`
+    t =     0.00s Start Test at 2026-12-22 09:25:42.546
+    t =     0.05s Set Up
+    t =     0.05s     Open com.keyholder.app
+    t =     0.05s         Launch com.keyholder.app
+    t =     0.05s             Terminate com.keyholder.app:30314
+    t =     2.19s             Setting up automation session
+    t =     4.26s             Wait for com.keyholder.app to idle
+    t =     6.85s     Waiting 20.0s for "Settings" Button to exist
+    t =     7.88s         Checking `Expect predicate `existsNoRetry == 1` for object "Settings" Button`
+    t =     7.88s             Checking existence of `"Settings" Button`
     t =     7.98s     Tap "Settings" Button
     t =     7.98s         Wait for com.keyholder.app to idle
-    t =     7.99s         Find the "Settings" Button
-    t =     8.05s         Check for interrupting elements affecting "Settings" Button
-    t =     8.11s         Synthesize event
-    t =     8.41s         Wait for com.keyholder.app to idle
-    t =     8.52s     Waiting 5.0s for Button (First Match) to exist
-    t =     9.55s         Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
-    t =     9.55s             Checking existence of `Button (First Match)`
-    t =     9.65s     Find the Button (First Match)
-    t =     9.80s     Swipe up Target Application 'com.keyholder.app'
-    t =     9.80s         Wait for com.keyholder.app to idle
-    t =     9.80s         Find the Target Application 'com.keyholder.app'
-    t =     9.83s         Check for interrupting elements affecting "Keyholder" Application
-    t =     9.86s         Synthesize event
-    t =    10.30s         Wait for com.keyholder.app to idle
-    t =    11.15s     Find the "Report a bug or suggest an idea" Button
-    t =    11.29s     Find the "Report a bug or suggest an idea" Button
-    t =    11.41s     Find the "Report a bug or suggest an idea" Button
-    t =    11.51s     Find the "Report a bug or suggest an idea" Button
-    t =    11.62s     Find the "Report a bug or suggest an idea" Button
-    t =    11.76s     Tap "Report a bug or suggest an idea" Button
-    t =    11.76s         Wait for com.keyholder.app to idle
-    t =    11.76s         Find the "Report a bug or suggest an idea" Button
-    t =    11.95s         Check for interrupting elements affecting "Report a bug or suggest an idea" Button
-    t =    12.03s         Synthesize event
-    t =    12.37s         Wait for com.keyholder.app to idle
-    t =    12.82s     Waiting 5.0s for "Send" Button to exist
-    t =    13.84s         Checking `Expect predicate `existsNoRetry == 1` for object "Send" Button`
-    t =    13.84s             Checking existence of `"Send" Button`
-    t =    13.91s Press Window (First Match)[0.40, 0.30] for 0.1 seconds, then drag to Window (First Match)[0.85, 0.31] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
-    t =    13.91s     Wait for com.keyholder.app to idle
-    t =    13.91s     Find the Window (First Match)
-    t =    13.92s     Check for interrupting elements affecting Window
-    t =    13.97s     Synthesize event
-    t =    13.97s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
-    t =    14.01s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
-    t =    14.04s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
-    t =    14.09s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
-    t =    14.12s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
-    t =    14.82s     Wait for com.keyholder.app to idle
-    t =    14.95s Waiting 5.0s for "Send" Button to not exist
-    t =    15.96s     Checking `Expect predicate `existsNoRetry == 0` for object "Send" Button`
-    t =    15.96s         Checking existence of `"Send" Button`
-    t =    16.03s Waiting 5.0s for "Settings" StaticText to exist
-    t =    17.03s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" StaticText`
-    t =    17.03s         Checking existence of `"Settings" StaticText`
-    t =    17.09s Tear Down
-Test Case '-[KeyholderUITests.FeedbackUITests testSwipeRightFromTheMiddleGoesBackToSettings]' passed (17.340 seconds).
-Test Suite 'FeedbackUITests' passed at 2026-12-21 23:00:46.240.
-	 Executed 3 tests, with 0 failures (0 unexpected) in 63.567 (63.570) seconds
-Test Suite 'KeyholderUITests.xctest' passed at 2026-12-21 23:00:46.240.
-	 Executed 9 tests, with 0 failures (0 unexpected) in 166.226 (166.243) seconds
-Test Suite 'All tests' passed at 2026-12-21 23:00:46.241.
-	 Executed 9 tests, with 0 failures (0 unexpected) in 166.226 (166.246) seconds
-2026-12-21 23:02:01.296 xcodebuild[2437:10485] [MT] IDETestOperationsObserverDebug: 287.808 elapsed -- Testing started completed.
-2026-12-21 23:02:01.298 xcodebuild[2437:10485] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-21 23:02:01.298 xcodebuild[2437:10485] [MT] IDETestOperationsObserverDebug: 287.811 sec, +287.811 sec -- end
+    t =     8.01s         Find the "Settings" Button
+    t =     8.06s         Check for interrupting elements affecting "Settings" Button
+    t =     8.10s         Synthesize event
+    t =     8.42s         Wait for com.keyholder.app to idle
+    t =     8.62s     Waiting 5.0s for Button (First Match) to exist
+    t =     9.63s         Checking `Expect predicate `existsNoRetry == 1` for object Button (First Match)`
+    t =     9.63s             Checking existence of `Button (First Match)`
+    t =     9.71s     Find the Button (First Match)
+    t =     9.78s     Swipe up Target Application 'com.keyholder.app'
+    t =     9.78s         Wait for com.keyholder.app to idle
+    t =     9.79s         Find the Target Application 'com.keyholder.app'
+    t =     9.81s         Check for interrupting elements affecting "Keyholder" Application
+    t =     9.85s         Synthesize event
+    t =    10.28s         Wait for com.keyholder.app to idle
+    t =    11.13s     Find the "Report a bug or suggest an idea" Button
+    t =    11.22s     Find the "Report a bug or suggest an idea" Button
+    t =    11.33s     Find the "Report a bug or suggest an idea" Button
+    t =    11.39s     Find the "Report a bug or suggest an idea" Button
+    t =    11.47s     Find the "Report a bug or suggest an idea" Button
+    t =    11.52s     Tap "Report a bug or suggest an idea" Button
+    t =    11.52s         Wait for com.keyholder.app to idle
+    t =    11.53s         Find the "Report a bug or suggest an idea" Button
+    t =    11.57s         Check for interrupting elements affecting "Report a bug or suggest an idea" Button
+    t =    11.60s         Synthesize event
+    t =    11.90s         Wait for com.keyholder.app to idle
+    t =    12.35s     Waiting 5.0s for "Send" Button to exist
+    t =    13.38s         Checking `Expect predicate `existsNoRetry == 1` for object "Send" Button`
+    t =    13.38s             Checking existence of `"Send" Button`
+    t =    13.44s Press Window (First Match)[0.40, 0.30] for 0.1 seconds, then drag to Window (First Match)[0.85, 0.31] with velocity of 500.00 pixels per second, and then hold for 0.0 seconds 
+    t =    13.44s     Wait for com.keyholder.app to idle
+    t =    13.45s     Find the Window (First Match)
+    t =    13.47s     Check for interrupting elements affecting Window
+    t =    13.49s     Synthesize event
+    t =    13.51s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    13.53s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    13.55s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    13.57s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    13.59s         Find the Window at {{0.0, 0.0}, {440.0, 956.0}}
+    t =    14.30s     Wait for com.keyholder.app to idle
+    t =    14.40s Waiting 5.0s for "Send" Button to not exist
+    t =    15.43s     Checking `Expect predicate `existsNoRetry == 0` for object "Send" Button`
+    t =    15.43s         Checking existence of `"Send" Button`
+    t =    15.49s Waiting 5.0s for "Settings" StaticText to exist
+    t =    16.54s     Checking `Expect predicate `existsNoRetry == 1` for object "Settings" StaticText`
+    t =    16.54s         Checking existence of `"Settings" StaticText`
+    t =    16.58s Tear Down
+Test Case '-[KeyholderUITests.FeedbackUITests testSwipeRightFromTheMiddleGoesBackToSettings]' passed (16.809 seconds).
+Test Suite 'FeedbackUITests' passed at 2026-12-22 09:25:59.355.
+	 Executed 3 tests, with 0 failures (0 unexpected) in 108.109 (108.111) seconds
+Test Suite 'KeyholderUITests.xctest' passed at 2026-12-22 09:25:59.355.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 194.934 (194.943) seconds
+Test Suite 'All tests' passed at 2026-12-22 09:25:59.356.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 194.934 (194.961) seconds
+2026-12-22 09:26:35.463 xcodebuild[1528:7854] [MT] IDETestOperationsObserverDebug: 280.612 elapsed -- Testing started completed.
+2026-12-22 09:26:35.464 xcodebuild[1528:7854] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-22 09:26:35.464 xcodebuild[1528:7854] [MT] IDETestOperationsObserverDebug: 280.613 sec, +280.613 sec -- end
 
 Test session results, code coverage, and logs:
 	/Users/runner/work/keyholder/keyholder/ios/ui.xcresult
