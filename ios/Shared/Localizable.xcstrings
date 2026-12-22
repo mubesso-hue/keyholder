@@ -1031,6 +1031,16 @@
         }
       }
     },
+    "A clear midday sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel de midi bien dégagé, en permanence."
+          }
+        }
+      }
+    },
     "A few apps, or everything except the ones you need." : {
       "localizations" : {
         "fr" : {
@@ -2137,6 +2147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quota quotidien : %@"
+          }
+        }
+      }
+    },
+    "Dawn, day, sunset and night follow the sun in your time zone's main city." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’aube, le jour, le coucher du soleil et la nuit suivent le soleil de la grande ville de votre fuseau horaire."
           }
         }
       }
@@ -3421,6 +3441,16 @@
         }
       }
     },
+    "Location is off for Keyholder, so the sky follows your time zone. You can allow it in the Settings app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La localisation est désactivée pour Keyholder, le ciel suit donc votre fuseau horaire. Vous pouvez l’autoriser dans l’app Réglages."
+          }
+        }
+      }
+    },
     "Lock" : {
       "localizations" : {
         "fr" : {
@@ -3617,6 +3647,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gérer l’abonnement"
+          }
+        }
+      }
+    },
+    "Match my exact sunset" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suivre mon coucher de soleil exact"
           }
         }
       }
@@ -5101,6 +5141,16 @@
         }
       }
     },
+    "Sky" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ciel"
+          }
+        }
+      }
+    },
     "So the apps you block don't sneak back in through a browser. Works in Safari, Chrome and every other browser." : {
       "localizations" : {
         "fr" : {
@@ -5587,6 +5637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le délai de déverrouillage d’urgence n’est pas encore écoulé."
+          }
+        }
+      }
+    },
+    "The night sky, all day." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le ciel de nuit, toute la journée."
           }
         }
       }
@@ -6147,6 +6207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Épuisé jusqu’à minuit"
+          }
+        }
+      }
+    },
+    "Uses your approximate location to time dawn and sunset. It stays on this iPhone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Utilise votre position approximative pour caler l’aube et le coucher du soleil. Elle reste sur cet iPhone."
           }
         }
       }
