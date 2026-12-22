@@ -73,24 +73,62 @@ function count(n: string, one: string, many: string): string {
 }
 
 // public._fmt_opened: "keep 2 more apps and 1 more category open",
-// "unblock 1 app and 2 categories".
+// "unblock 1 app and 2 categories", "unblock 3 apps, 1 category and 2 websites",
+// "keep 1 more app open and unblock 2 websites" (0026).
 export function opened(s: string): string | null {
-  const keep = s.match(/^keep (.+) open$/);
-  const what = keep ? keep[1] : s.match(/^unblock (.+)$/)?.[1];
-  if (!what) return null;
-  const parts = what.split(" and ").map((p) => {
-    const m = p.match(/^(\d+) (more )?(app|apps|category|categories)$/);
+  let m = s.match(/^keep (.+) open and unblock (.+)$/);
+  if (m) {
+    const keep = things(m[1]), open = things(m[2]);
+    return keep && open ? `Demande à laisser ${keep} ${keptOpen(m[1])} et à ouvrir ${open}.` : null;
+  }
+  m = s.match(/^keep (.+) open$/);
+  if (m) {
+    const keep = things(m[1]);
+    return keep ? `Demande à laisser ${keep} ${keptOpen(m[1])}.` : null;
+  }
+  m = s.match(/^unblock (.+)$/);
+  if (m) {
+    const open = things(m[1]);
+    return open ? `Demande à ouvrir ${open}.` : null;
+  }
+  return null;
+}
+
+// "2 more apps and 1 more category" → "2 apps de plus et 1 catégorie de plus".
+function things(what: string): string | null {
+  const parts = what.split(/, | and /).map((p) => {
+    const m = p.match(/^(\d+) (more )?(app|apps|category|categories|website|websites)$/);
     if (!m) return null;
-    const isApp = m[3].startsWith("app");
-    const noun = isApp ? count(m[1], "app", "apps") : count(m[1], "catégorie", "catégories");
+    const noun = m[3].startsWith("app")
+      ? count(m[1], "app", "apps")
+      : m[3].startsWith("categor")
+      ? count(m[1], "catégorie", "catégories")
+      : count(m[1], "site", "sites");
     return m[2] ? `${noun} de plus` : noun;
   });
   if (parts.some((p) => p === null)) return null;
+  return parts.length > 2
+    ? `${parts.slice(0, -1).join(", ")} et ${parts[parts.length - 1]}`
+    : parts.join(" et ");
+}
+
+// Apps and categories are feminine.
+function keptOpen(what: string): string {
   const total = what.match(/\d+/g)!.reduce((a, b) => a + Number(b), 0);
-  const list = parts.join(" et ");
-  return keep
-    ? `Demande à laisser ${list} ${total <= 1 ? "ouverte" : "ouvertes"}.`
-    : `Demande à ouvrir ${list}.`;
+  return total <= 1 ? "ouverte" : "ouvertes";
+}
+
+// "app" / "website" / "app and website" changes (0026).
+function changeOf(kind: string): string {
+  return kind === "website" ? "de sites" : kind === "app and website" ? "d’apps et de sites" : "d’apps";
+}
+
+function blocked(kind: string): string {
+  return kind === "websites" ? "sites verrouillés" : kind === "apps and websites" ? "apps et sites verrouillés" : "apps verrouillées";
+}
+
+function kinds(kind: string): string {
+  return kind === "websites" ? "sites" : kind === "apps and websites" ? "apps et sites" : "apps";
 }
 
 // start_block: "Everything is blocked except 3 apps." | "4 apps, 2 categories."
@@ -121,7 +159,7 @@ const RULES: Rule[] = [
   [rx("(.+) unlocked you"), (n) => `${who(n)} a levé votre verrouillage`],
   [rx("(.+) ended your block"), (n) => `${who(n)} a mis fin à votre verrouillage`],
   [rx("(.+) said no to more allowance"), (n) => `${who(n)} a refusé d’augmenter votre quota`],
-  [rx("(.+) said no to your app change"), (n) => `${who(n)} a refusé votre changement d’apps`],
+  [rx("(.+) said no to your (app|website|app and website) change"), (n, k) => `${who(n)} a refusé votre changement ${changeOf(k)}`],
   [rx("(.+) said no"), (n) => `${who(n)} a refusé`],
   [rx("(.+)'s lock has ended"), (n) => `Le verrouillage ${ofWho(n)} a pris fin`],
   [rx("(.+) turned off Screen Time access"), (n) => `${who(n)} a désactivé l’accès à Temps d’écran`],
@@ -131,7 +169,7 @@ const RULES: Rule[] = [
   [rx("(.+) cancelled their emergency unlock"), (n) => `${who(n)} a annulé son déverrouillage d’urgence`],
   [rx("(.+) is still waiting"), (n) => `${who(n)} attend toujours`],
   [rx("(.+) approved your allowance"), (n) => `${who(n)} a approuvé votre quota`],
-  [rx("(.+) approved your app change"), (n) => `${who(n)} a approuvé votre changement d’apps`],
+  [rx("(.+) approved your (app|website|app and website) change"), (n, k) => `${who(n)} a approuvé votre changement ${changeOf(k)}`],
   [rx("Keyholder was removed from (.+)'s phone"), (n) => `Keyholder a été supprimé du téléphone ${ofWho(n)}`],
   [rx("(.+) no longer holds your key"), (n) => `${who(n)} ne garde plus votre clé`],
   [rx("(.+) removed you as keyholder"), (n) => `Vous n’êtes plus le keyholder ${ofWho(n)}`],
@@ -140,7 +178,7 @@ const RULES: Rule[] = [
   [rx("(.+) deleted their account"), (n) => `${who(n)} a supprimé son compte`],
   [rx("(.+) is deleting their account"), (n) => `${who(n)} supprime son compte`],
   [rx("(.+) wants a bigger daily allowance"), (n) => `${who(n)} demande un quota quotidien plus grand`],
-  [rx("(.+) wants to change their blocked apps"), (n) => `${who(n)} veut modifier ses apps verrouillées`],
+  [rx("(.+) wants to change their blocked (apps|websites|apps and websites)"), (n, k) => `${who(n)} veut modifier ses ${blocked(k)}`],
   [rx("(.+) locked their phone"), (n) => `${who(n)} a verrouillé son téléphone`],
   [rx("(.+) started an emergency unlock"), (n) => `${who(n)} a lancé un déverrouillage d’urgence`],
   // Keyholder Plus ended during a lock (migration 0023).
@@ -186,8 +224,8 @@ const RULES: Rule[] = [
   exact("You have no daily allowance.", "Vous n’avez pas de quota quotidien."),
   [rx("It stays at (.+)\\."), (a) => `Quota inchangé${NBSP}: ${allowance(a)}.`],
   [rx("It's now (.+)\\."), (a) => `Nouveau quota${NBSP}: ${allowance(a)}.`],
-  exact("Your apps are updated.", "Vos apps sont à jour."),
-  exact("Your blocked apps stay as they were.", "Vos apps verrouillées restent les mêmes."),
+  [rx("Your (apps|websites|apps and websites) are updated\\."), (k) => `Vos ${kinds(k)} sont à jour.`],
+  [rx("Your blocked (apps|websites|apps and websites) stay as they were\\."), (k) => `Vos ${blocked(k)} restent les mêmes.`],
   exact("Their lock has ended and their streak was reset. You held their key.",
     "Son verrouillage a pris fin et sa série repart de zéro. Vous gardiez sa clé."),
   exact("Nothing is blocked right now.", "Rien n’est verrouillé pour le moment."),

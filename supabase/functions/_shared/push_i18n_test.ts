@@ -1,7 +1,7 @@
 // deno test supabase/functions/_shared/push_i18n_test.ts
 //
 // Every sentence the migrations can write into public.notifications (as of
-// 0023), each with a French rule. If a migration adds or rewords a push, add
+// 0026), each with a French rule. If a migration adds or rewords a push, add
 // it here: a sentence without a rule goes out in English to French phones.
 
 import { allowance, localizePush, opened, pushLang, translate } from "./push_i18n.ts";
@@ -54,6 +54,16 @@ const SENTENCES: string[] = [
   "Léa said no to your app change",
   "Your apps are updated.",
   "Your blocked apps stay as they were.",
+  // 0026: websites.
+  "Léa wants to change their blocked websites",
+  "Léa wants to change their blocked apps and websites",
+  "Léa approved your website change",
+  "Léa said no to your app and website change",
+  "Your websites are updated.",
+  "Your blocked apps and websites stay as they were.",
+  "They are asking to unblock 1 website.",
+  "They are asking to unblock 3 apps, 1 category and 2 websites.",
+  "They are asking to keep 1 more app open and unblock 2 websites.",
   "Keyholder was removed from Léa's phone",
   "Their lock has ended and their streak was reset. You held their key.",
   "Léa no longer holds your key",
@@ -145,6 +155,20 @@ Deno.test("allowance and app-change phrases", () => {
   equal(opened("keep 1 more app open"), "Demande à laisser 1 app de plus ouverte.", "keep one");
   equal(opened("unblock 2 apps and 1 category"), "Demande à ouvrir 2 apps et 1 catégorie.", "unblock");
   equal(opened("something else"), null, "unknown");
+  equal(opened("unblock 1 website"), "Demande à ouvrir 1 site.", "one website");
+  equal(opened("unblock 3 apps, 1 category and 2 websites"), "Demande à ouvrir 3 apps, 1 catégorie et 2 sites.", "three kinds");
+  equal(opened("keep 1 more app open and unblock 2 websites"),
+    "Demande à laisser 1 app de plus ouverte et à ouvrir 2 sites.", "keep and unblock");
+  equal(opened("keep 2 more apps and 1 more category open and unblock 1 website"),
+    "Demande à laisser 2 apps de plus et 1 catégorie de plus ouvertes et à ouvrir 1 site.", "keep two kinds and unblock");
+  equal(translate("Léa wants to change their blocked websites"), "Léa veut modifier ses sites verrouillés", "websites title");
+  equal(translate("Léa wants to change their blocked apps and websites"), "Léa veut modifier ses apps et sites verrouillés", "both title");
+  equal(translate("Léa wants to change their blocked apps"), "Léa veut modifier ses apps verrouillées", "apps title unchanged");
+  equal(translate("Léa approved your website change"), "Léa a approuvé votre changement de sites", "website approved");
+  equal(translate("Léa said no to your app and website change"), "Léa a refusé votre changement d’apps et de sites", "both refused");
+  equal(translate("Léa said no to your app change"), "Léa a refusé votre changement d’apps", "apps refused unchanged");
+  equal(translate("Your websites are updated."), "Vos sites sont à jour.", "websites updated");
+  equal(translate("Your blocked apps and websites stay as they were."), "Vos apps et sites verrouillés restent les mêmes.", "both stay");
 });
 
 Deno.test("language selection", () => {

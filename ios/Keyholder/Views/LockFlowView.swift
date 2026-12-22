@@ -1,14 +1,15 @@
 import SwiftUI
 import FamilyControls
 
-/// Lock in four steps under the night sky: how to lock → which apps →
-/// daily allowance → emergency unlock wait, with a summary right above Lock.
+/// Lock in five steps under the night sky: how to lock → which apps →
+/// which websites → daily allowance → emergency unlock wait, with a summary
+/// right above Lock.
 struct LockFlowView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
     @Environment(\.dismiss) private var dismiss
 
-    enum Step: Int, CaseIterable { case mode, apps, allowance, wait }
+    enum Step: Int, CaseIterable { case mode, apps, websites, allowance, wait }
 
     @State private var step: Step = .mode
     @State private var coolingOffHours = 24
@@ -62,6 +63,7 @@ struct LockFlowView: View {
                     .padding(.bottom, 24)
                 }
                 .scrollIndicators(.hidden)
+                .scrollDismissesKeyboard(.interactively)
             }
             bottomBar
                 .padding(.horizontal, 20)
@@ -121,6 +123,7 @@ struct LockFlowView: View {
         switch step {
         case .mode: return String(localized: "How do you want to lock?")
         case .apps: return screenTime.mode == .allExcept ? String(localized: "What stays open") : String(localized: "Apps to block")
+        case .websites: return String(localized: "Websites to block")
         case .allowance: return String(localized: "Daily allowance")
         case .wait: return String(localized: "Emergency unlock wait")
         }
@@ -134,6 +137,8 @@ struct LockFlowView: View {
             return screenTime.mode == .allExcept
                 ? String(localized: "Pick the few apps you need, like Phone, Messages, Maps and your bank. Everything else is blocked.")
                 : String(localized: "Pick the apps or categories to block, such as Social and Games.")
+        case .websites:
+            return String(localized: "So the apps you block don't sneak back in through a browser. Works in Safari, Chrome and every other browser.")
         case .allowance:
             return screenTime.mode == .selected
                 ? String(localized: "A few minutes a day, shared by all your blocked apps. Once they're used up, the apps block until midnight.")
@@ -148,6 +153,7 @@ struct LockFlowView: View {
         switch step {
         case .mode: modeContent
         case .apps: EmptyView()
+        case .websites: WebsiteChooser(chosen: $screenTime.websites)
         case .allowance: allowanceContent
         case .wait: waitContent
         }
@@ -168,6 +174,24 @@ struct LockFlowView: View {
                 Button("Next") { next() }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!appsAreValid)
+            }
+        case .websites:
+            VStack(spacing: 8) {
+                Text(WebsiteText.room(screenTime.websites))
+                    .font(Theme.sans(14, .medium))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                Button("Next") { next() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.top, 4)
+                if !screenTime.websites.isEmpty {
+                    Button("Skip websites") {
+                        screenTime.websites = []
+                        next()
+                    }
+                    .buttonStyle(TextActionStyle(color: Theme.muted))
+                    .frame(minHeight: 36)
+                }
             }
         case .allowance:
             Button("Next") { next() }
@@ -409,6 +433,10 @@ struct LockFlowView: View {
                     .padding(.top, 14)
                     .padding(.bottom, 6)
                 summaryRow("Blocking", blockingSummary)
+                RowDivider()
+                summaryRow("Websites", screenTime.websites.isEmpty
+                           ? String(localized: "None")
+                           : AppChange.websites(screenTime.websites.count))
                 RowDivider()
                 summaryRow("Daily allowance", screenTime.allowanceMinutes > 0 && allowanceIsValid
                            ? (allowanceNeedsApps

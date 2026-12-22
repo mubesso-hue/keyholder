@@ -24,8 +24,6 @@ final class AppState: ObservableObject {
         case account
         /// "Report a bug or suggest an idea", from Settings.
         case feedback
-        /// TestFlight only: does a website block reach every browser?
-        case websiteTest
     }
 
     enum Sheet: Identifiable {
@@ -624,11 +622,17 @@ final class AppState: ObservableObject {
             let current = SharedStore.selection(for: pending.mode)
             let updated = AppChangePlan.applying(pending.opened, to: current, mode: pending.mode)
             screenTime.setSelection(updated, for: pending.mode)
+            var websiteCount: Int?
+            if !pending.websitesToOpen.isEmpty {
+                let remaining = SharedStore.blockedWebsites.filter { !pending.websitesToOpen.contains($0.id) }
+                screenTime.setWebsites(remaining)
+                websiteCount = remaining.count
+            }
             SharedStore.pendingAppChange = nil
             let size = AppChangePlan.blockSize(updated, mode: pending.mode)
             Task { [weak self] in
                 _ = try? await self?.api.updateBlockApps(appCount: size.appCount, categoryCount: size.categoryCount,
-                                                         allowedCount: size.allowedCount)
+                                                         allowedCount: size.allowedCount, websiteCount: websiteCount)
             }
         case .denied, .cancelled, .expired:
             SharedStore.pendingAppChange = nil
@@ -707,6 +711,13 @@ final class AppState: ObservableObject {
             SharedStore.allowanceMinutes = 0
             SharedStore.denyAppRemoval = false
             return
+        }
+        let websites = SharedStore.blockedWebsites.count
+        if websites > 0 {
+            // The phone already blocks them; this tells the keyholder how many.
+            let size = AppChangePlan.blockSize(SharedStore.selection(for: mode), mode: mode)
+            _ = try? await api.updateBlockApps(appCount: size.appCount, categoryCount: size.categoryCount,
+                                               allowedCount: size.allowedCount, websiteCount: websites)
         }
         if useAllowance {
             // Tells the keyholder; the phone already enforces it.
@@ -945,21 +956,21 @@ final class AppState: ObservableObject {
                                                   allowedCount: size.allowedCount)
             }
 
+            let websites = pending?.websitesToOpen ?? []
             if plan.opensAnything {
                 let unchanged = pending.map { AppChangePlan.same($0.opened, plan.opened) } ?? false
                 if !unchanged {
-                    let opened = AppChangePlan.counts(plan.opened)
-                    let size = AppChangePlan.blockSize(plan.proposed, mode: mode)
-                    let request = try await api.requestAppChange(
-                        openedApps: opened.apps, openedCategories: opened.categories,
-                        appCount: size.appCount, categoryCount: size.categoryCount, allowedCount: size.allowedCount)
-                    SharedStore.pendingAppChange = PendingAppChange(
-                        requestID: request.id, createdAt: request.createdAt, blockID: block.id.uuidString,
-                        mode: mode, opened: plan.opened)
+                    try await sendAppChange(block: block, mode: mode, opened: plan.opened, openedWebsites: websites)
                 }
-            } else if pending != nil {
-                try await api.cancelAppChange()
-                SharedStore.pendingAppChange = nil
+            } else if let pending, !AppChangePlan.isEmpty(pending.opened) {
+                if websites.isEmpty {
+                    try await api.cancelAppChange()
+                    SharedStore.pendingAppChange = nil
+                } else {
+                    // The apps part is dropped; the websites asked for still wait.
+                    try await sendAppChange(block: block, mode: mode, opened: AppChangePlan.empty(for: mode),
+                                            openedWebsites: websites)
+                }
             }
             await refresh()
             return true
@@ -967,6 +978,58 @@ final class AppState: ObservableObject {
             errorMessage = error.userMessage
             await refresh()
             return false
+        }
+    }
+
+    /// Sends the one request the keyholder sees for this block, replacing any
+    /// earlier one: apps to open up and websites to unblock, together.
+    private func sendAppChange(block: Block, mode: BlockMode, opened: FamilyActivitySelection,
+                               openedWebsites: [String]) async throws {
+        let counts = AppChangePlan.counts(opened)
+        let after = AppChangePlan.applying(opened, to: SharedStore.selection(for: mode), mode: mode)
+        let size = AppChangePlan.blockSize(after, mode: mode)
+        let websitesLeft = SharedStore.blockedWebsites.filter { !openedWebsites.contains($0.id) }.count
+        let request = try await api.requestAppChange(
+            openedApps: counts.apps, openedCategories: counts.categories, openedWebsites: openedWebsites.count,
+            appCount: size.appCount, categoryCount: size.categoryCount, allowedCount: size.allowedCount,
+            websiteCount: websitesLeft)
+        SharedStore.pendingAppChange = PendingAppChange(
+            requestID: request.id, createdAt: request.createdAt, blockID: block.id.uuidString,
+            mode: mode, opened: opened, openedWebsites: openedWebsites.isEmpty ? nil : openedWebsites)
+    }
+
+    // MARK: Websites while locked
+
+    /// Blocks one more website on the running lock, right away; the keyholder
+    /// sees the new count.
+    func blockWebsite(_ site: BlockedWebsite) async {
+        guard let block = snapshot?.block, block.isActive, !lockedByAnotherAccount else { return }
+        var sites = SharedStore.blockedWebsites
+        guard !sites.contains(where: { $0.id == site.id }), WebsiteLimits.fits(site, in: sites),
+              mayTighten() else { return }
+        sites.append(site)
+        screenTime.setWebsites(sites)
+        let mode = SharedStore.blockMode
+        let size = AppChangePlan.blockSize(SharedStore.selection(for: mode), mode: mode)
+        await run {
+            _ = try await self.api.updateBlockApps(appCount: size.appCount, categoryCount: size.categoryCount,
+                                                   allowedCount: size.allowedCount, websiteCount: sites.count)
+        }
+    }
+
+    /// Asks the keyholder to unblock a website. Apps already asked for stay
+    /// in the same request.
+    func askToUnblockWebsite(_ site: BlockedWebsite) async {
+        guard let block = snapshot?.block, block.isActive, !lockedByAnotherAccount else { return }
+        let mode = SharedStore.blockMode
+        let pending = pendingAppChange
+        var websites = pending?.websitesToOpen ?? []
+        guard !websites.contains(site.id) else { return }
+        websites.append(site.id)
+        let opened = pending.map { $0.mode == mode ? $0.opened : AppChangePlan.empty(for: mode) }
+            ?? AppChangePlan.empty(for: mode)
+        await run {
+            try await self.sendAppChange(block: block, mode: mode, opened: opened, openedWebsites: websites)
         }
     }
 

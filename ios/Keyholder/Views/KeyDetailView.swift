@@ -350,11 +350,13 @@ struct KeyDetailView: View {
     }
 
     private func blockingText(_ block: Block) -> String {
+        let websites = block.websiteCount ?? 0
         if block.isAllExcept {
             let n = block.allowedCount ?? 0
-            return n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
+            let apps = n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
+            return websites > 0 ? String(localized: "\(apps), plus \(AppChange.websites(websites))") : apps
         }
-        return AppChange.describe(apps: block.appCount, categories: block.categoryCount)
+        return AppChange.describe(apps: block.appCount, categories: block.categoryCount, websites: websites)
     }
 
     // MARK: History items

@@ -66,9 +66,16 @@ struct RequestCards: View {
 
     private func appChangeCard(_ item: HeldKey, change: UnlockRequest) -> some View {
         let wanted = change.change?.request ?? String(localized: "change their blocked apps")
+        let websites = change.change?.openedWebsites ?? 0
+        let apps = (change.change?.openedApps ?? 0) + (change.change?.openedCategories ?? 0)
+        let detail = websites == 0
+            ? String(localized: "\(ago(change.createdAt)) · you see how many apps, not which")
+            : apps == 0
+                ? String(localized: "\(ago(change.createdAt)) · you see how many websites, not which")
+                : String(localized: "\(ago(change.createdAt)) · you see how many, not which")
         return card(item,
                     title: String(localized: "\(item.profile.displayName) wants to \(wanted)"),
-                    detail: String(localized: "\(ago(change.createdAt)) · you see how many apps, not which")) {
+                    detail: detail) {
             Button("Approve") { Task { await state.decideAppChange(requestID: change.id, approve: true) } }
                 .buttonStyle(PrimaryButtonStyle(compact: true))
             Button("Say no") { Task { await state.decideAppChange(requestID: change.id, approve: false) } }

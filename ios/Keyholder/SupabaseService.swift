@@ -223,14 +223,21 @@ final class SupabaseService {
         let pAppCount: Int
         let pCategoryCount: Int
         let pAllowedCount: Int
+        /// Left out when no website is involved (migration 0026).
+        let pOpenedWebsites: Int?
+        let pWebsiteCount: Int?
     }
 
-    /// Ask the keyholder to open apps up. The counts after the change describe the new block size.
-    func requestAppChange(openedApps: Int, openedCategories: Int,
-                          appCount: Int, categoryCount: Int, allowedCount: Int) async throws -> UnlockRequest {
+    /// Ask the keyholder to open apps up or unblock websites. The counts after
+    /// the change describe the new block size.
+    func requestAppChange(openedApps: Int, openedCategories: Int, openedWebsites: Int = 0,
+                          appCount: Int, categoryCount: Int, allowedCount: Int,
+                          websiteCount: Int? = nil) async throws -> UnlockRequest {
         try await client.rpc("request_app_change", params: RequestAppChangeParams(
             pOpenedApps: openedApps, pOpenedCategories: openedCategories,
-            pAppCount: appCount, pCategoryCount: categoryCount, pAllowedCount: allowedCount
+            pAppCount: appCount, pCategoryCount: categoryCount, pAllowedCount: allowedCount,
+            pOpenedWebsites: openedWebsites > 0 ? openedWebsites : nil,
+            pWebsiteCount: openedWebsites > 0 ? websiteCount : nil
         )).execute().value
     }
 
@@ -253,12 +260,16 @@ final class SupabaseService {
         let pAppCount: Int
         let pCategoryCount: Int
         let pAllowedCount: Int
+        /// Left out to keep the count the server has (migration 0026).
+        let pWebsiteCount: Int?
     }
 
     /// Tell the server the block's new size after a change took effect on the phone.
-    func updateBlockApps(appCount: Int, categoryCount: Int, allowedCount: Int) async throws -> Block {
+    func updateBlockApps(appCount: Int, categoryCount: Int, allowedCount: Int,
+                         websiteCount: Int? = nil) async throws -> Block {
         try await client.rpc("update_block_apps", params: UpdateBlockAppsParams(
-            pAppCount: appCount, pCategoryCount: categoryCount, pAllowedCount: allowedCount
+            pAppCount: appCount, pCategoryCount: categoryCount, pAllowedCount: allowedCount,
+            pWebsiteCount: websiteCount
         )).execute().value
     }
 

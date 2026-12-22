@@ -368,6 +368,12 @@ select pg_temp.ok((select user_id = :'marc' and body = 'They are asking to keep 
 select pg_temp.ok(public._fmt_opened('selected', 1, 1) = 'unblock 1 app and 1 category', 'selected-mode wording');
 select pg_temp.ok(public._fmt_opened('selected', 0, 3) = 'unblock 3 categories', 'selected-mode wording, categories only');
 select pg_temp.ok(public._fmt_opened('all_except', 1, 1) = 'keep 1 more app and 1 more category open', 'all-except wording with a category');
+-- 0026: websites.
+select pg_temp.ok(public._fmt_opened('selected', 0, 0, 1) = 'unblock 1 website', 'one website');
+select pg_temp.ok(public._fmt_opened('selected', 2, 0, 3) = 'unblock 2 apps and 3 websites', 'apps and websites');
+select pg_temp.ok(public._fmt_opened('selected', 3, 1, 2) = 'unblock 3 apps, 1 category and 2 websites', 'three kinds');
+select pg_temp.ok(public._fmt_opened('all_except', 1, 0, 2) = 'keep 1 more app open and unblock 2 websites', 'all-except with websites');
+select pg_temp.ok(public._fmt_opened('all_except', 0, 0, 1) = 'unblock 1 website', 'all-except, websites only');
 
 -- A request for time is separate and not swallowed by the app change.
 select id as tom_time_req from public.request_unlock(80) \gset
@@ -412,6 +418,37 @@ select pg_temp.ok((public.me_snapshot() -> 'my_app_change' ->> 'id') = :'change3
 
 select pg_temp.as_user(:'marc');
 select pg_temp.assert_raises($$select public.decide_app_change('$$ || :'change3' || $$', true)$$, 'already decided');
+
+-- 0026: websites. The count only: which ones stays on the phone.
+select pg_temp.as_user(:'tom');
+select website_count as tom_sites from public.update_block_apps(0, 0, 7, 3) \gset
+select pg_temp.ok(:tom_sites = 3, 'website count stored');
+select pg_temp.ok((select website_count = 3 from public.update_block_apps(0, 0, 7)), 'no count keeps it');
+select pg_temp.ok((public.me_snapshot() -> 'block' ->> 'website_count')::int = 3, 'snapshot: website count');
+select id as change4 from public.request_app_change(0, 0, 0, 0, 7, 1) \gset
+select pg_temp.ok((select (change ->> 'opened_websites')::int = 1 and (change ->> 'website_count')::int = 2
+                     from public.unlock_requests where id = :'change4'), 'website request records what opens');
+select pg_temp.ok((select title = 'Tommy wants to change their blocked websites' and body = 'They are asking to unblock 1 website.'
+                     from public.notifications where category = 'APP_CHANGE_REQUEST' order by id desc limit 1), 'holder asked to unblock a website');
+select id as change5 from public.request_app_change(p_opened_apps => 1, p_opened_categories => 0, p_app_count => 0,
+  p_category_count => 0, p_allowed_count => 8, p_opened_websites => 2, p_website_count => 1) \gset
+select pg_temp.ok((select status = 'cancelled' from public.unlock_requests where id = :'change4'), 'one request at a time, websites too');
+select pg_temp.ok((select title = 'Tommy wants to change their blocked apps and websites'
+                          and body = 'They are asking to keep 1 more app open and unblock 2 websites.'
+                     from public.notifications where category = 'APP_CHANGE_REQUEST' order by id desc limit 1), 'apps and websites together');
+select pg_temp.as_user(:'marc');
+select public.decide_app_change(:'change5', false);
+select pg_temp.ok((select title = 'Marc said no to your app and website change' and body = 'Your blocked apps and websites stay as they were.'
+                     from public.notifications where category = 'APP_CHANGE_DECIDED' order by id desc limit 1), 'mixed decision wording');
+select pg_temp.as_user(:'tom');
+select id as change6 from public.request_app_change(0, 0, 0, 0, 7, 1) \gset
+select pg_temp.as_user(:'marc');
+select public.decide_app_change(:'change6', true);
+select pg_temp.ok((select title = 'Marc approved your website change' and body = 'Your websites are updated.'
+                     from public.notifications where category = 'APP_CHANGE_DECIDED' order by id desc limit 1), 'website decision wording');
+select pg_temp.as_user(:'tom');
+select pg_temp.ok((select website_count = 2 from public.update_block_apps(0, 0, 7, 2)), 'fewer websites after approval');
+select pg_temp.as_user(:'marc');
 select pg_temp.assert_raises('select public.request_app_change(1, 0, 0, 0, 1)', 'not locked');
 select pg_temp.assert_raises('select public.update_block_apps(0, 0, 1)', 'not locked');
 
@@ -419,7 +456,7 @@ select pg_temp.assert_raises('select public.update_block_apps(0, 0, 1)', 'not lo
 select public.key_history(:'tom') as tom_hist \gset
 select pg_temp.ok(((:'tom_hist'::jsonb) ->> 'requests')::int = 1, 'history: one request for time from tom');
 select pg_temp.ok(((:'tom_hist'::jsonb) ->> 'given')::int = 1 and ((:'tom_hist'::jsonb) ->> 'unlocked_minutes')::int = 60, 'history: one hour given');
-select pg_temp.ok(jsonb_array_length((:'tom_hist'::jsonb) -> 'requests_list') = 4, 'history: time and app requests listed');
+select pg_temp.ok(jsonb_array_length((:'tom_hist'::jsonb) -> 'requests_list') = 7, 'history: time and app requests listed (3 about websites)');
 select pg_temp.ok(jsonb_array_length((:'tom_hist'::jsonb) -> 'blocks') = 1, 'history: the current block');
 select pg_temp.as_user(:'sarah');
 select pg_temp.assert_raises($$select public.key_history('$$ || :'tom' || $$')$$, 'do not hold');
@@ -656,8 +693,10 @@ select pg_temp.assert_raises('select public.cron_tick()', 'permission denied');
 select pg_temp.assert_raises($$select public.device_event('x', 'heartbeat', '{}')$$, 'permission denied');
 select pg_temp.assert_raises('select public.notify_send_push()', 'permission denied');
 select pg_temp.assert_raises($$select public._fmt_opened('selected', 1, 0)$$, 'permission denied');
+select pg_temp.assert_raises($$select public._fmt_opened('selected', 1, 0, 0)$$, 'permission denied');
+select pg_temp.assert_raises($$select public._change_noun('{}', true)$$, 'permission denied');
 select pg_temp.as_user(:'marc');
-select pg_temp.ok((select count(*) from public.unlock_requests where kind = 'apps' and requester_id = :'tom') = 3, 'rls: holder reads app changes');
+select pg_temp.ok((select count(*) from public.unlock_requests where kind = 'apps' and requester_id = :'tom') = 6, 'rls: holder reads app changes');
 select public.cancel_app_change();
 reset role;
 
@@ -735,6 +774,7 @@ select pg_temp.ok((select status = 'active' from public.blocks where id = :'ann_
 select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": false, "active": false, "source": "none", "status": "expired", "kind": "ended"}',
   'the app is told it ended');
 select pg_temp.assert_raises('select public.update_block_apps(5, 0, 0)', 'make your lock stricter');
+select pg_temp.assert_raises('select public.update_block_apps(3, 0, 0, 2)', 'make your lock stricter');
 select pg_temp.assert_raises('select public.lengthen_cooling_off(48)', 'make your lock stricter');
 select pg_temp.ok((select allowance_minutes = 30 from public.set_block_allowance(30)), 'more time in the first minutes needs nothing');
 select pg_temp.assert_raises('select public.set_block_allowance(10)', 'make your lock stricter');

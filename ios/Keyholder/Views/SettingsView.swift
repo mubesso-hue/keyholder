@@ -12,8 +12,7 @@ struct SettingsView: View {
     @State private var choosingWait = false
     @State private var choosingApps = false
     @State private var renameTarget: Profile?
-    /// TestFlight builds show the website test (WebsiteTestView).
-    @State private var showsTests = false
+    @State private var choosingWebsites = false
 
     private var block: Block? { state.snapshot?.block?.isActive == true ? state.snapshot?.block : nil }
     private var isLocked: Bool { block != nil }
@@ -40,8 +39,8 @@ struct SettingsView: View {
         }
         .renameAlert($renameTarget)
         .onAppear { name = state.snapshot?.me.displayName ?? "" }
-        .task { showsTests = await BuildChannel.showsTests() }
         .sheet(isPresented: $choosingApps) { YourAppsSheet() }
+        .sheet(isPresented: $choosingWebsites) { WebsitesSheet() }
     }
 
     // MARK: Your block
@@ -65,6 +64,9 @@ struct SettingsView: View {
                 navRow(isLocked ? String(localized: "Blocked apps") : String(localized: "Apps to block"), value: blockedSummary, enabled: true) {
                     if isLocked { state.sheet = .editApps } else { choosingApps = true }
                 }
+                RowDivider()
+                navRow(isLocked ? String(localized: "Blocked websites") : String(localized: "Websites to block"),
+                       value: websitesSummary, enabled: true) { choosingWebsites = true }
                 if isLocked {
                     RowDivider()
                     navRow(String(localized: "Daily allowance"), value: allowanceSummary, enabled: true) { state.sheet = .allowance }
@@ -95,6 +97,12 @@ struct SettingsView: View {
             return n == 1 ? String(localized: "All except \(n) app") : String(localized: "All except \(n) apps")
         }
         return AppChange.describe(apps: block.appCount, categories: block.categoryCount)
+    }
+
+    private var websitesSummary: String {
+        let n = screenTime.websites.count
+        if n == 0 { return isLocked ? String(localized: "None") : String(localized: "Choose…") }
+        return AppChange.websites(n)
     }
 
     private var allowanceSummary: String {
@@ -231,13 +239,6 @@ struct SettingsView: View {
             actionRow(String(localized: "Show the tour again")) {
                 guard let snapshot = state.snapshot else { return }
                 tour.replay(snapshot: snapshot, showSubscription: snapshot.access?.enforced == true)
-            }
-            if showsTests {
-                RowDivider()
-                // TestFlight only, English only: not a feature.
-                navRow("Website test (TestFlight)", value: "", enabled: true) {
-                    state.path.append(.websiteTest)
-                }
             }
         }
     }

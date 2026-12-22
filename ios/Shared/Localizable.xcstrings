@@ -511,12 +511,52 @@
         }
       }
     },
+    "%@ · room for %lld more" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · encore %lld possibles"
+          }
+        }
+      }
+    },
+    "%@ · the most one lock can hold" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · le maximum pour un verrouillage"
+          }
+        }
+      }
+    },
     "%@ · you see how many apps, not which" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · vous voyez combien d’apps, pas lesquelles"
+          }
+        }
+      }
+    },
+    "%@ · you see how many websites, not which" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · vous voyez combien de sites, pas lesquels"
+          }
+        }
+      }
+    },
+    "%@ · you see how many, not which" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · vous voyez combien, pas lesquels"
           }
         }
       }
@@ -537,6 +577,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@, payé une seule fois. Ce n’est pas un abonnement : rien ne se renouvelle."
+          }
+        }
+      }
+    },
+    "%@, plus %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, plus %@"
           }
         }
       }
@@ -787,6 +837,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld demandes cette semaine."
+          }
+        }
+      }
+    },
+    "%lld website" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld site"
+          }
+        }
+      }
+    },
+    "%lld websites" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld sites"
           }
         }
       }
@@ -1101,6 +1171,26 @@
         }
       }
     },
+    "Added" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté"
+          }
+        }
+      }
+    },
+    "Adding a website blocks it right away. Unblocking one asks %@, like unblocking an app." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouter un site le verrouille tout de suite. En déverrouiller un demande l’accord de %@, comme pour une app."
+          }
+        }
+      }
+    },
     "Afternoon" : {
       "localizations" : {
         "fr" : {
@@ -1401,6 +1491,16 @@
         }
       }
     },
+    "Ask %@ to unblock %@?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander à %1$@ de déverrouiller %2$@ ?"
+          }
+        }
+      }
+    },
     "Ask for %@" : {
       "localizations" : {
         "fr" : {
@@ -1541,6 +1641,26 @@
         }
       }
     },
+    "Block %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller %@"
+          }
+        }
+      }
+    },
+    "Block another website" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouiller un autre site"
+          }
+        }
+      }
+    },
     "Block ended" : {
       "localizations" : {
         "fr" : {
@@ -1561,12 +1681,52 @@
         }
       }
     },
+    "Blocked in Safari, Chrome and every other browser until you're unlocked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillés dans Safari, Chrome et tous les autres navigateurs jusqu’à votre déverrouillage."
+          }
+        }
+      }
+    },
+    "Blocked now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillés en ce moment"
+          }
+        }
+      }
+    },
     "Blocked right away: %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Verrouillage immédiat : %@"
+          }
+        }
+      }
+    },
+    "Blocked the next time you lock, in Safari, Chrome and every other browser. Apple keeps the list on this phone." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verrouillés la prochaine fois que vous verrouillez, dans Safari, Chrome et tous les autres navigateurs. Apple garde la liste sur ce téléphone."
+          }
+        }
+      }
+    },
+    "Blocked websites" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites verrouillés"
           }
         }
       }
@@ -1777,6 +1937,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir…"
+          }
+        }
+      }
+    },
+    "Clear" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Effacer"
           }
         }
       }
@@ -2851,6 +3021,16 @@
         }
       }
     },
+    "In Keyholder's list" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans la liste de Keyholder"
+          }
+        }
+      }
+    },
     "In a focus time · until %@" : {
       "localizations" : {
         "fr" : {
@@ -3711,6 +3891,16 @@
         }
       }
     },
+    "No websites yet · room for %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun site pour l’instant · place pour %lld"
+          }
+        }
+      }
+    },
     "Nobody holds\nyour key *yet*" : {
       "localizations" : {
         "fr" : {
@@ -3757,6 +3947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Indisponible pour le moment"
+          }
+        }
+      }
+    },
+    "Not in the list" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas dans la liste"
           }
         }
       }
@@ -3817,6 +4017,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien d’autre cette semaine."
+          }
+        }
+      }
+    },
+    "Nothing in Keyholder's list. Type the whole address, like example.com." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien dans la liste de Keyholder. Tapez l’adresse complète, comme exemple.com."
           }
         }
       }
@@ -3887,6 +4097,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sur votre écran d’accueil"
+          }
+        }
+      }
+    },
+    "On your list" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur votre liste"
           }
         }
       }
@@ -4251,6 +4471,16 @@
         }
       }
     },
+    "Popular" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Populaires"
+          }
+        }
+      }
+    },
     "Preparing…" : {
       "localizations" : {
         "fr" : {
@@ -4337,6 +4567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Remboursé"
+          }
+        }
+      }
+    },
+    "Remove %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %@"
           }
         }
       }
@@ -4561,6 +4801,16 @@
         }
       }
     },
+    "Search or type a website" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cherchez ou tapez un site"
+          }
+        }
+      }
+    },
     "Send" : {
       "localizations" : {
         "fr" : {
@@ -4777,6 +5027,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Passer"
+          }
+        }
+      }
+    },
+    "Skip websites" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer les sites"
+          }
+        }
+      }
+    },
+    "So the apps you block don't sneak back in through a browser. Works in Safari, Chrome and every other browser." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour que les apps verrouillées ne reviennent pas par un navigateur. Marche dans Safari, Chrome et tous les autres navigateurs."
           }
         }
       }
@@ -5881,6 +6151,26 @@
         }
       }
     },
+    "Websites" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites web"
+          }
+        }
+      }
+    },
+    "Websites to block" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sites à verrouiller"
+          }
+        }
+      }
+    },
     "Wed" : {
       "localizations" : {
         "fr" : {
@@ -6157,6 +6447,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez demandé à %@. C’est affiché ci-dessous comme si la demande était approuvée."
+          }
+        }
+      }
+    },
+    "You asked to unblock %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez demandé à déverrouiller %@."
           }
         }
       }
@@ -6791,6 +7091,16 @@
         }
       }
     },
+    "Your request to %@ will be about websites only." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre demande à %@ ne portera plus que sur des sites."
+          }
+        }
+      }
+    },
     "Your request to %@ will be withdrawn." : {
       "localizations" : {
         "fr" : {
@@ -6934,6 +7244,16 @@
         }
       },
       "extractionState" : "manual"
+    },
+    "and www.%@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "et www.%@"
+          }
+        }
+      }
     },
     "apps locked" : {
       "localizations" : {

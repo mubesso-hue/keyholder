@@ -2,6 +2,7 @@ import SwiftUI
 import UIKit
 import UserNotifications
 import BackgroundTasks
+import ManagedSettings
 
 @main
 struct KeyholderApp: App {
@@ -96,6 +97,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         Theme.applyAppearance()
+        // TestFlight build 24 had a website test with its own settings
+        // store. Cleared here so a site left blocked there doesn't stay blocked.
+        ManagedSettingsStore(named: ManagedSettingsStore.Name("keyholder.websitetest")).clearAllSettings()
         UNUserNotificationCenter.current().delegate = self
         PushRegistrar.configureCategories()
         // Also for background launches (a push, a background refresh), where no view appears.

@@ -27,7 +27,8 @@ struct EditAppsView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                if let request = state.snapshot?.myAppChange, pending != nil {
+                // Only when the request opens apps: websites alone show in their own sheet.
+                if let request = state.snapshot?.myAppChange, let pending, !AppChangePlan.isEmpty(pending.opened) {
                     pendingBanner(request)
                 }
 
@@ -110,8 +111,11 @@ struct EditAppsView: View {
                     let o = AppChangePlan.counts(plan.opened)
                     Label("Needs \(holder)'s OK: \(AppChange.describe(apps: o.apps, categories: o.categories))",
                           systemImage: "person.badge.key")
-                } else if pending != nil {
-                    Label("Your request to \(holder) will be withdrawn.", systemImage: "arrow.uturn.backward")
+                } else if let pending, !AppChangePlan.isEmpty(pending.opened) {
+                    Label(pending.websitesToOpen.isEmpty
+                          ? String(localized: "Your request to \(holder) will be withdrawn.")
+                          : String(localized: "Your request to \(holder) will be about websites only."),
+                          systemImage: "arrow.uturn.backward")
                 }
             }
         }

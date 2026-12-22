@@ -67,6 +67,7 @@ enum ShieldController {
             ? nil
             : .specific(selection.categoryTokens)
         applyRemovalChoice()
+        applyWebsites()
     }
 
     /// Re-applies whatever the user chose at Lock time, from the App Group.
@@ -90,6 +91,7 @@ enum ShieldController {
             store.shield.applications = nil
             store.shield.applicationCategories = .all(except: open)
             applyRemovalChoice()
+            applyWebsites()
             return true
         case .selected:
             guard let selection = SharedStore.selection else { return false }
@@ -104,6 +106,7 @@ enum ShieldController {
                 ? nil
                 : .specific(categories, except: allowance.applicationTokens)
             applyRemovalChoice()
+            applyWebsites()
             return true
         }
     }
@@ -138,11 +141,26 @@ enum ShieldController {
         return applyStoredShields(focusAt: focusAt)
     }
 
-    /// Temporary unlock: apps open; deleting apps stays as chosen at Lock.
+    /// Temporary unlock: apps open; deleting apps stays as chosen at Lock,
+    /// and the websites stay blocked.
     static func liftShieldsKeepingRemovalDenied() {
         store.shield.applications = nil
         store.shield.applicationCategories = nil
         applyRemovalChoice()
+        applyWebsites()
+    }
+
+    /// The lock's websites, through Apple's website filter: the list Screen
+    /// Time calls Never Allow, which every browser on the phone obeys.
+    ///
+    /// They stay blocked for the whole lock, through given time and the daily
+    /// allowance too: Screen Time can't count minutes on a typed address, so
+    /// opening them would be time nobody counts. The apps are the way in.
+    static func applyWebsites() {
+        let domains = Set(SharedStore.blockedWebsites.flatMap(\.domains))
+        store.webContent.blockedByFilter = domains.isEmpty
+            ? nil
+            : .specific(Set(domains.map { WebDomain(domain: $0) }))
     }
 
     /// Apple's "deny app removal" covers every app on the phone, not just

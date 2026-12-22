@@ -90,6 +90,9 @@ struct Block: Codable, Identifiable, Equatable {
     /// The emergency unlock wait running now was started because Keyholder
     /// Plus ended: renewing stops it; it can't be cancelled otherwise.
     var plusEndedWait: Bool? = nil
+    /// Websites the lock blocks: a count only, the list stays on the phone
+    /// (migration 0026). Nil from older servers.
+    var websiteCount: Int? = nil
 
     var credit: Int { creditSeconds ?? 0 }
     var usedCredit: Int { creditUsedSeconds ?? 0 }
@@ -151,28 +154,40 @@ struct AppChange: Codable, Equatable {
     let appCount: Int?
     let categoryCount: Int?
     let allowedCount: Int?
+    /// Websites to unblock (migration 0026). Nil in older requests.
+    var openedWebsites: Int? = nil
 
-    /// "keep 2 more apps open", "unblock 1 app and 1 category".
+    /// "keep 2 more apps open", "unblock 1 app and 1 category",
+    /// "keep 1 more app open and unblock 2 websites".
     var request: String {
-        let apps = openedApps ?? 0, categories = openedCategories ?? 0
+        let apps = openedApps ?? 0, categories = openedCategories ?? 0, websites = openedWebsites ?? 0
         if mode == BlockMode.allExcept.rawValue {
             let parts = [
                 apps > 0 ? (apps == 1 ? String(localized: "\(apps) more app") : String(localized: "\(apps) more apps")) : nil,
                 categories > 0 ? (categories == 1 ? String(localized: "\(categories) more category")
                                                   : String(localized: "\(categories) more categories")) : nil,
             ].compactMap { $0 }
-            let joined = parts.joined(separator: String(localized: " and "))
-            return String(localized: "keep \(joined) open")
+            let keep = parts.isEmpty ? nil : String(localized: "keep \(parts.joined(separator: String(localized: " and "))) open")
+            let unblock = websites > 0 ? String(localized: "unblock \(Self.websites(websites))") : nil
+            return [keep, unblock].compactMap { $0 }.joined(separator: String(localized: " and "))
         }
-        return String(localized: "unblock \(AppChange.describe(apps: apps, categories: categories))")
+        return String(localized: "unblock \(AppChange.describe(apps: apps, categories: categories, websites: websites))")
     }
 
-    /// "2 apps and 1 category".
-    static func describe(apps: Int, categories: Int) -> String {
-        [
+    /// "2 apps and 1 category", "3 apps, 1 category and 2 websites".
+    static func describe(apps: Int, categories: Int, websites: Int = 0) -> String {
+        let parts = [
             apps > 0 ? Self.apps(apps) : nil,
             categories > 0 ? Self.categories(categories) : nil,
-        ].compactMap { $0 }.joined(separator: String(localized: " and "))
+            websites > 0 ? Self.websites(websites) : nil,
+        ].compactMap { $0 }
+        guard parts.count > 2 else { return parts.joined(separator: String(localized: " and ")) }
+        return parts.dropLast().joined(separator: ", ") + String(localized: " and ") + parts[parts.count - 1]
+    }
+
+    /// "1 website", "3 websites".
+    static func websites(_ n: Int) -> String {
+        n == 1 ? String(localized: "\(n) website") : String(localized: "\(n) websites")
     }
 
     /// "1 app", "3 apps".

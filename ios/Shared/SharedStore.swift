@@ -32,6 +32,7 @@ enum SharedStore {
         static let allowanceSetAt = "allowanceSetAt"
         static let denyAppRemoval = "denyAppRemoval"
         static let focusSchedule = "focusSchedule"
+        static let blockedWebsites = "blockedWebsites"
     }
 
     // MARK: Blocked apps
@@ -47,6 +48,22 @@ enum SharedStore {
                 defaults.set(data, forKey: Key.selection)
             } else {
                 defaults.removeObject(forKey: Key.selection)
+            }
+        }
+    }
+
+    /// The websites the current or next block blocks, in the order chosen.
+    /// Kept between locks, like the apps.
+    static var blockedWebsites: [BlockedWebsite] {
+        get {
+            guard let data = defaults.data(forKey: Key.blockedWebsites) else { return [] }
+            return (try? JSONDecoder().decode([BlockedWebsite].self, from: data)) ?? []
+        }
+        set {
+            if !newValue.isEmpty, let data = try? JSONEncoder().encode(newValue) {
+                defaults.set(data, forKey: Key.blockedWebsites)
+            } else {
+                defaults.removeObject(forKey: Key.blockedWebsites)
             }
         }
     }

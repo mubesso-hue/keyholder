@@ -9,6 +9,10 @@ struct PendingAppChange: Codable {
     let blockID: String
     let mode: BlockMode
     let opened: FamilyActivitySelection
+    /// Websites (their ids) the request would unblock. Nil before websites.
+    var openedWebsites: [String]? = nil
+
+    var websitesToOpen: [String] { openedWebsites ?? [] }
 }
 
 /// Splits an edit to the blocked apps by the rule: anything stricter applies

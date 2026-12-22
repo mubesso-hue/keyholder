@@ -20,6 +20,15 @@ final class ScreenTimeController: ObservableObject {
     @Published var allowanceMinutes: Int = UserDefaults.standard.integer(forKey: "lastAllowanceMinutes")
     @Published var allowanceSelection: FamilyActivitySelection =
         SharedStore.allowanceSelection ?? FamilyActivitySelection(includeEntireCategory: true)
+    /// Websites to block. Before locking, kept for the next lock as they
+    /// change; while locked, changed only through `setWebsites`.
+    @Published var websites: [BlockedWebsite] = SharedStore.blockedWebsites {
+        didSet {
+            // A running lock's list (this account's or another's) is not edited here.
+            guard !SharedStore.blockActive, websites != SharedStore.blockedWebsites else { return }
+            SharedStore.blockedWebsites = websites
+        }
+    }
 
     var isAuthorized: Bool { status == .approved }
 
@@ -43,6 +52,13 @@ final class ScreenTimeController: ObservableObject {
     /// Number of apps kept open in everything-except mode.
     var allowedCount: Int { allowedSelection.applicationTokens.count }
 
+    /// Replaces the websites while locked and blocks them as they now are.
+    func setWebsites(_ newValue: [BlockedWebsite]) {
+        SharedStore.blockedWebsites = newValue
+        websites = newValue
+        ShieldController.applyWebsites()
+    }
+
     /// Replaces the selection for a mode while locked, without touching the mode.
     func setSelection(_ newValue: FamilyActivitySelection, for mode: BlockMode) {
         switch mode {
@@ -63,6 +79,7 @@ final class ScreenTimeController: ObservableObject {
         SharedStore.selection = selection
         SharedStore.allowedSelection = allowedSelection
         SharedStore.blockMode = mode
+        SharedStore.blockedWebsites = websites
     }
 
     /// Make the device match the server. Safe to call often.
