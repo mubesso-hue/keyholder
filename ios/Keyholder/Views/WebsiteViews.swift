@@ -116,10 +116,14 @@ struct WebsiteList<Trailing: View>: View {
                 Text(verbatim: site.name)
                     .font(Theme.sans(16))
                     .lineLimit(1)
-                Text(verbatim: site.shownDomains.joined(separator: ", "))
-                    .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
-                    .lineLimit(1)
+                // A typed address is its own name: no second line.
+                let addresses = site.shownDomains.joined(separator: ", ")
+                if addresses != site.name {
+                    Text(verbatim: addresses)
+                        .font(Theme.small)
+                        .foregroundStyle(Theme.muted)
+                        .lineLimit(1)
+                }
             }
             Spacer(minLength: 8)
             trailing(site)

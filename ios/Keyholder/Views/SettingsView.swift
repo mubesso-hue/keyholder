@@ -12,7 +12,6 @@ struct SettingsView: View {
     @State private var choosingWait = false
     @State private var choosingApps = false
     @State private var renameTarget: Profile?
-    @State private var choosingWebsites = false
 
     private var block: Block? { state.snapshot?.block?.isActive == true ? state.snapshot?.block : nil }
     private var isLocked: Bool { block != nil }
@@ -40,7 +39,6 @@ struct SettingsView: View {
         .renameAlert($renameTarget)
         .onAppear { name = state.snapshot?.me.displayName ?? "" }
         .sheet(isPresented: $choosingApps) { YourAppsSheet() }
-        .sheet(isPresented: $choosingWebsites) { WebsitesSheet() }
     }
 
     // MARK: Your block
@@ -66,7 +64,7 @@ struct SettingsView: View {
                 }
                 RowDivider()
                 navRow(isLocked ? String(localized: "Blocked websites") : String(localized: "Websites to block"),
-                       value: websitesSummary, enabled: true) { choosingWebsites = true }
+                       value: websitesSummary, enabled: true) { state.sheet = .websites }
                 if isLocked {
                     RowDivider()
                     navRow(String(localized: "Daily allowance"), value: allowanceSummary, enabled: true) { state.sheet = .allowance }

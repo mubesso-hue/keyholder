@@ -38,6 +38,8 @@ struct HomeView: View {
                 AllowanceSheet()
             case .focus:
                 FocusTimesSheet()
+            case .websites:
+                WebsitesSheet()
             case .plus:
                 // Renewing stops the wait on the server; the snapshot it brings closes this.
                 PaywallSheet(onUnlocked: {})

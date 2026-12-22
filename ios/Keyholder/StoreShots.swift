@@ -2,7 +2,7 @@
 import Foundation
 
 /// App Store screenshots, in Debug builds only. Launched with
-/// `-StoreShot home` (or decide, request, focus, focusHome, key, paywall), the app
+/// `-StoreShot home` (or decide, request, focus, focusHome, key, paywall, websites), the app
 /// shows made-up people at 9:41 instead of an account: no sign-in, no
 /// network, nothing saved to a server. `scripts/store_screenshots.sh` runs
 /// every scene in the simulator.
@@ -24,6 +24,10 @@ struct StoreShot {
         /// the free week. Not a store screenshot: it's the review screenshot for
         /// the in-app purchases (App Store Connect › each purchase › Review Information).
         case paywall
+        /// Blocked websites, while locked. Not a store screenshot: the UI
+        /// tests open it (WebsitesUITests), as the simulator has no Screen
+        /// Time access and Settings hides the row without it.
+        case websites
     }
 
     let scene: Scene
@@ -48,6 +52,7 @@ struct StoreShot {
         case .request: return .request
         case .focus: return .focus
         case .paywall: return .plus
+        case .websites: return .websites
         case .home, .focusHome, .key: return nil
         }
     }

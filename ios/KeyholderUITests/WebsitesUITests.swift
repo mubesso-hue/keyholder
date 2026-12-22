@@ -1,25 +1,19 @@
 import XCTest
 
-/// Settings › Blocked websites: searching Keyholder's list and typing an
-/// address. Runs on the made-up story of the store screenshots
-/// (`-StoreShot home`), where you are locked: nothing here adds a site, so
-/// no request is made.
+/// Blocked websites: searching Keyholder's list and typing an address. Runs
+/// on the made-up story of the store screenshots (`-StoreShot websites`),
+/// where you are locked: nothing here adds a site, so no request is made.
+/// The sheet opens straight away: the simulator has no Screen Time access,
+/// so Settings hides its row.
 final class WebsitesUITests: XCTestCase {
     private var app: XCUIApplication!
 
     override func setUp() {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments = ["-StoreShot", "home"]
+        app.launchArguments = ["-StoreShot", "websites"]
         app.launch()
-        let settings = app.buttons["Settings"]
-        XCTAssertTrue(settings.waitForExistence(timeout: 20), "Home didn't open")
-        settings.tap()
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Blocked websites")).firstMatch
-        XCTAssertTrue(row.waitForExistence(timeout: 5), "No websites row in Settings")
-        for _ in 0..<6 where !row.isHittable { app.swipeUp() }
-        row.tap()
-        XCTAssertTrue(field.waitForExistence(timeout: 5), "The websites sheet didn't open")
+        XCTAssertTrue(field.waitForExistence(timeout: 20), "The websites sheet didn't open")
     }
 
     private var field: XCUIElement { app.textFields.firstMatch }

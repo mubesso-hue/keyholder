@@ -28,6 +28,8 @@ final class AppState: ObservableObject {
 
     enum Sheet: Identifiable {
         case lock, request, breakGlass, invite, editApps, allowance, focus
+        /// Settings › Websites to block / Blocked websites.
+        case websites
         /// Keyholder Plus, to keep a lock whose Plus has ended.
         case plus
         case accept(code: String?)
@@ -42,6 +44,7 @@ final class AppState: ObservableObject {
             case .editApps: return "editApps"
             case .allowance: return "allowance"
             case .focus: return "focus"
+            case .websites: return "websites"
             case .plus: return "plus"
             case .accept: return "accept"
             case .decide(let held): return "decide-\(held.id)"
