@@ -16,8 +16,9 @@ struct KeysView: View {
                  ? String(localized: "You aren't holding anyone's key yet.\nInvite someone, or enter their code.")
                  : String(localized: "Someone trusts you with their time.\nBe kind, be firm."))
                 .font(Theme.body)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
+                .followsSky()
                 .padding(.top, 8)
 
             Spacer(minLength: 32)
@@ -33,11 +34,12 @@ struct KeysView: View {
 
             HStack(spacing: 14) {
                 Button("Invite someone") { state.sheet = .invite }
-                Rectangle().fill(Theme.muted).frame(width: 4, height: 4).accessibilityHidden(true)
+                Rectangle().fill(.skyMuted).frame(width: 4, height: 4).accessibilityHidden(true)
                 Button("Enter a code") { state.sheet = .accept(code: nil) }
             }
             .buttonStyle(TextActionStyle(color: Theme.text, weight: .semibold))
             .frame(maxWidth: .infinity, minHeight: 44)
+            .followsSky()
             .tourAnchor(.invite)
             .padding(.top, 20)
             // Clear of the ground strip.
@@ -58,23 +60,23 @@ struct KeysView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.profile.displayName)
                             .font(Theme.sans(17, .semibold))
-                            .foregroundStyle(Theme.text)
+                            .foregroundStyle(.skyText)
                             .lineLimit(1)
                         status(item, block: block, now: now)
                     }
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                         .accessibilityHidden(true)
                 }
                 if !allowance.isOff {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Daily allowance").font(Theme.label).foregroundStyle(Theme.muted)
+                        Text("Daily allowance").font(Theme.label).foregroundStyle(.skyMuted)
                         Spacer()
                         Text(allowance.summary)
                             .font(Theme.sans(14, .semibold))
-                            .foregroundStyle(Theme.text)
+                            .foregroundStyle(.skyText)
                     }
                 }
             }
@@ -105,7 +107,7 @@ struct KeysView: View {
             }
         }
         .font(Theme.label)
-        .foregroundStyle(Theme.muted)
+        .foregroundStyle(.skyMuted)
     }
 
     private func lockText(_ block: Block, now: Date) -> String {

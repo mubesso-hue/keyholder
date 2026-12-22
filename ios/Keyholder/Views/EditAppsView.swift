@@ -77,7 +77,7 @@ struct EditAppsView: View {
                     .font(Theme.sans(14, .semibold))
                 Text("You asked to \(request.change?.request ?? String(localized: "change your apps")). It's shown below as if approved.")
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
             }
             Spacer(minLength: 0)
             Button("Withdraw") {
@@ -116,7 +116,7 @@ struct EditAppsView: View {
             }
         }
         .font(Theme.label)
-        .foregroundStyle(Theme.muted)
+        .foregroundStyle(.skyMuted)
     }
 
     private var buttonTitle: String {

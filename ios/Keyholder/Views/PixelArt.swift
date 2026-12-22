@@ -91,11 +91,14 @@ struct PixelArt: View {
     let sprite: PixelSprite
     var scale: CGFloat = 2
     var tint: Color = Theme.muted
+    /// Fixed layer colours drawn in another colour, by their hex value.
+    var recolor: [UInt32: Color] = [:]
 
-    init(_ sprite: PixelSprite, scale: CGFloat = 2, tint: Color = Theme.muted) {
+    init(_ sprite: PixelSprite, scale: CGFloat = 2, tint: Color = Theme.muted, recolor: [UInt32: Color] = [:]) {
         self.sprite = sprite
         self.scale = scale
         self.tint = tint
+        self.recolor = recolor
     }
 
     @Environment(\.displayScale) private var displayScale
@@ -104,21 +107,21 @@ struct PixelArt: View {
         // Snap a drawing pixel to whole screen pixels, so every one is the same size.
         let unit = max(1, (scale * displayScale).rounded()) / displayScale
         Canvas { context, _ in
-            PixelArt.draw(sprite, in: &context, at: .zero, scale: unit, tint: tint)
+            PixelArt.draw(sprite, in: &context, at: .zero, scale: unit, tint: tint, recolor: recolor)
         }
         .frame(width: CGFloat(sprite.width) * unit, height: CGFloat(sprite.height) * unit)
         .accessibilityHidden(true)
     }
 
     static func draw(_ sprite: PixelSprite, in context: inout GraphicsContext, at origin: CGPoint,
-                     scale: CGFloat, tint: Color, opacity: Double = 1) {
+                     scale: CGFloat, tint: Color, opacity: Double = 1, recolor: [UInt32: Color] = [:]) {
         for layer in sprite.layers {
             var path = Path()
             for r in layer.rects {
                 path.addRect(CGRect(x: origin.x + r.minX * scale, y: origin.y + r.minY * scale,
                                     width: r.width * scale, height: r.height * scale))
             }
-            let color = layer.color.map { Color(hex: $0) } ?? tint
+            let color = layer.color.map { recolor[$0] ?? Color(hex: $0) } ?? tint
             context.fill(path, with: .color(color.opacity(opacity)), style: FillStyle(antialiased: false))
         }
     }

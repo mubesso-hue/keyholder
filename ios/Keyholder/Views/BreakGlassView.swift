@@ -24,14 +24,14 @@ struct BreakGlassView: View {
                     if block?.endsForPlus == true {
                         // Started because Keyholder Plus ended: only renewing stops it.
                         Text("Your Keyholder Plus has ended, so your lock ends then. \(holder) knows. Renew it to keep your lock and your streak.")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                         Spacer()
                         Button("Renew Keyholder Plus") { state.sheet = .plus }
                             .buttonStyle(PrimaryButtonStyle())
                             .disabled(state.busy)
                     } else {
                         Text("Already started. \(holder) knows. Cancel to keep your streak.")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                         Spacer()
                         Button("Cancel emergency unlock") {
                             Task {

@@ -30,6 +30,21 @@ final class HomeScene: ObservableObject {
         wave()
     }
 
+    /// Up all night, dozing at dawn, asleep in its tree all day.
+    private(set) var owlMood = OwlMood.awake
+    /// The tree's inks in the sky's colours.
+    private(set) var treeInks: [Character: Color] = [:]
+    private var treeColors: [SkyColor] = []
+
+    /// Called by the scenery view before each frame.
+    func follow(_ look: SkyLook) {
+        owlMood = look.owl
+        if look.tree != treeColors {
+            treeColors = look.tree
+            treeInks = Self.inks(forTree: look.tree)
+        }
+    }
+
     // MARK: - Where things are
 
     /// Where the scenery sits on this screen. Everything behind the page (the
@@ -685,7 +700,8 @@ final class HomeScene: ObservableObject {
     /// The owl lives on its branch. Now and then it flies a loop and leaves; later it comes home.
     @discardableResult
     private func owlLeaves() -> Bool {
-        guard !still, layout != nil, owl.state == .perched else { return false }
+        // A sleeping owl stays put; the birds have the sky.
+        guard !still, layout != nil, owl.state == .perched, owlMood != .asleep else { return false }
         owl.state = .crouch
         owl.t = 0
         return true
@@ -744,6 +760,14 @@ final class HomeScene: ObservableObject {
                     owl.state = .crouch
                 }
                 owl.t = 0
+                break
+            }
+            if owlMood == .asleep {
+                // Eyes shut, head still: nothing wakes it but its seat being covered.
+                owl.blink = 0
+                owl.gazeX = 0
+                owl.gazeY = 0
+                owl.tilt = 0
                 break
             }
             owl.blinkIn -= dt

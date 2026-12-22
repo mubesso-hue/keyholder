@@ -340,10 +340,10 @@ struct TourOverlay: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text(step.title)
                     .font(Theme.sans(17, .semibold))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(.skyText)
                 Text(step.text)
                     .font(Theme.body)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 12) {
                     if tour.steps.count > 1 {

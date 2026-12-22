@@ -5,6 +5,7 @@ import StoreKit
 /// and every sheet.
 struct HomeView: View {
     @EnvironmentObject private var state: AppState
+    @Environment(\.skyLook) private var look
 
     var body: some View {
         NavigationStack(path: $state.path) {
@@ -21,7 +22,9 @@ struct HomeView: View {
                 }
         }
         .tint(Theme.accent)
-        .preferredColorScheme(.dark)
+        // Dark status bar text over a daytime sky. The pages keep their
+        // controls dark themselves (`NightPage`); sheets stay night.
+        .preferredColorScheme(look.isLightAtTop ? .light : .dark)
         // Above every page, below the sheets: the tour never covers a sheet.
         .overlay { TourOverlay() }
         .sheet(item: $state.sheet) { sheet in
@@ -54,6 +57,7 @@ private struct HomePage: View {
     @EnvironmentObject private var tour: TourController
     @Environment(\.requestReview) private var requestReview
     @AppStorage("askedForRating") private var askedForRating = false
+    @Environment(\.skyLook) private var look
     /// The bear, the owl in its tree and the birds: everything that moves here.
     @StateObject private var scene = HomeScene()
 
@@ -79,7 +83,7 @@ private struct HomePage: View {
                 }
             } else {
                 ProgressView()
-                    .tint(Theme.muted)
+                    .tint(look.ink(top: 0.2, bottom: 0.3).muted.color)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 120)
             }
@@ -135,19 +139,20 @@ private struct HomeContent: View {
                 .padding(.top, 44)
             Text(subline)
                 .font(Theme.body)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
+                .followsSky()
                 .padding(.top, 8)
 
             if state.lockedByAnotherAccount {
                 note(String(localized: "This iPhone is locked under another Keyholder account. Its block stays on, whoever is signed in. Sign in with that account to manage it."),
-                     color: Theme.allowance)
+                     color: .skyAllowance)
                     .padding(.top, 10)
             }
 
             if let block, !block.verified {
                 note(String(localized: "Your phone hasn't checked in for a while. \(holderName) sees your block as unverified."),
-                     color: Theme.allowance)
+                     color: .skyAllowance)
                     .padding(.top, 10)
             }
 
@@ -159,7 +164,7 @@ private struct HomeContent: View {
                     .padding(.top, 12)
             }
             if let ending = trialEnding {
-                note(ending, color: Theme.allowance)
+                note(ending, color: .skyAllowance)
                     .padding(.top, 12)
             }
             if SceneMotion.offersNote(reduceMotion: reduceMotion, choice: sceneMotion,
@@ -186,8 +191,10 @@ private struct HomeContent: View {
 
             if block != nil {
                 allowanceStatus
+                    .followsSky()
             }
             actions
+                .followsSky()
                 .tourAnchor(.homeAction)
                 .padding(.top, 24)
             footer
@@ -242,7 +249,7 @@ private struct HomeContent: View {
                 .font(Theme.sans(15, .semibold))
             Text("Keyholder only notifies you about requests, answers and your block. Nothing else.")
                 .font(Theme.small)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
             Button("Turn on notifications") { Task { await state.askForNotifications() } }
                 .buttonStyle(SecondaryButtonStyle())
@@ -313,7 +320,7 @@ private struct HomeContent: View {
             }
             Text("Your streak resets when it completes. Cancel any time before \(endsAt.shortDateTime) to keep it.")
                 .font(Theme.small)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .panel()
@@ -413,12 +420,12 @@ private struct HomeContent: View {
             VStack(alignment: .leading, spacing: 10) {
                 if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
                     note(String(localized: "Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Lock before \(graceUntil.shortDateTime) to keep it."),
-                         color: Theme.allowance)
+                         color: .skyAllowance)
                 } else {
                     note(String(localized: "Once locked, only \(holderName) can give you time."))
                 }
                 if state.needsPlus && snapshot.access?.hasEnded == true {
-                    note(String(localized: "Your Keyholder Plus has ended. Locking again needs it."), color: Theme.allowance)
+                    note(String(localized: "Your Keyholder Plus has ended. Locking again needs it."), color: .skyAllowance)
                 }
                 Button("Lock my apps") { state.startLocking() }
                     .buttonStyle(PrimaryButtonStyle())
@@ -428,7 +435,7 @@ private struct HomeContent: View {
             VStack(alignment: .leading, spacing: 10) {
                 if snapshot.streak.isOnGrace, let graceUntil = snapshot.streak.graceUntil {
                     note(String(localized: "Streak paused at \(StreakState.format(snapshot.streak.currentSeconds(at: now))). Find a keyholder and lock before \(graceUntil.shortDateTime) to keep it."),
-                         color: Theme.allowance)
+                         color: .skyAllowance)
                 } else {
                     note(String(localized: "You can't lock until someone can unlock you."))
                 }
@@ -464,7 +471,7 @@ private struct HomeContent: View {
                 EmptyView()
             } else if let pending = snapshot.myPendingRequest {
                 note(pending.requestedMinutes.map { String(localized: "Asked \(holderName) for \(UnlockDuration.format(minutes: $0)). Waiting…") }
-                     ?? String(localized: "Asked \(holderName). Waiting…"), color: Theme.allowance)
+                     ?? String(localized: "Asked \(holderName). Waiting…"), color: .skyAllowance)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
             } else if useSaved || counting || givenTimeWaiting {
                 Button("Ask \(holderName) for more") { state.sheet = .request }
@@ -495,10 +502,10 @@ private struct HomeContent: View {
                         state.path = [.keys]
                     } label: {
                         HStack(spacing: 6) {
-                            PixelArt(.key, scale: 2, tint: Theme.text)
+                            SkyPixelArt(.key, scale: 2, tone: .text)
                             Text(snapshot.held.count == 1 ? String(localized: "1 key in your hand") : String(localized: "\(snapshot.held.count) keys in your hand"))
                                 .font(Theme.sans(14, .semibold))
-                                .foregroundStyle(Theme.text)
+                                .foregroundStyle(.skyText)
                         }
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -511,7 +518,7 @@ private struct HomeContent: View {
                     Button {
                         state.sheet = .breakGlass
                     } label: {
-                        PixelArt(.emergency, scale: 2)
+                        SkyEmergencyMark(scale: 2)
                             .frame(width: 44, height: 44)
                             .contentShape(Rectangle())
                     }
@@ -522,6 +529,7 @@ private struct HomeContent: View {
                     .tourAnchor(.emergency)
                 }
             }
+            .followsSky()
             .padding(.bottom, 14)
             .padding(.leading, 12)
             // The words come first; the bear walks in whatever is left.
@@ -536,8 +544,8 @@ private struct HomeContent: View {
             let seconds = snapshot.streak.currentSeconds(at: now)
             let label = open ? (snapshot.streak.isPaused(at: now) ? String(localized: "Paused") : String(localized: "Open")) : String(localized: "Locked")
             HStack(spacing: 6) {
-                PixelArt(.lock, scale: 1.5)
-                Text(label).font(Theme.small).foregroundStyle(Theme.muted)
+                SkyPixelArt(.lock, scale: 1.5)
+                Text(label).font(Theme.small).foregroundStyle(.skyMuted)
                 Text(StreakState.format(seconds))
                     .font(Theme.sans(13, .semibold))
                     .monospacedDigit()
@@ -545,7 +553,7 @@ private struct HomeContent: View {
             .accessibilityElement(children: .combine)
         } else if snapshot.streak.bestSeconds > 0 {
             HStack(spacing: 6) {
-                Text("Record").font(Theme.small).foregroundStyle(Theme.muted)
+                Text("Record").font(Theme.small).foregroundStyle(.skyMuted)
                 Text(StreakState.format(max(snapshot.streak.bestSeconds, snapshot.streak.currentSeconds(at: now))))
                     .font(Theme.sans(13, .semibold))
                     .monospacedDigit()
@@ -556,10 +564,12 @@ private struct HomeContent: View {
 
     // MARK: Pieces
 
-    private func note(_ text: String, color: Color = Theme.muted) -> some View {
+    /// A line of type on the sky, in the ink of the sky behind it.
+    private func note(_ text: String, color: SkyInkStyle = .skyMuted) -> some View {
         Text(text)
             .font(Theme.label)
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
+            .followsSky()
     }
 }

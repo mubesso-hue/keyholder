@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var sky: SkyClock
     /// The welcome pages are shown once per phone.
     @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
 
@@ -18,7 +19,9 @@ struct RootView: View {
                     SignInView()
                 }
             case .signedIn:
+                // Signed in, the sky follows the sun. Everything before is night.
                 HomeView()
+                    .environment(\.skyLook, sky.look)
             }
         }
         .onChange(of: state.phase) { _, phase in
