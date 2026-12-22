@@ -168,7 +168,7 @@ extension SkyColor {
 
 /// The tones type on the sky comes in.
 enum SkyTone {
-    case text, muted, accent, allowance
+    case text, muted, accent, allowance, danger, success
 }
 
 extension SkyInk {
@@ -178,8 +178,15 @@ extension SkyInk {
         case .muted: return muted.color
         case .accent: return accent.color
         case .allowance: return allowance.color
+        case .danger: return danger
+        case .success: return success
         }
     }
+
+    /// Rose on a dark sky, deep red on a light one (5:1 or more on the day skies).
+    var danger: Color { isLight ? Theme.danger : Color(hex: 0x6E1518) }
+    /// Mint on a dark sky, deep green on a light one (4.8:1 or more on the day skies).
+    var success: Color { isLight ? Theme.success : Color(hex: 0x0B4429) }
 }
 
 /// A colour for type that reads wherever it is: the sky's ink where the sky
@@ -197,6 +204,8 @@ extension ShapeStyle where Self == SkyInkStyle {
     static var skyMuted: SkyInkStyle { SkyInkStyle(tone: .muted) }
     static var skyAccent: SkyInkStyle { SkyInkStyle(tone: .accent) }
     static var skyAllowance: SkyInkStyle { SkyInkStyle(tone: .allowance) }
+    static var skyDanger: SkyInkStyle { SkyInkStyle(tone: .danger) }
+    static var skySuccess: SkyInkStyle { SkyInkStyle(tone: .success) }
 }
 
 // MARK: - Environment

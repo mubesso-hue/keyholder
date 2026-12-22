@@ -45,14 +45,16 @@ struct WebsiteTestView: View {
                 .padding(.top, 8)
             Text(verbatim: "For testing only. This page has its own Screen Time settings: it never changes your lock, and Remove everything clears it. After each step, open the site in Safari, then in Chrome, and note what each one shows.")
                 .font(Theme.body)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
+                .followsSky()
                 .padding(.top, 8)
 
             if AuthorizationCenter.shared.authorizationStatus != .approved {
                 Text(verbatim: "Screen Time access is off for Keyholder, so nothing here can work.")
                     .font(Theme.label)
-                    .foregroundStyle(Theme.danger)
+                    .foregroundStyle(.skyDanger)
+                    .followsSky()
                     .padding(.top, 12)
             }
 
@@ -72,8 +74,9 @@ struct WebsiteTestView: View {
             if let note {
                 Text(verbatim: note)
                     .font(Theme.label)
-                    .foregroundStyle(Theme.success)
+                    .foregroundStyle(.skySuccess)
                     .fixedSize(horizontal: false, vertical: true)
+                    .followsSky()
                     .padding(.top, 12)
             }
         }
