@@ -6,7 +6,7 @@ struct RequestUnlockSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let holder = state.snapshot?.keyholder?.profile.displayName ?? "your keyholder"
+        let holder = state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder")
         NavigationStack {
             NightForm {
                 Section {
@@ -20,13 +20,17 @@ struct RequestUnlockSheet: View {
                             HStack {
                                 Text(duration.label)
                                 Spacer()
-                                Text("\(duration.minutes(now: state.serverNow)) min").foregroundStyle(Theme.muted)
+                                // A set length says it all; "Rest of today" says how long that is.
+                                if case .restOfDay = duration {
+                                    Text(UnlockDuration.format(minutes: duration.minutes(now: state.serverNow)))
+                                        .foregroundStyle(.skyMuted)
+                                }
                             }
                         }
                         .disabled(state.busy)
                     }
                     CustomDurationPicker(
-                        actionTitle: { "Ask for \(UnlockDuration.format(minutes: $0))" },
+                        actionTitle: { String(localized: "Ask for \(UnlockDuration.format(minutes: $0))") },
                         disabled: state.busy
                     ) { minutes in
                         Task {
@@ -38,8 +42,8 @@ struct RequestUnlockSheet: View {
                     Text("How long?")
                 } footer: {
                     Text(state.snapshot?.block?.isAllExcept == true
-                         ? "\(holder) decides how much. Your apps open as soon as they give it; lock again to save the rest."
-                         : "\(holder) decides how much. Your apps open as soon as they give it, and it only counts while you use them.")
+                         ? String(localized: "\(holder) decides how much. Your apps open as soon as they give it; lock again to save the rest until midnight.")
+                         : String(localized: "\(holder) decides how much. Your apps open as soon as they give it. It only counts while you use them, and ends at midnight."))
                 }
             }
             .navigationTitle("Ask \(holder)")
@@ -61,22 +65,32 @@ struct DecideRequestSheet: View {
     let held: HeldKey
 
     private var request: UnlockRequest? { held.pendingRequest }
+    /// When their focus time ends, while they're in one: time given starts then.
+    private var focusUntil: Date? {
+        guard let until = held.focusUntil, until > state.serverNow else { return nil }
+        return until
+    }
 
     var body: some View {
         NavigationStack {
             NightForm {
                 Section {
                     if let request {
-                        Text(request.requestedMinutes.map { "\(held.profile.displayName) is asking for \(UnlockDuration.format(minutes: $0))." }
-                             ?? "\(held.profile.displayName) is asking for time.")
+                        Text(request.requestedMinutes.map { String(localized: "\(held.profile.displayName) is asking for \(UnlockDuration.format(minutes: $0)).") }
+                             ?? String(localized: "\(held.profile.displayName) is asking for time."))
                     } else {
                         Text("\(held.profile.displayName) has not asked. You can still give time.")
                     }
                     Text("\(held.requestsThisWeek) requests this week.")
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
+                    if let focusUntil {
+                        Text("\(held.profile.displayName) is in a focus time until \(focusUntil.shortTime).")
+                            .foregroundStyle(.skyMuted)
+                    }
                     if let endsAt = held.block?.breakGlassEndsAt {
                         Label {
-                            Countdown(until: endsAt, offset: state.clockOffset, prefix: "Emergency unlock in ")
+                            Countdown(until: endsAt, offset: state.clockOffset,
+                                      prefix: held.block?.endsForPlus == true ? String(localized: "Lock ends in ") : String(localized: "Emergency unlock in "))
                         } icon: {
                             PixelArt(.emergency, scale: 2)
                         }
@@ -94,7 +108,7 @@ struct DecideRequestSheet: View {
                         .disabled(state.busy)
                     }
                     CustomDurationPicker(
-                        actionTitle: { "Give \(UnlockDuration.format(minutes: $0))" },
+                        actionTitle: { String(localized: "Give \(UnlockDuration.format(minutes: $0))") },
                         disabled: state.busy
                     ) { minutes in
                         Task {
@@ -105,9 +119,13 @@ struct DecideRequestSheet: View {
                 } header: {
                     Text("Give time")
                 } footer: {
-                    Text(held.block?.isAllExcept == true
-                         ? "Their apps open right away. They can lock again to save the rest for later."
-                         : "Their apps open right away, and it only counts down while they're using them.")
+                    if let focusUntil {
+                        Text("Their apps open at \(focusUntil.shortTime), when their focus time ends.")
+                    } else {
+                        Text(held.block?.isAllExcept == true
+                             ? String(localized: "Their apps open right away. They can lock again to save the rest until midnight.")
+                             : String(localized: "Their apps open right away. It only counts down while they're using them, and ends at midnight."))
+                    }
                 }
 
                 Section {
@@ -198,7 +216,7 @@ struct CustomDurationPicker: View {
                 .labelsHidden()
 
                 Button(isValid ? actionTitle(total)
-                       : (total < UnlockDuration.minimumMinutes ? "At least 15 minutes" : "At most 24 hours")) {
+                       : (total < UnlockDuration.minimumMinutes ? String(localized: "At least 15 minutes") : String(localized: "At most 24 hours"))) {
                     action(total)
                 }
                 .buttonStyle(PrimaryButtonStyle())
@@ -212,7 +230,7 @@ struct CustomDurationPicker: View {
                 HStack {
                     Text("Custom…")
                     Spacer()
-                    Image(systemName: "chevron.down").foregroundStyle(Theme.muted)
+                    Image(systemName: "chevron.down").foregroundStyle(.skyMuted)
                 }
             }
             .disabled(disabled)

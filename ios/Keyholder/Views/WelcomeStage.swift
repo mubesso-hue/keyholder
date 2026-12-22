@@ -49,32 +49,32 @@ struct WelcomeBeat {
         WelcomeBeat(title: "", line: "Follow the bear. It takes half a minute.", length: 2.6,
                     bear: WelcomePose(x: 195, y: 228, unit: 6), bearHoldsKey: true),
         // 1 · Phone down, look up
-        WelcomeBeat(title: "Phone *down*\nLook *up*", line: "Keyholder locks the apps that eat your time.", length: 2.2,
+        WelcomeBeat(title: String(localized: "Phone *down*\nLook *up*"), line: "Keyholder locks the apps that eat your time.", length: 2.2,
                     bear: WelcomePose(x: 195, y: 172, unit: 6), bearHoldsKey: true),
         // 2 · Limits that don't hold
-        WelcomeBeat(title: "For when limits\n*don’t hold*",
+        WelcomeBeat(title: String(localized: "For when limits\n*don’t hold*"),
                     line: "Set a limit and tapped “Ignore Limit” anyway? This is for you.", length: 3.2,
                     bear: WelcomePose(x: 86, y: 52, unit: 4), bearHoldsKey: true),
         // 3 · A friend holds the key
-        WelcomeBeat(title: "A friend holds\nthe *key*", line: "A partner, a sibling, a flatmate. Holding a key is free.",
+        WelcomeBeat(title: String(localized: "A friend holds\nthe *key*"), line: "A partner, a sibling, a flatmate. Holding a key is free.",
                     length: 2.4, bear: WelcomePose(x: 100, y: 172, unit: 5),
                     friend: WelcomePose(x: 290, y: 172, unit: 5), bearHoldsKey: true),
         // 4 · You choose what to lock
-        WelcomeBeat(title: "You choose\nwhat to *lock*", line: "A few apps, or everything except the ones you need.",
+        WelcomeBeat(title: String(localized: "You choose\nwhat to *lock*"), line: "A few apps, or everything except the ones you need.",
                     length: 2.5, bear: pairUp.0, friend: pairUp.1, friendHoldsKey: true),
         // 5 · They never see which apps
-        WelcomeBeat(title: "They never see\n*which apps*", line: "Only how many you lock, and when you ask for time.",
+        WelcomeBeat(title: String(localized: "They never see\n*which apps*"), line: "Only how many you lock, and when you ask for time.",
                     length: 2.3, bear: pairUp.0, friend: pairUp.1, friendHoldsKey: true),
         // 6 · Need a moment? Ask
-        WelcomeBeat(title: "Need a moment?\n*Ask*", line: "They give you time from their phone, or say no.",
+        WelcomeBeat(title: String(localized: "Need a moment?\n*Ask*"), line: "They give you time from their phone, or say no.",
                     length: 3.9, bear: WelcomePose(x: 100, y: 176, unit: 5),
                     friend: WelcomePose(x: 290, y: 176, unit: 5), friendHoldsKey: true),
         // 7 · Always a way out
-        WelcomeBeat(title: "Always a\n*way out*",
+        WelcomeBeat(title: String(localized: "Always a\n*way out*"),
                     line: "Emergency unlock ends your block without your keyholder, after a wait you choose.",
                     length: 3.5, bear: pairUp.0, friend: pairUp.1, friendHoldsKey: true),
         // 8 · Ready when you are
-        WelcomeBeat(title: "Ready when\n*you are*", line: "One tap makes your account. Holding a key is always free.",
+        WelcomeBeat(title: String(localized: "Ready when\n*you are*"), line: "One tap makes your account. Holding a key is always free.",
                     length: 1.8, bear: WelcomePose(x: 108, y: 212, unit: 5),
                     friend: WelcomePose(x: 282, y: 212, unit: 5), friendHoldsKey: true),
     ]
@@ -426,8 +426,10 @@ final class WelcomeStage: ObservableObject {
     private var nextAnswerYes = true
     private var calm: Bool { script.calm }
 
+    /// "Welcome to", typed out in the bubble before "keyholder".
+    static let greeting = String(localized: "Welcome to")
     /// Letters in "Welcome to" plus "keyholder".
-    static let bubbleLetters = 19
+    static let bubbleLetters = greeting.count + "keyholder".count
     /// The tiles that get a lock, in the order the locks land.
     static let lockedTiles = [0, 2, 3, 5]
 

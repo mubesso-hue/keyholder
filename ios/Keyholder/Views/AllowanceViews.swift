@@ -7,62 +7,109 @@ struct AllowanceBar: View {
     let total: Int
     let used: Int
     let available: Bool
-    var title = "Today's allowance"
+    var title = String(localized: "Today's allowance")
     /// The phone's date or time looks set by hand: the apps stay shut until it's right.
     var clockMoved = false
 
-    private static let blocks = 6
     private var left: Int { available ? max(0, total - min(used, total)) : 0 }
-    private var filled: Int {
-        guard total > 0, left > 0 else { return 0 }
-        return max(1, Int((Double(left) / Double(total) * Double(Self.blocks)).rounded()))
-    }
     private var leftText: String {
-        if total < 60 { return "\(left) of \(total) min left" }
-        return "\(UnlockDuration.format(minutes: left)) of \(UnlockDuration.format(minutes: total)) left"
+        if total < 60 { return String(localized: "\(left) of \(total) min left") }
+        return String(localized: "\(UnlockDuration.format(minutes: left)) of \(UnlockDuration.format(minutes: total)) left")
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text(title).font(Theme.label).foregroundStyle(Theme.muted)
+                Text(title).font(Theme.label).foregroundStyle(.skyMuted)
                 Spacer()
-                Text(available ? leftText : clockMoved ? "Paused" : "Used up")
+                Text(available ? leftText : clockMoved ? String(localized: "Paused") : String(localized: "Used up"))
                     .font(Theme.sans(14, .semibold))
-                    .foregroundStyle(available ? Theme.text : Theme.allowance)
+                    .foregroundStyle(available ? SkyInkStyle(tone: .text) : SkyInkStyle(tone: .allowance))
                     .monospacedDigit()
             }
-            AllowanceBlocks(filled: filled)
+            AllowanceBlocks(fraction: total > 0 ? Double(left) / Double(total) : 0)
             if !available {
                 Text(clockMoved
-                     ? "Your iPhone's date or time was changed. Turn on Set Automatically in Settings › General › Date & Time to use your allowance."
-                     : "Those apps open again at midnight.")
+                     ? String(localized: "Your iPhone's date or time was changed. Turn on Set Automatically in Settings › General › Date & Time to use your allowance.")
+                     : String(localized: "Those apps open again at midnight."))
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(available ? "Daily allowance: \(leftText)"
-                            : clockMoved ? "Daily allowance paused: the date or time was changed"
-                            : "Daily allowance used up until midnight")
+        .accessibilityLabel(available ? String(localized: "Daily allowance: \(leftText)")
+                            : clockMoved ? String(localized: "Daily allowance paused: the date or time was changed")
+                            : String(localized: "Daily allowance used up until midnight"))
     }
 }
 
-/// Six square-cornered blocks; `filled` of them yellow.
+/// Six square-cornered blocks, filled from the left up to `fraction` of the
+/// whole. The block where it stops is filled in part, so the bar drains a
+/// minute at a time rather than a block at a time.
 struct AllowanceBlocks: View {
-    let filled: Int
+    let fraction: Double
+    var color = Theme.allowance
     var count = 6
+
+    /// Any time left shows, if only as a sliver.
+    private var shown: Double { fraction > 0 ? min(1, max(fraction, 0.02)) : 0 }
+    /// Gold and slate in a panel; on the sky, what reads against it.
+    @Environment(\.skyInk) private var ink
 
     var body: some View {
         HStack(spacing: 4) {
             ForEach(0..<count, id: \.self) { i in
+                let part = min(1, max(0, shown * Double(count) - Double(i)))
                 Rectangle()
-                    .fill(i < filled ? Theme.allowance : Theme.divider)
+                    .fill(ink.allowanceEmpty.color)
+                    .overlay(alignment: .leading) {
+                        GeometryReader { proxy in
+                            Rectangle()
+                                .fill(color == Theme.allowance ? ink.allowanceFull.color
+                                      : color == Theme.given ? ink.success : color)
+                                .frame(width: proxy.size.width * part)
+                        }
+                    }
                     .frame(height: 8)
             }
         }
         .accessibilityHidden(true)
+    }
+}
+
+/// Time the keyholder gave, once today's allowance is used up or when there
+/// is none: the same blocks in mint, filled to what was given and draining
+/// as it's used. Its whole is what was given, however it compares with the
+/// allowance: 2 hours given after a 30-minute allowance fills the bar too.
+struct GivenTimeBar: View {
+    /// Seconds still to use.
+    let left: Int
+    /// Seconds given since the balance last started from nothing.
+    let total: Int
+    let holder: String
+
+    private var leftMinutes: Int { left / 60 }
+    private var totalMinutes: Int { max(leftMinutes, total / 60) }
+    private var leftText: String {
+        if totalMinutes < 60 { return String(localized: "\(leftMinutes) of \(totalMinutes) min left") }
+        return String(localized: "\(UnlockDuration.format(minutes: leftMinutes)) of \(UnlockDuration.format(minutes: totalMinutes)) left")
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("Given time from \(holder)").font(Theme.label).foregroundStyle(.skyMuted)
+                Spacer()
+                Text(leftText)
+                    .font(Theme.sans(14, .semibold))
+                    .foregroundStyle(.skyText)
+                    .monospacedDigit()
+            }
+            AllowanceBlocks(fraction: total > 0 ? Double(left) / Double(total) : 0, color: Theme.given)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(String(localized: "Given time from \(holder): \(leftText)"))
     }
 }
 
@@ -74,7 +121,7 @@ struct AllowanceSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var confirmOff = false
 
-    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? "your keyholder" }
+    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder") }
 
     var body: some View {
         let minutes = SharedStore.allowanceMinutes
@@ -90,12 +137,12 @@ struct AllowanceSheet: View {
                 Section {
                     if schedule.isOff {
                         Text("You have no daily allowance. Everything in your block stays blocked all day.")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                     } else {
                         if schedule.isUniform {
                             LabeledContent("Each day", value: UnlockDuration.format(minutes: minutes))
                         } else {
-                            LabeledContent("Today", value: minutes > 0 ? UnlockDuration.format(minutes: minutes) : "None")
+                            LabeledContent("Today", value: minutes > 0 ? UnlockDuration.format(minutes: minutes) : String(localized: "None"))
                             LabeledContent("The week") {
                                 Text(schedule.summary)
                                     .lineLimit(1)
@@ -105,8 +152,8 @@ struct AllowanceSheet: View {
                         }
                         if hasApps, minutes > 0 {
                             LabeledContent("Left today", value: SharedStore.allowanceAvailableToday
-                                           ? "About \(UnlockDuration.format(minutes: max(0, minutes - SharedStore.allowanceUsedToday)))"
-                                           : "Used up until midnight")
+                                           ? String(localized: "About \(UnlockDuration.format(minutes: max(0, minutes - SharedStore.allowanceUsedToday)))")
+                                           : String(localized: "Used up until midnight"))
                         }
                     }
                 } footer: {
@@ -120,12 +167,12 @@ struct AllowanceSheet: View {
                         NavigationLink {
                             AllowanceAppsPicker(initial: selection, minutes: max(minutes, schedule.biggest))
                         } label: {
-                            LabeledContent("Apps it covers", value: hasApps ? appsSummary(selection) : "Choose…")
+                            LabeledContent("Apps it covers", value: hasApps ? appsSummary(selection) : String(localized: "Choose…"))
                         }
                     } footer: {
                         Text(hasApps
-                             ? "Everything is blocked, so the allowance is for the apps you pick here. Changing them keeps the time you've already used today."
-                             : "\(holder) gave you this allowance. Choose which apps it covers to start using it.")
+                             ? String(localized: "Everything is blocked, so the allowance is for the apps you pick here. Changing them keeps the time you've already used today.")
+                             : String(localized: "\(holder) gave you this allowance. Choose which apps it covers to start using it."))
                     }
                 }
 
@@ -138,11 +185,11 @@ struct AllowanceSheet: View {
                         NavigationLink {
                             AllowanceScheduleEditor(
                                 initial: schedule,
-                                title: "Plan your allowance",
-                                footer: "Less takes effect right away. More is sent to \(holder), who decides. Weekends can have their own amount, or each day its own.",
-                                saveLabel: { $0.isAtMost(schedule) ? "Save" : "Ask" },
+                                title: String(localized: "Plan your allowance"),
+                                footer: String(localized: "Less takes effect right away. More is sent to \(holder), who decides. Weekends can have their own amount, or each day its own."),
+                                saveLabel: { $0.isAtMost(schedule) ? String(localized: "Save") : String(localized: "Ask") },
                                 warning: { $0.isAtMost(schedule) ? nil
-                                    : "This is more than you have now, so it's a request to \(holder). Nothing changes until they approve." }
+                                    : String(localized: "This is more than you have now, so it's a request to \(holder). Nothing changes until they approve.") }
                             ) { new in
                                 Task { await state.changeAllowance(to: new) }
                             }
@@ -151,7 +198,7 @@ struct AllowanceSheet: View {
                                 Text("Plan your allowance")
                                 Text("Set each day's amount, or ask \(holder) for more")
                                     .font(Theme.small)
-                                    .foregroundStyle(Theme.muted)
+                                    .foregroundStyle(.skyMuted)
                             }
                             .padding(.vertical, 2)
                         }
@@ -166,7 +213,9 @@ struct AllowanceSheet: View {
                         Button("Turn off allowance", role: .destructive) { confirmOff = true }
                             .disabled(state.busy)
                     } footer: {
-                        Text("\(coversBlocked ? "Your blocked apps" : "Those apps") block right away. Only \(holder) can turn it back on.")
+                        Text(coversBlocked
+                             ? String(localized: "Your blocked apps block right away. Only \(holder) can turn it back on.")
+                             : String(localized: "Those apps block right away. Only \(holder) can turn it back on."))
                     }
                 }
             }
@@ -178,7 +227,9 @@ struct AllowanceSheet: View {
             .confirmationDialog("Turn off your daily allowance?", isPresented: $confirmOff, titleVisibility: .visible) {
                 Button("Turn off", role: .destructive) { Task { await state.turnOffAllowance() } }
             } message: {
-                Text("\(coversBlocked ? "Your blocked apps" : "Those apps") block right away. Only \(holder) can turn it back on.")
+                Text(coversBlocked
+                     ? String(localized: "Your blocked apps block right away. Only \(holder) can turn it back on.")
+                     : String(localized: "Those apps block right away. Only \(holder) can turn it back on."))
             }
         }
         .nightSheet()
@@ -205,7 +256,7 @@ struct AllowanceAppsPicker: View {
 
     var body: some View {
         FamilyActivityPicker(
-            headerText: "Pick the apps you can use for \(UnlockDuration.format(minutes: minutes)) a day in total. If a category looks empty, search for the app by name.",
+            headerText: String(localized: "Pick the apps you can use for \(UnlockDuration.format(minutes: minutes)) a day in total. If a category looks empty, search for the app by name."),
             footerText: nil,
             selection: $draft
         )
@@ -235,6 +286,14 @@ struct AllowanceScheduleEditor: View {
         case weekdaysAndWeekend = "Weekends"
         case eachDay = "Each day"
         var id: String { rawValue }
+        var label: String {
+            switch self {
+            case .everyDay: return String(localized: "Every day")
+            case .weekdaysAndWeekend: return String(localized: "Weekends")
+            // Its own key: in French the segment reads "day by day", unlike the "Each day" row.
+            case .eachDay: return String(localized: "allowance.shape.eachDay", defaultValue: "Each day")
+            }
+        }
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -249,11 +308,15 @@ struct AllowanceScheduleEditor: View {
     private let warning: (AllowanceSchedule) -> String?
     private let onSave: (AllowanceSchedule) -> Void
 
-    private static let dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+    private static let dayNames = [
+        String(localized: "Monday"), String(localized: "Tuesday"), String(localized: "Wednesday"),
+        String(localized: "Thursday"), String(localized: "Friday"), String(localized: "Saturday"),
+        String(localized: "Sunday"),
+    ]
     private static let steps = [0, 15, 30, 45, 60, 90, 120, 180, 240]
 
-    init(initial: AllowanceSchedule, title: String = "Daily allowance", footer: String,
-         saveLabel: @escaping (AllowanceSchedule) -> String = { _ in "Save" },
+    init(initial: AllowanceSchedule, title: String = String(localized: "Daily allowance"), footer: String,
+         saveLabel: @escaping (AllowanceSchedule) -> String = { _ in String(localized: "Save") },
          warning: @escaping (AllowanceSchedule) -> String? = { _ in nil },
          onSave: @escaping (AllowanceSchedule) -> Void) {
         self.initial = initial
@@ -285,7 +348,7 @@ struct AllowanceScheduleEditor: View {
         NightForm {
             Section {
                 Picker("Allowance", selection: $shape) {
-                    ForEach(Shape.allCases) { Text($0.rawValue).tag($0) }
+                    ForEach(Shape.allCases) { Text($0.label).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
@@ -294,10 +357,10 @@ struct AllowanceScheduleEditor: View {
             Section {
                 switch shape {
                 case .everyDay:
-                    row("Each day", [0, 1, 2, 3, 4, 5, 6])
+                    row(String(localized: "Each day"), [0, 1, 2, 3, 4, 5, 6])
                 case .weekdaysAndWeekend:
-                    row("Monday to Friday", [0, 1, 2, 3, 4])
-                    row("Saturday and Sunday", [5, 6])
+                    row(String(localized: "Monday to Friday"), [0, 1, 2, 3, 4])
+                    row(String(localized: "Saturday and Sunday"), [5, 6])
                 case .eachDay:
                     ForEach(0..<7, id: \.self) { i in row(Self.dayNames[i], [i]) }
                 }
@@ -333,7 +396,7 @@ struct AllowanceScheduleEditor: View {
             set: { value in for i in indexes { days[i] = value } }
         )) {
             ForEach(choices, id: \.self) { m in
-                Text(m == 0 ? "None" : UnlockDuration.format(minutes: m)).tag(m)
+                Text(m == 0 ? String(localized: "None") : UnlockDuration.format(minutes: m)).tag(m)
             }
         }
         .pickerStyle(.menu)

@@ -22,6 +22,9 @@ final class MonitorExtension: DeviceActivityMonitor {
         if activity == .heartbeat {
             postHeartbeat()
         }
+        if let minute = FocusTrigger.minute(activity.rawValue) {
+            focusBoundary(minute, callbackAtStart: true)
+        }
         // Changing the date in Settings starts Screen Time's day again. The
         // allowance stays shut meanwhile; ask the server what time it really
         // is (any answer re-anchors the clock), in case the anchor was stale.
@@ -160,8 +163,28 @@ final class MonitorExtension: DeviceActivityMonitor {
             postHeartbeat()
 
         default:
-            break
+            if let minute = FocusTrigger.minute(activity.rawValue) {
+                focusBoundary(minute, callbackAtStart: false)
+            }
         }
+    }
+
+    /// A focus time starts or ends about now: everything shuts, or what was
+    /// open before (allowance, time the keyholder gave) opens again. Screen
+    /// Time can call a little early, so when the boundary is a few minutes
+    /// away the shields are judged as of the boundary.
+    private func focusBoundary(_ minute: Int, callbackAtStart: Bool) {
+        guard SharedStore.blockActive else { return }
+        var at = SharedStore.trustedNow
+        if callbackAtStart == FocusTrigger.interval(for: minute).wakesAtStart {
+            let candidates = [at, at.addingTimeInterval(86_400)].compactMap { FocusSchedule.wallClock(minute, on: $0) }
+            if let boundary = candidates.first(where: { $0 > at && $0.timeIntervalSince(at) < 300 }) {
+                at = boundary.addingTimeInterval(1)
+            }
+        }
+        SharedStore.note("focus boundary \(minute): \(SharedStore.inFocus(at: at) ? "in focus" : "out of focus")")
+        recountGivenTime()
+        ShieldController.applyCurrentState(focusAt: at)
     }
 
     /// The emergency unlock wait is over by the phone's clock. That clock can
@@ -172,6 +195,7 @@ final class MonitorExtension: DeviceActivityMonitor {
         if TrustedClock.hasPassed(endsAt, anchor: SharedStore.timeAnchor, tolerance: ScreenTimeRepair.endTolerance) {
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
+            MonitorScheduler.ensureFocus()
             DeviceAPI.post(.breakGlassDone)
             return
         }
@@ -180,6 +204,7 @@ final class MonitorExtension: DeviceActivityMonitor {
             SharedStore.note("breakGlass confirmed by server")
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
+            MonitorScheduler.ensureFocus()
             return
         }
         SharedStore.note("breakGlass not confirmed (\(status.map(String.init) ?? "offline")), trying again")
@@ -214,6 +239,8 @@ final class MonitorExtension: DeviceActivityMonitor {
         if names.contains(DeviceActivityName.unlockWindow.rawValue) { rearmUnlock() }
         if names.contains(DeviceActivityName.breakGlass.rawValue) { rearmBreakGlass() }
         if names.contains(DeviceActivityName.credit.rawValue) { rearmCredit() }
+        let focus = names.filter { FocusTrigger.minute($0) != nil }
+        if !focus.isEmpty { MonitorScheduler.restartFocus(focus.map { DeviceActivityName($0) }) }
     }
 
     private func rearmHeartbeat() {

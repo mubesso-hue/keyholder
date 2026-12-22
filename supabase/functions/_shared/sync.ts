@@ -28,6 +28,28 @@ export async function fetchSubscriber(
   return await res.json() as SubscriberResponse;
 }
 
+/**
+ * Deletes the customer and their purchase history from RevenueCat, for
+ * delete-account. Apple's own records, and any subscription still running,
+ * are not touched: a later restore with the same Apple Account brings the
+ * purchases back to whatever Keyholder account restores them.
+ * True when RevenueCat no longer has the customer (deleted now, or never had it).
+ */
+export async function deleteSubscriber(
+  userId: string,
+  apiKey: string,
+  fetcher: typeof fetch = fetch,
+): Promise<boolean> {
+  const res = await fetcher(`${API}/subscribers/${encodeURIComponent(userId)}`, {
+    method: "DELETE",
+    headers: { authorization: `Bearer ${apiKey}`, accept: "application/json" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  await res.body?.cancel();
+  if (res.ok || res.status === 404) return true;
+  throw new Error(`RevenueCat answered ${res.status}`);
+}
+
 /** Reads the customer and applies it. Returns apply_billing_snapshot's answer. */
 export async function syncUser(supabase: SupabaseClient, userId: string, apiKey: string): Promise<unknown> {
   const body = await fetchSubscriber(userId, apiKey);

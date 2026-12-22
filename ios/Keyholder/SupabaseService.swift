@@ -1,5 +1,6 @@
 import Foundation
 import Supabase
+import UIKit
 
 /// All network access. One method per RPC in supabase/migrations/0001_init.sql.
 final class SupabaseService {
@@ -312,6 +313,20 @@ final class SupabaseService {
             pBlockId: blockID.uuidString, pUsedSeconds: usedSeconds)).execute().value
     }
 
+    // MARK: Focus times (migration 0021)
+
+    private struct FocusParams: Encodable {
+        let pOn: Bool
+        let pWindows: [FocusWindow]
+        let pTz: String
+    }
+
+    /// The person's focus times, in this phone's time zone. Free to change at any time.
+    func setFocusTimes(_ schedule: FocusSchedule) async throws {
+        try await client.rpc("set_focus_times", params: FocusParams(
+            pOn: schedule.on, pWindows: schedule.windows, pTz: TimeZone.current.identifier)).execute()
+    }
+
     // MARK: Allowance control (migration 0010)
 
     // MARK: A different allowance on different days (migration 0016)
@@ -365,12 +380,61 @@ final class SupabaseService {
     private struct RegisterDeviceParams: Encodable {
         let pApnsToken: String?
         let pDeviceId: String?
+        let pLang: String
+        /// The phone's time zone, so given time ends at midnight where it is.
+        let pTz: String
+    }
+
+    /// The language the app is showing, so the server sends pushes in it.
+    /// Only English and French exist on both sides.
+    private static var appLanguage: String {
+        Bundle.main.preferredLocalizations.first?.hasPrefix("fr") == true ? "fr" : "en"
     }
 
     func registerDevice(apnsToken: String?, deviceID: String?) async throws -> Device {
         try await client.rpc("register_device", params: RegisterDeviceParams(
-            pApnsToken: apnsToken, pDeviceId: deviceID
+            pApnsToken: apnsToken, pDeviceId: deviceID, pLang: Self.appLanguage,
+            pTz: TimeZone.current.identifier
         )).execute().value
+    }
+
+    // MARK: Feedback
+
+    private struct FeedbackParams: Encodable {
+        let pKind: String
+        let pMessage: String
+        let pAppVersion: String?
+        let pOsVersion: String
+        let pDevice: String
+        let pLang: String
+    }
+
+    /// A bug report or an idea from Settings, with what it takes to find a
+    /// bug: the app's version and build, the iOS version and the iPhone model.
+    func sendFeedback(kind: String, message: String) async throws {
+        try await client.rpc("send_feedback", params: FeedbackParams(
+            pKind: kind, pMessage: message, pAppVersion: Self.appVersion,
+            pOsVersion: UIDevice.current.systemVersion, pDevice: Self.deviceModel,
+            pLang: Self.appLanguage
+        )).execute()
+    }
+
+    /// "1.0 (22)".
+    private static var appVersion: String? {
+        let info = Bundle.main.infoDictionary
+        guard let version = info?["CFBundleShortVersionString"] as? String else { return nil }
+        guard let build = info?["CFBundleVersion"] as? String else { return version }
+        return "\(version) (\(build))"
+    }
+
+    /// The model's identifier, such as "iPhone17,1"; the simulated one in the simulator.
+    private static var deviceModel: String {
+        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] { return simulated }
+        var system = utsname()
+        uname(&system)
+        return withUnsafeBytes(of: &system.machine) { bytes in
+            String(decoding: bytes.prefix(while: { $0 != 0 }), as: UTF8.self)
+        }
     }
 
     func updateDisplayName(_ name: String) async throws -> Profile {
@@ -414,7 +478,7 @@ enum KeyholderError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noSuchInvite: return "No invite found for that code. Check it and try again."
+        case .noSuchInvite: return String(localized: "No invite found for that code. Check it and try again.")
         }
     }
 }
@@ -438,7 +502,7 @@ extension Error {
             return Self.plain(message)
         }
         if isConnectionProblem {
-            return "No connection. Check your signal and try again."
+            return String(localized: "No connection. Check your signal and try again.")
         }
         return localizedDescription
     }
@@ -446,19 +510,57 @@ extension Error {
     /// The server's short reasons, as sentences for a person.
     private static func plain(_ message: String) -> String {
         let known: [(String, String)] = [
-            ("make your lock stricter", "Making your lock stricter needs Keyholder Plus."),
-            ("subscription required", "Locking your phone needs Keyholder Plus."),
-            ("too many wrong codes", "Too many wrong codes. Try again in an hour."),
-            ("too many invites", "That's a lot of invites for one day. Try again tomorrow."),
-            ("while locked", "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock."),
-            ("someone already holds that key", "Someone already holds that key."),
-            ("invite already used", "That invite was already used. Ask for a new one."),
-            ("invite expired", "That invite has expired. Ask for a new one."),
-            ("own invite", "That's your own invite. Send it to someone else."),
-            ("not authenticated", "You're signed out. Sign in again."),
+            ("make your lock stricter", String(localized: "Making your lock stricter needs Keyholder Plus.")),
+            ("keep your lock", String(localized: "Your Keyholder Plus has ended. Renew it to keep your lock.")),
+            ("subscription required", String(localized: "Locking your phone needs Keyholder Plus.")),
+            ("too many wrong codes", String(localized: "Too many wrong codes. Try again in an hour.")),
+            ("too many invites", String(localized: "That's a lot of invites for one day. Try again tomorrow.")),
+            ("while locked", String(localized: "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock.")),
+            ("someone already holds that key", String(localized: "Someone already holds that key.")),
+            ("invite already used", String(localized: "That invite was already used. Ask for a new one.")),
+            ("invite expired", String(localized: "That invite has expired. Ask for a new one.")),
+            ("own invite", String(localized: "That's your own invite. Send it to someone else.")),
+            ("not authenticated", String(localized: "You're signed out. Sign in again.")),
+            ("request already decided", String(localized: "That request was already answered.")),
+            ("request not found", String(localized: "That request is no longer there.")),
+            ("block already ended", String(localized: "That block has already ended.")),
+            ("block not active", String(localized: "That block has already ended.")),
+            ("already locked", String(localized: "Your apps are already locked.")),
+            ("not locked", String(localized: "Your apps aren't locked right now.")),
+            ("invalid code", String(localized: "That code doesn't work. Check it and try again.")),
+            ("nobody holds your key", String(localized: "Nobody holds your key yet. Invite someone first.")),
+            ("cannot end a key while a block is active", String(localized: "You can't stop holding this key while the block is on.")),
+            ("purchase belongs to another account", String(localized: "This purchase belongs to another Keyholder account. Sign in with that account to use it.")),
+            ("name must be 1 to 40 characters", String(localized: "Names can be 1 to 40 characters.")),
+            ("already using time", String(localized: "Your apps are already open.")),
+            ("no time to use", String(localized: "You have no granted time left.")),
+            ("break glass not due", String(localized: "The emergency unlock wait isn't over yet.")),
+            ("can only lengthen cooling off", String(localized: "The emergency unlock wait can only get longer.")),
+            ("ask for more than you have now", String(localized: "Ask for more than you have now.")),
+            ("only your keyholder can give you more time", String(localized: "Only your keyholder can give you more time.")),
+            ("you do not hold that key", String(localized: "You don't hold that key anymore.")),
+            ("not your key", String(localized: "You don't hold that key anymore.")),
+            ("key not active", String(localized: "You don't hold that key anymore.")),
+            ("you do not hold an active block", String(localized: "That block has already ended.")),
+            ("not connected to that person", String(localized: "You're not connected to that person anymore.")),
+            ("change your own name in Settings", String(localized: "Change your own name in Settings.")),
+            ("nothing selected", String(localized: "Choose at least one app.")),
+            ("add a focus time first", String(localized: "Add a focus time first.")),
+            ("a focus time lasts at least 15 minutes", String(localized: "A focus time lasts at least 15 minutes.")),
+            ("at most 6 focus times", String(localized: "You can have up to 6 focus times.")),
+            ("pick at least one day for each focus time", String(localized: "Pick at least one day for each focus time.")),
+            ("too many messages today", String(localized: "That's a lot of messages for one day. Try again tomorrow.")),
+            ("message too long", String(localized: "Messages can be up to 4,000 characters.")),
+            ("focus time", String(localized: "It's focus time. Your time waits until it ends.")),
         ]
         for (needle, sentence) in known where message.localizedCaseInsensitiveContains(needle) { return sentence }
-        guard let first = message.first else { return "Something went wrong. Try again." }
+        guard let first = message.first else { return String(localized: "Something went wrong. Try again.") }
+        // Anything else is shown as the server wrote it, in English. In another
+        // language, lead with a sentence the person can read and keep the
+        // server's words for a support message.
+        if Bundle.main.preferredLocalizations.first?.hasPrefix("en") == false {
+            return String(localized: "Something went wrong. Try again.") + " (\(message))"
+        }
         return first.uppercased() + message.dropFirst() + (message.hasSuffix(".") ? "" : ".")
     }
 

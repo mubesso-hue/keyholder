@@ -15,7 +15,7 @@ keyholder/
 ├── scripts/
 │   ├── test_schema.sh                runs the migration + scenario on a scratch Postgres
 │   └── test_scenario.sql
-├── site/                             website: home, privacy, and the invite page (/invite/CODE)
+├── site/                             website: home, help and legal pages, the invite page (/invite/CODE)
 └── ios/
     ├── project.yml                   XcodeGen spec: app + 3 extensions
     ├── Config.xcconfig               team, bundle id, Supabase URL/key
@@ -29,7 +29,8 @@ keyholder/
 ## 1. Supabase
 
 The live backend is project `keyholder` (ref `apatxdwaozoozkigrgbt`, eu-west-1).
-The migrations in `supabase/migrations`, the per-minute `cron_tick` job, the
+The migrations in `supabase/migrations`, the per-minute `cron_tick` and
+`keyholder_given_time` jobs, the
 edge functions in `supabase/functions` and the pg_net trigger that hands new
 `notifications` rows to `send-push` run there. Check what is applied with
 `supabase migration list` (or the dashboard) before a release: the repo can be
@@ -127,7 +128,9 @@ steps below are done, invites are shared by code (and a `keyholder://` link),
 exactly as before.
 
 1. Deploy the `site/` folder on Cloudflare Pages (connect the repo, no build
-   command, output directory `site`) and attach `keyholderlock.com`. Check that
+   command, output directory `site`) and attach `keyholderlock.com`. The
+   Pages project ("keyholder", `keyholder-7kn.pages.dev`) publishes the branch
+   `claude/adoring-planck-11vcsa`: every push there goes live. Check that
    `https://<your site>/.well-known/apple-app-site-association` loads; iOS reads
    it to know the links belong to the app. It names team `JSHZXWR2B4` and bundle
    id `com.keyholder.app`: edit it if either changes.
@@ -137,12 +140,54 @@ exactly as before.
 4. When the app is public, put its App Store address in `site/config.js`
    (`appStoreUrl`). Until then the pages say "Coming soon to the App Store".
 
+### The website
+
+The home page (`site/index.html`, `site/fr/index.html`) is the app's night
+scene: `home.css` for the look, `home.js` for the movement (typed slogan, the
+hero phone's screens, the "How it works" story, the "Pause animations" button,
+which is remembered), and `scene.js`, which paints the pixel art on `<canvas>`
+from `sprites.js` (a copy of `store/design/sprites.js`). With reduced motion
+(the system setting), everything holds still. Help and legal pages (privacy, terms,
+support, legal notice, invite) use `night.css`.
+
+- The phone screens and the cards lifted from them (`site/img/en`, `site/img/fr`)
+  come from the store captures: `python3 scripts/site_images.py` makes them again
+  from `store/screenshots/raw/`.
+- `site/og.png` and `site/og-fr.png` are the link previews (the hero, without
+  the store line, so they stay true before and after launch).
+- `_headers` keeps a strict Content-Security-Policy: no inline script or style,
+  no `style=` attribute; everything lives in the `.js` and `.css` files.
+- To look at it locally with the real headers: `npx wrangler pages dev site`.
+- Browsers may keep `.js` and `.css` files for 4 hours (Cloudflare's browser
+  cache), so pages link them as `/scene.js?v=<hash>`. After changing any of
+  them, run `python3 scripts/site_versions.py` before committing (`--check`
+  only reports stale links).
+
+- Apple's official badges are `site/badges/app-store-en.svg` and
+  `app-store-fr.svg`, unchanged. They show only once `appStoreUrl` is set.
+- The Legal notice shows no postal address, on purpose: the publisher does
+  not want it public, and the site and this repository are public. Leave
+  `publisherAddress` empty.
+
+**Changing the site:** pushing to `claude/adoring-planck-11vcsa` publishes on
+keyholderlock.com at once. Site changes go first to the branch
+`claude/site-preview`; Cloudflare builds other branches at
+`https://claude-site-preview.keyholder-7kn.pages.dev` (if preview builds are on
+for the project). They are merged into the live branch only after the
+publisher's OK.
+
+Before launch (account owner): **Smart App Banner.** Once the app has its
+numeric Apple ID (App Store Connect › App Information), add
+`<meta name="apple-itunes-app" content="app-id=…">` to both home pages.
+
 ## 6. Releasing on the App Store
 
 What has to exist before the paid app can ship. The code for all of it is in
 the repo; these are the steps only the account owner can do.
 
-Status on 10 Dec 2026. **Done:** migrations through 0019, `revenuecat-webhook`
+Status on 20 Dec 2026. **Done:** migrations through 0025 (feedback from Settings),
+`send-push` (pushes in French) and `delete-account` (also deletes the
+RevenueCat customer) as in the repo, `revenuecat-webhook`
 and `billing-sync` on the live project (the StoreKit functions deleted),
 `REVENUECAT_API_KEY` and `REVENUECAT_WEBHOOK_SECRET` set, the push webhook
 secret set; the three App Store products and the In-App Purchase key;
@@ -150,8 +195,19 @@ RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
 `default` offering, webhook "Supabase" answering 200) with its public key in
 `ios/Config.xcconfig`; App Store Server Notifications pointed at RevenueCat;
 the site live on keyholderlock.com (Cloudflare Pages project
-`keyholder-7kn.pages.dev`). **Left:** the Paid Apps agreement (bank account,
-tax forms), review screenshots, and `billing_enforced` at launch.
+`keyholder-7kn.pages.dev`); the Paid Apps agreement, bank account and tax
+forms submitted; the App Review demo keyholder (below); the store screenshots
+in English and French (`store/screenshots/`); the paywall screenshot for the
+three products' review; `billing_enforced` on (19 Dec 2026). Version 1.0 in
+App Store Connect (20 Dec 2026): build 22, the screenshots, App Review details,
+manual release, 174 territories (no China mainland), and App Privacy published
+with six data types (Customer Support added for the feedback page). A sandbox
+purchase tested end to end, and the prices fixed (20 Dec 2026): euros set by
+hand, Yearly at 19,99 € / $19.99, Lifetime at 49,99 € / $49.99; the three
+products' review screenshot replaced with the new plan rows; TestFlight build
+23 (d0c8673, the new plan rows) in Testers and Friends (21 Dec 2026). **Left:**
+build 23 on version 1.0 once it's checked on a phone, the DAC7 form, then the
+submission of version 1.0 with the subscription group and the three products.
 
 Holding a key is free. Locking your own phone needs **Keyholder Plus**, one
 RevenueCat entitlement (`plus`) unlocked by any of three App Store products.
@@ -205,10 +261,18 @@ grants access itself: it reads `me_snapshot().access`.
    and tax details. Nothing can be sold or tested in TestFlight without it.
 2. In-App Purchases, with these exact product ids:
    - Subscription group "Keyholder Plus" with two auto-renewable subscriptions:
-     `keyholder.plus.monthly.a` ($1.99 a month) and `keyholder.plus.annual.a`
-     ($19.99 a year). A free trial, if you want one, is an introductory offer
-     on each; the paywall shows it to people who are eligible.
-   - Non-consumable `keyholder.lifetime.a` ($39, once).
+     `keyholder.plus.monthly.a` ($1.99 / 1,99 € a month) and
+     `keyholder.plus.annual.a` ($19.99 / 19,99 € a year). Each has a **7-day
+     free trial** (an introductory offer); Apple gives one per Apple ID across
+     the group, and the paywall shows it only to people who are still eligible.
+   - Non-consumable `keyholder.lifetime.a` ($49.99 / 49,99 €, once).
+   - Euro prices are set by hand, not converted from dollars. Apple's
+     conversion made Yearly 22,99 € (4% under twelve months of Monthly), so
+     Yearly is set by hand wherever it saved under 10%: 19,99 € in euro
+     stores, $19.99 in dollar stores, about ten months of Monthly elsewhere.
+     Lifetime has manual prices in the US and every euro store; the others
+     follow Apple's conversion of $49.99. Subscriptions are never repriced by
+     Apple, so check them by hand if taxes or exchange rates move a lot.
    Each needs a display name, a description and a review screenshot (the
    paywall), and goes to review with the app version.
 3. Users and Access › Integrations › **In-App Purchase**: generate a key and
@@ -217,8 +281,10 @@ grants access itself: it reads `me_snapshot().access`.
 4. App Information › App Store Server Notifications, Production and Sandbox:
    the URL RevenueCat shows on its App Store app page (it replaces the old
    `appstore-notifications` URL). Version 2.
-5. App Privacy: data linked to the person, none used for tracking: name, user
-   id, device id, purchase history, product interaction. Matches
+5. App Privacy: data linked to the person, none used for tracking, all for
+   App Functionality: name, user id, device id, purchase history, product
+   interaction, customer support (what people send from Settings › Report a
+   bug or suggest an idea, with the app and iOS versions and iPhone model). Matches
    `ios/Shared/PrivacyInfo.xcprivacy`; the RevenueCat SDK ships its own manifest.
 6. Privacy Policy URL, Terms of Use (EULA) URL and Support URL: the site's
    `/privacy`, `/terms` and `/support`. The paywall links
@@ -277,7 +343,9 @@ a sandbox account is the simpler test.
 **Switching Keyholder Plus on**
 
 The server only asks for Keyholder Plus once this is set, so everyone keeps
-locking for free until then:
+locking for free until then. Set it before submitting for review, so App Review
+meets the paywall; accounts with an `access_grants` row (the testers) are not
+affected:
 
 `update public.app_settings set value = 'true' where key = 'billing_enforced';`
 
@@ -285,28 +353,72 @@ From then on, without Keyholder Plus or an access grant: Lock (the last step of
 the lock flow) shows the paywall and locks once the purchase goes through;
 adding apps, keeping fewer apps open, lengthening the cooling off and lowering
 the allowance are refused. Asking for time, loosening, ending and holding keys
-never are. A block that is running when Keyholder Plus ends carries on.
+never are. A lock never outlives Keyholder Plus for free (migration 0023):
+once Plus is over (the trial or the paid period ran out, or a refund), the
+next tick starts the person's emergency unlock wait, the 12 to 72 hours they
+chose, and tells them and their keyholder. Renewing before it is over stops
+it, and so does any access coming back; without access it can't be cancelled.
+When it runs out only that lock ends (reason `plus_ended`): keys stay, and a
+mutual-pact partner stays locked. Cancelling a subscription changes nothing
+until its period ends.
 
 **App Review**
 
-Reviewers have one phone and no friend to hold their key. Create a spare account
-to act as the keyholder (sign in once on any iPhone, name it e.g. "Keyholder
-Bear"), then:
+Reviewers have one phone and no friend to hold their key. A demo keyholder,
+"Keyholder Bear", stands in: an account nobody can sign in to (no password,
+no Apple ID, banned from signing in), made in the database, with a code that
+pairs with it. Live since 14 Dec 2026, code `APPREVIEW`:
 
 ```sql
-insert into public.app_settings (key, value) values
-  ('demo_holder_id', '"<that account's user id>"'),
-  ('demo_code', '"<a code of your choice>"')
+with u as (
+  insert into auth.users (instance_id, id, aud, role, raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+                          confirmation_token, recovery_token, email_change_token_new, email_change, banned_until)
+  values ('00000000-0000-0000-0000-000000000000', gen_random_uuid(), 'authenticated', 'authenticated',
+          '{"provider":"demo","providers":[]}', '{"full_name":"Keyholder Bear"}', now(), now(),
+          '', '', '', '', '2999-12-31')
+  returning id)
+insert into public.app_settings (key, value)
+select 'demo_holder_id', to_jsonb(id::text) from u
+union all select 'demo_code', '"APPREVIEW"'
 on conflict (key) do update set value = excluded.value;
 ```
 
 Anyone who enters that code under "Enter a code" gets this keyholder, which
-answers every request within a minute, and 30 days of free access. Put the code
-in the review notes, with: sign in with Apple, tap Enter a code, lock, ask for time.
-Because the demo code gives free access, the reviewer won't meet the paywall on
-that path: say in the notes that Keyholder Plus is offered on the Lock button
-for accounts without it, and that Settings › Account › Keyholder Plus has
-Restore purchases.
+answers every request within a minute (`cron_tick`). Invite codes are 8
+characters without I or O, so `APPREVIEW` can never be one. Since 0022 the
+code gives no Keyholder Plus: the reviewer meets the paywall on Lock and buys
+in Apple's sandbox, which is how Apple finds the in-app purchases. For that,
+**`billing_enforced` must be on before the app is submitted for review**, not
+only at release. The reviewer then sees the 7-day free trial like anyone
+else. As a fallback, `demo_gives_plus = true` in `app_settings` makes the code
+also grant free access (an `access_grants` row for 30 days, separate from the
+App Store trial), should a review need it. The steps for the reviewer are in
+`store/app-store.md`. After approval, a new code (or none) can replace this one.
+
+## 7. Languages
+
+English and French; the device's language picks one.
+
+- **App:** every string is in `ios/Shared/Localizable.xcstrings`, one catalog
+  compiled into the app and all three extensions, with the English text as the
+  key. SwiftUI literals are looked up on their own; text built in code goes
+  through `String(localized:)`. A new string needs its French in the catalog:
+  the `iOS build` workflow lists every string without French under "French
+  strings" in `ios-build.log` on the `ci-logs` branch.
+- **Pushes:** the database writes them in English (`_notify`); `send-push`
+  translates each one for the device's language
+  (`supabase/functions/_shared/push_i18n.ts`, tested by `push_i18n_test.ts`).
+  The app sends its language whenever it registers the device (`devices.lang`,
+  migration 0020). A new push sentence needs a rule there, otherwise French
+  phones get it in English.
+- **Server errors:** the ones a person can meet are mapped to translated
+  sentences in `SupabaseService.swift` (`plain`). Any other shows a translated
+  "Something went wrong" with the server's words in brackets.
+- **Site:** `site/` and `site/fr/`. **Store listing:** `store/app-store.md`,
+  checked by `scripts/check_store_text.py`.
+- French style: *vous*, ’ apostrophes, a no-break space before : ; ? !, and
+  the words of the French site (verrouillage, quota quotidien, temps accordé,
+  série, Temps d’écran).
 
 ## What has and has not been verified
 
@@ -319,6 +431,10 @@ Restore purchases.
   `billing-sync` have not yet run against a live RevenueCat project.
 - The iOS app, all three extensions and the unit tests **compile** on the
   `iOS build` workflow (device SDK, unsigned). The unit tests are not run there.
+  The same workflow checks that every app string has French; the French app
+  has not yet been looked at on a phone. It also builds and runs
+  `ios/Checks/FocusCheck` (focus-time arithmetic: overnight windows, clocks
+  changing, the wake-up intervals) with `swiftc`.
 - Builds have run on real iPhones through TestFlight. Screen Time, the shield,
   push and Sign in with Apple only work on a device signed with your team, so
   every release needs a pass on two phones (see PLAN.md).
@@ -336,6 +452,20 @@ Restore purchases.
 - Changing the date or time in Settings pauses the daily allowance until the
   clock is right again; the app tells the day from the server's time
   (`TrustedClock`, no server change).
+- Focus times (migration 0021) follow the phone's time zone; the server keeps
+  a copy of the zone to start given time after a focus time ends, updated
+  when the app next opens after travelling. Screen Time wakes the monitor at
+  each boundary with one daily 15-minute interval, so up to 12 of the ~20
+  activities iOS allows can be focus wake-ups. If iOS is late to wake it, the
+  next app launch, heartbeat or repair puts the shields right.
+- Given time (migration 0024) ends at midnight in the locked person's time
+  zone, on the day it is given (or the day a focus time running then ends);
+  whatever is unused is gone. The phone sends its zone with
+  `register_device`; until it has, the focus-time zone, then UTC, is used.
+  The `keyholder_given_time` job clears ended balances every minute, and the
+  phone treats time past `credit_expires_at` as gone even offline. Credit
+  counting that started within about 15 minutes of midnight can leave the
+  apps open a few minutes past it, until the next Screen Time mark.
 - A force-quit app does not receive background pushes; shields drop when the
   user next opens the app or taps the notification.
 - Rest-of-day is computed in the keyholder's timezone when they choose it.

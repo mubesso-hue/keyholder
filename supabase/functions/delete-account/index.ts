@@ -14,12 +14,16 @@
 //   1. prepare_account_deletion refuses while the person is locked, and
 //      releases and tells the people whose key they hold.
 //   2. The Sign in with Apple token is revoked, if one was stored.
-//   3. The auth user is deleted; every table hangs off it and goes with it.
+//   3. The customer is deleted from RevenueCat (REVENUECAT_API_KEY), with
+//      their purchase history there.
+//   4. The auth user is deleted; every table hangs off it and goes with it.
+// Steps 2 and 3 are best effort: a failure is logged and the deletion goes on.
 // An App Store subscription is not ours to cancel: the app points the person
 // to Apple's subscription page before calling this.
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { revokeToken } from "../_shared/siwa.ts";
+import { deleteSubscriber } from "../_shared/sync.ts";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -112,6 +116,15 @@ Deno.serve(async (req) => {
       // Deletion goes ahead: the person can also remove the app under
       // Settings → Apple Account → Sign in with Apple.
       console.error("apple revoke failed:", e instanceof Error ? e.message : String(e));
+    }
+  }
+
+  const revenueCatKey = Deno.env.get("REVENUECAT_API_KEY");
+  if (revenueCatKey) {
+    try {
+      await deleteSubscriber(userId, revenueCatKey);
+    } catch (e) {
+      console.error("revenuecat delete failed:", e instanceof Error ? e.message : String(e));
     }
   }
 

@@ -22,10 +22,16 @@ final class AppState: ObservableObject {
         case settings
         /// Your account: name, data, sign out, delete.
         case account
+        /// "Report a bug or suggest an idea", from Settings.
+        case feedback
+        /// TestFlight only: does a website block reach every browser?
+        case websiteTest
     }
 
     enum Sheet: Identifiable {
-        case lock, request, breakGlass, invite, editApps, allowance
+        case lock, request, breakGlass, invite, editApps, allowance, focus
+        /// Keyholder Plus, to keep a lock whose Plus has ended.
+        case plus
         case accept(code: String?)
         case decide(HeldKey)
 
@@ -37,6 +43,8 @@ final class AppState: ObservableObject {
             case .invite: return "invite"
             case .editApps: return "editApps"
             case .allowance: return "allowance"
+            case .focus: return "focus"
+            case .plus: return "plus"
             case .accept: return "accept"
             case .decide(let held): return "decide-\(held.id)"
             }
@@ -97,6 +105,12 @@ final class AppState: ObservableObject {
     /// first view. Runs once.
     func start() {
         guard bootstrapTask == nil else { return }
+        #if DEBUG
+        if let shot = StoreShot.current {
+            showStoreShot(shot)
+            return
+        }
+        #endif
         plus.onChange = { [weak self] active in await self?.plusChanged(active) }
         pathMonitor.pathUpdateHandler = { [weak self] path in
             guard path.status == .satisfied else { return }
@@ -185,6 +199,9 @@ final class AppState: ObservableObject {
     // MARK: Notifications permission
 
     func refreshNotificationStatus() async {
+        #if DEBUG
+        guard storeShot == nil else { return }
+        #endif
         notificationStatus = await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
     }
 
@@ -216,7 +233,7 @@ final class AppState: ObservableObject {
 
     func signOut() async {
         guard !isLockedHere else {
-            errorMessage = "You can't sign out while your apps are locked. Ask your keyholder to end the block first."
+            errorMessage = String(localized: "You can't sign out while your apps are locked. Ask your keyholder to end the block first.")
             return
         }
         await run { try await self.api.signOut() }
@@ -253,7 +270,7 @@ final class AppState: ObservableObject {
     /// Checked before anything changes on the phone, since the server refuses it.
     private func mayTighten() -> Bool {
         guard canLock else {
-            errorMessage = "Making your lock stricter needs Keyholder Plus."
+            errorMessage = String(localized: "Making your lock stricter needs Keyholder Plus.")
             return false
         }
         return true
@@ -282,6 +299,7 @@ final class AppState: ObservableObject {
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
             MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.ensureFocus()
             SharedStore.deviceID = nil
             SharedStore.deviceSecret = nil
         }
@@ -301,7 +319,7 @@ final class AppState: ObservableObject {
         do {
             try await api.deleteAccount()
         } catch {
-            errorMessage = error.isConnectionProblem ? "No connection. Your account was not deleted." : error.userMessage
+            errorMessage = error.isConnectionProblem ? String(localized: "No connection. Your account was not deleted.") : error.userMessage
             return false
         }
         tour.forget(userID: userID)
@@ -331,6 +349,23 @@ final class AppState: ObservableObject {
         }
     }
 
+    /// Sends a bug report or an idea from Settings. Nil once it is saved,
+    /// otherwise what to show under the box; the message stays there.
+    func sendFeedback(kind: FeedbackKind, message: String) async -> String? {
+        #if DEBUG
+        // The screenshots' made-up story sends nothing anywhere.
+        if storeShot != nil { return nil }
+        #endif
+        do {
+            try await api.sendFeedback(kind: kind.rawValue, message: message)
+            return nil
+        } catch {
+            return error.isConnectionProblem
+                ? String(localized: "Couldn't send. Check your connection and try again.")
+                : error.userMessage
+        }
+    }
+
     // MARK: Refresh and reconcile
 
     private var refreshLoop: Task<Void, Never>?
@@ -344,6 +379,9 @@ final class AppState: ObservableObject {
     /// out of order, and a burst of calls costs two requests, not one each.
     func refresh() async {
         guard phase == .signedIn else { return }
+        #if DEBUG
+        guard storeShot == nil else { return }
+        #endif
         refreshWanted = true
         if refreshLoop == nil {
             refreshLoop = Task { [weak self] in
@@ -392,6 +430,9 @@ final class AppState: ObservableObject {
         }
         settlePendingAppChange(snap)
         settleAllowance(snap)
+        // Focus times first: they decide what reconcile leaves open.
+        SharedStore.focusSchedule = snap.me.focusSchedule
+        keepFocusTimeZone(snap.me)
         screenTime.reconcile(block: snap.block, holderName: snap.keyholder?.profile.displayName,
                              userID: me, now: serverNow)
         tour.snapshotChanged(snap, userID: snap.me.id)
@@ -417,6 +458,7 @@ final class AppState: ObservableObject {
     private var unsentAPNsToken: String?
 
     private var leftoverCheck: Task<Void, Never>?
+    private var focusZoneUpdating = false
 
     /// The phone holds a block from another account. If that block has since
     /// ended on the server, or its account is gone, nobody could ever sign in
@@ -433,6 +475,7 @@ final class AppState: ObservableObject {
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
             MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.ensureFocus()
             self.lockedByAnotherAccount = false
             await self.registerDevice(apnsToken: nil)
             await self.refresh()
@@ -627,14 +670,14 @@ final class AppState: ObservableObject {
 
     func lock(coolingOffHours: Int, denyAppRemoval: Bool = false) async {
         guard !lockedByAnotherAccount else {
-            errorMessage = "This iPhone is locked under another Keyholder account. Its block has to end first."
+            errorMessage = String(localized: "This iPhone is locked under another Keyholder account. Its block has to end first.")
             return
         }
         let mode = screenTime.mode
         let counts = screenTime.selectionCounts
         let allowedCount = screenTime.allowedCount
         if mode == .selected && counts.apps + counts.categories == 0 {
-            errorMessage = "Pick at least one app or category."
+            errorMessage = String(localized: "Pick at least one app or category.")
             return
         }
         screenTime.persistSelection()
@@ -741,7 +784,10 @@ final class AppState: ObservableObject {
     }
 
     func keyHistory(for held: HeldKey) async -> KeyHistory? {
-        try? await api.keyHistory(lockedID: held.profile.id)
+        #if DEBUG
+        if let storeShot { return storeShot.history }
+        #endif
+        return try? await api.keyHistory(lockedID: held.profile.id)
     }
 
     /// Your private name for someone you're tied to. Empty goes back to their own name.
@@ -794,6 +840,67 @@ final class AppState: ObservableObject {
     /// The locked person locks again early; the rest stays theirs.
     func stopCredit() async {
         await run { _ = try await self.api.stopCredit() }
+    }
+
+    // MARK: App Store screenshots
+
+    #if DEBUG
+    /// Set when launched for App Store screenshots (StoreShots.swift).
+    private(set) var storeShot: StoreShot?
+
+    /// Made-up people at 9:41, no account and no network. Debug builds only.
+    private func showStoreShot(_ shot: StoreShot) {
+        storeShot = shot
+        UserDefaults.standard.set(true, forKey: "askedForRating")
+        SharedStore.focusSchedule = shot.focusSchedule
+        notificationStatus = .authorized
+        if shot.scene == .paywall { plus.showStoreShotPlans() }
+        snapshot = shot.snapshot
+        clockOffset = shot.now.timeIntervalSinceNow
+        phase = .signedIn
+        Task { [weak self] in
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            self?.path = shot.path
+            self?.sheet = shot.sheet
+        }
+    }
+    #endif
+
+    // MARK: Focus times
+
+    /// Saves focus times, then puts them in force on this phone. The refresh
+    /// that follows picks up a clock of given time the server moved.
+    @discardableResult
+    func saveFocus(_ schedule: FocusSchedule) async -> Bool {
+        var saved = false
+        await run {
+            try await self.api.setFocusTimes(schedule)
+            self.screenTime.applyFocus(schedule, userID: self.userID?.uuidString)
+            saved = true
+        }
+        return saved
+    }
+
+    /// The focus time going on now on this phone, if locked.
+    var currentFocus: DateInterval? {
+        guard snapshot?.block?.isActive == true, !lockedByAnotherAccount else { return nil }
+        #if DEBUG
+        if let storeShot { return storeShot.focus }
+        #endif
+        return SharedStore.focusSchedule.current(at: SharedStore.trustedNow)
+    }
+
+    /// Focus times follow the phone's time zone. After travelling, the server's
+    /// copy (used to start given time after focus) is brought along quietly.
+    private func keepFocusTimeZone(_ me: Profile) {
+        guard me.focusOn == true, let saved = me.focusTz, saved != TimeZone.current.identifier,
+              !focusZoneUpdating else { return }
+        focusZoneUpdating = true
+        let schedule = me.focusSchedule
+        Task { [weak self] in
+            try? await self?.api.setFocusTimes(schedule)
+            self?.focusZoneUpdating = false
+        }
     }
 
     // MARK: Changing apps while locked
@@ -998,7 +1105,7 @@ final class AppState: ObservableObject {
         } catch let error where error.isConnectionProblem {
             // The request may or may not have reached the server: show what's true now.
             await refresh()
-            errorMessage = "The connection dropped. If nothing changed, try again."
+            errorMessage = String(localized: "The connection dropped. If nothing changed, try again.")
         } catch {
             errorMessage = error.userMessage
         }

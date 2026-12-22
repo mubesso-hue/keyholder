@@ -79,11 +79,11 @@ struct InviteView: View {
 
     @ViewBuilder
     private var choose: some View {
-        TitleText("Invite *someone*", size: 40)
+        TitleText(String(localized: "Invite *someone*"), size: 40)
         Text(hasKeyholder
-             ? "Someone already holds your key, so you can offer to hold theirs."
-             : "Pick what you're asking for. They see it before they accept.")
-            .foregroundStyle(Theme.muted)
+             ? String(localized: "Someone already holds your key, so you can offer to hold theirs.")
+             : String(localized: "Pick what you're asking for. They see it before they accept."))
+            .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
 
         VStack(spacing: 10) {
@@ -101,7 +101,7 @@ struct InviteView: View {
                             Text(option.title).font(Theme.sans(17, .semibold))
                             Text(option.detail)
                                 .font(Theme.label)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(.skyMuted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
@@ -130,16 +130,16 @@ struct InviteView: View {
     @ViewBuilder
     private func created(_ code: String) -> some View {
         let link = InviteLink.url(code: code)
-        TitleText("Send the *key*", size: 40)
+        TitleText(String(localized: "Send the *key*"), size: 40)
         Text(mode.title + ". " + mode.detail)
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
 
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 12) {
                 BearAvatar(size: 44)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Invite code").font(Theme.small).foregroundStyle(Theme.muted)
+                    Text("Invite code").font(Theme.small).foregroundStyle(.skyMuted)
                     Text(code)
                         .font(Theme.sans(26, .semibold))
                         .tracking(3)
@@ -149,7 +149,7 @@ struct InviteView: View {
             if InviteLink.host != nil {
                 Text(link.absoluteString)
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
@@ -162,7 +162,8 @@ struct InviteView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
 
-            Button(copied ? "Copied" : (InviteLink.host != nil ? "Copy link" : "Copy code")) {
+            Button(copied ? String(localized: "Copied")
+                   : (InviteLink.host != nil ? String(localized: "Copy link") : String(localized: "Copy code"))) {
                 UIPasteboard.general.string = InviteLink.host != nil ? link.absoluteString : code
                 copied = true
             }
@@ -170,27 +171,27 @@ struct InviteView: View {
         }
 
         Text(InviteLink.host != nil
-             ? "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid for 7 days."
-             : "They open Keyholder, tap Enter a code, and type this code. Valid for 7 days.")
+             ? String(localized: "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid for 7 days.")
+             : String(localized: "They open Keyholder, tap Enter a code, and type this code. Valid for 7 days."))
             .font(Theme.small)
-            .foregroundStyle(Theme.muted)
+            .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     /// What lands in their messages: one sentence and the link. Without a site
     /// the code is spelled out too, since the app-only link isn't tappable everywhere.
     private func message(_ code: String, link: URL) -> String {
-        let name = state.snapshot?.me.displayName ?? "A friend"
+        let name = state.snapshot?.me.displayName ?? String(localized: "A friend")
         let ask: String
         switch mode {
-        case .holdMine: ask = "\(name) wants you to hold their key on Keyholder."
-        case .iHoldYours: ask = "\(name) offered to hold your key on Keyholder."
-        case .mutual: ask = "\(name) wants to swap keys with you on Keyholder."
+        case .holdMine: ask = String(localized: "\(name) wants you to hold their key on Keyholder.")
+        case .iHoldYours: ask = String(localized: "\(name) offered to hold your key on Keyholder.")
+        case .mutual: ask = String(localized: "\(name) wants to swap keys with you on Keyholder.")
         }
         if InviteLink.host != nil {
-            return "\(ask) Tap to accept: \(link.absoluteString)"
+            return String(localized: "\(ask) Tap to accept: \(link.absoluteString)")
         }
-        return "\(ask) Open Keyholder, tap Enter a code, and type \(code). \(link.absoluteString)"
+        return String(localized: "\(ask) Open Keyholder, tap Enter a code, and type \(code). \(link.absoluteString)")
     }
 }
 
@@ -212,7 +213,7 @@ struct AcceptInviteView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    TitleText(preview == nil ? "Enter a *code*" : "You're *invited*", size: 40)
+                    TitleText(preview == nil ? String(localized: "Enter a *code*") : String(localized: "You're *invited*"), size: 40)
 
                     HStack(spacing: 12) {
                         TextField("Code", text: $code)
@@ -236,11 +237,11 @@ struct AcceptInviteView: View {
                                 BearAvatar(size: 44)
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(preview.inviterName).font(Theme.sans(17, .semibold))
-                                    Text(preview.mode.title).font(Theme.label).foregroundStyle(Theme.muted)
+                                    Text(preview.mode.title).font(Theme.label).foregroundStyle(.skyMuted)
                                 }
                             }
                             Text(describe(preview))
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(.skyMuted)
                                 .fixedSize(horizontal: false, vertical: true)
                             if preview.usable {
                                 Button("Accept") {
@@ -259,7 +260,7 @@ struct AcceptInviteView: View {
                         .panel(radius: 18, padding: 18)
                     } else if lookedUp {
                         Text("No invite found for that code. Check it and try again.")
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                     }
                 }
                 .padding(.horizontal, 24)
@@ -286,9 +287,9 @@ struct AcceptInviteView: View {
 
     private func describe(_ preview: InvitePreview) -> String {
         switch preview.mode {
-        case .holdMine: return "You would hold \(preview.inviterName)'s key. You decide when they get time."
-        case .iHoldYours: return "\(preview.inviterName) would hold your key. Only they can unlock you."
-        case .mutual: return "You would hold each other's keys."
+        case .holdMine: return String(localized: "You would hold \(preview.inviterName)'s key. You decide when they get time.")
+        case .iHoldYours: return String(localized: "\(preview.inviterName) would hold your key. Only they can unlock you.")
+        case .mutual: return String(localized: "You would hold each other's keys.")
         }
     }
 }

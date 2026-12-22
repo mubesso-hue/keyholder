@@ -10,14 +10,15 @@ struct KeysView: View {
 
     var body: some View {
         NightPage {
-            TitleText("Keys in your *hand*")
+            TitleText(String(localized: "Keys in your *hand*"))
                 .padding(.top, 8)
             Text(held.isEmpty
-                 ? "You aren't holding anyone's key yet.\nInvite someone, or enter their code."
-                 : "Someone trusts you with their time.\nBe kind, be firm.")
+                 ? String(localized: "You aren't holding anyone's key yet.\nInvite someone, or enter their code.")
+                 : String(localized: "Someone trusts you with their time.\nBe kind, be firm."))
                 .font(Theme.body)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
+                .followsSky()
                 .padding(.top, 8)
 
             Spacer(minLength: 32)
@@ -33,11 +34,12 @@ struct KeysView: View {
 
             HStack(spacing: 14) {
                 Button("Invite someone") { state.sheet = .invite }
-                Rectangle().fill(Theme.muted).frame(width: 4, height: 4).accessibilityHidden(true)
+                Rectangle().fill(.skyMuted).frame(width: 4, height: 4).accessibilityHidden(true)
                 Button("Enter a code") { state.sheet = .accept(code: nil) }
             }
             .buttonStyle(TextActionStyle(color: Theme.text, weight: .semibold))
             .frame(maxWidth: .infinity, minHeight: 44)
+            .followsSky()
             .tourAnchor(.invite)
             .padding(.top, 20)
             // Clear of the ground strip.
@@ -58,23 +60,23 @@ struct KeysView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.profile.displayName)
                             .font(Theme.sans(17, .semibold))
-                            .foregroundStyle(Theme.text)
+                            .foregroundStyle(.skyText)
                             .lineLimit(1)
                         status(item, block: block, now: now)
                     }
                     Spacer(minLength: 4)
                     Image(systemName: "chevron.right")
                         .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
+                        .foregroundStyle(.skyMuted)
                         .accessibilityHidden(true)
                 }
                 if !allowance.isOff {
                     HStack(alignment: .firstTextBaseline) {
-                        Text("Daily allowance").font(Theme.label).foregroundStyle(Theme.muted)
+                        Text("Daily allowance").font(Theme.label).foregroundStyle(.skyMuted)
                         Spacer()
                         Text(allowance.summary)
                             .font(Theme.sans(14, .semibold))
-                            .foregroundStyle(Theme.text)
+                            .foregroundStyle(.skyText)
                     }
                 }
             }
@@ -95,7 +97,7 @@ struct KeysView: View {
         HStack(spacing: 6) {
             if waiting {
                 Rectangle().fill(Theme.allowance).frame(width: 6, height: 6)
-                Text(item.pendingRequest != nil ? "Asking for time" : "Waiting for your answer")
+                Text(item.pendingRequest != nil ? String(localized: "Asking for time") : String(localized: "Waiting for your answer"))
                     .foregroundStyle(Theme.allowance)
             } else if let block {
                 PixelArt(.lock, scale: 1.5)
@@ -105,17 +107,18 @@ struct KeysView: View {
             }
         }
         .font(Theme.label)
-        .foregroundStyle(Theme.muted)
+        .foregroundStyle(.skyMuted)
     }
 
     private func lockText(_ block: Block, now: Date) -> String {
         if block.isTemporarilyUnlocked(at: now), let until = block.unlockUntil {
-            return "Using time · until \(until.shortTime)"
+            return String(localized: "Using time · until \(until.shortTime)")
         }
         if !block.isAllExcept && block.credit > 0 {
-            return "Apps open · \(UnlockDuration.format(seconds: block.credit)) left"
+            return String(localized: "Apps open · \(UnlockDuration.format(seconds: block.credit)) left")
         }
-        if block.breakGlassEndsAt != nil { return "Locked · emergency unlock started" }
-        return block.verified ? "Locked" : "Locked · phone quiet"
+        if block.endsForPlus { return String(localized: "Locked · Keyholder Plus ended") }
+        if block.breakGlassEndsAt != nil { return String(localized: "Locked · emergency unlock started") }
+        return block.verified ? String(localized: "Locked") : String(localized: "Locked · phone quiet")
     }
 }

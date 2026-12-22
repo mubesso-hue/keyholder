@@ -31,6 +31,7 @@ enum SharedStore {
         static let allowanceUsedMinutes = "allowanceUsedMinutes"
         static let allowanceSetAt = "allowanceSetAt"
         static let denyAppRemoval = "denyAppRemoval"
+        static let focusSchedule = "focusSchedule"
     }
 
     // MARK: Blocked apps
@@ -196,7 +197,23 @@ enum SharedStore {
         }
     }
 
-    static var creditLeftSeconds: Int { max(0, creditTotalSeconds - creditUsedSeconds) }
+    /// When given time ends: midnight where this phone is, on the day it was
+    /// given (the server works it out). Nil from servers before that rule.
+    static var creditExpiresAt: Date? {
+        get { defaults.object(forKey: "creditExpiresAt") as? Date }
+        set { defaults.set(newValue, forKey: "creditExpiresAt") }
+    }
+
+    /// Given time is over for the day. Judged by the trusted clock, so
+    /// setting the phone's clock back doesn't bring it back.
+    static var givenTimeExpired: Bool { GivenTime.expired(creditExpiresAt, now: trustedNow) }
+
+    static var creditLeftSeconds: Int {
+        GivenTime.left(total: creditTotalSeconds, used: creditUsedSeconds, expiresAt: creditExpiresAt, now: trustedNow)
+    }
+
+    /// Everything-except: time saved with Lock again, until it ends at midnight.
+    static var savedCreditSeconds: Int { givenTimeExpired ? 0 : creditSeconds }
 
     /// True while given time is left and Screen Time is counting it: the
     /// blocked apps stay open.
@@ -204,6 +221,35 @@ enum SharedStore {
 
     static func noteCreditUsed(_ seconds: Int) {
         if seconds > creditUsedSeconds { creditUsedSeconds = seconds }
+    }
+
+    /// The used figure when given time last started from nothing. Used time
+    /// only grows over the block's life, so this is what tells today's from
+    /// earlier days'. Nil until first known.
+    static var creditBarBaseUsed: Int? {
+        get { defaults.object(forKey: "creditBarBaseUsed") as? Int }
+        set { defaults.set(newValue, forKey: "creditBarBaseUsed") }
+    }
+
+    /// Takes new figures for given time from the server. If none was left
+    /// before them, what arrives starts a new bar: it fills up to what was
+    /// given and drains as it's used. Time given on top of some left adds to it.
+    static func takeCreditFigures(_ apply: () -> Void) {
+        let afresh = creditBarStartsAfresh
+        apply()
+        if afresh { startCreditBar() }
+    }
+
+    /// Read before taking new figures: nothing was left (or no bar yet).
+    static var creditBarStartsAfresh: Bool { creditLeftSeconds == 0 || creditBarBaseUsed == nil }
+
+    /// After taking new figures that start afresh: the bar counts from here.
+    static func startCreditBar() { creditBarBaseUsed = creditUsedSeconds }
+
+    /// The whole of the given-time bar, in seconds: what's left plus what was
+    /// used of it.
+    static var creditBarTotalSeconds: Int {
+        GivenTime.barTotal(left: creditLeftSeconds, used: creditUsedSeconds, baseUsed: creditBarBaseUsed)
     }
 
     /// When this phone last applied an allowance change, in server time. A
@@ -219,7 +265,8 @@ enum SharedStore {
         set { defaults.set(newValue, forKey: Key.allowanceExhaustedDay) }
     }
 
-    /// Roughly how much of today's allowance is used, in 5-minute steps.
+    /// How much of today's allowance is used, in minutes: every minute for
+    /// allowances up to an hour, in a few minutes' steps above (UsageMarks).
     static var allowanceUsedToday: Int {
         defaults.string(forKey: Key.allowanceUsedDay) == today ? defaults.integer(forKey: Key.allowanceUsedMinutes) : 0
     }
@@ -227,6 +274,13 @@ enum SharedStore {
     static func setAllowanceUsed(_ minutes: Int) {
         defaults.set(today, forKey: Key.allowanceUsedDay)
         defaults.set(minutes, forKey: Key.allowanceUsedMinutes)
+    }
+
+    /// The UsageMarks version the running allowance count was started with
+    /// (0: before versions, every 5 minutes).
+    static var allowanceMarksVersion: Int {
+        get { defaults.integer(forKey: "allowanceMarksVersion") }
+        set { defaults.set(newValue, forKey: "allowanceMarksVersion") }
     }
 
     /// True while today's allowance apps may be open. Not while the phone's
@@ -256,6 +310,32 @@ enum SharedStore {
         let c = Calendar.current.dateComponents([.year, .month, .day], from: trustedNow)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
+
+    // MARK: Focus times
+
+    /// The person's focus times, from the server. Kept when a block ends:
+    /// they belong to the person and apply to every lock.
+    static var focusSchedule: FocusSchedule {
+        get {
+            guard let data = defaults.data(forKey: Key.focusSchedule),
+                  let schedule = try? JSONDecoder().decode(FocusSchedule.self, from: data) else { return .off }
+            return schedule
+        }
+        set {
+            if let data = try? JSONEncoder().encode(newValue) {
+                defaults.set(data, forKey: Key.focusSchedule)
+            }
+        }
+    }
+
+    /// The focus time going on now, if any, by the trusted clock: setting the
+    /// phone's clock forward doesn't end one early.
+    static func currentFocus(at date: Date? = nil) -> DateInterval? {
+        guard blockActive else { return nil }
+        return focusSchedule.current(at: date ?? trustedNow)
+    }
+
+    static func inFocus(at date: Date? = nil) -> Bool { currentFocus(at: date) != nil }
 
     // MARK: Block state mirrored from the server
 
@@ -421,7 +501,8 @@ enum SharedStore {
             creditEnd: isOpenForGivenTime ? scheduledEnd(for: .credit) : nil,
             allowanceOn: allowanceMinutes > 0 && allowanceSelection.map { !AppChangePlan.isEmpty($0) } == true,
             allowanceUsedUp: allowanceExhaustedDay == today,
-            allowanceTodayStartedAt: startedAt[DeviceActivityName.allowanceToday.rawValue]
+            allowanceTodayStartedAt: startedAt[DeviceActivityName.allowanceToday.rawValue],
+            focusBoundaries: blockActive ? focusSchedule.boundaries : []
         )
     }
 
@@ -443,8 +524,10 @@ enum SharedStore {
         creditTotalSeconds = 0
         creditUsedSeconds = 0
         creditReportedSeconds = 0
+        creditBarBaseUsed = nil
         creditCountingTotal = nil
         creditCountedSelection = nil
+        creditExpiresAt = nil
         denyAppRemoval = false
     }
 }

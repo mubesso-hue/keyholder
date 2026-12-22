@@ -9,7 +9,7 @@ struct WelcomeView: View {
     /// Called when the person is ready to sign up.
     let onDone: () -> Void
     @StateObject private var stage = WelcomeStage()
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sceneHoldsStill) private var sceneHoldsStill
 
     var body: some View {
         GeometryReader { geo in
@@ -33,8 +33,8 @@ struct WelcomeView: View {
         .gesture(swipe)
         .sensoryFeedback(.selection, trigger: stage.beat)
         .sensoryFeedback(.impact(weight: .light), trigger: stage.locks)
-        .onAppear { stage.begin(calm: reduceMotion) }
-        .onChange(of: reduceMotion) { _, calm in stage.setCalm(calm) }
+        .onAppear { stage.begin(calm: sceneHoldsStill) }
+        .onChange(of: sceneHoldsStill) { _, calm in stage.setCalm(calm) }
         .onDisappear { stage.stop() }
     }
 
@@ -84,7 +84,7 @@ struct WelcomeView: View {
                 advance()
             } label: {
                 HStack(spacing: 8) {
-                    Text(stage.isLast ? "Get started" : "Next")
+                    Text(stage.isLast ? String(localized: "Get started") : String(localized: "Next"))
                     if stage.cue {
                         PixelArt(.chevronRight, scale: 2, tint: Theme.night)
                             .offset(x: stage.tick ? 4 : 0)
@@ -271,9 +271,9 @@ private struct WelcomeProps: View {
     private var bubble: some View {
         VStack(spacing: 0) {
             VStack(spacing: -2) {
-                Self.typed("Welcome to", stage.typed)
+                Self.typed(WelcomeStage.greeting, stage.typed)
                     .font(Theme.title(40))
-                WelcomeHeavyLine(text: "keyholder", shown: stage.typed - 10, size: 40)
+                WelcomeHeavyLine(text: "keyholder", shown: stage.typed - WelcomeStage.greeting.count, size: 40)
             }
             .padding(.horizontal, 26)
             .padding(.top, 14)
@@ -486,6 +486,7 @@ private struct WelcomeHeavyLine: View {
             ForEach(0..<Self.directions.count, id: \.self) { index in
                 WelcomeProps.typed(text, shown)
                     .font(Theme.title(size))
+                    .tracking(size * 0.04)
                     .offset(x: Self.directions[index].0 * spread, y: Self.directions[index].1 * spread)
             }
         }
@@ -507,7 +508,7 @@ private struct WelcomeTapCue: ViewModifier {
     let radius: CGFloat
     var active = true
     @State private var lit = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.sceneHoldsStill) private var sceneHoldsStill
 
     func body(content: Content) -> some View {
         content
@@ -515,11 +516,11 @@ private struct WelcomeTapCue: ViewModifier {
                 RoundedRectangle(cornerRadius: radius + 3, style: .continuous)
                     .stroke(Theme.allowance, lineWidth: 2)
                     .padding(-3)
-                    .opacity(active && (lit || reduceMotion) ? 1 : 0)
+                    .opacity(active && (lit || sceneHoldsStill) ? 1 : 0)
                     .allowsHitTesting(false)
             )
             .onAppear {
-                guard !reduceMotion else { return }
+                guard !sceneHoldsStill else { return }
                 withAnimation(.easeInOut(duration: 0.6).repeatForever(autoreverses: true)) {
                     lit = true
                 }

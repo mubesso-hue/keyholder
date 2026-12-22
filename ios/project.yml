@@ -5,6 +5,7 @@ name: Keyholder
 
 options:
   bundleIdPrefix: com.keyholder
+  developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -22,6 +23,10 @@ settings:
     MARKETING_VERSION: "1.0.0"
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: YES
+    # English and French. One catalog, Shared/Localizable.xcstrings, compiled
+    # into the app and every extension (they all include Shared/).
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
 
 packages:
   Supabase:
@@ -59,6 +64,7 @@ targets:
       path: Keyholder/Info.plist
       properties:
         CFBundleDisplayName: Keyholder
+        CFBundleLocalizations: [en, fr]
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIBackgroundModes: [remote-notification, fetch]
@@ -66,6 +72,8 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         UIAppFonts: [DMSans.ttf, InstrumentSerif-Italic.ttf, PixelifySans.ttf]
         UIUserInterfaceStyle: Dark
+        # Only if "Match my exact sunset" is turned on in Settings. The fix stays on the phone.
+        NSLocationWhenInUseUsageDescription: Keyholder uses your approximate location to match the sky to your sunset. It never leaves your iPhone.
         CFBundleURLTypes:
           - CFBundleURLName: $(APP_BUNDLE_ID)
             CFBundleURLSchemes: [keyholder]
@@ -86,7 +94,7 @@ targets:
         # Invite links (https://<INVITE_HOST>/invite/CODE) open the app.
         com.apple.developer.associated-domains: ["applinks:$(INVITE_HOST)"]
     scheme:
-      testTargets: [KeyholderTests]
+      testTargets: [KeyholderTests, KeyholderUITests]
       # Local purchases when run from Xcode. TestFlight and the App Store use the real products.
       storeKitConfiguration: Keyholder.storekit
 
@@ -101,6 +109,20 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).tests
         GENERATE_INFOPLIST_FILE: YES
+
+  # Run in the simulator by .github/workflows/ios.yml (job "ui"), on Debug builds.
+  KeyholderUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: KeyholderUITests
+    dependencies:
+      - target: Keyholder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Keyholder
 
   KeyholderMonitor:
     type: app-extension

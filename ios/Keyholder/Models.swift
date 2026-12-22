@@ -12,8 +12,14 @@ struct Profile: Codable, Identifiable, Equatable {
     var createdAt: Date?
     /// Asked to be deleted while locked: it goes when the lock is over (your own profile only).
     var deletionRequestedAt: Date?
+    /// Focus times (your own profile only).
+    var focusOn: Bool? = nil
+    var focusWindows: [FocusWindow]? = nil
+    /// The time zone the focus times were last saved in.
+    var focusTz: String? = nil
 
     var hasNickname: Bool { realName != nil && realName != displayName }
+    var focusSchedule: FocusSchedule { FocusSchedule(on: focusOn ?? false, windows: focusWindows ?? []) }
 }
 
 enum KeyStatus: String, Codable { case active, ended }
@@ -35,6 +41,14 @@ enum BlockEndReason: String, Codable {
     case breakGlass = "break_glass"
     case revoked
     case orphaned
+    /// Keyholder Plus ended during the lock and the wait after it ran out.
+    case plusEnded = "plus_ended"
+    /// A reason added on the server after this build.
+    case other
+
+    init(from decoder: Decoder) throws {
+        self = BlockEndReason(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .other
+    }
 }
 
 struct Block: Codable, Identifiable, Equatable {
@@ -70,6 +84,12 @@ struct Block: Codable, Identifiable, Equatable {
     let creditSeconds: Int?
     /// Given time used on picked apps, as reported by the locked phone.
     let creditUsedSeconds: Int?
+    /// When given time ends: midnight where the locked person lives, on the
+    /// day it was given. Nil when none is left, or from servers before 0024.
+    var creditExpiresAt: Date? = nil
+    /// The emergency unlock wait running now was started because Keyholder
+    /// Plus ended: renewing stops it; it can't be cancelled otherwise.
+    var plusEndedWait: Bool? = nil
 
     var credit: Int { creditSeconds ?? 0 }
     var usedCredit: Int { creditUsedSeconds ?? 0 }
@@ -86,12 +106,12 @@ struct Block: Codable, Identifiable, Equatable {
         var text: String
         if isAllExcept {
             let n = allowedCount ?? 0
-            text = "Everything except \(n) \(n == 1 ? "app" : "apps")"
+            text = String(localized: "Everything except \(AppChange.apps(n))")
         } else {
-            text = "\(appCount) \(appCount == 1 ? "app" : "apps"), \(categoryCount) \(categoryCount == 1 ? "category" : "categories")"
+            text = "\(AppChange.apps(appCount)), \(AppChange.categories(categoryCount))"
         }
         if !allowance.isOff {
-            text += " · \(allowance.summary) allowed"
+            text += String(localized: " · \(allowance.summary) allowed")
         }
         return text
     }
@@ -102,6 +122,9 @@ struct Block: Codable, Identifiable, Equatable {
     }
 
     var isBreakingGlass: Bool { breakGlassEndsAt != nil }
+
+    /// Keyholder Plus ended: the lock ends when the wait is over, unless it's renewed.
+    var endsForPlus: Bool { plusEndedWait == true && breakGlassEndsAt != nil }
 }
 
 enum RequestStatus: String, Codable { case pending, approved, denied, cancelled, expired }
@@ -134,20 +157,32 @@ struct AppChange: Codable, Equatable {
         let apps = openedApps ?? 0, categories = openedCategories ?? 0
         if mode == BlockMode.allExcept.rawValue {
             let parts = [
-                apps > 0 ? "\(apps) more \(apps == 1 ? "app" : "apps")" : nil,
-                categories > 0 ? "\(categories) more \(categories == 1 ? "category" : "categories")" : nil,
+                apps > 0 ? (apps == 1 ? String(localized: "\(apps) more app") : String(localized: "\(apps) more apps")) : nil,
+                categories > 0 ? (categories == 1 ? String(localized: "\(categories) more category")
+                                                  : String(localized: "\(categories) more categories")) : nil,
             ].compactMap { $0 }
-            return "keep \(parts.joined(separator: " and ")) open"
+            let joined = parts.joined(separator: String(localized: " and "))
+            return String(localized: "keep \(joined) open")
         }
-        return "unblock \(AppChange.describe(apps: apps, categories: categories))"
+        return String(localized: "unblock \(AppChange.describe(apps: apps, categories: categories))")
     }
 
     /// "2 apps and 1 category".
     static func describe(apps: Int, categories: Int) -> String {
         [
-            apps > 0 ? "\(apps) \(apps == 1 ? "app" : "apps")" : nil,
-            categories > 0 ? "\(categories) \(categories == 1 ? "category" : "categories")" : nil,
-        ].compactMap { $0 }.joined(separator: " and ")
+            apps > 0 ? Self.apps(apps) : nil,
+            categories > 0 ? Self.categories(categories) : nil,
+        ].compactMap { $0 }.joined(separator: String(localized: " and "))
+    }
+
+    /// "1 app", "3 apps".
+    static func apps(_ n: Int) -> String {
+        n == 1 ? String(localized: "\(n) app") : String(localized: "\(n) apps")
+    }
+
+    /// "1 category", "2 categories".
+    static func categories(_ n: Int) -> String {
+        n == 1 ? String(localized: "\(n) category") : String(localized: "\(n) categories")
     }
 }
 
@@ -195,16 +230,16 @@ extension AllowanceSchedule {
     /// "30 min a day", "30 min · 2 h weekends", "2 h weekends only",
     /// "15 min to 2 h a day", "Off". Short enough for one line in a row.
     var summary: String {
-        if isOff { return "Off" }
-        if isUniform { return "\(UnlockDuration.format(minutes: biggest)) a day" }
+        if isOff { return String(localized: "Off") }
+        if isUniform { return String(localized: "\(UnlockDuration.format(minutes: biggest)) a day") }
         if isWeekdaysAndWeekend {
-            if days[0] == 0 { return "\(UnlockDuration.format(minutes: days[5])) weekends only" }
-            if days[5] == 0 { return "\(UnlockDuration.format(minutes: days[0])) weekdays only" }
-            return "\(UnlockDuration.format(minutes: days[0])) · \(UnlockDuration.format(minutes: days[5])) weekends"
+            if days[0] == 0 { return String(localized: "\(UnlockDuration.format(minutes: days[5])) weekends only") }
+            if days[5] == 0 { return String(localized: "\(UnlockDuration.format(minutes: days[0])) weekdays only") }
+            return String(localized: "\(UnlockDuration.format(minutes: days[0])) · \(UnlockDuration.format(minutes: days[5])) weekends")
         }
         return smallest == 0
-            ? "up to \(UnlockDuration.format(minutes: biggest)) a day"
-            : "\(UnlockDuration.format(minutes: smallest)) to \(UnlockDuration.format(minutes: biggest)) a day"
+            ? String(localized: "up to \(UnlockDuration.format(minutes: biggest)) a day")
+            : String(localized: "\(UnlockDuration.format(minutes: smallest)) to \(UnlockDuration.format(minutes: biggest)) a day")
     }
 }
 
@@ -220,6 +255,8 @@ struct HeldKey: Codable, Identifiable, Equatable {
     /// A pending request for a bigger daily allowance.
     let pendingAllowance: AllowanceRequest?
     let requestsThisWeek: Int
+    /// When the focus time they're in now ends; nil when they aren't in one.
+    var focusUntil: Date? = nil
 
     var id: UUID { key.id }
 }
@@ -239,6 +276,8 @@ struct Snapshot: Codable, Equatable {
     let held: [HeldKey]
     /// Whether locking is open to this account. Nil from servers that don't send it yet.
     let access: AccessState?
+    /// When the focus time going on now ends, by the server's clock.
+    var focusUntil: Date? = nil
 }
 
 /// Keyholder Plus, as the server sees it (`me_snapshot().access`). Only
@@ -320,36 +359,36 @@ struct AccessState: Codable, Equatable {
 
     /// "Monthly", "Yearly", "Lifetime", from the product id.
     var planName: String {
-        guard let id = productId?.lowercased() else { return "Keyholder Plus" }
-        if source == .lifetime || id.contains("lifetime") { return "Lifetime" }
-        if id.contains("annual") || id.contains("year") { return "Yearly" }
-        if id.contains("month") { return "Monthly" }
-        return "Keyholder Plus"
+        guard let id = productId?.lowercased() else { return String(localized: "Keyholder Plus") }
+        if source == .lifetime || id.contains("lifetime") { return String(localized: "Lifetime") }
+        if id.contains("annual") || id.contains("year") { return String(localized: "Yearly") }
+        if id.contains("month") { return String(localized: "Monthly") }
+        return String(localized: "Keyholder Plus")
     }
 
     /// "Free trial · ends 4 Dec", "Monthly · renews 4 Jan", "Lifetime", ...
     var summary: String {
         let date = expiresAt.map { $0.formatted(.dateTime.day().month(.abbreviated)) }
         if source == .grant {
-            return date.map { "Free access · until \($0)" } ?? "Free access"
+            return date.map { String(localized: "Free access · until \($0)") } ?? String(localized: "Free access")
         }
-        if source == .lifetime { return "Lifetime" }
+        if source == .lifetime { return String(localized: "Lifetime") }
         if source == .subscription {
             switch status {
             case .trial:
-                guard let date else { return "Free trial" }
-                return willRenew ? "Free trial · ends \(date)" : "Free trial · stops \(date)"
+                guard let date else { return String(localized: "Free trial") }
+                return willRenew ? String(localized: "Free trial · ends \(date)") : String(localized: "Free trial · stops \(date)")
             case .billingIssue:
-                return "\(planName) · payment problem"
+                return String(localized: "\(planName) · payment problem")
             default:
                 guard let date else { return planName }
-                return willRenew ? "\(planName) · renews \(date)" : "\(planName) · ends \(date)"
+                return willRenew ? String(localized: "\(planName) · renews \(date)") : String(localized: "\(planName) · ends \(date)")
             }
         }
         switch status {
-        case nil: return "Not subscribed"
-        case .refunded: return "Refunded"
-        default: return "Ended"
+        case nil: return String(localized: "Not subscribed")
+        case .refunded: return String(localized: "Refunded")
+        default: return String(localized: "Ended")
         }
     }
 }
@@ -389,17 +428,17 @@ enum InviteMode: String, Codable, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .holdMine: return "Hold my key"
-        case .iHoldYours: return "I'll hold your key"
-        case .mutual: return "Mutual pact"
+        case .holdMine: return String(localized: "Hold my key")
+        case .iHoldYours: return String(localized: "I'll hold your key")
+        case .mutual: return String(localized: "Mutual pact")
         }
     }
 
     var detail: String {
         switch self {
-        case .holdMine: return "They can unlock you. They block nothing themselves."
-        case .iHoldYours: return "You can unlock them. You block nothing yourself."
-        case .mutual: return "You hold each other's keys."
+        case .holdMine: return String(localized: "They can unlock you. They block nothing themselves.")
+        case .iHoldYours: return String(localized: "You can unlock them. You block nothing yourself.")
+        case .mutual: return String(localized: "You hold each other's keys.")
         }
     }
 }
@@ -435,16 +474,18 @@ enum UnlockDuration: Hashable, Identifiable {
     var label: String {
         switch self {
         case .minutes(let m):
-            if m >= 60 && m % 60 == 0 { return "\(m / 60) hour\(m >= 120 ? "s" : "")" }
+            if m >= 60 && m % 60 == 0 {
+                return m >= 120 ? String(localized: "\(m / 60) hours") : String(localized: "\(m / 60) hour")
+            }
             return Self.format(minutes: m)
-        case .restOfDay: return "Rest of today"
+        case .restOfDay: return String(localized: "Rest of today")
         case .custom(let m): return Self.format(minutes: m)
         }
     }
 
     /// A balance in seconds: "29 min", "1 h 5 min", or "under a minute".
     static func format(seconds: Int) -> String {
-        seconds < 60 ? "under a minute" : format(minutes: seconds / 60)
+        seconds < 60 ? String(localized: "under a minute") : format(minutes: seconds / 60)
     }
 
     /// "45 min", "2 h", "1 h 20 min".

@@ -75,6 +75,25 @@ Decisions already made:
   or the next time the app or the monitor extension wakes.
 - A keyholder may resign only when the person they guard has no active block.
 
+**Focus times** (migration 0021)
+- Settings → Your block → Focus times. The person's own, kept on their profile
+  for every lock, locked or not: on/off, moments of the day in one tap
+  (morning 8–12, afternoon 13–18, evening 19–22, night 22–7, every day) or
+  their own hours and days, up to six, each at least 15 minutes. Free to
+  change or turn off at any time, without the keyholder.
+- During one, every blocked app stays shut, allowance and given time
+  included. Nothing opens: not "Use my time", not the locked-app page. The
+  keyholder can still end the block and the emergency unlock still runs.
+- Time given during a focus time starts when it ends ("Your apps open at
+  12:00, after your focus time."). A running everything-except clock pauses
+  through any focus time it crosses (`_focus_shift`); saving focus times
+  recomputes it, so turning them off can't add open time.
+- The phone enforces it by the trusted clock: the monitor is woken at each
+  start and end by a daily 15-minute interval per boundary minute
+  (`focus.HHMM`), and every reconcile or repair re-judges it.
+- The keyholder sees "In a focus time · until 12:00" (`focus_until` in the
+  snapshot), not the schedule itself.
+
 **Time balance**
 - Picked apps: the phone counts with a `DeviceActivity` (`credit`) whose events
   mark used time as a running total for the block. The monitor extension
@@ -238,7 +257,8 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
 - **Who pays.** Holding a key is always free. Locking your own phone needs
   **Keyholder Plus**: the RevenueCat entitlement `plus`, from
   `keyholder.plus.monthly.a` ($1.99 a month), `keyholder.plus.annual.a`
-  ($19.99 a year) or `keyholder.lifetime.a` ($39 once). Prices and any free
+  ($19.99 a year) or `keyholder.lifetime.a` ($49.99 once); in euros 1,99 €,
+  19,99 € and 49,99 €, set by hand. Prices and any free
   trial come from the App Store through RevenueCat's current offering; the app
   hard-codes none. In a mutual pact both lock, so both need it.
 - **What it gates.** Without access: `start_block`, and making a running block
@@ -247,9 +267,14 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   (`set_block_allowance_days`, which `set_block_allowance` calls). Loosening,
   asking for time, ending, emergency unlock and everything a keyholder does are
   never gated.
-- **When it ends while locked (keep_running).** The block carries on under its
-  rules and can still be loosened or ended. Starting a new one or tightening it
-  is refused until there is access again. Cancelling is never a way out.
+- **When it ends while locked (migration 0023).** The lock keeps its rules and
+  can still be loosened or ended, but it no longer runs for free: cron_tick
+  starts the emergency unlock wait the person chose (12 to 72 hours, marked
+  `blocks.plus_ended_wait`) and tells both sides. Access coming back stops it
+  at once (triggers on `entitlements` and `access_grants`); without access it
+  can't be cancelled. When it runs out, only that lock ends (`plus_ended`):
+  keys stay and a pact partner stays locked. It is never a quicker way out than
+  an emergency unlock. Home shows the countdown with Renew.
 - **Who has access.** `_has_access`: billing not enforced, or a live `plus`
   entitlement (trial, active, or a billing issue within the store's grace
   period, until `expires_at`; lifetime never expires), or an unexpired
@@ -262,20 +287,22 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   After a purchase or restore the app calls `billing-sync`, which reads the
   person from RevenueCat's REST API into `apply_billing_snapshot`, so access
   opens at once. The app only reads `me_snapshot().access`. One switch:
-  `app_settings.billing_enforced` (false until launch).
+  `app_settings.billing_enforced` (false until submission for review).
 - **Where it's sold.** Only at the last step of the lock flow: tapping Lock
   without access shows the paywall (plans, price and period, trial terms when
   eligible, auto-renew terms, Restore purchases, Terms and Privacy, Close), and
-  locking carries on once the purchase or restore goes through. Nowhere else
-  offers it. Settings › Account › Keyholder Plus shows the plan, Restore
-  purchases and Manage subscription.
+  locking carries on once the purchase or restore goes through. The only other
+  place is Renew, shown while a lock is ending because Plus ended (Home, the
+  emergency unlock sheet, and Settings › Account). Settings › Account ›
+  Keyholder Plus shows the plan, Restore purchases and Manage subscription.
 - **Not in 1.0.** Analytics events, the "Want a pact?" card (`pact_cta`) and
   the Set B price experiment from the monetization branch.
 - **First run.** A welcome in nine short beats that follow the bear sideways
   across the night sky (one headline, one line and a small scene each; Next,
   swipe or Skip), then sign up, then a tour of the real screens. Someone
   arriving by invite link skips the welcome. With Reduce Motion on, the beats
-  are stills that cross-fade.
+  are stills that cross-fade, unless the person has let the scenes move in
+  Keyholder (a note on Home, then Settings › Animations).
 - **Permissions when they matter.** Screen Time is asked in the lock flow;
   notifications once there is someone to hear from.
 - **Account.** Settings › Account: Keyholder Plus, download my data, delete

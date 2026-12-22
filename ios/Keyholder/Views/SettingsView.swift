@@ -6,21 +6,28 @@ struct SettingsView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
     @EnvironmentObject private var tour: TourController
+    @Environment(\.openURL) private var openURL
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(SceneMotion.choiceKey) private var sceneMotion = SceneMotion.Choice.followIPhone
+    @EnvironmentObject private var sky: SkyClock
 
     @State private var name = ""
     @State private var choosingWait = false
     @State private var choosingApps = false
     @State private var renameTarget: Profile?
+    /// TestFlight builds show the website test (WebsiteTestView).
+    @State private var showsTests = false
 
     private var block: Block? { state.snapshot?.block?.isActive == true ? state.snapshot?.block : nil }
     private var isLocked: Bool { block != nil }
-    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? "your keyholder" }
+    private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder") }
 
     var body: some View {
         NightPage {
             Text("Settings")
                 .font(Theme.title(40))
                 .accessibilityAddTraits(.isHeader)
+                .followsSky()
                 .padding(.top, 4)
 
             VStack(alignment: .leading, spacing: 24) {
@@ -30,6 +37,8 @@ struct SettingsView: View {
                 if let block { emergencyWait(block) }
                 keyholderSection
                 heldSection
+                skySection
+                if SceneMotion.showsSetting(reduceMotion: reduceMotion) { sceneMotionSection }
                 accountSection
             }
             .padding(.top, 20)
@@ -37,6 +46,7 @@ struct SettingsView: View {
         }
         .renameAlert($renameTarget)
         .onAppear { name = state.snapshot?.me.displayName ?? "" }
+        .task { showsTests = await BuildChannel.showsTests() }
         .sheet(isPresented: $choosingApps) { YourAppsSheet() }
     }
 
@@ -47,7 +57,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var yourBlock: some View {
         if state.lockedByAnotherAccount {
-            PanelSection("Your block", footer: "This iPhone is locked under another Keyholder account. You can choose your own apps once that block has ended.") {
+            PanelSection(String(localized: "Your block"), footer: String(localized: "This iPhone is locked under another Keyholder account. You can choose your own apps once that block has ended.")) {
                 Text("Not available right now")
                     .font(Theme.sans(16))
                     .foregroundStyle(Theme.disabled)
@@ -55,21 +65,23 @@ struct SettingsView: View {
             }
             .tourAnchor(.yourBlock)
         } else if screenTime.isAuthorized {
-            PanelSection("Your block", footer: isLocked
-                         ? "Blocking more works right away. Opening anything up needs \(holder)'s OK."
-                         : "These are blocked the next time you lock. Apple keeps your choices on this phone.") {
-                navRow(isLocked ? "Blocked apps" : "Apps to block", value: blockedSummary, enabled: true) {
+            PanelSection(String(localized: "Your block"), footer: isLocked
+                         ? String(localized: "Blocking more works right away. Opening anything up needs \(holder)'s OK.")
+                         : String(localized: "These are blocked the next time you lock. Apple keeps your choices on this phone.")) {
+                navRow(isLocked ? String(localized: "Blocked apps") : String(localized: "Apps to block"), value: blockedSummary, enabled: true) {
                     if isLocked { state.sheet = .editApps } else { choosingApps = true }
                 }
                 if isLocked {
                     RowDivider()
-                    navRow("Daily allowance", value: allowanceSummary, enabled: true) { state.sheet = .allowance }
+                    navRow(String(localized: "Daily allowance"), value: allowanceSummary, enabled: true) { state.sheet = .allowance }
                 }
+                RowDivider()
+                navRow(String(localized: "Focus times"), value: focusSummary, enabled: true) { state.sheet = .focus }
             }
             .tourAnchor(.yourBlock)
         } else {
-            PanelSection("Your block", footer: "Keyholder blocks apps through Apple's Screen Time. Your keyholder never sees which apps you pick.") {
-                actionRow("Allow Screen Time access") { Task { await screenTime.requestAuthorization() } }
+            PanelSection(String(localized: "Your block"), footer: String(localized: "Keyholder blocks apps through Apple's Screen Time. Your keyholder never sees which apps you pick.")) {
+                actionRow(String(localized: "Allow Screen Time access")) { Task { await screenTime.requestAuthorization() } }
             }
             .tourAnchor(.yourBlock)
         }
@@ -79,14 +91,14 @@ struct SettingsView: View {
         guard let block else {
             if screenTime.mode == .allExcept {
                 let n = screenTime.allowedCount
-                return "All except \(n) \(n == 1 ? "app" : "apps")"
+                return n == 1 ? String(localized: "All except \(n) app") : String(localized: "All except \(n) apps")
             }
             let c = screenTime.selectionCounts
-            return c.apps + c.categories == 0 ? "Choose…" : AppChange.describe(apps: c.apps, categories: c.categories)
+            return c.apps + c.categories == 0 ? String(localized: "Choose…") : AppChange.describe(apps: c.apps, categories: c.categories)
         }
         if block.isAllExcept {
             let n = block.allowedCount ?? 0
-            return "All except \(n) \(n == 1 ? "app" : "apps")"
+            return n == 1 ? String(localized: "All except \(n) app") : String(localized: "All except \(n) apps")
         }
         return AppChange.describe(apps: block.appCount, categories: block.categoryCount)
     }
@@ -95,15 +107,19 @@ struct SettingsView: View {
         SharedStore.allowanceSchedule.summary
     }
 
+    private var focusSummary: String {
+        FocusText.summary(state.snapshot?.me.focusSchedule ?? SharedStore.focusSchedule)
+    }
+
     // MARK: You and Screen Time
 
     private var you: some View {
         let trimmed = name.trimmingCharacters(in: .whitespaces)
-        return PanelSection("You") {
+        return PanelSection(String(localized: "You")) {
             HStack(spacing: 12) {
                 TextField("Name", text: $name)
                     .font(Theme.sans(16))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(.skyText)
                     .submitLabel(.done)
                 Button("Save") { Task { await state.updateDisplayName(name) } }
                     .buttonStyle(SecondaryButtonStyle())
@@ -114,21 +130,21 @@ struct SettingsView: View {
     }
 
     private var screenTimeSection: some View {
-        PanelSection("Screen Time") {
+        PanelSection(String(localized: "Screen Time")) {
             HStack {
                 Text("Access").font(Theme.sans(16))
                 Spacer()
                 Rectangle()
                     .fill(screenTime.isAuthorized ? Theme.success : Theme.danger)
                     .frame(width: 6, height: 6)
-                Text(screenTime.isAuthorized ? "Allowed" : "Not allowed")
+                Text(screenTime.isAuthorized ? String(localized: "Allowed") : String(localized: "Not allowed"))
                     .font(Theme.sans(15, .semibold))
                     .foregroundStyle(screenTime.isAuthorized ? Theme.success : Theme.danger)
             }
             .frame(minHeight: 50)
             if !screenTime.isAuthorized {
                 RowDivider()
-                actionRow("Allow Screen Time access") { Task { await screenTime.requestAuthorization() } }
+                actionRow(String(localized: "Allow Screen Time access")) { Task { await screenTime.requestAuthorization() } }
             }
         }
     }
@@ -137,7 +153,7 @@ struct SettingsView: View {
 
     private func emergencyWait(_ block: Block) -> some View {
         let longer = [24, 48, 72].filter { $0 > block.coolingOffHours }
-        return PanelSection("Emergency unlock wait", footer: "It can only get longer while you're locked.") {
+        return PanelSection(String(localized: "Emergency unlock wait"), footer: String(localized: "It can only get longer while you're locked.")) {
             HStack {
                 Text("Cooling-off").font(Theme.sans(16))
                 Spacer()
@@ -145,7 +161,7 @@ struct SettingsView: View {
             }
             .frame(minHeight: 50)
             RowDivider()
-            navRow("Lengthen", value: "", enabled: !longer.isEmpty && !state.busy, accent: true) { choosingWait = true }
+            navRow(String(localized: "Lengthen"), value: "", enabled: !longer.isEmpty && !state.busy, accent: true) { choosingWait = true }
                 .confirmationDialog("Lengthen the wait", isPresented: $choosingWait, titleVisibility: .visible) {
                     ForEach(longer, id: \.self) { hours in
                         Button("\(hours) hours") { Task { await state.lengthenCoolingOff(hours: hours) } }
@@ -161,8 +177,8 @@ struct SettingsView: View {
     @ViewBuilder
     private var keyholderSection: some View {
         if let keyholder = state.snapshot?.keyholder {
-            PanelSection("Your keyholder",
-                         footer: isLocked ? "You can't remove your keyholder while locked." : nil) {
+            PanelSection(String(localized: "Your keyholder"),
+                         footer: isLocked ? String(localized: "You can't remove your keyholder while locked.") : nil) {
                 HStack {
                     Text(keyholder.profile.displayName).font(Theme.sans(16))
                     Spacer()
@@ -171,7 +187,7 @@ struct SettingsView: View {
                 }
                 .frame(minHeight: 50)
                 RowDivider()
-                actionRow("Remove keyholder", color: Theme.danger) { Task { await state.endKey(keyholder.key) } }
+                actionRow(String(localized: "Remove keyholder"), color: Theme.danger) { Task { await state.endKey(keyholder.key) } }
                     .disabled(isLocked || state.busy)
             }
         }
@@ -180,7 +196,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var heldSection: some View {
         if let held = state.snapshot?.held, !held.isEmpty {
-            PanelSection("Keys in your hand") {
+            PanelSection(String(localized: "Keys in your hand")) {
                 ForEach(Array(held.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { RowDivider() }
                     HStack(spacing: 16) {
@@ -198,19 +214,107 @@ struct SettingsView: View {
         }
     }
 
-    /// The account page, and the tour again for anyone who wants it.
+    // MARK: Sky
+
+    /// Day and night: following the sun, or one of them all the time.
+    private var skySection: some View {
+        PanelSection(String(localized: "Sky"), footer: skyFooter) {
+            VStack(spacing: 8) {
+                skyChip(.automatic)
+                // The times of day, in the order they come, two to a row.
+                HStack(spacing: 8) { skyChip(.dawn); skyChip(.morning) }
+                HStack(spacing: 8) { skyChip(.midday); skyChip(.afternoon) }
+                HStack(spacing: 8) { skyChip(.sunset); skyChip(.night) }
+            }
+            .padding(.vertical, 12)
+            if sky.mode == .automatic {
+                RowDivider()
+                Toggle(isOn: Binding(get: { sky.followsLocation }, set: { sky.setFollowsLocation($0) })) {
+                    Text("Match my exact sunset")
+                        .font(Theme.sans(16))
+                        .foregroundStyle(Theme.text)
+                }
+                .tint(Theme.accent)
+                .frame(minHeight: 50)
+            }
+        }
+    }
+
+    private func skyChip(_ mode: SkyMode) -> some View {
+        ChoiceChip(label: mode.label, selected: sky.mode == mode, idle: Theme.night) { sky.setMode(mode) }
+    }
+
+    private var skyFooter: String {
+        switch sky.mode {
+        case .dawn: return String(localized: "A dawn sky, all the time.")
+        case .morning: return String(localized: "A morning sky, all the time.")
+        case .midday: return String(localized: "A clear midday sky, all the time.")
+        case .afternoon: return String(localized: "An afternoon sky, all the time.")
+        case .sunset: return String(localized: "A sunset sky, all the time.")
+        case .night: return String(localized: "A night sky, all the time.")
+        case .automatic:
+            if sky.locationRefused {
+                return String(localized: "Location is off for Keyholder, so the sky follows your time zone. You can allow it in the Settings app.")
+            }
+            return sky.followsLocation
+                ? String(localized: "Uses your approximate location to time dawn and sunset. It stays on this iPhone.")
+                : String(localized: "Dawn, day, sunset and night follow the sun in your time zone's main city.")
+        }
+    }
+
+    /// Only while Reduce Motion is on: the bear, the owl and the birds can
+    /// move here anyway. The same choice as the note on Home.
+    private var sceneMotionSection: some View {
+        PanelSection(String(localized: "Animations"),
+                     footer: String(localized: "Reduce Motion is on in your iPhone's settings. This lets the bear, the owl and the birds move in Keyholder anyway.")) {
+            Toggle(isOn: Binding(get: { sceneMotion == .always },
+                                 set: { sceneMotion = $0 ? .always : .followIPhone })) {
+                Text("Let the scene move")
+                    .font(Theme.sans(16))
+                    .foregroundStyle(Theme.text)
+            }
+            .tint(Theme.accent)
+            .frame(minHeight: 50)
+        }
+    }
+
+    /// The account page, the app's language, and the tour again for anyone
+    /// who wants it.
     private var accountSection: some View {
-        PanelSection {
-            navRow("Account", value: state.snapshot?.me.displayName ?? "", enabled: true) {
+        PanelSection(footer: String(localized: "Keyholder speaks English and French. Tap Language to choose one in your iPhone's Settings. If it isn't listed there, add the language in General › Language & Region first.")) {
+            navRow(String(localized: "Account"), value: state.snapshot?.me.displayName ?? "", enabled: true) {
                 state.path.append(.account)
             }
             .tourAnchor(.account)
             RowDivider()
-            actionRow("Show the tour again") {
+            // iOS keeps each app's language in its own Settings page, which
+            // also restarts the app in the new language. Each name is written
+            // in its own language, so it can be found whatever is showing now.
+            navRow(String(localized: "Language"), value: appLanguageName, enabled: true) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            RowDivider()
+            navRow(String(localized: "Report a bug or suggest an idea"), value: "", enabled: true) {
+                state.path.append(.feedback)
+            }
+            RowDivider()
+            actionRow(String(localized: "Show the tour again")) {
                 guard let snapshot = state.snapshot else { return }
                 tour.replay(snapshot: snapshot, showSubscription: snapshot.access?.enforced == true)
             }
+            if showsTests {
+                RowDivider()
+                // TestFlight only, English only: not a feature.
+                navRow("Website test (TestFlight)", value: "", enabled: true) {
+                    state.path.append(.websiteTest)
+                }
+            }
         }
+    }
+
+    /// The language the app is showing, in that language.
+    private var appLanguageName: String {
+        Bundle.main.preferredLocalizations.first?.hasPrefix("fr") == true ? "Français" : "English"
     }
 
     // MARK: Rows

@@ -21,7 +21,7 @@ struct KeyDetailView: View {
                 content(held)
             } else {
                 VStack(alignment: .leading, spacing: 16) {
-                    TitleText("This key has *ended*", size: 40)
+                    TitleText(String(localized: "This key has *ended*"), size: 40)
                     Button("Back") { if !state.path.isEmpty { state.path.removeLast() } }
                         .buttonStyle(SecondaryButtonStyle(onSky: true))
                 }
@@ -31,7 +31,7 @@ struct KeyDetailView: View {
         .renameAlert($renameTarget)
         .overlay {
             if state.busy {
-                ProgressView().tint(Theme.text).controlSize(.large)
+                ProgressView().tint(Theme.text).controlSize(.large).onPanel()
                     .padding(22)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
             }
@@ -52,7 +52,7 @@ struct KeyDetailView: View {
             }
             .disabled(held.block?.isActive == true)
         } label: {
-            PixelArt(.more, scale: 2)
+            SkyPixelArt(.more, scale: 2)
                 .frame(width: 44, height: 44, alignment: .trailing)
                 .contentShape(Rectangle())
         }
@@ -77,7 +77,7 @@ struct KeyDetailView: View {
             if block == nil {
                 Text("When \(name) locks, you'll get a notification. Their requests show up on your home screen.")
                     .font(Theme.label)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
                     .panel()
             }
@@ -86,6 +86,7 @@ struct KeyDetailView: View {
             }
             weekSection(held)
             bottomAction(held, block: block)
+                .followsSky()
         }
         .padding(.top, 4)
         .padding(.bottom, NightSky.groundHeight)
@@ -102,13 +103,14 @@ struct KeyDetailView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Button { renameTarget = held.profile } label: {
-                    PixelArt(.edit, scale: 2)
+                    SkyPixelArt(.edit, scale: 2)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Rename \(held.profile.displayName)")
             }
+            .followsSky()
             TimelineView(.periodic(from: .now, by: 30)) { context in
                 statusLine(held, block: block, now: context.date.addingTimeInterval(state.clockOffset))
             }
@@ -119,29 +121,33 @@ struct KeyDetailView: View {
         let text: String = {
             guard let block else {
                 if let ended = history?.lastBlock?.endedAt {
-                    return "Not locked · last block ended \(Self.dayTime(ended))"
+                    return String(localized: "Not locked · last block ended \(Self.dayTime(ended))")
                 }
-                return "Not locked"
+                return String(localized: "Not locked")
+            }
+            if let focus = held.focusUntil, focus > now {
+                return String(localized: "In a focus time · until \(focus.shortTime)")
             }
             if let until = block.unlockUntil, until > now {
-                return "Using their time · until \(until.shortTime)"
+                return String(localized: "Using their time · until \(until.shortTime)")
             }
             if !block.isAllExcept && block.credit > 0 {
-                return "Apps open · \(UnlockDuration.format(seconds: block.credit)) left, counted while used"
+                return String(localized: "Apps open · \(UnlockDuration.format(seconds: block.credit)) left, counted while used")
             }
             if !block.verified {
                 let checked = RelativeDateTimeFormatter().localizedString(for: block.lastHeartbeatAt, relativeTo: now)
-                return "Locked · phone quiet, last checked in \(checked)"
+                return String(localized: "Locked · phone quiet, last checked in \(checked)")
             }
-            return "Locked since \(Self.since(block.startedAt))"
+            return String(localized: "Locked since \(Self.since(block.startedAt))")
         }()
         return HStack(spacing: 8) {
-            if block != nil { PixelArt(.lock, scale: 2) }
+            if block != nil { SkyPixelArt(.lock, scale: 2) }
             Text(text)
                 .font(Theme.body)
-                .foregroundStyle(block?.verified == false ? Theme.allowance : Theme.muted)
+                .foregroundStyle(block?.verified == false ? SkyInkStyle(tone: .allowance) : SkyInkStyle(tone: .muted))
                 .fixedSize(horizontal: false, vertical: true)
         }
+        .followsSky()
     }
 
     // MARK: Notes
@@ -150,16 +156,23 @@ struct KeyDetailView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 PixelArt(.emergency, scale: 2)
-                Text("\(held.profile.displayName) started an emergency unlock")
+                Text(held.block?.endsForPlus == true
+                     ? String(localized: "\(held.profile.displayName)'s Keyholder Plus has ended")
+                     : String(localized: "\(held.profile.displayName) started an emergency unlock"))
                     .font(Theme.sans(15, .semibold))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Countdown(until: endsAt, offset: state.clockOffset, prefix: "Their block ends in ")
+            Countdown(until: endsAt, offset: state.clockOffset, prefix: String(localized: "Their block ends in "))
                 .font(Theme.label)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
+            if held.block?.endsForPlus == true {
+                Text("Unless they renew it. You still hold their key either way.")
+                    .font(Theme.small)
+                    .foregroundStyle(.skyMuted)
+            }
             Text("You can still give time, or end the block now.")
                 .font(Theme.small)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
         }
         .panel()
     }
@@ -173,7 +186,7 @@ struct KeyDetailView: View {
                 Rectangle().fill(Theme.allowance).frame(width: 6, height: 6)
                 Text("\(name) is waiting for your answer")
                     .font(Theme.sans(14, .semibold))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(.skyText)
                 Spacer(minLength: 4)
                 Text("Answer on home").font(Theme.sans(14, .medium)).foregroundStyle(Theme.accent)
             }
@@ -188,12 +201,12 @@ struct KeyDetailView: View {
     private func blockSection(_ held: HeldKey, block: Block) -> some View {
         let mutual = state.snapshot?.keyholder?.profile.id == held.profile.id
         let allowance = block.allowance
-        return PanelSection("Their block") {
-            InfoRow("Blocking", blockingText(block))
+        return PanelSection(String(localized: "Their block")) {
+            InfoRow(String(localized: "Blocking"), blockingText(block))
             RowDivider()
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Daily allowance").font(Theme.body).foregroundStyle(Theme.muted)
+                    Text("Daily allowance").font(Theme.body).foregroundStyle(.skyMuted)
                     Text(allowance.summary)
                         .font(Theme.sans(15, .semibold))
                 }
@@ -208,9 +221,9 @@ struct KeyDetailView: View {
                     AllowanceScheduleEditor(
                         initial: allowance,
                         footer: (block.isAllExcept
-                                 ? "Minutes a day on the apps \(held.profile.displayName) chose for it."
-                                 : "Minutes a day, shared by all the apps \(held.profile.displayName) blocks.")
-                            + " Weekends can have their own amount, or each day its own. It counts what they've already used today, and they're told right away."
+                                 ? String(localized: "Minutes a day on the apps \(held.profile.displayName) chose for it.")
+                                 : String(localized: "Minutes a day, shared by all the apps \(held.profile.displayName) blocks."))
+                            + " " + String(localized: "Weekends can have their own amount, or each day its own. It counts what they've already used today, and they're told right away.")
                     ) { new in
                         Task { await state.setAllowance(for: held, schedule: new) }
                     }
@@ -223,28 +236,28 @@ struct KeyDetailView: View {
             }
             if block.credit > 0 {
                 RowDivider()
-                InfoRow(block.isAllExcept ? "Time saved" : "Time left to use",
+                InfoRow(block.isAllExcept ? String(localized: "Time saved") : String(localized: "Time left to use"),
                         UnlockDuration.format(seconds: block.credit))
             }
             RowDivider()
-            InfoRow("Emergency unlock wait", "\(block.coolingOffHours) hours")
+            InfoRow(String(localized: "Emergency unlock wait"), String(localized: "\(block.coolingOffHours) hours"))
             RowDivider()
-            InfoRow("Pact", mutual ? "You hold each other's keys" : "You hold their key")
+            InfoRow(String(localized: "Pact"), mutual ? String(localized: "You hold each other's keys") : String(localized: "You hold their key"))
         }
     }
 
     private func weekSection(_ held: HeldKey) -> some View {
-        PanelSection("This week") {
+        PanelSection(String(localized: "This week")) {
             if let history {
                 let items = Self.items(from: history, name: held.profile.displayName)
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) { weekOpen.toggle() }
                 } label: {
                     HStack(alignment: .center) {
-                        weekStat("\(history.requests)", history.requests == 1 ? "request" : "requests")
-                        weekStat("\(history.given)", "given")
+                        weekStat("\(history.requests)", history.requests == 1 ? String(localized: "request") : String(localized: "requests"))
+                        weekStat("\(history.given)", String(localized: "given"))
                         weekStat(history.unlockedMinutes > 0 ? UnlockDuration.format(minutes: history.unlockedMinutes) : "0",
-                                 "time given")
+                                 String(localized: "time given"))
                         PixelArt(.chevronDown, scale: 2)
                             .rotationEffect(.degrees(weekOpen ? 180 : 0))
                     }
@@ -252,14 +265,14 @@ struct KeyDetailView: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint(weekOpen ? "Hides the list" : "Shows the list")
+                .accessibilityHint(weekOpen ? String(localized: "Hides the list") : String(localized: "Shows the list"))
 
                 if weekOpen {
                     if items.isEmpty {
                         RowDivider()
                         Text("Nothing else this week.")
                             .font(Theme.label)
-                            .foregroundStyle(Theme.muted)
+                            .foregroundStyle(.skyMuted)
                             .padding(.vertical, 14)
                     }
                     ForEach(items) { item in
@@ -267,7 +280,7 @@ struct KeyDetailView: View {
                         HStack(spacing: 12) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(item.title).font(Theme.body)
-                                Text(Self.dayTime(item.date)).font(Theme.sans(12)).foregroundStyle(Theme.muted)
+                                Text(Self.dayTime(item.date)).font(Theme.sans(12)).foregroundStyle(.skyMuted)
                             }
                             Spacer()
                             Text(item.outcome)
@@ -287,7 +300,7 @@ struct KeyDetailView: View {
     private func weekStat(_ value: String, _ label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value).font(Theme.sans(20, .medium)).lineLimit(1).minimumScaleFactor(0.7)
-            Text(label).font(Theme.sans(12)).foregroundStyle(Theme.muted)
+            Text(label).font(Theme.sans(12)).foregroundStyle(.skyMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -302,7 +315,7 @@ struct KeyDetailView: View {
                     .disabled(state.busy)
                 Text("Resets their streak. Their record is kept.")
                     .font(Theme.sans(12))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
             } else {
                 Button("Stop holding their key") { confirmStop = true }
                     .buttonStyle(TextActionStyle(color: Theme.danger))
@@ -310,7 +323,7 @@ struct KeyDetailView: View {
                     .disabled(state.busy)
                 Text("They'll need a new keyholder before they can lock.")
                     .font(Theme.sans(12))
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
             }
         }
         .frame(maxWidth: .infinity)
@@ -342,7 +355,7 @@ struct KeyDetailView: View {
     private func blockingText(_ block: Block) -> String {
         if block.isAllExcept {
             let n = block.allowedCount ?? 0
-            return "Everything except \(n) \(n == 1 ? "app" : "apps")"
+            return n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
         }
         return AppChange.describe(apps: block.appCount, categories: block.categoryCount)
     }
@@ -363,22 +376,22 @@ struct KeyDetailView: View {
         for r in history.requestsList {
             let unasked = r.decidedAt != nil && r.decidedAt == r.createdAt
             if r.isAppChange {
-                let title = (r.change?.request ?? "change apps").capitalizedFirst
+                let title = (r.change?.request ?? String(localized: "change apps")).capitalizedFirst
                 items.append(Item(date: r.createdAt, title: title, outcome: outcome(r), waiting: r.status == .pending))
             } else if unasked {
                 let given = r.approvedMinutes.map { UnlockDuration.format(minutes: $0) }
-                items.append(Item(date: r.createdAt,
-                                  title: r.decision == .approvedEnd ? "You ended the block" : "You gave \(given ?? "time")",
-                                  outcome: "Unasked"))
+                let title: String = r.decision == .approvedEnd ? String(localized: "You ended the block")
+                    : given.map { String(localized: "You gave \($0)") } ?? String(localized: "You gave time")
+                items.append(Item(date: r.createdAt, title: title, outcome: String(localized: "Unasked")))
             } else {
-                let asked = r.requestedMinutes.map { "Asked for \(UnlockDuration.format(minutes: $0))" } ?? "Asked for time"
+                let asked = r.requestedMinutes.map { String(localized: "Asked for \(UnlockDuration.format(minutes: $0))") } ?? String(localized: "Asked for time")
                 items.append(Item(date: r.createdAt, title: asked, outcome: outcome(r), waiting: r.status == .pending))
             }
         }
         for b in history.blocks {
-            items.append(Item(date: b.startedAt, title: "Locked", outcome: lockedSummary(b)))
+            items.append(Item(date: b.startedAt, title: String(localized: "Locked"), outcome: lockedSummary(b)))
             if let ended = b.endedAt {
-                items.append(Item(date: ended, title: "Block ended", outcome: endedReason(b.endedReason)))
+                items.append(Item(date: ended, title: String(localized: "Block ended"), outcome: endedReason(b.endedReason)))
             }
         }
         return Array(items.sorted { $0.date > $1.date }.prefix(8))
@@ -386,32 +399,33 @@ struct KeyDetailView: View {
 
     private static func outcome(_ r: UnlockRequest) -> String {
         switch r.status {
-        case .pending: return "Waiting"
-        case .denied: return "You said no"
-        case .cancelled: return "Withdrawn"
-        case .expired: return "Expired"
+        case .pending: return String(localized: "Waiting")
+        case .denied: return String(localized: "You said no")
+        case .cancelled: return String(localized: "Withdrawn")
+        case .expired: return String(localized: "Expired")
         case .approved:
-            if r.isAppChange { return "Approved" }
-            if r.decision == .approvedEnd { return "You ended the block" }
-            return r.approvedMinutes.map { "Gave \(UnlockDuration.format(minutes: $0))" } ?? "Gave time"
+            if r.isAppChange { return String(localized: "Approved") }
+            if r.decision == .approvedEnd { return String(localized: "You ended the block") }
+            return r.approvedMinutes.map { String(localized: "Gave \(UnlockDuration.format(minutes: $0))") } ?? String(localized: "Gave time")
         }
     }
 
     private static func lockedSummary(_ b: HistoryBlock) -> String {
         if b.mode == BlockMode.allExcept.rawValue {
             let n = b.allowedCount ?? 0
-            return "Everything except \(n) \(n == 1 ? "app" : "apps")"
+            return n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
         }
         return AppChange.describe(apps: b.appCount ?? 0, categories: b.categoryCount ?? 0)
     }
 
     private static func endedReason(_ reason: BlockEndReason?) -> String {
         switch reason {
-        case .holderEnded: return "You ended it"
-        case .breakGlass: return "Emergency unlock"
-        case .revoked: return "Screen Time turned off"
-        case .orphaned: return "Pact ended"
-        case nil: return ""
+        case .holderEnded: return String(localized: "You ended it")
+        case .breakGlass: return String(localized: "Emergency unlock")
+        case .revoked: return String(localized: "Screen Time turned off")
+        case .orphaned: return String(localized: "Pact ended")
+        case .plusEnded: return String(localized: "Keyholder Plus ended")
+        case .other, nil: return ""
         }
     }
 
@@ -420,8 +434,8 @@ struct KeyDetailView: View {
     /// "Today, 14:02", "Yesterday, 21:40", "Mon, 12:10".
     static func dayTime(_ date: Date) -> String {
         let calendar = Calendar.current
-        if calendar.isDateInToday(date) { return "Today, \(date.shortTime)" }
-        if calendar.isDateInYesterday(date) { return "Yesterday, \(date.shortTime)" }
+        if calendar.isDateInToday(date) { return String(localized: "Today, \(date.shortTime)") }
+        if calendar.isDateInYesterday(date) { return String(localized: "Yesterday, \(date.shortTime)") }
         return "\(date.formatted(.dateTime.weekday(.abbreviated))), \(date.shortTime)"
     }
 

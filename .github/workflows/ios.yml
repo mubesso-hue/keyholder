@@ -68,6 +68,54 @@ jobs:
           head -10 build-errors.log | while IFS= read -r line; do echo "::error::$line"; done
           exit $status
 
+      # Every string Xcode extracts that has no French in
+      # Shared/Localizable.xcstrings. Informational: it does not fail the run.
+      - name: French strings
+        if: success()
+        working-directory: ios
+        run: |
+          # The build above already wrote every extracted string to .stringsdata
+          # files (SWIFT_EMIT_LOC_STRINGS). Compare them with the catalog.
+          python3 - Shared/Localizable.xcstrings DerivedData > fr-missing.txt <<'PY'
+          import json, pathlib, plistlib, sys
+          catalog = json.load(open(sys.argv[1], encoding="utf-8"))["strings"]
+          keys = {}
+          for f in pathlib.Path(sys.argv[2]).rglob("*.stringsdata"):
+              raw = f.read_bytes()
+              try:
+                  data = json.loads(raw)
+              except ValueError:
+                  data = plistlib.loads(raw)
+              source = data.get("source", str(f))
+              if "/SourcePackages/" in source:
+                  continue  # strings of third-party packages, not ours
+              src = pathlib.Path(source).name
+              for table, entries in (data.get("tables") or {}).items():
+                  if table != "Localizable":
+                      continue
+                  for e in entries:
+                      keys.setdefault(e["key"], src)
+          missing = sorted((src, k) for k, src in keys.items()
+                           if "fr" not in (catalog.get(k, {}).get("localizations") or {}))
+          unused = sorted(k for k in catalog if k not in keys)
+          print(f"French: {len(keys) - len(missing)} of {len(keys)} extracted strings translated")
+          for src, k in missing:
+              print(f"missing\t{src}\t{k!r}")
+          print(f"catalog keys not found in code: {len(unused)}")
+          for k in unused:
+              print(f"unused\t{k!r}")
+          PY
+          head -80 fr-missing.txt
+
+      # The focus-time arithmetic, run for real (the app's tests are only built).
+      - name: Focus time checks
+        if: always()
+        working-directory: ios
+        run: |
+          set -o pipefail
+          swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Shared/GivenTime.swift Shared/UsageMarks.swift Checks/FocusCheck/main.swift 2>&1 | tee focus-check.txt
+          ./focus-check 2>&1 | tee -a focus-check.txt
+
       # The log and artifact blobs are not reachable from every network, so
       # also publish the errors to a branch readable through the plain API.
       - name: Publish errors to ci-logs branch
@@ -82,6 +130,12 @@ jobs:
             echo
             echo "=== unique errors ==="
             cat build-errors.log 2>/dev/null
+            echo
+            echo "=== French strings ==="
+            cat fr-missing.txt 2>/dev/null
+            echo
+            echo "=== focus time checks ==="
+            cat focus-check.txt 2>/dev/null
             echo
             echo "=== last 200 lines of build.log ==="
             tail -200 build.log 2>/dev/null
@@ -104,3 +158,146 @@ jobs:
         with:
           name: xcodebuild-log
           path: ios/build.log
+
+  ui:
+    # The UI tests (ios/KeyholderUITests) in the simulator, on a Debug build
+    # with the made-up story of the store screenshots: no account, no network.
+    # The result goes to ui-check.log on the ci-logs branch.
+    name: UI tests in the simulator
+    runs-on: macos-15
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate project
+        working-directory: ios
+        run: xcodegen generate
+
+      # The newest iOS the image has, on an iPhone.
+      - name: Pick a simulator
+        id: sim
+        run: |
+          xcrun simctl list runtimes
+          xcrun simctl list devices available -j > devices.json
+          python3 - devices.json >> "$GITHUB_OUTPUT" <<'PY'
+          import json, re, sys
+          devices = json.load(open(sys.argv[1]))["devices"]
+          def version(runtime):
+              m = re.search(r"iOS-(\d+)-(\d+)(?:-(\d+))?", runtime)
+              return tuple(int(x or 0) for x in m.groups()) if m else None
+          best = None
+          for runtime, items in devices.items():
+              v = version(runtime)
+              if not v:
+                  continue
+              for d in items:
+                  if d.get("isAvailable") and d["name"].startswith("iPhone"):
+                      key = (v, "Pro" in d["name"], d["name"])
+                      if best is None or key > best[0]:
+                          best = (key, d["udid"], d["name"], ".".join(map(str, v)))
+          if not best:
+              sys.exit("no iPhone simulator")
+          print(f"udid={best[1]}")
+          print(f"name={best[2]} (iOS {best[3]})")
+          PY
+
+      - name: UI tests
+        working-directory: ios
+        run: |
+          set +e
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}" || true
+          xcodebuild test \
+            -project Keyholder.xcodeproj \
+            -scheme Keyholder \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:KeyholderUITests \
+            -derivedDataPath DerivedData \
+            -resultBundlePath ui.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            > ui.log 2>&1
+          status=$?
+          echo "status=$status" > ui-status.txt
+          grep -E "Test Case .*(passed|failed)|error:|\*\* TEST (SUCCEEDED|FAILED) \*\*" ui.log | sed -E 's#/Users/runner/work/keyholder/keyholder/##g' > ui-summary.txt
+          cat ui-summary.txt
+          exit $status
+
+      - name: Publish result to ci-logs branch
+        if: always()
+        working-directory: ios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA  $(date -u +%FT%TZ)"
+            echo "simulator: ${{ steps.sim.outputs.name }}"
+            cat ui-status.txt 2>/dev/null
+            echo
+            echo "=== tests ==="
+            cat ui-summary.txt 2>/dev/null
+            echo
+            echo "=== last 150 lines of the log ==="
+            tail -150 ui.log 2>/dev/null
+          } > publish.log
+          REPO="$GITHUB_REPOSITORY"
+          CONTENT=$(base64 < publish.log | tr -d '\n')
+          for attempt in 1 2 3; do
+            SHA=$(gh api "repos/$REPO/contents/ui-check.log?ref=ci-logs" --jq .sha 2>/dev/null || true)
+            if gh api -X PUT "repos/$REPO/contents/ui-check.log" -f message="ui check $GITHUB_RUN_ID" \
+                 -f content="$CONTENT" -f branch=ci-logs ${SHA:+-f sha="$SHA"} >/dev/null; then
+              break
+            fi
+            sleep 5
+          done
+
+      # The paywall with its sample plans (-StoreShot paywall), in English and
+      # French, from the app the tests just built: a look at the plan rows
+      # without a phone. Saved as paywall-en.png and paywall-fr.png on ci-logs.
+      - name: Paywall screenshots
+        if: always()
+        working-directory: ios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APP=DerivedData/Build/Products/Debug-iphonesimulator/Keyholder.app
+          [ -d "$APP" ] || { echo "no app built"; exit 0; }
+          UDID="${{ steps.sim.outputs.udid }}"
+          BUNDLE=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" "$APP/Info.plist")
+          xcrun simctl boot "$UDID" 2>/dev/null || true
+          xcrun simctl bootstatus "$UDID" -b >/dev/null
+          xcrun simctl ui "$UDID" appearance dark || true
+          xcrun simctl install "$UDID" "$APP"
+          REPO="$GITHUB_REPOSITORY"
+          for pair in en:en_US fr:fr_FR; do
+            lang=${pair%%:*}; locale=${pair##*:}
+            xcrun simctl terminate "$UDID" "$BUNDLE" 2>/dev/null || true
+            xcrun simctl launch "$UDID" "$BUNDLE" -StoreShot paywall -AppleLanguages "($lang)" -AppleLocale "$locale" >/dev/null
+            sleep 8
+            xcrun simctl io "$UDID" screenshot --type=png "paywall-$lang.png" >/dev/null 2>&1 || continue
+            CONTENT=$(base64 < "paywall-$lang.png" | tr -d '\n')
+            for attempt in 1 2 3; do
+              SHA=$(gh api "repos/$REPO/contents/paywall-$lang.png?ref=ci-logs" --jq .sha 2>/dev/null || true)
+              if gh api -X PUT "repos/$REPO/contents/paywall-$lang.png" -f message="paywall $GITHUB_RUN_ID" \
+                   -f content="$CONTENT" -f branch=ci-logs ${SHA:+-f sha="$SHA"} >/dev/null; then
+                break
+              fi
+              sleep 5
+            done
+          done
+
+      - name: Upload result bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-check
+          path: |
+            ios/ui.log
+            ios/ui.xcresult

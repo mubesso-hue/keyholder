@@ -9,8 +9,12 @@ enum ShieldPage: Equatable {
     /// A request was sent from this page and may not be answered yet.
     case asked(at: Date)
     case locked
+    /// A focus time: everything stays shut until it ends, whatever time is left.
+    case focus(until: Date)
 
-    static func current(mode: BlockMode, creditLeft: Int, savedCredit: Int, askedAt: Date?, now: Date = Date()) -> ShieldPage {
+    static func current(mode: BlockMode, creditLeft: Int, savedCredit: Int, askedAt: Date?,
+                        focusUntil: Date? = nil, now: Date = Date()) -> ShieldPage {
+        if let focusUntil, focusUntil > now { return .focus(until: focusUntil) }
         if mode == .selected, creditLeft >= 60 { return .timeReady(seconds: creditLeft, saved: false) }
         if mode == .allExcept, savedCredit >= 60 { return .timeReady(seconds: savedCredit, saved: true) }
         if let askedAt, now.timeIntervalSince(askedAt) < 3600 { return .asked(at: askedAt) }
@@ -19,7 +23,8 @@ enum ShieldPage: Equatable {
 
     static var current: ShieldPage {
         current(mode: SharedStore.blockMode, creditLeft: SharedStore.creditLeftSeconds,
-                savedCredit: SharedStore.creditSeconds, askedAt: SharedStore.pendingShieldRequestAt)
+                savedCredit: SharedStore.savedCreditSeconds, askedAt: SharedStore.pendingShieldRequestAt,
+                focusUntil: SharedStore.currentFocus()?.end)
     }
 
     struct Text: Equatable {
@@ -38,21 +43,25 @@ enum ShieldPage: Equatable {
         let primary: String
         switch self {
         case .timeReady(let seconds, _):
-            title = "You have \(Self.minutes(seconds))"
-            subtitle = "\(holder) gave you time."
-            primary = "Use my time"
+            title = String(localized: "You have \(Self.minutes(seconds))")
+            subtitle = String(localized: "\(holder) gave you time until midnight.")
+            primary = String(localized: "Use my time")
         case .asked(let at):
-            title = "Waiting for \(holder)"
-            subtitle = "You asked at \(Self.clock(at))."
-            primary = "Check for an answer"
+            title = String(localized: "Waiting for \(holder)")
+            subtitle = String(localized: "You asked at \(Self.clock(at)).")
+            primary = String(localized: "Check for an answer")
         case .locked:
-            title = "Phone down. Look up."
-            subtitle = "\(holder) holds the key to this app."
-            primary = "Ask \(holder)"
+            title = String(localized: "Phone down. Look up.")
+            subtitle = String(localized: "\(holder) holds the key to this app.")
+            primary = String(localized: "Ask \(holder)")
+        case .focus(let until):
+            title = String(localized: "Focus time")
+            subtitle = String(localized: "Until \(Self.clock(until)). Any time you have waits until then.")
+            primary = String(localized: "OK")
         }
         if let notice { subtitle = notice }
-        if let emergencyEnds { subtitle += "\n\nYour emergency unlock ends \(emergencyEnds)." }
-        return Text(title: title, subtitle: subtitle, primary: primary, secondary: "Close")
+        if let emergencyEnds { subtitle += String(localized: "\n\nYour emergency unlock ends \(emergencyEnds).") }
+        return Text(title: title, subtitle: subtitle, primary: primary, secondary: String(localized: "Close"))
     }
 
     /// "12 min", "1 h 5 min".
@@ -76,7 +85,7 @@ enum ShieldUnlock {
     /// counts it, the shields lift.
     static func useKnownTime() -> Bool {
         guard SharedStore.blockActive, SharedStore.blockMode == .selected, SharedStore.creditLeftSeconds > 0,
-              MonitorScheduler.ensureCreditCounting() else { return false }
+              !SharedStore.inFocus(), MonitorScheduler.ensureCreditCounting() else { return false }
         ShieldController.liftShieldsKeepingRemovalDenied()
         SharedStore.pendingShieldRequestAt = nil
         return true
@@ -103,17 +112,28 @@ enum ShieldUnlock {
                 }
                 SharedStore.unlockUntil = until
                 SharedStore.pendingShieldRequestAt = nil
+                // During a focus time the clock waits; the focus end opens the apps.
+                if SharedStore.inFocus() { return false }
                 ShieldController.liftShieldsKeepingRemovalDenied()
                 return true
             }
         }
         let credit = (answer["credit_seconds"] as? NSNumber)?.intValue ?? 0
         let used = (answer["credit_used_seconds"] as? NSNumber)?.intValue ?? 0
+        // Judged before the new figures: time arriving when none was left starts a new bar.
+        let barAfresh = SharedStore.creditBarStartsAfresh
+        // When it ends: midnight on the day it was given. Absent from older
+        // servers (nothing ends), null when nothing is left.
+        if answer.keys.contains("credit_expires_at") {
+            SharedStore.creditExpiresAt = (answer["credit_expires_at"] as? NSNumber)
+                .map { Date(timeIntervalSince1970: $0.doubleValue) }
+        }
         SharedStore.creditSeconds = credit
         guard SharedStore.blockMode == .selected, SharedStore.creditBlockID?.lowercased() == blockID.lowercased() else { return false }
         SharedStore.noteCreditUsed(used)
         SharedStore.creditReportedSeconds = max(SharedStore.creditReportedSeconds, used)
         SharedStore.creditTotalSeconds = used + credit
+        if barAfresh { SharedStore.startCreditBar() }
         return useKnownTime()
     }
 }

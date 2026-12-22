@@ -207,7 +207,7 @@ struct ShieldPageTests {
 
         let ready = ShieldPage.timeReady(seconds: 720, saved: false).text(holder: "Sarah")
         #expect(ready.title == "You have 12 min")
-        #expect(ready.subtitle == "Sarah gave you time.")
+        #expect(ready.subtitle == "Sarah gave you time until midnight.")
         #expect(ready.primary == "Use my time")
     }
 

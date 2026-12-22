@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Keyholder: phone down, look up</title>
-<meta name="description" content="Lock the apps that eat your time. Only a friend, your keyholder, can give you time back. Free to hold a key.">
-<meta name="theme-color" content="#22263F">
+<meta name="description" content="Keyholder is an iPhone app that locks the apps that eat your time. Only a friend, your keyholder, can give it back. Free to hold a key.">
+<meta name="theme-color" content="#1B1E34">
 <link rel="canonical" href="https://keyholderlock.com/">
 <link rel="alternate" hreflang="en" href="https://keyholderlock.com/">
 <link rel="alternate" hreflang="fr" href="https://keyholderlock.com/fr/">
@@ -13,77 +13,309 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Keyholder">
 <meta property="og:title" content="Keyholder: phone down, look up">
-<meta property="og:description" content="Block the apps that eat your time. Only a friend can give it back.">
+<meta property="og:description" content="An iPhone app that locks the apps that eat your time. Only a friend can give it back.">
 <meta property="og:url" content="https://keyholderlock.com/">
-<meta property="og:image" content="https://keyholderlock.com/icon-180.png">
+<meta property="og:image" content="https://keyholderlock.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/pixelify-sans-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/icon-180.png">
-<link rel="stylesheet" href="/night.css">
+<link rel="stylesheet" href="/home.css?v=ffcb13bf08">
 </head>
 <body>
-<main>
-  <header class="top">
-    <a class="wordmark" href="/">keyholder</a>
-    <nav class="lang" aria-label="Language">
-      <a href="/" lang="en" hreflang="en" aria-current="true" aria-label="English">EN</a>
-      <a href="/fr/" lang="fr" hreflang="fr" aria-label="Français">FR</a>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <div class="wrap top">
+    <a class="wordmark" href="/" aria-label="Keyholder, home"><img src="/icon-180.png" width="32" height="32" alt="">keyholder</a>
+    <nav class="menu" id="menu" aria-label="Sections">
+      <a href="#how">How it works</a><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a>
     </nav>
-  </header>
+    <div class="right">
+      <nav class="lang" aria-label="Language">
+        <a href="/" lang="en" hreflang="en" aria-current="true" aria-label="English">EN</a>
+        <a href="/fr/" lang="fr" hreflang="fr" aria-label="Français">FR</a>
+      </nav>
+      <a class="get" data-store-link data-if-store hidden><i aria-hidden="true"></i>Get the app</a>
+      <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menu"><i></i><i></i><i></i></button>
+    </div>
+  </div>
+</header>
 
-  <h1>Phone <b>down</b><br>Look <b>up</b></h1>
-  <p class="sub">Block the apps that eat your time. Only a friend can give it back.</p>
-  <a class="btn second" data-store="Get Keyholder on the App Store" data-store-primary aria-disabled="true">Coming soon to the App Store</a>
-  <p class="hint">For iPhone. Free to hold a key.</p>
+<main id="main">
+<!-- The first screen: the app's night sky, and the app itself. -->
+<section class="hero" aria-labelledby="title">
+  <canvas class="sky-back" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="intro">
+      <p class="eyebrow"><img src="/icon-180.png" width="28" height="28" alt=""><span data-if-store hidden>Free on the App Store</span><span data-if-no-store>Coming soon to the App Store</span><span class="sep" aria-hidden="true">·</span><span>for iPhone</span><i class="dot" aria-hidden="true"></i></p>
+      <h1 id="title"><span class="line">Phone <b>down.</b></span> <span class="line">Look <b>up.</b></span></h1>
+      <p class="slogan"><span data-type>Lock your apps. Hand a friend the key.</span><span class="caret" aria-hidden="true"></span></p>
+      <p class="sub">Keyholder is an iPhone app that locks the apps that eat your time. Only a friend, your keyholder, can give it back.</p>
+      <div class="cta">
+        <a class="badge" data-store-link data-if-store hidden><img src="/badges/app-store-en.svg" width="186" height="62" alt="Download Keyholder on the App Store"></a>
+        <span class="soon" data-if-no-store><i aria-hidden="true"></i>Coming soon to the App Store</span>
+        <p class="hint">Free to hold a key<br>No ads, no tracking</p>
+      </div>
+    </div>
+    <div class="stage" data-screen="0" role="img" aria-label="Keyholder on iPhone: Sam holds your key, gives you time, and you keep a little allowance every day.">
+      <canvas class="perch" aria-hidden="true"></canvas>
+      <div class="phone"><div class="screens">
+        <img src="/img/en/1-home.webp" width="720" height="1564" alt="" fetchpriority="high">
+        <img src="/img/en/3-focus.webp" width="720" height="1564" alt="" loading="lazy">
+        <img src="/img/en/2-decide.webp" width="720" height="1564" alt="" loading="lazy">
+      </div></div>
+      <div class="pop notif p-gave s0" aria-hidden="true"><img src="/icon-180.png" alt=""><div><div class="t"><span>Sam gave you 30 min</span><small>now</small></div><p>You have 30 min. The block comes back on its own.</p></div></div>
+      <div class="pop allow p-allow s0" aria-hidden="true"><div class="row"><span>Today’s allowance</span><span>30 of 45 min left</span></div><div class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div>
+      <img class="pop crop p-morning s1" src="/img/en/morning.webp" width="960" height="166" alt="" loading="lazy">
+      <img class="pop crop p-custom s1" src="/img/en/custom.webp" width="960" height="175" alt="" loading="lazy">
+      <img class="pop crop p-card s2" src="/img/en/homeCard.webp" width="941" height="284" alt="" loading="lazy">
+    </div>
+  </div>
+  <canvas class="sky-front" aria-hidden="true"></canvas>
+</section>
 
-  <section class="section" aria-labelledby="how">
-    <h2 id="how">How it works</h2>
-    <ol class="steps">
-      <li><span><strong>Choose your keyholder.</strong> Invite a friend with a link or an 8-character code. They get Keyholder too, and from then on they hold your key.</span></li>
-      <li><span><strong>Lock your apps.</strong> Pick the apps that eat your time, or lock everything except the few you need. You also choose your emergency unlock wait: 12 to 72 hours.</span></li>
-      <li><span><strong>Ask for time.</strong> Need an app? Ask. Only your keyholder can give you time, change your daily allowance or approve changes to your apps.</span></li>
-    </ol>
-  </section>
+<div class="ticker" role="presentation">
+  <div class="ticker-track" aria-hidden="true">
+    <span>Free to hold a key</span><span>Emergency unlock, always</span><span>Focus times</span><span>A daily allowance</span><span>Pacts between friends</span><span>Private by design</span><span>Made for iPhone</span>
+    <span>Free to hold a key</span><span>Emergency unlock, always</span><span>Focus times</span><span>A daily allowance</span><span>Pacts between friends</span><span>Private by design</span><span>Made for iPhone</span>
+    <span>Free to hold a key</span><span>Emergency unlock, always</span><span>Focus times</span><span>A daily allowance</span><span>Pacts between friends</span><span>Private by design</span><span>Made for iPhone</span>
+    <span>Free to hold a key</span><span>Emergency unlock, always</span><span>Focus times</span><span>A daily allowance</span><span>Pacts between friends</span><span>Private by design</span><span>Made for iPhone</span>
+  </div>
+</div>
 
-  <section class="section" aria-labelledby="rules">
-    <h2 id="rules">A friend holds the key</h2>
-    <ul class="cards">
-      <li>
-        <h3>Given time</h3>
-        <p>Time your keyholder gives is a balance, not a timer. Thirty minutes can be fifteen now and fifteen tonight.</p>
-      </li>
-      <li>
-        <h3>Daily allowance</h3>
-        <p>If you like, keep a few minutes a day in the apps you pick, without asking. It can differ between weekdays and weekends. Your keyholder sets it; you can always lower it, and ask for more.</p>
-      </li>
-      <li>
-        <h3>Emergency unlock</h3>
-        <p>You are never stuck. Start an emergency unlock and your lock ends by itself once the wait you chose is over. Your keyholder is told straight away, and you can change your mind while you wait.</p>
-      </li>
-      <li>
-        <h3>Pacts</h3>
-        <p>Two friends can hold each other's keys. That's a pact: you keep each other honest.</p>
-      </li>
-      <li>
-        <h3>Private by design</h3>
-        <p>Keyholder never learns which apps you lock. Apple's Screen Time keeps that on your iPhone, and your keyholder only sees how many. No ads, no tracking.</p>
-      </li>
-    </ul>
-  </section>
+<section class="section problem center" aria-labelledby="why">
+  <canvas aria-hidden="true"></canvas>
+  <div class="wrap reveal">
+    <p class="kicker">The problem</p>
+    <h2 id="why">You know your Screen Time passcode. <b>That’s the problem.</b></h2>
+    <p class="sub">Limits you set yourself are limits you can skip. Keyholder hands the key to someone you trust.</p>
+  </div>
+</section>
 
-  <section class="section" aria-labelledby="price">
-    <h2 id="price">Free to hold a key</h2>
-    <p class="sub">Holding someone's key is always free. Locking your own phone needs <span class="price">Keyholder Plus</span>: monthly, yearly, or a one-time lifetime purchase, in the App Store. Prices depend on your country and are shown before you buy.</p>
-  </section>
+<section class="story" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="head center reveal">
+      <p class="kicker">How it works</p>
+      <h2 id="how-title">One friend, <b>one key</b></h2>
+    </div>
+    <div class="story-grid">
+      <ol class="steps">
+        <li class="fill" aria-hidden="true"></li>
+        <li class="keymark" aria-hidden="true"><i></i></li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Step 1 · Invite</span>
+          <h3>Choose your <b>keyholder</b></h3>
+          <p>Send a friend a link or a code. They get Keyholder too, free, and from then on they hold your key.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/en/1-home.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <div class="pop notif q1"><img src="/icon-180.png" alt=""><div><div class="t"><span>Sam accepted your invite</span><small>now</small></div><p>They now hold your key.</p></div></div></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Step 2 · Lock</span>
+          <h3>You choose what to <b>lock</b></h3>
+          <p>Pick the apps that eat your time. Add focus times and your mornings stay yours.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/en/3-focus.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <img class="pop crop q2" src="/img/en/morning.webp" width="960" height="166" alt="" loading="lazy"></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Step 3 · Ask</span>
+          <h3>Need time? Just <b>ask</b></h3>
+          <p>Pick how long. Your keyholder hears about it straight away.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/en/6-request.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <div class="pop notif q3"><span class="cap">On Sam’s iPhone</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan is asking for time</span><small>now</small></div><p>They are asking for 30 min.</p></div></div></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Step 4 · Decide</span>
+          <h3>They give time, or say <b>no</b></h3>
+          <p>One tap. Given time only runs down while the blocked apps are open.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/en/2-decide.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <img class="pop crop q4" src="/img/en/homeCard.webp" width="941" height="284" alt="" loading="lazy"></div>
+        </li>
+        <li class="step">
+          <i class="node" aria-hidden="true"></i><span class="chip">Step 5 · Way out</span>
+          <h3>Always a <b>way out</b></h3>
+          <p>Start an emergency unlock and your lock ends by itself after the wait you chose, 12 to 72 hours. Your keyholder is told straight away.</p>
+          <div class="mini" aria-hidden="true"><div class="phone"><div class="screens"><img src="/img/en/1-home.webp" width="720" height="1564" alt="" loading="lazy"></div></div>
+            <div class="pop notif q5"><span class="cap">On Sam’s iPhone</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan started an emergency unlock</span><small>now</small></div><p>Their lock ends in 48 hours unless you unlock them sooner.</p></div></div></div>
+        </li>
+      </ol>
+      <div class="story-stage" data-step="1" aria-hidden="true">
+        <div class="glow"></div>
+        <div class="phone"><div class="screens">
+          <img src="/img/en/1-home.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/en/3-focus.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/en/6-request.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/en/2-decide.webp" width="720" height="1564" alt="" loading="lazy">
+          <img src="/img/en/1-home.webp" width="720" height="1564" alt="" loading="lazy">
+        </div></div>
+        <div class="pop notif q1"><img src="/icon-180.png" alt=""><div><div class="t"><span>Sam accepted your invite</span><small>now</small></div><p>They now hold your key.</p></div></div>
+        <img class="pop crop q2" src="/img/en/morning.webp" width="960" height="166" alt="" loading="lazy">
+        <div class="pop notif q3"><span class="cap">On Sam’s iPhone</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan is asking for time</span><small>now</small></div><p>They are asking for 30 min.</p></div></div>
+        <img class="pop crop q4" src="/img/en/homeCard.webp" width="941" height="284" alt="" loading="lazy">
+        <div class="pop notif q5"><span class="cap">On Sam’s iPhone</span><img src="/icon-180.png" alt=""><div><div class="t"><span>Jordan started an emergency unlock</span><small>now</small></div><p>Their lock ends in 48 hours unless you unlock them sooner.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
 
-  <img class="bear" src="/bear.svg" width="102" height="74" alt="A small pixel bear holding a golden key">
-  <footer class="foot">
-    <p><a href="/terms">Terms of Use</a> · <a href="/privacy">Privacy Policy</a> · <a href="/support">Support</a></p>
-    <p data-if-publisher hidden>© <span data-year>2026</span> <span data-publisher></span></p>
-  </footer>
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="wrap">
+    <div class="center reveal">
+      <p class="kicker">Inside the app</p>
+      <h2 id="features-title">Made to <b>bend</b>, not break</h2>
+    </div>
+    <div class="bento">
+      <article class="card wide reveal">
+        <div>
+          <p class="tag">Given time</p>
+          <h3>A balance, not a <b>timer</b></h3>
+          <p class="sub">Time your keyholder gives is yours to spend. Thirty minutes can be fifteen now and fifteen tonight. It only runs down while the blocked apps are open.</p>
+        </div>
+        <div class="ring" aria-hidden="true"><p><span data-countdown>18:24</span><small>given time left</small></p></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Daily allowance</p>
+        <h3>A little, every <b>day</b></h3>
+        <p class="sub">A few minutes a day, no asking needed. Different on weekends if you like.</p>
+        <div class="vis" aria-hidden="true"><div class="allow"><div class="row"><span>Today’s allowance</span><span>30 of 45 min left</span></div><div class="segs"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div></div></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Focus times</p>
+        <h3>Protect your <b>mornings</b></h3>
+        <p class="sub">During a focus time every blocked app stays shut, even with time left.</p>
+        <div class="vis" aria-hidden="true"><img class="crop c1" src="/img/en/morning.webp" width="960" height="166" alt="" loading="lazy"><img class="crop c2" src="/img/en/custom.webp" width="960" height="175" alt="" loading="lazy"></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Emergency unlock</p>
+        <h3>Never <b>stuck</b></h3>
+        <p class="sub">Your lock ends by itself after the wait you chose. Your keyholder is told.</p>
+        <div class="vis" aria-hidden="true"><div class="slider"><span class="val">24 h</span><div class="track"><i></i></div><span class="knob"></span><div class="ends"><span>12 h</span><span>72 h</span></div></div></div>
+      </article>
+      <article class="card reveal">
+        <p class="tag">Pacts</p>
+        <h3>Keep each other <b>honest</b></h3>
+        <p class="sub">Hold a friend’s key while they hold yours. Holding a key is always free.</p>
+        <div class="vis pact" aria-hidden="true"><canvas class="pact-art"></canvas></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap privacy-grid">
+    <div class="lead reveal">
+      <p class="kicker">Privacy</p>
+      <h2 id="privacy-title">Private by <b>design</b></h2>
+      <p class="sub">Keyholder never learns which apps you lock. No ads, no tracking, and we never sell your data.</p>
+      <canvas class="privacy-lock" aria-hidden="true"></canvas>
+    </div>
+    <div class="pcards">
+      <div class="pcard reveal"><canvas data-icon="phone" aria-hidden="true"></canvas><h3>Your apps stay on your iPhone</h3><p>Apple’s Screen Time keeps your choice of apps on your phone. Keyholder never sees it.</p></div>
+      <div class="pcard reveal"><canvas data-icon="eye" aria-hidden="true"></canvas><h3>Your keyholder sees a number</h3><p>How many apps are locked, never which ones.</p></div>
+      <div class="pcard reveal"><canvas data-icon="noad" aria-hidden="true"></canvas><h3>No ads, no tracking</h3><p>No advertising and nothing that follows you around. We never sell your data.</p></div>
+      <div class="pcard reveal"><canvas data-icon="trash" aria-hidden="true"></canvas><h3>Delete it all, any time</h3><p>Settings › Account › Delete account removes everything stored for your account.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="pricing" aria-labelledby="price">
+  <div class="wrap">
+    <div class="center reveal">
+      <p class="kicker">Pricing</p>
+      <h2 id="price">Free to hold a <b>key</b></h2>
+    </div>
+    <div class="plans">
+      <div class="plan reveal">
+        <p class="who">For keyholders</p>
+        <h3>Free</h3>
+        <p class="big">Always</p>
+        <ul class="checks"><li>Hold a friend’s key</li><li>Give time, or say no</li><li>Set their daily allowance</li><li>Approve changes to their apps</li></ul>
+      </div>
+      <div class="plan plus reveal">
+        <span class="trial">7-day free trial</span>
+        <p class="who">For locking your own phone</p>
+        <h3>Keyholder <b>Plus</b></h3>
+        <p class="big">Monthly, yearly or lifetime</p>
+        <ul class="checks"><li>Lock the apps you choose</li><li>Given time and a daily allowance</li><li>Focus times</li><li>Emergency unlock and pacts</li></ul>
+        <p class="small">Subscriptions start with a 7-day free trial for new subscribers. Prices depend on your country and are shown in the App Store before you buy.</p>
+      </div>
+    </div>
+    <p class="legal">Subscriptions renew automatically for the same period unless cancelled at least 24 hours before the current period ends. Manage or cancel any time in your Apple Account settings. The lifetime purchase never renews. See the <a href="/terms#plus">Terms of Use</a>.</p>
+  </div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="wrap faq-grid">
+    <div class="lead reveal">
+      <p class="kicker">FAQ</p>
+      <h2 id="faq-title">Questions, <b>answered</b></h2>
+      <p data-if-email hidden>Something else? Write to <a data-email></a>.</p>
+    </div>
+    <div class="faq reveal">
+      <details open>
+        <summary>Does my keyholder have to pay?</summary>
+        <p>No. Holding someone’s key is always free. Only locking your own phone needs Keyholder Plus.</p>
+      </details>
+      <details>
+        <summary>What if my keyholder doesn’t answer?</summary>
+        <p>It’s an opportunity to put your phone down and experience life. And if you really can’t wait, start an emergency unlock: your keyholder is told straight away, and your lock ends by itself once the wait you chose (12 to 72 hours) is over.</p>
+      </details>
+      <details>
+        <summary>Can my keyholder see which apps I lock?</summary>
+        <p>No. Apple’s Screen Time keeps your choice of apps on your iPhone. Keyholder never learns it, and your keyholder only sees how many apps are locked.</p>
+      </details>
+      <details>
+        <summary>Is Keyholder on Android?</summary>
+        <p>Not for now. Keyholder is for iPhone.</p>
+      </details>
+      <details>
+        <summary>How do I cancel Keyholder Plus?</summary>
+        <p>In your Apple Account settings (on iPhone: Settings › your name › Subscriptions), or from Settings in the app. Plus stays on until the end of the period you paid for, or of your free trial. If you’re locked when it ends, your lock ends too, after the emergency unlock wait you chose, unless you renew.</p>
+      </details>
+      <details>
+        <summary>How do I delete my account and my data?</summary>
+        <p>In the app: Settings › Account › Delete account. Everything stored for your account is deleted. A subscription has to be cancelled separately, in your Apple Account settings. <a href="/support#delete-account">More in Support</a>.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="closing" aria-labelledby="cta-title">
+  <canvas aria-hidden="true"></canvas>
+  <div class="wrap">
+    <h2 id="cta-title">Hand someone the <b>key</b></h2>
+    <p class="slogan">Lock your apps. Hand a friend the key.</p>
+    <div class="cta">
+      <a class="badge" data-store-link data-if-store hidden><img src="/badges/app-store-en.svg" width="186" height="62" alt="Download Keyholder on the App Store"></a>
+      <span class="soon" data-if-no-store><i aria-hidden="true"></i>Coming soon to the App Store</span>
+    </div>
+  </div>
+</section>
 </main>
-<script src="/config.js"></script>
-<script src="/site.js"></script>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="about"><a class="wordmark" href="/"><img src="/icon-180.png" width="32" height="32" alt="">keyholder</a><p>An iPhone app that hands the key to your screen time to a friend.</p></div>
+      <nav aria-labelledby="f-app"><h2 id="f-app">The app</h2><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+      <nav aria-labelledby="f-help"><h2 id="f-help">Help</h2><a href="/support">Support</a><a data-email data-if-email hidden></a><a href="/fr/" lang="fr" hreflang="fr">Français</a></nav>
+      <nav aria-labelledby="f-legal"><h2 id="f-legal">Legal</h2><a href="/terms">Terms of Use</a><a href="/privacy">Privacy Policy</a><a href="/legal">Legal notice</a></nav>
+    </div>
+    <div class="tm">
+      <p>© <span data-year>2026</span> Keyholder</p>
+      <p>Apple, iPhone, App Store and Screen Time are trademarks of Apple Inc., registered in the U.S. and other countries.</p>
+    </div>
+    <div class="giant" aria-hidden="true">keyholder</div>
+  </div>
+</footer>
+<script src="/config.js?v=6548595773"></script>
+<script src="/site.js?v=8bba7a75c3"></script>
+<script src="/sprites.js?v=7b1f6ded94"></script>
+<script src="/scene.js?v=b95b05a036"></script>
+<script src="/home.js?v=34e0402e30"></script>
 </body>
 </html>

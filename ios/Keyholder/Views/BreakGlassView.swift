@@ -7,7 +7,7 @@ struct BreakGlassView: View {
 
     var body: some View {
         let block = state.snapshot?.block
-        let holder = state.snapshot?.keyholder?.profile.displayName ?? "your keyholder"
+        let holder = state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder")
         let hours = block?.coolingOffHours ?? 24
         let endsAt = state.serverNow.addingTimeInterval(TimeInterval(hours) * 3600)
 
@@ -15,23 +15,33 @@ struct BreakGlassView: View {
             VStack(alignment: .leading, spacing: 24) {
                 HStack(spacing: 12) {
                     PixelArt(.emergency, scale: 4)
-                    TitleText("Emergency *unlock*", size: 40)
+                    TitleText(String(localized: "Emergency *unlock*"), size: 40)
                 }
 
                 if let pendingEnd = block?.breakGlassEndsAt {
-                    Countdown(until: pendingEnd, offset: state.clockOffset, prefix: "Ends in ")
+                    Countdown(until: pendingEnd, offset: state.clockOffset, prefix: String(localized: "Ends in "))
                         .font(Theme.sans(22, .semibold))
-                    Text("Already started. \(holder) knows. Cancel to keep your streak.")
-                        .foregroundStyle(Theme.muted)
-                    Spacer()
-                    Button("Cancel emergency unlock") {
-                        Task {
-                            await state.cancelBreakGlass()
-                            dismiss()
+                    if block?.endsForPlus == true {
+                        // Started because Keyholder Plus ended: only renewing stops it.
+                        Text("Your Keyholder Plus has ended, so your lock ends then. \(holder) knows. Renew it to keep your lock and your streak.")
+                            .foregroundStyle(.skyMuted)
+                        Spacer()
+                        Button("Renew Keyholder Plus") { state.sheet = .plus }
+                            .buttonStyle(PrimaryButtonStyle())
+                            .disabled(state.busy)
+                    } else {
+                        Text("Already started. \(holder) knows. Cancel to keep your streak.")
+                            .foregroundStyle(.skyMuted)
+                        Spacer()
+                        Button("Cancel emergency unlock") {
+                            Task {
+                                await state.cancelBreakGlass()
+                                dismiss()
+                            }
                         }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(state.busy)
                     }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(state.busy)
                 } else {
                     VStack(alignment: .leading, spacing: 14) {
                         row("clock", "Your block ends at \(endsAt.shortDateTime), in \(hours) hours.")
@@ -72,7 +82,7 @@ struct BreakGlassView: View {
         .nightSheet()
     }
 
-    private func row(_ icon: String, _ text: String) -> some View {
+    private func row(_ icon: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: icon).frame(width: 24).foregroundStyle(Theme.emergency)
             Text(text).fixedSize(horizontal: false, vertical: true)

@@ -20,15 +20,19 @@ struct PaywallContent: View {
     private var trial: String? { selected?.trial }
 
     private var title: String {
-        guard let trial else { return "Keyholder *Plus*" }
-        return trial == "1 week" ? "Your first week\nis *free*" : "Try it free\nfor *\(trial)*"
+        guard let trial else { return String(localized: "Keyholder *Plus*") }
+        return trial == String(localized: "1 week")
+            ? String(localized: "Your first week\nis *free*")
+            : String(localized: "Try it free\nfor *\(trial)*")
     }
 
     private var buyLabel: String {
-        guard let selected else { return "Continue" }
-        if !selected.isSubscription { return "Buy once" }
-        if let trial { return trial == "1 week" ? "Start free week" : "Start free trial" }
-        return "Subscribe"
+        guard let selected else { return String(localized: "Continue") }
+        if !selected.isSubscription { return String(localized: "Buy once") }
+        if let trial {
+            return trial == String(localized: "1 week") ? String(localized: "Start free week") : String(localized: "Start free trial")
+        }
+        return String(localized: "Subscribe")
     }
 
     var body: some View {
@@ -37,7 +41,7 @@ struct PaywallContent: View {
                 .padding(.bottom, 12)
             TitleText(title, size: 44)
             Text("Locking your own phone needs Keyholder Plus. Holding someone's key stays free.")
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
 
@@ -58,7 +62,7 @@ struct PaywallContent: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 point("Subscriptions renew until you cancel. Cancel any time in your Apple account; you keep what you paid for until it ends.")
-                point("If it ends while you're locked, your block carries on. You just can't start a new one.")
+                point("If it ends while you're locked, your lock ends too, once the emergency unlock wait you chose is over.")
             }
             .padding(.top, 16)
 
@@ -88,7 +92,7 @@ struct PaywallContent: View {
             if let selected {
                 Text(selected.terms)
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity)
@@ -133,11 +137,23 @@ struct PaywallContent: View {
                             .fill(isSelected ? Theme.allowance : Theme.divider)
                             .frame(width: 10, height: 10)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(plan.title)
-                                .font(Theme.sans(17, .semibold))
+                            HStack(spacing: 6) {
+                                Text(plan.title)
+                                    .font(Theme.sans(17, .semibold))
+                                if let badge = plan.badge {
+                                    Text(badge)
+                                        .font(Theme.sans(12, .semibold))
+                                        .foregroundStyle(Theme.night)
+                                        .padding(.horizontal, 6)
+                                        .padding(.vertical, 1)
+                                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                            .fill(Theme.success))
+                                }
+                            }
                             Text(plan.detail)
                                 .font(Theme.label)
-                                .foregroundStyle(Theme.muted)
+                                .foregroundStyle(.skyMuted)
+                                .fixedSize(horizontal: false, vertical: true)
                             if let trial = plan.trial {
                                 Text("\(trial) free")
                                     .font(Theme.label)
@@ -145,8 +161,15 @@ struct PaywallContent: View {
                             }
                         }
                         Spacer(minLength: 8)
-                        Text(plan.price)
-                            .font(Theme.sans(17, .semibold))
+                        // The amount billed is the biggest price on the row (Apple's rule).
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(plan.price)
+                                .font(Theme.sans(17, .semibold))
+                            Text(plan.unit)
+                                .font(Theme.small)
+                                .foregroundStyle(Theme.muted)
+                        }
+                        .fixedSize()
                     }
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
@@ -162,16 +185,16 @@ struct PaywallContent: View {
     private var loadingPrices: some View {
         HStack(spacing: 10) {
             ProgressView().tint(Theme.muted)
-            Text("Loading prices…").foregroundStyle(Theme.muted)
+            Text("Loading prices…").foregroundStyle(.skyMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .panel(radius: 16, padding: 16)
     }
 
-    private func unavailable(_ text: String, retry: Bool) -> some View {
+    private func unavailable(_ text: LocalizedStringKey, retry: Bool) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(text)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
             if retry {
                 Button("Try again") { Task { await plus.loadPlans() } }
@@ -192,12 +215,12 @@ struct PaywallContent: View {
             if await state.confirmPlus() {
                 finish()
             } else {
-                notice = "Your purchase went through. Locking opens as soon as Keyholder hears from the App Store, usually within a minute. You can also tap Restore purchases."
+                notice = String(localized: "Your purchase went through. Locking opens as soon as Keyholder hears from the App Store, usually within a minute. You can also tap Restore purchases.")
             }
         case .cancelled:
             break
         case .pending:
-            notice = "Waiting for approval. Locking opens as soon as the purchase goes through."
+            notice = String(localized: "Waiting for approval. Locking opens as soon as the purchase goes through.")
         case .failed(let message):
             notice = message
         }
@@ -210,12 +233,12 @@ struct PaywallContent: View {
             if await state.confirmPlus() {
                 finish()
             } else {
-                notice = "Found it. Locking opens as soon as Keyholder catches up, usually within a minute."
+                notice = String(localized: "Found it. Locking opens as soon as Keyholder catches up, usually within a minute.")
             }
         case .some(false):
-            notice = "No Keyholder Plus purchase found for this Apple ID."
+            notice = String(localized: "No Keyholder Plus purchase found for this Apple ID.")
         case .none:
-            notice = "The App Store isn't answering. Check your connection and try again."
+            notice = String(localized: "The App Store isn't answering. Check your connection and try again.")
         }
     }
 
@@ -228,14 +251,14 @@ struct PaywallContent: View {
 
     // MARK: Pieces
 
-    private func point(_ text: String) -> some View {
+    private func point(_ text: LocalizedStringKey) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Rectangle().fill(Theme.muted).frame(width: 5, height: 5)
                 .alignmentGuide(.firstTextBaseline) { $0[.bottom] + 3 }
                 .accessibilityHidden(true)
             Text(text)
                 .font(Theme.label)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -278,7 +301,7 @@ struct LegalLinks: View {
     var body: some View {
         VStack(spacing: 2) {
             if let prefix {
-                Text(prefix).font(Theme.small).foregroundStyle(Theme.muted)
+                Text(prefix).font(Theme.small).foregroundStyle(.skyMuted)
             }
             HStack(spacing: 10) {
                 Link("Terms of Use", destination: SharedConfig.termsURL)
