@@ -225,10 +225,12 @@ struct SettingsView: View {
     /// Day and night: following the sun, or one of them all the time.
     private var skySection: some View {
         PanelSection(String(localized: "Sky"), footer: skyFooter) {
-            HStack(spacing: 8) {
-                ForEach(SkyMode.allCases) { mode in
-                    ChoiceChip(label: mode.label, selected: sky.mode == mode, idle: Theme.night) { sky.setMode(mode) }
-                }
+            VStack(spacing: 8) {
+                skyChip(.automatic)
+                // The times of day, in the order they come, two to a row.
+                HStack(spacing: 8) { skyChip(.dawn); skyChip(.morning) }
+                HStack(spacing: 8) { skyChip(.midday); skyChip(.afternoon) }
+                HStack(spacing: 8) { skyChip(.sunset); skyChip(.night) }
             }
             .padding(.vertical, 12)
             if sky.mode == .automatic {
@@ -244,10 +246,18 @@ struct SettingsView: View {
         }
     }
 
+    private func skyChip(_ mode: SkyMode) -> some View {
+        ChoiceChip(label: mode.label, selected: sky.mode == mode, idle: Theme.night) { sky.setMode(mode) }
+    }
+
     private var skyFooter: String {
         switch sky.mode {
-        case .night: return String(localized: "The night sky, all day.")
-        case .day: return String(localized: "A clear midday sky, all the time.")
+        case .dawn: return String(localized: "A dawn sky, all the time.")
+        case .morning: return String(localized: "A morning sky, all the time.")
+        case .midday: return String(localized: "A clear midday sky, all the time.")
+        case .afternoon: return String(localized: "An afternoon sky, all the time.")
+        case .sunset: return String(localized: "A sunset sky, all the time.")
+        case .night: return String(localized: "A night sky, all the time.")
         case .automatic:
             if sky.locationRefused {
                 return String(localized: "Location is off for Keyholder, so the sky follows your time zone. You can allow it in the Settings app.")

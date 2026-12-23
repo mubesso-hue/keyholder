@@ -374,7 +374,7 @@ struct TextActionStyle: ButtonStyle {
         case Theme.accent: return ink.accent.color
         case Theme.allowance: return ink.allowance.color
         // Rose on a dark sky, deep red on a light one.
-        case Theme.danger: return ink.isLight ? color : Color(hex: 0x7F1D1F)
+        case Theme.danger: return ink.danger
         default: return color
         }
     }

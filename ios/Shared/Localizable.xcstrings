@@ -1036,7 +1036,17 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Un ciel de midi bien dégagé, en permanence."
+            "value" : "Un ciel clair de midi, en permanence."
+          }
+        }
+      }
+    },
+    "A dawn sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel d’aube, en permanence."
           }
         }
       }
@@ -1101,12 +1111,42 @@
         }
       }
     },
+    "A morning sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel du matin, en permanence."
+          }
+        }
+      }
+    },
+    "A night sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel de nuit, en permanence."
+          }
+        }
+      }
+    },
     "A partner, a sibling, a flatmate. Holding a key is free." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un conjoint, une sœur, un colocataire. Garder une clé est gratuit."
+          }
+        }
+      }
+    },
+    "A sunset sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel de coucher de soleil, en permanence."
           }
         }
       }
@@ -1307,6 +1347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Toujours. Pour autant de personnes que vous voulez."
+          }
+        }
+      }
+    },
+    "An afternoon sky, all the time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un ciel d’après-midi, en permanence."
           }
         }
       }
@@ -1617,6 +1667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "24 heures maximum"
+          }
+        }
+      }
+    },
+    "Automatic" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Automatique"
           }
         }
       }
@@ -2157,6 +2217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quota quotidien : %@"
+          }
+        }
+      }
+    },
+    "Dawn" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aube"
           }
         }
       }
@@ -3456,7 +3526,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La localisation est désactivée pour Keyholder, le ciel suit donc votre fuseau horaire. Vous pouvez l’autoriser dans l’app Réglages."
+            "value" : "La localisation est désactivée pour Keyholder : le ciel suit donc votre fuseau horaire. Vous pouvez l’autoriser dans l’app Réglages."
           }
         }
       }
@@ -3687,6 +3757,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Un message peut faire jusqu’à 4 000 caractères."
+          }
+        }
+      }
+    },
+    "Midday" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Midi"
           }
         }
       }
@@ -5427,6 +5507,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dimanche"
+          }
+        }
+      }
+    },
+    "Sunset" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Coucher de soleil"
           }
         }
       }

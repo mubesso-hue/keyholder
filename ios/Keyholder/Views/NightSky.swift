@@ -465,7 +465,9 @@ struct HeaderNav: View {
     private func iconButton(_ sprite: PixelSprite, label: LocalizedStringKey, active: Bool,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            SkyPixelArt(sprite, scale: 2.5, tone: active ? .text : .muted)
+            // The pill is a night panel whatever the sky, so the icons keep
+            // their night colours: light on dark, by day too.
+            PixelArt(sprite, scale: 2.5, tint: active ? Theme.text : Theme.muted)
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())
         }

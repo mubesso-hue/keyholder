@@ -66,7 +66,8 @@ struct AllowanceBlocks: View {
                     .overlay(alignment: .leading) {
                         GeometryReader { proxy in
                             Rectangle()
-                                .fill(color == Theme.allowance ? ink.allowanceFull.color : color)
+                                .fill(color == Theme.allowance ? ink.allowanceFull.color
+                                      : color == Theme.given ? ink.success : color)
                                 .frame(width: proxy.size.width * part)
                         }
                     }
@@ -98,11 +99,11 @@ struct GivenTimeBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Given time from \(holder)").font(Theme.label).foregroundStyle(Theme.muted)
+                Text("Given time from \(holder)").font(Theme.label).foregroundStyle(.skyMuted)
                 Spacer()
                 Text(leftText)
                     .font(Theme.sans(14, .semibold))
-                    .foregroundStyle(Theme.text)
+                    .foregroundStyle(.skyText)
                     .monospacedDigit()
             }
             AllowanceBlocks(fraction: total > 0 ? Double(left) / Double(total) : 0, color: Theme.given)

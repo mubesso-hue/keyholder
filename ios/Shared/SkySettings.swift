@@ -1,16 +1,45 @@
 import Foundation
 
-/// What the sky follows. Automatic is the sun where the phone is.
+/// What the sky follows. Automatic is the sun where the phone is; the
+/// others hold the sky at one time of day.
 enum SkyMode: String, CaseIterable, Identifiable {
-    case automatic, night, day
+    case automatic, dawn, morning, midday, afternoon, sunset, night
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .automatic: return "Automatic"
-        case .night: return "Always night"
-        case .day: return "Always day"
+        case .automatic: return String(localized: "Automatic")
+        case .dawn: return String(localized: "Dawn")
+        case .morning: return String(localized: "Morning")
+        case .midday: return String(localized: "Midday")
+        case .afternoon: return String(localized: "Afternoon")
+        case .sunset: return String(localized: "Sunset")
+        case .night: return String(localized: "Night")
+        }
+    }
+
+    /// The time of day it holds the sky at; none for Automatic.
+    var phase: SkyPhase? {
+        switch self {
+        case .automatic: return nil
+        case .dawn: return .dawn
+        case .morning: return .morning
+        case .midday: return .midday
+        case .afternoon: return .afternoon
+        case .sunset: return .sunset
+        case .night: return .night
+        }
+    }
+
+    /// Reads a saved choice. "day", from the first version, is now Midday.
+    init?(saved: String) {
+        if saved == "day" {
+            self = .midday
+        } else if let mode = SkyMode(rawValue: saved) {
+            self = mode
+        } else {
+            return nil
         }
     }
 }
@@ -29,7 +58,7 @@ enum SkySettings {
     }
 
     static var mode: SkyMode {
-        get { defaults.string(forKey: Key.mode).flatMap(SkyMode.init(rawValue:)) ?? .automatic }
+        get { defaults.string(forKey: Key.mode).flatMap(SkyMode.init(saved:)) ?? .automatic }
         set { defaults.set(newValue.rawValue, forKey: Key.mode) }
     }
 
@@ -63,13 +92,11 @@ enum SkySettings {
 
     /// The sky right now, as the settings say.
     static func look(at date: Date = Date(), timeZone: TimeZone = .current) -> SkyLook {
-        switch mode {
-        case .night: return .night
-        case .day: return .midday
-        case .automatic:
+        guard let phase = mode.phase else {
             let place = place(timeZone: timeZone)
             return SkyLook(sun: SunClock.position(at: date, latitude: place.latitude, longitude: place.longitude))
         }
+        return SkyLook.held(at: phase)
     }
 }
 

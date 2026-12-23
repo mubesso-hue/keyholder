@@ -43,8 +43,9 @@ struct FeedbackView: View {
                 .padding(.top, 8)
             Text("Tell us what went wrong or what you'd like. Every message is read.")
                 .font(Theme.body)
-                .foregroundStyle(Theme.muted)
+                .foregroundStyle(.skyMuted)
                 .fixedSize(horizontal: false, vertical: true)
+                .followsSky()
                 .padding(.top, 8)
 
             HStack(spacing: 8) {
@@ -64,13 +65,15 @@ struct FeedbackView: View {
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(trimmed.isEmpty || sending)
+            .followsSky()
             .padding(.top, 16)
 
             if let failure {
                 Text(failure)
                     .font(Theme.small)
-                    .foregroundStyle(Theme.danger)
+                    .foregroundStyle(.skyDanger)
                     .fixedSize(horizontal: false, vertical: true)
+                    .followsSky()
                     .padding(.top, 10)
                     .padding(.horizontal, 4)
             }
@@ -81,8 +84,9 @@ struct FeedbackView: View {
             } else {
                 Text("Sent with your app version, iOS version and iPhone model. For a reply, use Contact support in Account.")
                     .font(Theme.small)
-                    .foregroundStyle(Theme.muted)
+                    .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
+                    .followsSky()
                     .padding(.top, 10)
                     .padding(.horizontal, 4)
             }

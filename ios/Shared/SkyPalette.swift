@@ -299,8 +299,26 @@ struct SkyLook: Equatable {
     }
 
     static let night = SkyLook(weights: [1, 0, 0, 0, 0, 0], sun: nil)
-    static let midday = SkyLook(weights: [0, 0, 0, 1, 0, 0],
-                                sun: SunClock.Position(altitude: 60, hourAngle: 0, peak: 60, halfDay: 100))
+    static let midday = held(at: .midday)
+
+    /// One time of day, held: that phase's sky alone, with the sun where it
+    /// would be then on a long spring day (peak 60°, up for about 12.7 hours).
+    static func held(at phase: SkyPhase) -> SkyLook {
+        var weights = [Double](repeating: 0, count: SkyPhase.allCases.count)
+        weights[phase.rawValue] = 1
+        let sun: SunClock.Position?
+        switch phase {
+        case .night: sun = nil
+        // Just under the horizon: only its glow.
+        case .dawn: sun = SunClock.Position(altitude: -3, hourAngle: -98, peak: 60, halfDay: 95)
+        case .morning: sun = SunClock.Position(altitude: 16, hourAngle: -66, peak: 60, halfDay: 95)
+        case .midday: sun = SunClock.Position(altitude: 60, hourAngle: 0, peak: 60, halfDay: 95)
+        case .afternoon: sun = SunClock.Position(altitude: 24, hourAngle: 56, peak: 60, halfDay: 95)
+        // Touching the horizon.
+        case .sunset: sun = SunClock.Position(altitude: 0.5, hourAngle: 94, peak: 60, halfDay: 95)
+        }
+        return SkyLook(weights: weights, sun: sun)
+    }
 }
 
 extension SkyLook {
