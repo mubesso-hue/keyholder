@@ -221,10 +221,12 @@ and the French for the Sky settings; in Testers. Build 29 (26cbcde) brings
 in `claude/festive-shannon-jhezn7`, which 27 and 28 lacked: the key and gear
 on the header pill stay light by day, Settings › Sky can hold one time of
 day, and the feedback page reads on a day sky; in Testers and Friends (beta
-review approved). Since then (b1daa7d, not built yet): Lock puts "Only the
-apps I pick" first as the recommended way (phones that never locked start
-on it), adds a skippable Focus times step after Websites, saved at Lock, and
-the tour's Settings bubble names websites and focus times.
+review approved). Build 30 (a8a01b9) puts "Only the apps I pick" first in
+Lock as the recommended way (phones that never locked start on it), adds a
+skippable Focus times step after Websites, saved at Lock, has the tour's
+Settings bubble name websites and focus times, and adds a "Plan your
+allowance" tour step (locked: it opens the Daily allowance page; not locked
+yet: a bubble in Settings); in Testers.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
