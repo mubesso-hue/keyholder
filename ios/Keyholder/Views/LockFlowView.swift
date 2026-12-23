@@ -1,15 +1,15 @@
 import SwiftUI
 import FamilyControls
 
-/// Lock in five steps under the night sky: how to lock → which apps →
-/// which websites → daily allowance → emergency unlock wait, with a summary
-/// right above Lock.
+/// Lock in six steps under the night sky: how to lock → which apps →
+/// which websites → focus times → daily allowance → emergency unlock wait,
+/// with a summary right above Lock.
 struct LockFlowView: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
     @Environment(\.dismiss) private var dismiss
 
-    enum Step: Int, CaseIterable { case mode, apps, websites, allowance, wait }
+    enum Step: Int, CaseIterable { case mode, apps, websites, focus, allowance, wait }
 
     @State private var step: Step = .mode
     @State private var coolingOffHours = 24
@@ -17,6 +17,21 @@ struct LockFlowView: View {
     @State private var choosingAllowanceApps = false
     @State private var showingPaywall = false
     @State private var lockAfterPaywall = false
+    /// Focus times as chosen here, saved at Lock. Starts from the ones in force.
+    @State private var focus: FocusSchedule = SharedStore.focusSchedule.isActiveSetting ? SharedStore.focusSchedule : .off
+    @State private var editingFocus: FocusEditing?
+
+    /// Adding a focus time of your own, or changing one (by its place in `focus.windows`).
+    private enum FocusEditing: Identifiable {
+        case new
+        case existing(Int)
+        var id: String {
+            switch self {
+            case .new: return "new"
+            case .existing(let i): return "existing-\(i)"
+            }
+        }
+    }
 
     private let coolingOffChoices = [12, 24, 48, 72]
     private let allowanceChoices = [0, 15, 30, 45, 60]
@@ -127,6 +142,7 @@ struct LockFlowView: View {
         case .mode: return String(localized: "How do you want to lock?")
         case .apps: return screenTime.mode == .allExcept ? String(localized: "What stays open") : String(localized: "Apps to block")
         case .websites: return String(localized: "Websites to block")
+        case .focus: return String(localized: "Focus times")
         case .allowance: return String(localized: "Daily allowance")
         case .wait: return String(localized: "Emergency unlock wait")
         }
@@ -142,6 +158,8 @@ struct LockFlowView: View {
                 : String(localized: "Pick the apps or categories to block, such as Social and Games.")
         case .websites:
             return String(localized: "So the apps you block don't sneak back in through a browser. Works in Safari, Chrome and every other browser.")
+        case .focus:
+            return String(localized: "Hours when every blocked app stays shut, even with allowance or time from \(holder) left. You can change them any time in Settings.")
         case .allowance:
             return screenTime.mode == .selected
                 ? String(localized: "A few minutes a day, shared by all your blocked apps. Once they're used up, the apps block until midnight.")
@@ -161,6 +179,7 @@ struct LockFlowView: View {
                 WebsiteWarning(holder: holder)
                 WebsiteChooser(chosen: $screenTime.websites)
             }
+        case .focus: focusContent
         case .allowance: allowanceContent
         case .wait: waitContent
         }
@@ -200,6 +219,25 @@ struct LockFlowView: View {
                     .frame(minHeight: 36)
                 }
             }
+        case .focus:
+            VStack(spacing: 8) {
+                Text(focus.isActiveSetting ? FocusText.summary(focus)
+                     : String(localized: "No focus times. You can add them later in Settings."))
+                    .font(Theme.sans(14, .medium))
+                    .foregroundStyle(Theme.muted)
+                    .multilineTextAlignment(.center)
+                Button("Next") { next() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.top, 4)
+                if focus.isActiveSetting {
+                    Button("Skip focus times") {
+                        focus = .off
+                        next()
+                    }
+                    .buttonStyle(TextActionStyle(color: Theme.muted))
+                    .frame(minHeight: 36)
+                }
+            }
         case .allowance:
             Button("Next") { next() }
                 .buttonStyle(PrimaryButtonStyle())
@@ -230,6 +268,11 @@ struct LockFlowView: View {
     }
 
     private func lockNow() async {
+        // Focus times chosen here are saved first: they're a setting of their
+        // own, and a lock that starts without them would surprise.
+        if focusChanged {
+            guard await state.saveFocus(focus) else { return }
+        }
         await state.lock(coolingOffHours: coolingOffHours, denyAppRemoval: denyAppRemoval)
         if state.snapshot?.block?.isActive == true { dismiss() }
     }
@@ -246,13 +289,13 @@ struct LockFlowView: View {
 
     private var modeContent: some View {
         VStack(spacing: 12) {
-            optionCard(.allExcept,
-                       title: "Everything except essentials",
-                       detail: "Every app is blocked except the few you keep open, like Phone, Messages, Maps and your bank. Apps you install later are blocked too.",
-                       badge: "Recommended")
             optionCard(.selected,
                        title: "Only the apps I pick",
                        detail: "Choose the apps or categories to block, such as Social and Games.",
+                       badge: "Recommended")
+            optionCard(.allExcept,
+                       title: "Everything except essentials",
+                       detail: "Every app is blocked except the few you keep open, like Phone, Messages, Maps and your bank. Apps you install later are blocked too.",
                        badge: nil)
         }
     }
@@ -268,14 +311,14 @@ struct LockFlowView: View {
                     .frame(width: 10, height: 10)
                     .padding(.top, 6)
                 VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 8) {
-                        Text(title).font(Theme.sans(17, .semibold))
-                        if let badge {
-                            Text(badge)
-                                .font(Theme.sans(11, .semibold))
-                                .foregroundStyle(Theme.allowance)
-                        }
+                    // Above the title, so a long title keeps to one line.
+                    if let badge {
+                        Text(badge)
+                            .font(Theme.sans(12, .semibold))
+                            .foregroundStyle(Theme.allowance)
+                            .padding(.bottom, -2)
                     }
+                    Text(title).font(Theme.sans(17, .semibold))
                     Text(detail)
                         .font(Theme.label)
                         .foregroundStyle(Theme.muted)
@@ -333,7 +376,158 @@ struct LockFlowView: View {
         return c.apps + c.categories > 0
     }
 
-    // MARK: 3. Daily allowance
+    // MARK: 4. Focus times
+
+    private var focusFull: Bool { focus.windows.count >= FocusSchedule.maxWindows }
+
+    /// Focus times that aren't one of the moments, with their place in `focus.windows`.
+    private var ownFocus: [(index: Int, window: FocusWindow)] {
+        let moments = Set(FocusSchedule.Moment.allCases.map(\.window))
+        return focus.windows.enumerated()
+            .filter { !moments.contains($0.element) }
+            .map { ($0.offset, $0.element) }
+    }
+
+    /// Whether Lock has focus times to save: different ones on, or turned off here.
+    private var focusChanged: Bool {
+        let saved = SharedStore.focusSchedule
+        return focus.isActiveSetting ? focus != saved : saved.isActiveSetting
+    }
+
+    private var focusContent: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            SectionLabel(String(localized: "Moments of the day"))
+                .padding(.horizontal, 4)
+                .padding(.bottom, 8)
+            VStack(spacing: 0) {
+                ForEach(Array(FocusSchedule.Moment.allCases.enumerated()), id: \.element) { i, moment in
+                    if i > 0 { RowDivider() }
+                    momentRow(moment)
+                }
+            }
+            .padding(.horizontal, 16)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
+            Text("Every day. For other hours or days, add your own below.")
+                .font(Theme.small)
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 4)
+                .padding(.top, 10)
+
+            VStack(spacing: 0) {
+                ForEach(ownFocus, id: \.index) { item in
+                    Button { editingFocus = .existing(item.index) } label: {
+                        HStack(spacing: 12) {
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(FocusText.hours(item.window)).font(Theme.sans(16, .semibold))
+                                Text(FocusText.days(item.window.days)).font(Theme.small).foregroundStyle(Theme.muted)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Theme.muted)
+                        }
+                        .padding(.vertical, 10)
+                        .frame(minHeight: 54)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    if item.index != ownFocus.last?.index || !focusFull { RowDivider() }
+                }
+                if !focusFull {
+                    Button { editingFocus = .new } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "plus")
+                                .font(.system(size: 14, weight: .semibold))
+                            Text("Add a focus time").font(Theme.sans(16, .semibold))
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundStyle(Theme.muted)
+                        }
+                        .foregroundStyle(Theme.accent)
+                        .frame(minHeight: 54)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 16)
+            .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
+            .padding(.top, 20)
+            if focusFull {
+                Text("You can have up to \(FocusSchedule.maxWindows) focus times.")
+                    .font(Theme.small)
+                    .foregroundStyle(Theme.muted)
+                    .padding(.horizontal, 4)
+                    .padding(.top, 10)
+            }
+        }
+        .sheet(item: $editingFocus) { focusEditor($0) }
+    }
+
+    private func momentRow(_ moment: FocusSchedule.Moment) -> some View {
+        let on = focus.windows.contains(moment.window)
+        let unavailable = !on && focusFull
+        return Button {
+            if on {
+                focus.windows.removeAll { $0 == moment.window }
+                if focus.windows.isEmpty { focus.on = false }
+            } else {
+                focus.windows.append(moment.window)
+                focus.on = true
+            }
+        } label: {
+            HStack(spacing: 14) {
+                Rectangle()
+                    .fill(on ? Theme.allowance : Theme.divider)
+                    .frame(width: 10, height: 10)
+                Text(FocusText.title(moment)).font(Theme.sans(16, on ? .semibold : .regular))
+                Spacer()
+                Text(FocusText.hours(moment.window))
+                    .font(Theme.sans(15, on ? .semibold : .regular))
+                    .monospacedDigit()
+                    .foregroundStyle(on ? Theme.text : Theme.muted)
+            }
+            .frame(minHeight: 54)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(unavailable)
+        .opacity(unavailable ? 0.5 : 1)
+        .accessibilityAddTraits(on ? [.isSelected] : [])
+    }
+
+    /// The same editor as Settings › Focus times, in a sheet of its own.
+    private func focusEditor(_ editing: FocusEditing) -> some View {
+        let index: Int? = {
+            if case .existing(let i) = editing, focus.windows.indices.contains(i) { return i }
+            return nil
+        }()
+        let initial = index.map { focus.windows[$0] } ?? FocusWindow(days: FocusWindow.weekdays, start: 9 * 60, end: 12 * 60)
+        return NavigationStack {
+            FocusWindowEditor(initial: initial, isNew: index == nil) { edited in
+                if let index {
+                    guard focus.windows.indices.contains(index) else { return }
+                    if let edited {
+                        focus.windows[index] = edited
+                    } else {
+                        focus.windows.remove(at: index)
+                        if focus.windows.isEmpty { focus.on = false }
+                    }
+                } else if let edited, !focusFull {
+                    focus.windows.append(edited)
+                    focus.on = true
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { editingFocus = nil } }
+            }
+        }
+        .nightSheet()
+    }
+
+    // MARK: 5. Daily allowance
 
     /// Picked apps: the allowance covers every blocked app, nothing to choose.
     /// Everything-except: Screen Time needs to be told which apps to count.
@@ -413,7 +607,7 @@ struct LockFlowView: View {
         .nightSheet()
     }
 
-    // MARK: 4. Emergency unlock wait and summary
+    // MARK: 6. Emergency unlock wait and summary
 
     private var waitContent: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -444,6 +638,8 @@ struct LockFlowView: View {
                 summaryRow("Websites", screenTime.websites.isEmpty
                            ? String(localized: "None")
                            : AppChange.websites(screenTime.websites.count))
+                RowDivider()
+                summaryRow("Focus times", focus.isActiveSetting ? FocusText.summary(focus) : String(localized: "Off"))
                 RowDivider()
                 summaryRow("Daily allowance", screenTime.allowanceMinutes > 0 && allowanceIsValid
                            ? (allowanceNeedsApps

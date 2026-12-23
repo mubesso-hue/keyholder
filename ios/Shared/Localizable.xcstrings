@@ -3051,6 +3051,16 @@
         }
       }
     },
+    "Hours when every blocked app stays shut, even with allowance or time from %@ left. You can change them any time in Settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Des heures où toutes les apps verrouillées restent fermées, même s’il vous reste du quota ou du temps accordé par %@. Modifiables à tout moment dans Réglages."
+          }
+        }
+      }
+    },
     "How do you want to lock?" : {
       "localizations" : {
         "fr" : {
@@ -4037,6 +4047,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pas de connexion. Votre compte n’a pas été supprimé."
+          }
+        }
+      }
+    },
+    "No focus times. You can add them later in Settings." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucune plage de concentration. Vous pourrez en ajouter plus tard dans Réglages."
           }
         }
       }
@@ -5221,6 +5241,16 @@
         }
       }
     },
+    "Skip focus times" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Passer les plages de concentration"
+          }
+        }
+      }
+    },
     "Skip websites" : {
       "localizations" : {
         "fr" : {
@@ -5691,12 +5721,12 @@
         }
       }
     },
-    "The apps you block, your daily allowance and your account." : {
+    "The apps and websites you block, focus times, your daily allowance and your account." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les apps que vous verrouillez, votre quota quotidien et votre compte."
+            "value" : "Les apps et sites que vous verrouillez, vos plages de concentration, votre quota quotidien et votre compte."
           }
         }
       }

@@ -235,7 +235,7 @@ final class TourController: ObservableObject {
         steps.append(TourStep(anchor: .keysButton, route: [], title: String(localized: "Keys in your hand"),
                               text: String(localized: "The people whose key you hold. When one of them asks for time, the request appears on this screen for you to answer.")))
         steps.append(TourStep(anchor: .settingsButton, route: [], title: String(localized: "Your settings"),
-                              text: String(localized: "The apps you block, your daily allowance and your account.")))
+                              text: String(localized: "The apps and websites you block, focus times, your daily allowance and your account.")))
         steps.append(TourStep(anchor: .invite, route: [.keys], title: String(localized: "Hold a key, or hand yours over"),
                               text: String(localized: "Invite someone, or enter a code they sent you. Holding a key is free and takes a minute.")))
         steps.append(TourStep(anchor: .yourBlock, route: [.settings], title: String(localized: "Your block"),

@@ -70,8 +70,13 @@ enum SharedStore {
 
     /// How the current or next block shields apps. Defaults to everything-except.
     static var blockMode: BlockMode {
-        get { defaults.string(forKey: Key.blockMode).flatMap(BlockMode.init(rawValue:)) ?? .allExcept }
+        get { savedBlockMode ?? .allExcept }
         set { defaults.set(newValue.rawValue, forKey: Key.blockMode) }
+    }
+
+    /// The mode saved at the last lock, or nil on a phone that has never locked.
+    static var savedBlockMode: BlockMode? {
+        defaults.string(forKey: Key.blockMode).flatMap(BlockMode.init(rawValue:))
     }
 
     /// The apps that stay open in everything-except mode. Remembered between

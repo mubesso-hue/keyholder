@@ -13,7 +13,8 @@ final class ScreenTimeController: ObservableObject {
     /// Finance keeps every app in it open, hence includeEntireCategory.
     @Published var allowedSelection: FamilyActivitySelection =
         SharedStore.allowedSelection ?? FamilyActivitySelection(includeEntireCategory: true)
-    @Published var mode: BlockMode = SharedStore.blockMode
+    /// The last lock's mode. Before a first lock, picked apps (recommended in Lock).
+    @Published var mode: BlockMode = SharedStore.savedBlockMode ?? .selected
     /// Daily allowance chosen at Lock, in minutes a day. 0 = none. On picked
     /// apps it covers all of them; `allowanceSelection` is only for
     /// everything-except, where the apps it covers are chosen.
