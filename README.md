@@ -226,7 +226,7 @@ Lock as the recommended way (phones that never locked start on it), adds a
 skippable Focus times step after Websites, saved at Lock, has the tour's
 Settings bubble name websites and focus times, and adds a "Plan your
 allowance" tour step (locked: it opens the Daily allowance page; not locked
-yet: a bubble in Settings); in Testers.
+yet: a bubble in Settings); in Testers and Friends (beta review approved).
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
