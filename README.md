@@ -220,7 +220,8 @@ card saying websites stay blocked through the allowance and given time,
 and the French for the Sky settings; in Testers. Build 29 (26cbcde) brings
 in `claude/festive-shannon-jhezn7`, which 27 and 28 lacked: the key and gear
 on the header pill stay light by day, Settings › Sky can hold one time of
-day, and the feedback page reads on a day sky; in Testers.
+day, and the feedback page reads on a day sky; in Testers and Friends (beta
+review approved).
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
