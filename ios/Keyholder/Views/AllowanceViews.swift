@@ -118,6 +118,7 @@ struct GivenTimeBar: View {
 /// on everything-except, the apps chosen for it here.
 struct AllowanceSheet: View {
     @EnvironmentObject private var state: AppState
+    @EnvironmentObject private var tour: TourController
     @Environment(\.dismiss) private var dismiss
     @State private var confirmOff = false
 
@@ -201,8 +202,10 @@ struct AllowanceSheet: View {
                                     .foregroundStyle(.skyMuted)
                             }
                             .padding(.vertical, 2)
+                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .disabled(state.busy)
+                        .tourAnchor(.allowancePlan)
                     }
                 } footer: {
                     Text("\(holder) decides how much. Turning it down is always up to you.")
@@ -232,6 +235,9 @@ struct AllowanceSheet: View {
                      : String(localized: "Those apps block right away. Only \(holder) can turn it back on."))
             }
         }
+        // The tour opens this page for "Plan your allowance" and closes it itself.
+        .overlay { TourOverlay(onAllowancePage: true) }
+        .interactiveDismissDisabled(tour.current?.opensAllowance == true)
         .nightSheet()
     }
 

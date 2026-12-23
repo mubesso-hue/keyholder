@@ -11,6 +11,8 @@ enum TourAnchor: String, Hashable {
     case yourBlock
     case subscription
     case account
+    /// "Plan your allowance" on the Daily allowance page.
+    case allowancePlan
     // One-time tips, for things that only appear later.
     case requestCard
     case emergency
@@ -27,6 +29,8 @@ struct TourStep: Equatable {
     let route: [AppState.Route]
     let title: String
     let text: String
+    /// Opens the Daily allowance page over the route, and closes it after.
+    var opensAllowance = false
 }
 
 /// Runs the first-run tour and the one-time tips: which step is showing and
@@ -45,6 +49,8 @@ final class TourController: ObservableObject {
     private var frames: [TourAnchor: CGRect] = [:]
     private var waiting: Task<Void, Never>?
     private var tipCheck: Task<Void, Never>?
+    /// The tour opened the Daily allowance page and still has to close it.
+    private var openedSheet = false
 
     var isActive: Bool { !steps.isEmpty }
     var current: TourStep? { steps.indices.contains(index) ? steps[index] : nil }
@@ -100,7 +106,17 @@ final class TourController: ObservableObject {
         steps = []
         index = 0
         targetFrame = nil
-        if wasTour { AppState.shared.path = [] }
+        let closed = closeSheet(unlessNeededBy: nil)
+        guard wasTour else { return }
+        if closed {
+            // Back to Home once the page has gone, so the two don't move at once.
+            Task {
+                try? await Task.sleep(nanoseconds: Self.sheetPause)
+                AppState.shared.path = []
+            }
+        } else {
+            AppState.shared.path = []
+        }
     }
 
     func next() {
@@ -126,13 +142,46 @@ final class TourController: ObservableObject {
         waiting?.cancel()
         index = newIndex
         guard let step = current else { return stop() }
-        if AppState.shared.path != step.route { AppState.shared.path = step.route }
+        if closeSheet(unlessNeededBy: step) {
+            // The Daily allowance page goes away first, then the next page opens.
+            targetFrame = nil
+            waiting = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: Self.sheetPause)
+                guard let self, !Task.isCancelled, self.current == step else { return }
+                self.present(step)
+            }
+        } else {
+            present(step)
+        }
+    }
+
+    private func present(_ step: TourStep) {
+        let app = AppState.shared
+        if app.path != step.route { app.path = step.route }
+        if step.opensAllowance, app.sheet == nil {
+            app.sheet = .allowance
+            openedSheet = true
+        }
         guard let anchor = step.anchor else {
             targetFrame = nil
             return
         }
         targetFrame = frames[anchor]
         awaitTarget(step)
+    }
+
+    /// How long a sheet takes to slide away.
+    private static let sheetPause: UInt64 = 450_000_000
+
+    /// Closes the Daily allowance page the tour opened, unless `step` needs it.
+    /// True when it was closed just now.
+    @discardableResult
+    private func closeSheet(unlessNeededBy step: TourStep?) -> Bool {
+        guard openedSheet, step?.opensAllowance != true else { return false }
+        openedSheet = false
+        guard case .allowance? = AppState.shared.sheet else { return false }
+        AppState.shared.sheet = nil
+        return true
     }
 
     /// Moves on if the step's target isn't on screen within a moment. Also
@@ -240,6 +289,19 @@ final class TourController: ObservableObject {
                               text: String(localized: "Invite someone, or enter a code they sent you. Holding a key is free and takes a minute.")))
         steps.append(TourStep(anchor: .yourBlock, route: [.settings], title: String(localized: "Your block"),
                               text: String(localized: "Choose your apps here. The list stays on your iPhone: your keyholder sees how many, never which.")))
+        let holderName = holder ?? String(localized: "your keyholder")
+        if locked, !AppState.shared.lockedByAnotherAccount {
+            // The real page, unless a request for more is already waiting there.
+            if snapshot.myAllowanceRequest == nil {
+                steps.append(TourStep(anchor: .allowancePlan, route: [.settings], title: String(localized: "Plan your allowance"),
+                                      text: String(localized: "Give weekends their own amount, or each day its own. Less takes effect right away. More is a request to \(holderName), who decides."),
+                                      opensAllowance: true))
+            }
+        } else if !locked {
+            // Before a first lock there's nothing to plan yet: say where it will be.
+            steps.append(TourStep(anchor: nil, route: [.settings], title: String(localized: "Plan your allowance"),
+                                  text: String(localized: "Once you're locked, Daily allowance appears here. Give weekends their own amount, or each day its own, and ask \(holderName) for more.")))
+        }
         steps.append(TourStep(anchor: .account, route: [.settings], title: String(localized: "Your account"),
                               text: String(localized: "Your name, a copy of your data, signing out, and deleting your account.")))
         if showSubscription {
@@ -288,11 +350,21 @@ struct TourOverlay: View {
     @EnvironmentObject private var tour: TourController
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @AccessibilityFocusState private var bubbleFocused: Bool
+    /// The overlay on the Daily allowance page, for the step that opens it.
+    /// Home's own overlay only dims behind the page meanwhile.
+    var onAllowancePage = false
 
     private static let dim = Color(hex: 0x10122A).opacity(0.78)
 
     var body: some View {
-        if let step = tour.current {
+        if tour.current?.opensAllowance == true && !onAllowancePage {
+            Self.dim
+                .ignoresSafeArea()
+                .contentShape(Rectangle())
+                .onTapGesture {}
+                .accessibilityHidden(true)
+                .transition(.opacity)
+        } else if let step = tour.current, step.opensAllowance == onAllowancePage {
             GeometryReader { geo in
                 let origin = geo.frame(in: .global).origin
                 let hole = step.anchor == nil ? nil : tour.targetFrame.map {

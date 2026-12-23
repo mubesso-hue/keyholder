@@ -2921,6 +2921,16 @@
         }
       }
     },
+    "Give weekends their own amount, or each day its own. Less takes effect right away. More is a request to %@, who decides." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Donnez au week-end sa propre durée, ou à chaque jour la sienne. Une baisse s’applique tout de suite. Une hausse est une demande à %@, qui décide."
+          }
+        }
+      }
+    },
     "Given time from %@" : {
       "localizations" : {
         "fr" : {
@@ -4307,6 +4317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une fois vos apps verrouillées, il n’y aura que %@ pour vous accorder du temps."
+          }
+        }
+      }
+    },
+    "Once you're locked, Daily allowance appears here. Give weekends their own amount, or each day its own, and ask %@ for more." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après votre premier verrouillage, « Quota quotidien » apparaît ici. Donnez au week-end sa propre durée, ou à chaque jour la sienne, et demandez plus à %@."
           }
         }
       }
