@@ -347,8 +347,16 @@ grants access itself: it reads `me_snapshot().access`.
    a purchase to the account that restores it. The webhook's `TRANSFER` event
    moves Keyholder Plus in `entitlements` the same way.
 
-Sandbox purchases count like real ones: TestFlight testers and App Review buy
-in the sandbox. Every event is in `billing_events` with its environment.
+Sandbox purchases are free, and TestFlight testers and App Review buy in the
+sandbox. They count for 14 days from the account's first one (migration 0027),
+so a free "lifetime" from TestFlight is not Keyholder Plus for good. An account
+whose key the demo keyholder holds (App Review) is not limited, a real purchase
+always wins over a test one, and friends who should keep free access get an
+`access_grants` row. Every event is in `billing_events` with its environment.
+
+A renewal can reach us a little after the old period ends, so a subscription
+set to renew counts for 3 more hours (0027). A cancellation, an expiry, a
+refund or a payment problem still counts at once.
 
 **Testing a purchase before switching it on**
 
@@ -382,7 +390,8 @@ chose, and tells them and their keyholder. Renewing before it is over stops
 it, and so does any access coming back; without access it can't be cancelled.
 When it runs out only that lock ends (reason `plus_ended`): keys stay, and a
 mutual-pact partner stays locked. Cancelling a subscription changes nothing
-until its period ends.
+until its period ends. A phone that no push reaches asks once a day whether its
+lock is still on, and lets go if the server says it ended.
 
 **App Review**
 

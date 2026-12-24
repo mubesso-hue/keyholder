@@ -226,3 +226,18 @@ struct ShieldPageTests {
         #expect(ShieldPage.minutes(3900) == "1 h 5 min")
     }
 }
+
+/// A phone that never hears its lock ended (no notifications, app not opened)
+/// lets go when it checks in. Anything less than a clear answer keeps the lock.
+@Suite("Letting go of a lock the server has ended")
+struct LockEndedTests {
+    @Test("Only a clear answer ends it")
+    func clearAnswerOnly() {
+        #expect(ShieldUnlock.saysEnded(["ok": true, "active": false]))
+        #expect(!ShieldUnlock.saysEnded(["ok": true, "active": true, "block_id": "x"]))
+        #expect(!ShieldUnlock.saysEnded(["ok": true]))
+        #expect(!ShieldUnlock.saysEnded(["active": false]))
+        #expect(!ShieldUnlock.saysEnded(["error": "refused"]))
+        #expect(!ShieldUnlock.saysEnded(nil))
+    }
+}

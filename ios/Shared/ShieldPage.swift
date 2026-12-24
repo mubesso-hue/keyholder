@@ -91,6 +91,24 @@ enum ShieldUnlock {
         return true
     }
 
+    /// Whether the server's answer to `status` says the account has no lock on.
+    /// Only a clear answer counts: no connection, an error or a field missing is no.
+    static func saysEnded(_ answer: [String: Any]?) -> Bool {
+        answer?["ok"] as? Bool == true && answer?["active"] as? Bool == false
+    }
+
+    /// The lock ended on the server and this phone never heard: notifications
+    /// off, Keyholder not opened since. Lets the apps go, as opening Keyholder
+    /// would. Without this, a lock lived on here after Keyholder Plus ended.
+    static func letGoIfEnded(_ answer: [String: Any]?) -> Bool {
+        guard SharedStore.blockActive, saysEnded(answer) else { return false }
+        SharedStore.note("lock ended on the server")
+        ShieldController.clearEverything()
+        SharedStore.clearBlockState()
+        MonitorScheduler.ensureFocus()
+        return true
+    }
+
     /// Takes the server's answer to `status` or `use_time` and opens the apps
     /// if it says there is time. Nil when the answer says nothing about time
     /// (a server from before the page could ask).

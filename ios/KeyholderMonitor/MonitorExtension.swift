@@ -301,9 +301,14 @@ final class MonitorExtension: DeviceActivityMonitor {
     /// in the background the extension can read "not authorized" while access
     /// is fine, which once ended a block at midnight. Only the app, after
     /// repeated checks, reports a revocation.
+    ///
+    /// It also asks whether the lock is still on, so one that ended on the
+    /// server ends here within a day even if no push got through.
     private func postHeartbeat() {
         DeviceAPI.post(.heartbeat, payload: [
             "shielded": ShieldController.isShielding,
         ])
+        guard SharedStore.blockActive else { return }
+        _ = ShieldUnlock.letGoIfEnded(DeviceAPI.answer(to: .status))
     }
 }

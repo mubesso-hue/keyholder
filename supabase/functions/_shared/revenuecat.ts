@@ -168,6 +168,33 @@ function isoOrNull(value: unknown): string | null {
   return Number.isFinite(t) ? new Date(t).toISOString() : null;
 }
 
+/** Every product that gives `plus`, for telling a real purchase from a test one. */
+const PLUS_PRODUCT = /^keyholder\.(plus|lifetime)\./;
+
+/** A renewal can be reported a little after the period ends (0027 allows the same). */
+const RENEWAL_WAIT_MS = 3 * 3_600_000;
+
+/**
+ * A live purchase made with real money, for a customer whose entitlement
+ * comes from a free one in Apple's sandbox (TestFlight). RevenueCat reports
+ * whichever lasts longest, so a test lifetime would hide a real subscription.
+ */
+function realPurchase(
+  subscriber: NonNullable<SubscriberResponse["subscriber"]>,
+  asOf: string,
+): { productId: string; expiresAt: string | null } | null {
+  for (const [id, bought] of Object.entries(subscriber.non_subscriptions ?? {})) {
+    if (PLUS_PRODUCT.test(id) && bought.some((b) => b.is_sandbox === false)) return { productId: id, expiresAt: null };
+  }
+  const live = Object.entries(subscriber.subscriptions ?? {})
+    .map(([id, sub]) => ({ productId: id, sub, expiresAt: isoOrNull(sub.expires_date) }))
+    .filter(({ productId, sub, expiresAt }) =>
+      PLUS_PRODUCT.test(productId) && sub.is_sandbox === false && !text(sub.refunded_at) &&
+      expiresAt !== null && Date.parse(expiresAt) > Date.parse(asOf) - RENEWAL_WAIT_MS)
+    .sort((a, b) => Date.parse(b.expiresAt!) - Date.parse(a.expiresAt!))[0];
+  return live ? { productId: live.productId, expiresAt: live.expiresAt } : null;
+}
+
 /** Arguments for apply_billing_snapshot from a REST v1 customer. */
 export function snapshotArgs(
   userId: string,
@@ -188,8 +215,13 @@ export function snapshotArgs(
     };
   }
 
-  const productId = text(ent.product_identifier);
-  const expiresAt = isoOrNull(ent.expires_date);
+  let productId = text(ent.product_identifier);
+  let expiresAt = isoOrNull(ent.expires_date);
+  const isTest = productId !== null && (subscriber.subscriptions?.[productId]?.is_sandbox ??
+    subscriber.non_subscriptions?.[productId]?.at(-1)?.is_sandbox) === true;
+  const real = isTest ? realPurchase(subscriber, asOf) : null;
+  if (real) ({ productId, expiresAt } = real);
+
   const sub = productId ? subscriber.subscriptions?.[productId] : undefined;
   const oneTime = productId ? subscriber.non_subscriptions?.[productId] : undefined;
   const lastOneTime = Array.isArray(oneTime) && oneTime.length > 0 ? oneTime[oneTime.length - 1] : undefined;
@@ -205,8 +237,12 @@ export function snapshotArgs(
     : "subscription";
 
   // RevenueCat's entitlement expiry already includes a grace period.
-  const live = expiresAt === null || Date.parse(expiresAt) > Date.parse(asOf);
   const billingIssue = !!text(sub?.billing_issues_detected_at);
+  const renewing = source === "subscription" && !!sub && !billingIssue && !text(sub.unsubscribe_detected_at) &&
+    !text(sub.refunded_at);
+  // Just past its end with nothing saying it stopped: the renewal is on its way.
+  const live = expiresAt === null ||
+    Date.parse(expiresAt) > Date.parse(asOf) - (renewing ? RENEWAL_WAIT_MS : 0);
   const status: SnapshotArgs["p_status"] = !live
     ? (text(sub?.refunded_at) ? "refunded" : "expired")
     : billingIssue
@@ -221,7 +257,7 @@ export function snapshotArgs(
     p_source: source,
     p_product_id: productId,
     p_expires_at: expiresAt,
-    p_will_renew: source === "subscription" && live && !billingIssue && !text(sub?.unsubscribe_detected_at),
+    p_will_renew: live && renewing,
     p_store: store,
     p_environment: typeof sandbox === "boolean" ? (sandbox ? "sandbox" : "production") : null,
     p_period_type: text(sub?.period_type),

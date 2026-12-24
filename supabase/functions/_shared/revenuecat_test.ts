@@ -225,6 +225,50 @@ Deno.test("a REST customer whose plan ran out, or was refunded", () => {
   equal(refunded.p_status, "refunded", "refunded");
 });
 
+Deno.test("a renewal that is a little late still counts, unless something says it stopped", () => {
+  const at = (expires: string, fields: Record<string, string> = {}) => {
+    const s = snapshotArgs(ANN, {
+      request_date: ASOF,
+      subscriber: {
+        entitlements: { plus: { expires_date: expires, product_identifier: "keyholder.plus.monthly.a" } },
+        subscriptions: {
+          "keyholder.plus.monthly.a": {
+            expires_date: expires, period_type: "normal", store: "app_store", is_sandbox: false, ...fields,
+          },
+        },
+      },
+    });
+    return [s.p_status, s.p_will_renew];
+  };
+  const late = "2026-12-01T11:58:00Z";
+  equal(at(late), ["active", true], "two minutes late");
+  equal(at("2026-12-01T08:59:00Z"), ["expired", false], "more than three hours");
+  equal(at(late, { unsubscribe_detected_at: ASOF }), ["expired", false], "cancelled");
+  equal(at(late, { billing_issues_detected_at: ASOF }), ["expired", false], "payment problem");
+  equal(at(late, { refunded_at: late }), ["refunded", false], "refunded");
+});
+
+Deno.test("a real purchase wins over a free test one", () => {
+  const testLifetime = { "keyholder.lifetime.a": [{ store: "app_store", is_sandbox: true }] };
+  const plus = { plus: { expires_date: null, product_identifier: "keyholder.lifetime.a" } };
+  const both = snapshotArgs(ANN, {
+    request_date: ASOF,
+    subscriber: {
+      entitlements: plus,
+      non_subscriptions: testLifetime,
+      subscriptions: {
+        "keyholder.plus.monthly.a": {
+          expires_date: "2026-12-20T12:00:00Z", period_type: "normal", store: "app_store", is_sandbox: false,
+        },
+      },
+    },
+  });
+  equal([both.p_product_id, both.p_source, both.p_environment, both.p_expires_at],
+    ["keyholder.plus.monthly.a", "subscription", "production", "2026-12-20T12:00:00.000Z"], "the paid month");
+  const only = snapshotArgs(ANN, { request_date: ASOF, subscriber: { entitlements: plus, non_subscriptions: testLifetime } });
+  equal([only.p_product_id, only.p_source, only.p_environment], ["keyholder.lifetime.a", "lifetime", "sandbox"], "only a test one");
+});
+
 Deno.test("the webhook secret, with or without Bearer, and nothing else", async () => {
   equal(await authorized("s3cret-value", "s3cret-value"), true, "bare");
   equal(await authorized("Bearer s3cret-value", "s3cret-value"), true, "bearer");

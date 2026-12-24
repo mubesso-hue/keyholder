@@ -1147,6 +1147,70 @@ select pg_temp.ok((select count(*) = 0 from public.keys where status = 'active' 
 update public.app_settings set value = 'false' where key = 'billing_enforced';
 select pg_temp.as_nobody();
 
+-- =============================================================================
+-- Late renewals and free test purchases (0027)
+-- =============================================================================
+\set kim 'd0000000-0000-0000-0000-000000000001'
+\set lou 'd0000000-0000-0000-0000-000000000002'
+insert into auth.users (id, raw_user_meta_data) values (:'kim', '{"full_name":"Kim"}'), (:'lou', '{"full_name":"Lou"}');
+insert into public.keys (holder_id, locked_id) values (:'lou', :'kim');
+update public.app_settings set value = 'true' where key = 'billing_enforced';
+select pg_temp.as_user(:'kim');
+
+-- A paying person whose renewal is a little late is not told anything ended.
+select public.apply_billing_event('kim-1', 'INITIAL_PURCHASE', :'kim', now() - interval '30 days',
+  'keyholder.plus.monthly.a', now() + interval '1 hour', null, 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true);
+select id as kim_block from public.start_block(24, 2, 0, 'selected', 0) \gset
+update public.entitlements set expires_at = now() - interval '2 minutes' where user_id = :'kim';
+select public.cron_tick();
+select pg_temp.ok((select break_glass_ends_at is null from public.blocks where id = :'kim_block'), 'a renewal two minutes late starts no wait');
+select pg_temp.ok((select count(*) = 0 from public.notifications where user_id in (:'kim', :'lou') and category in ('PLUS_ENDED', 'BREAK_GLASS_STARTED')), 'and nobody is told it ended');
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "active": true, "status": "active"}', 'the app sees Keyholder Plus');
+-- Nothing after 3 hours: it is over.
+update public.entitlements set expires_at = now() - interval '181 minutes' where user_id = :'kim';
+select public.cron_tick();
+select pg_temp.ok((select plus_ended_wait from public.blocks where id = :'kim_block'), 'after 3 hours without news the wait starts');
+select public.apply_billing_event('kim-2', 'RENEWAL', :'kim', now() - interval '1 minute',
+  'keyholder.plus.monthly.a', now() + interval '30 days', null, 'NORMAL', 'APP_STORE', 'PRODUCTION', null, true);
+select pg_temp.ok((select break_glass_ends_at is null from public.blocks where id = :'kim_block'), 'the renewal stops it');
+-- Real news counts at once: renewal turned off, a payment problem, an expiry.
+update public.entitlements set expires_at = now() - interval '1 minute', will_renew = false where user_id = :'kim';
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access') = 'false', 'cancelled: no extra time');
+update public.entitlements set status = 'billing_issue', will_renew = true where user_id = :'kim';
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access') = 'false', 'a payment problem past its grace: no extra time');
+update public.entitlements set status = 'expired' where user_id = :'kim';
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access') = 'false', 'expired: no extra time');
+
+-- A free test purchase (TestFlight) counts for 14 days, not for good.
+select public.apply_billing_snapshot(:'kim', clock_timestamp(), 'active', 'lifetime', 'keyholder.lifetime.a', null, false, 'app_store', 'sandbox');
+select pg_temp.ok((public.me_snapshot() -> 'access') @> '{"has_access": true, "source": "lifetime"}', 'a test purchase can be tested');
+update public.entitlements set sandbox_since = now() - interval '15 days' where user_id = :'kim';
+select public.cron_tick();
+select pg_temp.ok((select plus_ended_wait from public.blocks where id = :'kim_block'), 'after 14 days it no longer keeps a lock');
+select public.apply_billing_snapshot(:'kim', clock_timestamp(), 'active', 'subscription', 'keyholder.plus.monthly.a', now() + interval '1 day', true, 'app_store', 'sandbox');
+select pg_temp.ok((public.me_snapshot() -> 'access' ->> 'has_access') = 'false', 'buying another test one starts no new 14 days');
+select pg_temp.assert_raises($$select public.cancel_break_glass()$$, 'subscription required');
+-- Real money does.
+select public.apply_billing_snapshot(:'kim', clock_timestamp(), 'active', 'subscription', 'keyholder.plus.monthly.a', now() + interval '30 days', true, 'app_store', 'production');
+select pg_temp.ok((select break_glass_ends_at is null from public.blocks where id = :'kim_block'), 'a real purchase keeps the lock');
+-- App Review, months after its first test purchase: the demo keyholder's code is enough.
+select public.apply_billing_snapshot(:'kim', clock_timestamp(), 'active', 'subscription', 'keyholder.plus.monthly.a', now() + interval '1 day', true, 'app_store', 'sandbox');
+select pg_temp.ok(not public._has_access(:'kim'), 'back on an old test purchase: no');
+insert into public.app_settings (key, value) values ('demo_holder_id', to_jsonb(:'lou'::text))
+  on conflict (key) do update set value = excluded.value;
+select pg_temp.ok(public._has_access(:'kim'), 'held by the demo keyholder: yes');
+
+-- Nobody signed in can write these tables, whatever the policies say.
+set role authenticated;
+select pg_temp.assert_raises($$insert into public.access_grants (user_id) values ('d0000000-0000-0000-0000-000000000001')$$, 'permission denied');
+select pg_temp.assert_raises($$update public.app_settings set value = 'false'$$, 'permission denied');
+select pg_temp.assert_raises($$update public.blocks set status = 'ended'$$, 'permission denied');
+select pg_temp.assert_raises($$delete from public.keys$$, 'permission denied');
+reset role;
+delete from public.app_settings where key = 'demo_holder_id';
+update public.app_settings set value = 'false' where key = 'billing_enforced';
+select pg_temp.as_nobody();
+
 -- Feedback (0025): saved trimmed, checked, in the person's data, and not
 -- readable through the API.
 select pg_temp.as_user(:'ida');

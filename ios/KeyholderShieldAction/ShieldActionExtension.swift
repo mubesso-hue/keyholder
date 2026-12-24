@@ -70,6 +70,7 @@ final class ShieldActionExtension: ShieldActionDelegate {
     /// With `asking`, sends a request when there is none.
     private func checkForAnswer(holder: String, asking: Bool) -> Bool {
         let answer = DeviceAPI.answer(to: .status)
+        if ShieldUnlock.letGoIfEnded(answer) { return true }
         let opened = answer.flatMap { ShieldUnlock.apply($0) }
         if opened == true { return true }
 
