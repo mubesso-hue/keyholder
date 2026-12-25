@@ -1,4 +1,3 @@
-run: 51836965487  sha: ee1024ec128a005e5848de66896a496902484763
-ios/KeyholderUITests/PagesUITests.swift:77: error: -[KeyholderUITests.PagesUITests testSwitch] : Failed to not hittable: Button, {{315.0, 585.0}, {44.0, 44.0}}, label: 'Emergency unlock'
-Test Case '-[KeyholderUITests.PagesUITests testSwitch]' failed (143.403 seconds).
-** TEST FAILED **
+run: 51839539578  sha: 2380b68ca42d25f36ec11b64e1dd816e830b3f1a
+Test Case '-[KeyholderUITests.PagesUITests testSwitch]' passed (195.283 seconds).
+** TEST SUCCEEDED **
