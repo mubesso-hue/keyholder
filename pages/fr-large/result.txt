@@ -1,3 +1,3 @@
-run: 51858840375  sha: ef02071824274d7b14884c6080dc399baa017549
-Test Case '-[KeyholderUITests.PagesUITests testLongNames]' passed (208.252 seconds).
+run: 51864816343  sha: 77f7773f33391d0c387474cd6637b02afa879447
+Test Case '-[KeyholderUITests.PagesUITests testStatistics]' passed (85.752 seconds).
 ** TEST SUCCEEDED **
