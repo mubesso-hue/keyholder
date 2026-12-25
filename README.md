@@ -231,8 +231,15 @@ Build 31 adds the habit test, a TestFlight-only page (Settings, last row)
 that is off until it's turned on: Screen Time counts every app picked, apart
 from the lock (`ios/Shared/HabitWatch.swift`, its own activity and folder),
 and a notification says when one passes 20 minutes on 4 of the last 7 days.
+Build 32 replaces that rule with the full one: regular use (20 minutes on 4 of
+the last 7 days) and at least two signs out of four (opened again at least 8
+times a day, used after 22:00, climbing, rising after a lock), with the
+categories to count recommended above Apple's picker, a page that shows which
+app and why, and a list of useful apps it never mentions. It still blocks
+nothing. It uses two Screen Time activities (iOS allows 20, locks use 18 at
+most) and at most 500 signals.
 Not for the App Store: take it out before submitting a build by reverting the
-commit "Habit test: which apps are becoming a habit (TestFlight only)".
+commits whose titles start with "Habit test".
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.

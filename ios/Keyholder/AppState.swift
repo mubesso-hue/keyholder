@@ -26,6 +26,10 @@ final class AppState: ObservableObject {
         case feedback
         /// TestFlight only: which apps are becoming a habit (`HabitWatch`).
         case habitTest
+        /// "Want less of this?", for one app by its place in `HabitWatch.apps`.
+        case habitAsk(Int)
+        /// The minutes behind it, day by day.
+        case habitTime
     }
 
     enum Sheet: Identifiable {
@@ -871,6 +875,7 @@ final class AppState: ObservableObject {
         SharedStore.focusSchedule = shot.focusSchedule
         notificationStatus = .authorized
         if shot.scene == .paywall { plus.showStoreShotPlans() }
+        if ProcessInfo.processInfo.arguments.contains("-HabitSample") { HabitSample.install() }
         snapshot = shot.snapshot
         clockOffset = shot.now.timeIntervalSinceNow
         phase = .signedIn
@@ -1163,6 +1168,7 @@ final class AppState: ObservableObject {
                 tour.stop()
                 sheet = nil
                 path = [.settings, .habitTest]
+                if let app = userInfo[HabitWatch.notificationApp] as? Int { path.append(.habitAsk(app)) }
             }
         }
     }

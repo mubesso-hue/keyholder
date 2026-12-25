@@ -28,7 +28,12 @@ struct KeyholderApp: App {
                 .onOpenURL { url in state.handle(url: url) }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
-                        Task { await state.onForeground() }
+                        Task {
+                            await state.onForeground()
+                            // The habit test only reads when the lock started.
+                            let lockedAt = state.snapshot?.block?.startedAt
+                            Task.detached(priority: .utility) { HabitWatch.noteLock(lockedAt) }
+                        }
                         // The habit test, if it's on: started again if iOS dropped it.
                         Task.detached(priority: .utility) { HabitWatch.keepGoing() }
                     } else if phase == .background {

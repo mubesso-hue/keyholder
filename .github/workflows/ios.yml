@@ -226,6 +226,8 @@ jobs:
             > ui.log 2>&1
           status=$?
           echo "status=$status" > ui-status.txt
+          # Pictures the tests kept, small enough to publish.
+          xcrun xcresulttool export attachments --path ui.xcresult --output-path shots > /dev/null 2>&1
           grep -E "Test Case .*(passed|failed)|error:|\*\* TEST (SUCCEEDED|FAILED) \*\*" ui.log | sed -E 's#/Users/runner/work/keyholder/keyholder/##g' > ui-summary.txt
           cat ui-summary.txt
           exit $status
@@ -257,6 +259,23 @@ jobs:
             fi
             sleep 5
           done
+          # The pictures, under their names in the tests.
+          python3 - > shots.txt <<'PY'
+          import json, pathlib, re
+          manifest = pathlib.Path("shots/manifest.json")
+          for test in json.loads(manifest.read_text()) if manifest.exists() else []:
+              for a in test.get("attachments", []):
+                  file, name = a["exportedFileName"], a.get("suggestedHumanReadableName", "")
+                  if file.endswith(".png"):
+                      print(f"shots/{file}", re.sub(r"_\d+_[0-9A-F-]{36}\.png$", "", name) or file)
+          PY
+          while read -r file name; do
+            sips -s format jpeg -Z 1400 "$file" --out shot.jpg > /dev/null
+            base64 < shot.jpg | tr -d '\n' > shot.b64
+            SHA=$(gh api "repos/$REPO/contents/shots/$name.jpg?ref=ci-logs" --jq .sha 2>/dev/null || true)
+            gh api -X PUT "repos/$REPO/contents/shots/$name.jpg" -f message="ui picture $GITHUB_RUN_ID" \
+              -F content=@shot.b64 -f branch=ci-logs ${SHA:+-f sha="$SHA"} > /dev/null || true
+          done < shots.txt
 
       # The paywall with its sample plans (-StoreShot paywall), in English and
       # French, from the app the tests just built: a look at the plan rows

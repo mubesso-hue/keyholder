@@ -17,7 +17,7 @@ final class MonitorExtension: DeviceActivityMonitor {
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
         // The habit test has nothing to do with the lock: written down, and nothing else.
-        if activity == HabitWatch.activity { return HabitWatch.note("began") }
+        if HabitWatch.owns(activity) { return HabitWatch.began(activity) }
         SharedStore.note("intervalDidStart \(activity.rawValue)")
         defer { keepArmed(after: .started(activity.rawValue)) }
         rollAllowanceDay()
@@ -46,7 +46,7 @@ final class MonitorExtension: DeviceActivityMonitor {
 
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
-        if activity == HabitWatch.activity { return HabitWatch.reached(event.rawValue) }
+        if HabitWatch.owns(activity) { return HabitWatch.reached(event.rawValue) }
         if activity == .credit, let used = event.creditUsedSeconds {
             creditMark(used)
             return
@@ -116,7 +116,7 @@ final class MonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
-        if activity == HabitWatch.activity { return HabitWatch.note("ended") }
+        if HabitWatch.owns(activity) { return HabitWatch.ended(activity) }
         SharedStore.note("intervalDidEnd \(activity.rawValue)")
         // After the end is handled, so a block that just finished wants nothing.
         defer { keepArmed(after: .ended(activity.rawValue)) }
