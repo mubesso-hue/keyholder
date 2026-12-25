@@ -92,7 +92,7 @@ final class PagesUITests: XCTestCase {
 
     /// A keyholder whose name is too long for the buttons, then the longest one allowed.
     func testLongNames() {
-        for (size, name) in [("long", "Grand-mère Marie ❤️"), ("longest", "Marie-Antoinette de la Tour d'Auvergne ❤️")] {
+        for (size, name) in [("long", "Grand-mère Marie ❤️"), ("longest", "Marie-Antoinette de la Tour Auvergne ❤️")] {
             let holder = ["-PageHolder", name]
             shoot("\(size)-home", ["-StoreShot", "request", "-PageOpen", "home"] + holder)
             for state in ["saved", "waiting", "refused", "switchAsked", "switchHandedBack"] {
@@ -103,6 +103,9 @@ final class PagesUITests: XCTestCase {
             shoot("\(size)-allowance", ["-StoreShot", "home", "-PageOpen", "allowance", "-ScreenTimeAllowed"] + holder)
 
             let app = open(["-StoreShot", "websites"] + holder)
+            // The blocked websites are under the popular ones.
+            scroll(app)
+            scroll(app)
             picture("\(size)-websites")
             // The home page behind the sheet has a button to ask too.
             let asks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", french ? "Demander" : "Ask"))
