@@ -24,6 +24,8 @@ final class AppState: ObservableObject {
         case account
         /// "Report a bug or suggest an idea", from Settings.
         case feedback
+        /// TestFlight only: which apps are becoming a habit (`HabitWatch`).
+        case habitTest
     }
 
     enum Sheet: Identifiable {
@@ -1154,6 +1156,13 @@ final class AppState: ObservableObject {
                 tour.stop()
                 sheet = nil
                 path = []
+            } else if category == HabitWatch.notificationCategory {
+                // The tap can be what opened the app.
+                await waitUntilReady()
+                guard phase == .signedIn else { return }
+                tour.stop()
+                sheet = nil
+                path = [.settings, .habitTest]
             }
         }
     }

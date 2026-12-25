@@ -227,6 +227,12 @@ skippable Focus times step after Websites, saved at Lock, has the tour's
 Settings bubble name websites and focus times, and adds a "Plan your
 allowance" tour step (locked: it opens the Daily allowance page; not locked
 yet: a bubble in Settings); in Testers and Friends (beta review approved).
+Build 31 adds the habit test, a TestFlight-only page (Settings, last row)
+that is off until it's turned on: Screen Time counts every app picked, apart
+from the lock (`ios/Shared/HabitWatch.swift`, its own activity and folder),
+and a notification says when one passes 20 minutes on 4 of the last 7 days.
+Not for the App Store: take it out before submitting a build by reverting the
+commit "Habit test: which apps are becoming a habit (TestFlight only)".
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.

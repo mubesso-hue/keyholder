@@ -29,6 +29,8 @@ struct KeyholderApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
                         Task { await state.onForeground() }
+                        // The habit test, if it's on: started again if iOS dropped it.
+                        Task.detached(priority: .utility) { HabitWatch.keepGoing() }
                     } else if phase == .background {
                         PushRegistrar.scheduleBackgroundHeartbeat()
                     }

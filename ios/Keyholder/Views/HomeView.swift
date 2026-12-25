@@ -17,6 +17,7 @@ struct HomeView: View {
                     case .settings: SettingsView()
                     case .account: AccountView()
                     case .feedback: FeedbackView()
+                    case .habitTest: HabitTestView()
                     }
                 }
         }
