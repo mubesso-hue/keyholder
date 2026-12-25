@@ -14,6 +14,8 @@ struct StatisticsView: View {
     @State private var history: UsageHistory?
     /// How far back `history` goes.
     @State private var since: Date?
+    /// The refresh it was read after.
+    @State private var loadedAt: Date?
     @State private var failed = false
 
     private let calendar = StatsPeriod.calendar
@@ -63,8 +65,7 @@ struct StatisticsView: View {
             .padding(.bottom, NightSky.groundHeight)
         }
         // Again when the page goes further back, and with each refresh.
-        .task(id: Load(needs: covers(period) ? since ?? .distantPast : period.reference(calendar: calendar).start,
-                       at: state.snapshot?.serverTime)) { await load() }
+        .task(id: Load(needs: period.reference(calendar: calendar).start, at: state.snapshot?.serverTime)) { await load() }
     }
 
     private func covers(_ period: StatsPeriod) -> Bool {
@@ -72,12 +73,15 @@ struct StatisticsView: View {
     }
 
     private func load() async {
+        let refresh = state.snapshot?.serverTime
+        if covers(period), refresh == loadedAt { return }
         let from = covers(period) ? since ?? wanted : wanted
         do {
             let read = try await state.usageHistory(since: from)
             guard !Task.isCancelled else { return }
             history = read
             since = from
+            loadedAt = refresh
             failed = false
         } catch {
             if !error.isCancellation { failed = true }
