@@ -361,6 +361,16 @@
         }
       }
     },
+    "%@ said no this time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a refusé cette fois"
+          }
+        }
+      }
+    },
     "%@ started an emergency unlock" : {
       "localizations" : {
         "fr" : {
@@ -6741,6 +6751,16 @@
         }
       }
     },
+    "You can ask again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez redemander."
+          }
+        }
+      }
+    },
     "You can have up to %lld focus times." : {
       "localizations" : {
         "fr" : {
@@ -7197,6 +7217,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vos apps ne sont pas verrouillées en ce moment."
+          }
+        }
+      }
+    },
+    "Your apps stay locked. You can ask again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos apps restent verrouillées. Vous pouvez redemander."
           }
         }
       }

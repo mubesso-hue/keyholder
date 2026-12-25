@@ -490,19 +490,48 @@ private struct HomeContent: View {
                 note(pending.requestedMinutes.map { String(localized: "Asked \(holderName) for \(UnlockDuration.format(minutes: $0)). Waiting…") }
                      ?? String(localized: "Asked \(holderName). Waiting…"), color: .skyAllowance)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
-            } else if useSaved || counting || givenTimeWaiting {
-                Button("Ask \(holderName) for more") { state.sheet = .request }
-                    .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
-                    .disabled(state.busy)
             } else {
-                Button("Ask \(holderName) for a little time") { state.sheet = .request }
-                    .buttonStyle(PrimaryButtonStyle())
-                    .disabled(state.busy)
+                if let request = state.latestTimeRequest, request.blockId == block.id,
+                   request.isRefused(onTheDayOf: now) {
+                    refusalNote
+                }
+                if useSaved || counting || givenTimeWaiting {
+                    Button("Ask \(holderName) for more") { state.sheet = .request }
+                        .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
+                        .disabled(state.busy)
+                } else {
+                    Button("Ask \(holderName) for a little time") { state.sheet = .request }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(state.busy)
+                }
             }
 
             if state.pendingAppChange != nil, let change = snapshot.myAppChange?.change {
                 note(String(localized: "Waiting for \(holderName) to OK your app change: \(change.request)."))
             }
+        }
+    }
+
+    /// The keyholder's no, above the button to ask again, until midnight or
+    /// until something is asked or given. The apps aren't called locked while
+    /// there is still time to use in them.
+    @ViewBuilder
+    private var refusalNote: some View {
+        let today = allowanceToday
+        let timeLeft = focus == nil && (open || givenTimeWaiting || (today.total > 0 && today.hasApps && today.available))
+        let words = VStack(alignment: .leading, spacing: 2) {
+            Text("\(holderName) said no this time")
+                .font(Theme.sans(14, .semibold))
+                .foregroundStyle(.skyText)
+            line(timeLeft ? String(localized: "You can ask again.")
+                 : String(localized: "Your apps stay locked. You can ask again."))
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .combine)
+        if wordsOnCards {
+            words.panel(padding: 14)
+        } else {
+            words.followsSky()
         }
     }
 

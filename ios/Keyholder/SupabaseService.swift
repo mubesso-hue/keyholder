@@ -85,6 +85,20 @@ final class SupabaseService {
         try await client.rpc("me_snapshot").execute().value
     }
 
+    /// My latest request for time, with its answer. Time given unasked is kept
+    /// as one too, so a no that time followed is never the latest.
+    func latestTimeRequest() async throws -> UnlockRequest? {
+        guard let me = currentUserID else { return nil }
+        let latest: [UnlockRequest] = try await client.from("unlock_requests")
+            .select()
+            .eq("requester_id", value: me.uuidString)
+            .eq("kind", value: RequestKind.time.rawValue)
+            .order("created_at", ascending: false)
+            .limit(1)
+            .execute().value
+        return latest.first
+    }
+
     // MARK: Invites and keys
 
     func createInvite(mode: InviteMode) async throws -> String {

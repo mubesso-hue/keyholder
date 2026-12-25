@@ -20,6 +20,8 @@ enum PageCheck {
         case grace
         /// Asked for 30 minutes, no answer yet.
         case waiting
+        /// Asked for time, and the answer was no.
+        case refused
         /// Everything-except: time running, and time saved for later.
         case open, saved
         /// The emergency unlock is running; or the wait after Keyholder Plus ended.
@@ -68,6 +70,15 @@ enum PageCheck {
         }
     }
 
+    /// The refused request, in the situation that has one.
+    static func refusal(in snapshot: Snapshot, now: Date) -> UnlockRequest? {
+        guard situation == .refused, let block = snapshot.block, let holder = snapshot.keyholder else { return nil }
+        return UnlockRequest(id: UUID(), blockId: block.id, requesterId: snapshot.me.id, holderId: holder.profile.id,
+                             requestedMinutes: 30, status: .denied, decision: .denied, approvedMinutes: nil,
+                             unlockUntil: nil, createdAt: now.addingTimeInterval(-600),
+                             decidedAt: now.addingTimeInterval(-60), kind: .time, change: nil)
+    }
+
     /// The story in the situation asked for. Changed as JSON: the models are
     /// what the server sends, and stay constants in the app.
     static func changed(_ snapshot: Snapshot, now: Date) -> Snapshot {
@@ -102,6 +113,8 @@ enum PageCheck {
             change("access", ["hasAccess": false, "active": false, "source": "none", "willRenew": false])
         case .ready, .offer:
             story["block"] = nil
+        case .refused:
+            break // Not in the snapshot: see refusal(in:now:).
         case .grace:
             story["block"] = nil
             // `StreakState.isOnGrace` reads the phone's own clock, not the story's.

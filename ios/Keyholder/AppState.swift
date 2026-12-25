@@ -60,6 +60,8 @@ final class AppState: ObservableObject {
 
     @Published private(set) var phase: Phase = .loading
     @Published private(set) var snapshot: Snapshot?
+    /// My latest request for time, for the home page to say when it was refused.
+    @Published private(set) var latestTimeRequest: UnlockRequest?
     @Published var errorMessage: String?
     /// The last refresh couldn't reach the server. Shown as a quiet label, not an alert.
     @Published private(set) var isOffline = false
@@ -192,6 +194,7 @@ final class AppState: ObservableObject {
     private func onSignedOut() async {
         phase = .signedOut
         snapshot = nil
+        latestTimeRequest = nil
         path = []
         sheet = nil
         lockedByAnotherAccount = false
@@ -412,12 +415,21 @@ final class AppState: ObservableObject {
     }
 
     private func performRefresh() async {
+        // Asked for along with the snapshot, so the home page has both at
+        // about the same moment; nothing waits for it.
+        let latest = Task { try? await api.latestTimeRequest() }
         do {
             let snap = try await fetchSnapshot()
             // Signed out, or signed in as someone else, while it was on its way.
             guard phase == .signedIn, api.currentUserID.map({ $0 == snap.me.id }) ?? true else { return }
             markOnline()
             apply(snap)
+            Task {
+                // Without an answer, what was known stays.
+                guard let request = await latest.value, request.requesterId == snapshot?.me.id,
+                      request != latestTimeRequest else { return }
+                latestTimeRequest = request
+            }
             scheduleLocalTimers(for: snap.block)
             await reportCreditUse(block: snap.block)
             await checkAuthorizationAndHeartbeat(block: snap.block)
@@ -904,6 +916,7 @@ final class AppState: ObservableObject {
         if ProcessInfo.processInfo.arguments.contains("-HabitSample") { HabitSample.install() }
         let story = PageCheck.changed(shot.snapshot, now: shot.now)
         snapshot = story
+        latestTimeRequest = PageCheck.refusal(in: story, now: shot.now)
         clockOffset = shot.now.timeIntervalSinceNow
         phase = .signedIn
         guard !PageCheck.staysHome else { return }

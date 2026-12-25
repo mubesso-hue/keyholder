@@ -57,7 +57,7 @@ final class PagesUITests: XCTestCase {
         shoot("home-locked", ["-StoreShot", "home"], screens: 2)
         shoot("home-focus", ["-StoreShot", "focusHome"])
         // `request` is the story without Alex asking for time.
-        for state in ["nobody", "ready", "grace", "waiting", "open", "saved", "emergency", "plusEnded", "trial", "quiet", "offer"] {
+        for state in ["nobody", "ready", "grace", "waiting", "refused", "open", "saved", "emergency", "plusEnded", "trial", "quiet", "offer"] {
             shoot("home-\(state)", ["-StoreShot", "request", "-PageState", state, "-PageOpen", "home"])
         }
         shoot("home-requests", ["-StoreShot", "home", "-PageState", "requests"], screens: 2)

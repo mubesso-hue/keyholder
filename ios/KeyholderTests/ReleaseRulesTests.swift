@@ -267,11 +267,53 @@ struct NotificationOfferTests {
 @Suite("Home on a short screen")
 struct ShortScreenTests {
     /// The height between the status bar and the home bar.
-    @Test("Words go on cards on iPhone SE and mini, and nowhere else",
-          arguments: [("SE", 667.0 - 20, true), ("mini", 812.0 - 50 - 34, true),
-                      ("14", 844.0 - 47 - 34, false), ("15", 852.0 - 59 - 34, false),
-                      ("XR", 896.0 - 48 - 34, false), ("not laid out yet", 0, false)])
-    func short(phone: String, height: Double, expected: Bool) {
-        #expect(HomeScene.Layout.isShort(pageHeight: height) == expected)
+    private static func isShort(_ height: CGFloat) -> Bool { HomeScene.Layout.isShort(pageHeight: height) }
+
+    @Test("Words go on cards on iPhone SE and mini")
+    func short() {
+        #expect(Self.isShort(647))
+        #expect(Self.isShort(728))
+    }
+
+    @Test("Not on iPhone 14, 15 and XR, nor before the page has a height")
+    func tall() {
+        #expect(!Self.isShort(763))
+        #expect(!Self.isShort(759))
+        #expect(!Self.isShort(814))
+        #expect(!Self.isShort(0))
+    }
+}
+
+@Suite("A no on the home page")
+struct RefusalTests {
+    private static let paris: Calendar = {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "Europe/Paris")!
+        return calendar
+    }()
+    /// 25 December 2026, 15:00 in Paris.
+    private let answered = Date(timeIntervalSince1970: 1_798_207_200)
+
+    private func request(_ status: RequestStatus, kind: RequestKind? = .time) -> UnlockRequest {
+        UnlockRequest(id: UUID(), blockId: UUID(), requesterId: UUID(), holderId: UUID(), requestedMinutes: 30,
+                      status: status, decision: nil, approvedMinutes: nil, unlockUntil: nil,
+                      createdAt: answered.addingTimeInterval(-600), decidedAt: answered, kind: kind, change: nil)
+    }
+
+    @Test("It shows until midnight")
+    func untilMidnight() {
+        let no = request(.denied)
+        #expect(no.isRefused(onTheDayOf: answered.addingTimeInterval(60), calendar: Self.paris))
+        #expect(no.isRefused(onTheDayOf: answered.addingTimeInterval(8 * 3_600), calendar: Self.paris))
+        #expect(!no.isRefused(onTheDayOf: answered.addingTimeInterval(10 * 3_600), calendar: Self.paris))
+    }
+
+    @Test("Only for a no, and only about time")
+    func onlyRefusals() {
+        for status in [RequestStatus.pending, .approved, .cancelled, .expired] {
+            #expect(!request(status).isRefused(onTheDayOf: answered, calendar: Self.paris))
+        }
+        #expect(!request(.denied, kind: .apps).isRefused(onTheDayOf: answered, calendar: Self.paris))
+        #expect(request(.denied, kind: nil).isRefused(onTheDayOf: answered, calendar: Self.paris))
     }
 }

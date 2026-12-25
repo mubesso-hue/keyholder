@@ -224,6 +224,12 @@ struct UnlockRequest: Codable, Identifiable, Equatable {
     let change: AppChange?
 
     var isAppChange: Bool { kind == .apps }
+
+    /// A request for time answered with a no on that day, where this phone is.
+    func isRefused(onTheDayOf now: Date, calendar: Calendar = .current) -> Bool {
+        guard status == .denied, !isAppChange, let decidedAt else { return false }
+        return calendar.isDate(decidedAt, inSameDayAs: now)
+    }
 }
 
 struct Keyholder: Codable, Equatable {
