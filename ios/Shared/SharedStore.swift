@@ -9,6 +9,11 @@ enum SharedStore {
         UserDefaults(suiteName: SharedConfig.appGroupID) ?? .standard
     }
 
+    /// The App Group's folder, for what is kept in files.
+    static var folder: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedConfig.appGroupID)
+    }
+
     enum Key {
         static let selection = "selection"
         static let holderName = "holderName"
@@ -211,6 +216,9 @@ enum SharedStore {
     static func setAllowanceUsed(_ minutes: Int) {
         defaults.set(today, forKey: Key.allowanceUsedDay)
         defaults.set(minutes, forKey: Key.allowanceUsedMinutes)
+        // The statistics page keeps every day. A new lock counts from nothing
+        // again; what was used before it that day stays used.
+        if minutes > 0 { AllowanceLog.note(used: minutes) } else { AllowanceLog.startAgain() }
     }
 
     /// The UsageMarks version the running allowance count was started with

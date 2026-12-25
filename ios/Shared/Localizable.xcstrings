@@ -41,12 +41,72 @@
         }
       }
     },
+    "%@ at this point" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le mois de %@ au même moment"
+          }
+        }
+      }
+    },
+    "%@ gave %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a accordé %2$@"
+          }
+        }
+      }
+    },
+    "%@ given" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ accordées"
+          }
+        }
+      }
+    },
+    "%@ less than %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de moins que %2$@"
+          }
+        }
+      }
+    },
+    "%@ more than %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ de plus que %2$@"
+          }
+        }
+      }
+    },
     "%@ Open Keyholder, tap Enter a code, and type %@. %@" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ Ouvrez Keyholder, touchez Saisir un code et tapez %@. %@"
+          }
+        }
+      }
+    },
+    "%@ said no" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a dit non"
           }
         }
       }
@@ -1231,6 +1291,16 @@
         }
       }
     },
+    "30 min or less" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 min ou moins"
+          }
+        }
+      }
+    },
     "6 months" : {
       "localizations" : {
         "fr" : {
@@ -1517,6 +1587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apps du quota"
+          }
+        }
+      }
+    },
+    "Allowance used up" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quota épuisé"
           }
         }
       }
@@ -1867,6 +1947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demander du temps"
+          }
+        }
+      }
+    },
+    "asked" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "fois demandé"
           }
         }
       }
@@ -2421,6 +2511,16 @@
         }
       }
     },
+    "Couldn't load your statistics. Pull down to try again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de charger vos statistiques. Tirez vers le bas pour réessayer."
+          }
+        }
+      }
+    },
     "Couldn't send. Check your connection and try again." : {
       "localizations" : {
         "fr" : {
@@ -2527,6 +2627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "L’aube, le jour, le coucher du soleil et la nuit suivent le soleil de la grande ville de votre fuseau horaire."
+          }
+        }
+      }
+    },
+    "Day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jour"
           }
         }
       }
@@ -2687,6 +2797,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chaque case est une part de votre quota quotidien. Il ne diminue que lorsque vous êtes dans vos apps verrouillées, et il revient demain."
+          }
+        }
+      }
+    },
+    "Earlier" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avant"
           }
         }
       }
@@ -3221,6 +3341,26 @@
         }
       }
     },
+    "Given by %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accordé par %@"
+          }
+        }
+      }
+    },
+    "Given time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps accordé"
+          }
+        }
+      }
+    },
     "Given time from %@" : {
       "localizations" : {
         "fr" : {
@@ -3481,6 +3621,16 @@
         }
       }
     },
+    "In your blocked apps" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dans vos apps bloquées"
+          }
+        }
+      }
+    },
     "Invite *someone*" : {
       "localizations" : {
         "fr" : {
@@ -3527,6 +3677,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Invitez quelqu’un, ou saisissez le code qu’on vous a envoyé. Garder une clé est gratuit et ne prend qu’une minute."
+          }
+        }
+      }
+    },
+    "iOS has no numbers for these days." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iOS n’a pas de chiffres pour ces jours."
           }
         }
       }
@@ -3751,12 +3911,42 @@
         }
       }
     },
+    "last %@ at this time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ dernier à la même heure"
+          }
+        }
+      }
+    },
     "Last extension event" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dernier événement d’extension"
+          }
+        }
+      }
+    },
+    "last week at this point" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la semaine dernière au même moment"
+          }
+        }
+      }
+    },
+    "Later" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Après"
           }
         }
       }
@@ -4181,6 +4371,16 @@
         }
       }
     },
+    "Month" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mois"
+          }
+        }
+      }
+    },
     "Monthly" : {
       "localizations" : {
         "fr" : {
@@ -4197,6 +4397,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mensuel, annuel ou à vie en un seul paiement. Vous voyez les prix lors de votre premier verrouillage."
+          }
+        }
+      }
+    },
+    "more" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus"
           }
         }
       }
@@ -4317,6 +4527,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Non"
+          }
+        }
+      }
+    },
+    "No answer" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de réponse"
           }
         }
       }
@@ -4791,6 +5011,16 @@
         }
       }
     },
+    "Opens your statistics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre vos statistiques"
+          }
+        }
+      }
+    },
     "Other" : {
       "localizations" : {
         "fr" : {
@@ -5101,6 +5331,16 @@
         }
       }
     },
+    "record" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "record"
+          }
+        }
+      }
+    },
     "Record %@" : {
       "localizations" : {
         "fr" : {
@@ -5387,6 +5627,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Temps d’écran désactivé"
+          }
+        }
+      }
+    },
+    "Screen time, whole iPhone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps d’écran, tout l’iPhone"
           }
         }
       }
@@ -5841,6 +6091,16 @@
         }
       }
     },
+    "Statistics" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Statistiques"
+          }
+        }
+      }
+    },
     "Step %lld of %lld" : {
       "localizations" : {
         "fr" : {
@@ -5887,6 +6147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Série"
+          }
+        }
+      }
+    },
+    "streak" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "série"
           }
         }
       }
@@ -6161,6 +6431,26 @@
         }
       }
     },
+    "the %@ before" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le %@ d’avant"
+          }
+        }
+      }
+    },
+    "The answer was no" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La réponse était non"
+          }
+        }
+      }
+    },
     "The App Store didn't finish the purchase. Nothing was charged. Try again." : {
       "localizations" : {
         "fr" : {
@@ -6231,6 +6521,22 @@
         }
       }
     },
+    "the month of %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "le mois de %@"
+          }
+        }
+      }
+    },
     "The night sky, all day." : {
       "localizations" : {
         "fr" : {
@@ -6251,6 +6557,16 @@
         }
       }
     },
+    "The same as %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autant que %@"
+          }
+        }
+      }
+    },
     "The way out" : {
       "localizations" : {
         "fr" : {
@@ -6267,6 +6583,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La semaine"
+          }
+        }
+      }
+    },
+    "the week before" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "la semaine d’avant"
           }
         }
       }
@@ -6591,12 +6917,42 @@
         }
       }
     },
+    "Time you didn't ask for" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps que vous n’aviez pas demandé"
+          }
+        }
+      }
+    },
     "Tip" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Astuce"
+          }
+        }
+      }
+    },
+    "to 1 h" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jusqu’à 1 h"
+          }
+        }
+      }
+    },
+    "to 1 h 30" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à 1 h 30"
           }
         }
       }
@@ -6991,6 +7347,16 @@
         }
       }
     },
+    "Week" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Semaine"
+          }
+        }
+      }
+    },
     "Weekdays" : {
       "localizations" : {
         "fr" : {
@@ -7187,6 +7553,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Oui"
+          }
+        }
+      }
+    },
+    "yes" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "oui"
           }
         }
       }
@@ -7591,6 +7967,16 @@
         }
       }
     },
+    "You weren't locked then." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous n’étiez pas en verrouillage."
+          }
+        }
+      }
+    },
     "You would hold %@'s key. You decide when they get time." : {
       "localizations" : {
         "fr" : {
@@ -7657,6 +8043,46 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez déjà demandé plusieurs fois aujourd’hui. Réessayez demain."
+          }
+        }
+      }
+    },
+    "Your *time*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre *temps*"
+          }
+        }
+      }
+    },
+    "Your allowance is counted here from %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre quota est compté ici à partir du %@."
+          }
+        }
+      }
+    },
+    "Your allowance isn't counted here yet." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre quota n’est pas encore compté ici."
+          }
+        }
+      }
+    },
+    "Your block ended" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre verrouillage a pris fin"
           }
         }
       }

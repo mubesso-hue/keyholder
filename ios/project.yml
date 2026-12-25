@@ -46,6 +46,7 @@ targets:
       - path: Shared
       - path: WidgetRefresh
       - path: WidgetViews
+      - path: Statistics
     dependencies:
       - package: Supabase
         product: Supabase
@@ -58,6 +59,11 @@ targets:
       - target: KeyholderShieldAction
         embed: true
       - target: KeyholderWidget
+        embed: true
+      # Needs Apple's Family Controls (Distribution) for its own id before a
+      # TestFlight build. Without it, take these two lines out: the statistics
+      # page then leaves out the whole phone's screen time.
+      - target: KeyholderReport
         embed: true
     settings:
       base:
@@ -248,3 +254,32 @@ targets:
       path: KeyholderWidget/KeyholderWidget.entitlements
       properties:
         com.apple.security.application-groups: ["$(APP_GROUP_ID)"]
+
+  # Draws the whole phone's screen time on the statistics page. iOS only shows
+  # those numbers inside this kind of extension, in a sandbox that can't send
+  # them anywhere, so it needs neither the App Group nor the server.
+  KeyholderReport:
+    type: extensionkit-extension
+    platform: iOS
+    sources:
+      - path: KeyholderReport
+      - path: Statistics
+      - path: Shared/Localizable.xcstrings
+      - path: Keyholder/Views/ThemeTokens.swift
+      - path: Keyholder/Resources/Fonts/DMSans.ttf
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).report
+    info:
+      path: KeyholderReport/Info.plist
+      properties:
+        CFBundleDisplayName: Keyholder
+        CFBundleLocalizations: [en, fr]
+        EXAppExtensionAttributes:
+          EXExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
+        UIAppFonts: [DMSans.ttf]
+    entitlements:
+      path: KeyholderReport/KeyholderReport.entitlements
+      properties:
+        com.apple.developer.family-controls: true

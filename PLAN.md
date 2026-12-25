@@ -18,7 +18,8 @@ Decisions already made:
 | Keyholders per locked person | Exactly one in v1. A keyholder may hold many keys |
 | Blocking scope | Apps and app categories only. No websites in v1 |
 | Escape hatch | Break Glass with a cooling-off delay chosen at Lock time (12 h to 72 h, default 24 h). Keyholder cannot cancel it. No note required |
-| Stat | One: current streak (live, "3d 14h") and personal record. Individual, never shared |
+| Stat | One on the home page: current streak (live, "3d 14h") and personal record. Individual, never shared |
+| Statistics page | "Your time" (tap the streak on the home page, or Settings): by day, week or month, the time used in the blocked apps (allowance and given time), requests and answers, and the whole phone's screen time. Compared with the same stretch of the week or month before ("less than last week at this point"), never scored and never called "time saved". Only for the person themselves: the keyholder's "This week" is unchanged. Requests and given time are read from the server; the allowance is written down day by day on the phone only, from the first version with the page (`AllowanceLog`); the whole phone's screen time is drawn by iOS in `KeyholderReport` and never reaches the app |
 | Partner breaks glass in a pact | Your block lifts. Your streak pauses for a 24 h grace window; re-lock with a new keyholder inside it and the streak resumes |
 | Backend | Supabase: Postgres + Auth (Sign in with Apple) + Realtime + Edge Functions. Push via APNs |
 

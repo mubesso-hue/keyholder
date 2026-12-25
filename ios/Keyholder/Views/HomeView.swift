@@ -17,6 +17,7 @@ struct HomeView: View {
                     case .settings: SettingsView()
                     case .account: AccountView()
                     case .feedback: FeedbackView()
+                    case .statistics: StatisticsView()
                     case .habitTest: HabitTestView()
                     case .habitAsk(let app): HabitAskView(app: app)
                     case .habitTime: HabitTimeView()
@@ -603,7 +604,20 @@ private struct HomeContent: View {
                     }
                     .buttonStyle(.plain)
                 }
-                statusLine
+                if block != nil || snapshot.streak.bestSeconds > 0 {
+                    // How it's going, in one line; the statistics page has the rest.
+                    Button { state.path.append(.statistics) } label: {
+                        statusLine
+                            // Room for a finger, without moving anything.
+                            .padding(.vertical, 10)
+                            .padding(.leading, 14)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.vertical, -10)
+                    .padding(.leading, -14)
+                    .accessibilityHint("Opens your statistics")
+                }
                 if let block, block.breakGlassEndsAt == nil, !open {
                     // The way out stays in plain sight; the countdown panel replaces it once started.
                     Button {

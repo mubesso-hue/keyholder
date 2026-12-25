@@ -40,6 +40,8 @@ struct StoreShot {
     let focus: DateInterval?
     let focusSchedule: FocusSchedule
     let history: KeyHistory
+    /// Jordan's own time, for the statistics page: ten weeks of it.
+    let usage: UsageHistory
 
     static let current: StoreShot? = UserDefaults.standard.string(forKey: "StoreShot")
         .flatMap(Scene.init(rawValue:))
@@ -164,6 +166,60 @@ struct StoreShot {
                                                    appCount: alexBlockRow.appCount,
                                                    categoryCount: alexBlockRow.categoryCount)],
                              lastBlock: nil)
+        usage = Self.usage(now: now, holder: Self.sam, calendar: calendar)
+    }
+
+    /// 45 minutes a day, asking Sam for more now and then: a little less this
+    /// month than the one before.
+    private static func usage(now: Date, holder: UUID, calendar: Calendar) -> UsageHistory {
+        var usage = UsageHistory()
+        let today = calendar.startOfDay(for: now)
+        func moment(_ daysAgo: Int, _ minute: Int) -> Date {
+            let day = calendar.date(byAdding: .day, value: -daysAgo, to: today) ?? today
+            return calendar.date(bySettingHour: minute / 60, minute: minute % 60, second: 0, of: day) ?? day
+        }
+        usage.locks = [.init(start: moment(70, 600), end: nil)]
+        usage.allowanceSince = AllowanceLog.key(moment(70, 600))
+        let evenings = [45, 30, 45, 20, 35, 45, 40, 45, 25, 45, 30]
+        for ago in 0...70 {
+            var day = AllowanceDay()
+            let older = ago > 30 ? 5 : 0
+            let evening = min(45, evenings[ago % evenings.count] + older)
+            day.note(used: 5, at: 8 * 60 + 10)
+            day.note(used: ago == 0 ? 15 : 20, at: 9 * 60 + 5)
+            if ago > 0 {
+                day.note(used: evening, at: 12 * 60 + 40)
+                if evening == 45 { day.ranOut(at: 12 * 60 + 40) }
+                // Sam's time comes after the allowance.
+                if evening == 45, ago % 3 != 0 {
+                    for (minute, minutes) in [(13 * 60 + 5, 20), (21 * 60 + 30, ago % 2 == 0 ? 10 : 25)] {
+                        usage.asks.append(.init(at: moment(ago, minute), answeredAt: moment(ago, minute + 2), holderID: holder,
+                                                asked: minutes + 10, given: minutes, answer: .yes))
+                        usage.uses.append(.init(interval: DateInterval(start: moment(ago, minute + 4), duration: Double(minutes) * 60),
+                                                seconds: Double(minutes) * 60))
+                    }
+                } else if evening == 45 {
+                    usage.asks.append(.init(at: moment(ago, 18 * 60 + 15), answeredAt: moment(ago, 18 * 60 + 20), holderID: holder,
+                                            asked: 60, given: nil, answer: .no))
+                }
+            }
+            usage.allowance[AllowanceLog.key(moment(ago, 600))] = day
+        }
+        return usage
+    }
+
+    /// The whole phone's screen time, an hour at a time: the simulator has none.
+    static func screenTime(now: Date) -> [ScreenTimeFigures.Piece] {
+        let calendar = StatsPeriod.calendar
+        let today = calendar.startOfDay(for: now)
+        return (0...70).flatMap { ago -> [ScreenTimeFigures.Piece] in
+            let day = calendar.date(byAdding: .day, value: -ago, to: today) ?? today
+            return (8..<23).compactMap { hour in
+                guard let start = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), start < now else { return nil }
+                let minutes = 8 + (ago * 5 + hour) % 7 + (ago > 6 ? 2 : 0)
+                return .init(interval: DateInterval(start: start, duration: 3_600), seconds: Double(minutes) * 60)
+            }
+        }
     }
 }
 #endif

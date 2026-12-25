@@ -432,6 +432,86 @@ final class SupabaseService {
         try await client.rpc("key_history", params: ["p_locked_id": lockedID.uuidString]).execute().value
     }
 
+    // MARK: Statistics
+
+    /// My requests, the use of given time and my locks since a moment, from
+    /// rows I'm allowed to read. The allowance isn't here: it's on the phone.
+    func usageHistory(since: Date, now: Date) async throws -> UsageHistory {
+        guard let me = currentUserID?.uuidString else { return UsageHistory() }
+        let from = ISO8601DateFormatter().string(from: since)
+
+        async let requests: [UnlockRequest] = pages { range in
+            try await self.client.from("unlock_requests")
+                .select()
+                .eq("requester_id", value: me)
+                .eq("kind", value: RequestKind.time.rawValue)
+                .gte("created_at", value: from)
+                .order("created_at", ascending: true)
+                .range(from: range.lowerBound, to: range.upperBound)
+                .execute().value
+        }
+        async let events: [CreditRow] = pages { range in
+            try await self.client.from("events")
+                .select("id,block_id,type,payload,created_at")
+                .eq("user_id", value: me)
+                .in("type", values: ["credit_used", "credit_given", "credit_started", "credit_stopped", "credit_expired"])
+                .gte("created_at", value: from)
+                .order("id", ascending: true)
+                .range(from: range.lowerBound, to: range.upperBound)
+                .execute().value
+        }
+        async let blocks: [LockRow] = pages { range in
+            try await self.client.from("blocks")
+                .select("id,started_at,ended_at")
+                .eq("user_id", value: me)
+                .order("started_at", ascending: true)
+                .range(from: range.lowerBound, to: range.upperBound)
+                .execute().value
+        }
+        return UsageHistory(requests: try await requests, credit: try await events.compactMap(\.event),
+                            locks: try await blocks.map { ($0.id, $0.startedAt, $0.endedAt) }, now: now)
+    }
+
+    /// Every row, a thousand at a time: the most the server gives at once.
+    private func pages<Row>(_ load: (ClosedRange<Int>) async throws -> [Row]) async throws -> [Row] {
+        var rows: [Row] = []
+        while true {
+            let page = try await load(rows.count...(rows.count + 999))
+            rows += page
+            if page.count < 1_000 { return rows }
+        }
+    }
+
+    private struct LockRow: Decodable {
+        let id: UUID
+        let startedAt: Date
+        let endedAt: Date?
+    }
+
+    private struct CreditRow: Decodable {
+        struct Payload: Decodable {
+            let seconds: Int?
+            let secondsLeft: Int?
+            let minutes: Int?
+            let running: Bool?
+            let mode: String?
+            let until: Date?
+            let focusUntil: Date?
+            let expiresAt: Date?
+        }
+        let blockId: UUID?
+        let type: String
+        let payload: Payload
+        let createdAt: Date
+
+        var event: UsageHistory.CreditEvent? {
+            guard let kind = UsageHistory.CreditEvent.Kind(rawValue: type) else { return nil }
+            return .init(kind: kind, blockID: blockId, at: createdAt, seconds: payload.seconds ?? payload.secondsLeft,
+                         minutes: payload.minutes, running: payload.running ?? false, mode: payload.mode,
+                         until: payload.until, focusUntil: payload.focusUntil, expiresAt: payload.expiresAt)
+        }
+    }
+
     // MARK: Device and profile
 
     private struct RegisterDeviceParams: Encodable {

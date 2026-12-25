@@ -77,6 +77,7 @@ enum PageCheck {
         case "settings": return [.settings]
         case "account": return [.settings, .account]
         case "feedback": return [.settings, .feedback]
+        case "statistics": return [.statistics]
         default: return nil
         }
     }

@@ -126,6 +126,15 @@ jobs:
           swiftc -o focus-check Shared/FocusSchedule.swift Shared/AllowanceSchedule.swift Shared/GivenTime.swift Shared/UsageMarks.swift Checks/FocusCheck/main.swift 2>&1 | tee focus-check.txt
           ./focus-check 2>&1 | tee -a focus-check.txt
 
+      # The statistics page's arithmetic: periods, fair comparisons, given time.
+      - name: Statistics checks
+        if: always()
+        working-directory: ios
+        run: |
+          set -o pipefail
+          swiftc -o stats-check Statistics/StatsPeriod.swift Shared/AllowanceLog.swift Keyholder/UsageHistory.swift Checks/StatsCheck/*.swift 2>&1 | tee stats-check.txt
+          ./stats-check 2>&1 | tee -a stats-check.txt
+
       # The log and artifact blobs are not reachable from every network, so
       # also publish the errors to a branch readable through the plain API.
       - name: Publish errors to ci-logs branch
@@ -146,6 +155,9 @@ jobs:
             echo
             echo "=== focus time checks ==="
             cat focus-check.txt 2>/dev/null
+            echo
+            echo "=== statistics checks ==="
+            cat stats-check.txt 2>/dev/null
             echo
             echo "=== last 200 lines of build.log ==="
             tail -200 build.log 2>/dev/null

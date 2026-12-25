@@ -115,6 +115,34 @@ final class PagesUITests: XCTestCase {
         }
     }
 
+    /// "Your time": the week it opens on, the last whole week, a day and a
+    /// month, from the line at the bottom of the home screen.
+    func testStatistics() {
+        let app = open(["-StoreShot", "request", "-PageOpen", "home"])
+        let status = button(app, "Locked", "Verrouill")
+        if status.exists { status.tap() } else { XCTFail("No status line to tap") }
+        Thread.sleep(forTimeInterval: 1.5)
+        func both(_ name: String) {
+            picture(name)
+            scroll(app)
+            picture(name + "-2")
+            app.swipeDown(velocity: .fast)
+            Thread.sleep(forTimeInterval: 1)
+        }
+        both("statistics-week")
+        let earlier = button(app, "Earlier", "Avant")
+        earlier.tap()
+        Thread.sleep(forTimeInterval: 1)
+        both("statistics-lastweek")
+        button(app, "Day", "Jour").tap()
+        Thread.sleep(forTimeInterval: 1)
+        both("statistics-day")
+        button(app, "Month", "Mois").tap()
+        Thread.sleep(forTimeInterval: 1)
+        both("statistics-month")
+        shoot("statistics-longest", ["-StoreShot", "home", "-PageOpen", "statistics", "-PageHolder", "Marie-Antoinette de la Tour Auvergne ❤️"])
+    }
+
     func testPages() {
         shoot("keys", ["-StoreShot", "home", "-PageOpen", "keys"])
         shoot("key", ["-StoreShot", "key"], screens: 3)
