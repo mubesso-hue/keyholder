@@ -24,7 +24,7 @@ struct ScreenTimeScene: DeviceActivityReportScene {
 
     var context: DeviceActivityReport.Context { ScreenTimeReport.context(span) }
 
-    var content: (Configuration) -> ReportPage { { ReportPage(configuration: $0) } }
+    let content: (Configuration) -> ReportPage = { ReportPage(configuration: $0) }
 
     func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> Configuration {
         let now = Date()
