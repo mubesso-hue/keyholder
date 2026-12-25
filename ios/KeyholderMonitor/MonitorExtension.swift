@@ -20,7 +20,7 @@ final class MonitorExtension: DeviceActivityMonitor {
         if HabitWatch.owns(activity) { return HabitWatch.began(activity) }
         SharedStore.note("intervalDidStart \(activity.rawValue)")
         // The widgets come last of all, after what keeps the lock.
-        defer { WidgetRefresh.check(sparingly: true) }
+        defer { WidgetRefresh.checkFromMonitor() }
         defer { keepArmed(after: .started(activity.rawValue)) }
         rollAllowanceDay()
         if activity == .heartbeat {
@@ -49,7 +49,7 @@ final class MonitorExtension: DeviceActivityMonitor {
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
         if HabitWatch.owns(activity) { return HabitWatch.reached(event.rawValue) }
-        defer { WidgetRefresh.check(sparingly: true) }
+        defer { WidgetRefresh.checkFromMonitor() }
         if activity == .credit, let used = event.creditUsedSeconds {
             creditMark(used)
             return
@@ -121,7 +121,7 @@ final class MonitorExtension: DeviceActivityMonitor {
         super.intervalDidEnd(for: activity)
         if HabitWatch.owns(activity) { return HabitWatch.ended(activity) }
         SharedStore.note("intervalDidEnd \(activity.rawValue)")
-        defer { WidgetRefresh.check(sparingly: true) }
+        defer { WidgetRefresh.checkFromMonitor() }
         // After the end is handled, so a block that just finished wants nothing.
         defer { keepArmed(after: .ended(activity.rawValue)) }
         rollAllowanceDay()

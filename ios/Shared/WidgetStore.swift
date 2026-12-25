@@ -73,6 +73,14 @@ extension SharedStore {
         defaults.set(data, forKey: "widgetTold.\(kind.rawValue)")
     }
 
+    /// The least memory the monitor had left after its work, in bytes.
+    static var monitorMemoryLow: Int? { defaults.object(forKey: "monitorMemoryLow") as? Int }
+
+    static func noteMonitorMemory(_ free: Int) {
+        guard free > 0, free < monitorMemoryLow ?? .max else { return }
+        defaults.set(free, forKey: "monitorMemoryLow")
+    }
+
     /// When iOS last asked a widget what to show: it is on the phone.
     static func noteWidgetSeen(_ kind: WidgetKind, at date: Date = Date()) {
         defaults.set(date, forKey: "widgetSeenAt.\(kind.rawValue)")

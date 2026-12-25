@@ -286,6 +286,11 @@ struct AccountView: View {
                 Text(SharedStore.lastExtensionEvent ?? String(localized: "none"))
                     .font(Theme.label)
                     .fixedSize(horizontal: false, vertical: true)
+                if let free = SharedStore.monitorMemoryLow {
+                    Text(verbatim: String(format: "min. %.1f MB", Double(free) / 1_048_576))
+                        .font(Theme.label)
+                        .foregroundStyle(.skyMuted)
+                }
             }
             .padding(.vertical, 12)
         }

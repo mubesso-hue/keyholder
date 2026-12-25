@@ -14,10 +14,10 @@ struct KeyholderWidgets: WidgetBundle {
 /// How far ahead a widget is given its pictures, and when iOS asks again.
 private enum Ahead {
     static let span: TimeInterval = 12 * 3_600
-    static let skyStep: TimeInterval = 15 * 60
+    static let skyStep: TimeInterval = 20 * 60
 
     /// The moments to draw: now, each change of the words, and in between a
-    /// new sky every quarter of an hour while the sky is changing.
+    /// new sky every twenty minutes while the sky is changing.
     static func dates(from start: Date, changes: [Date]) -> [Date] {
         var dates = [start] + changes
         var last = SkySettings.look(at: start)
