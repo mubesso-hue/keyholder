@@ -256,6 +256,25 @@ struct FillOrScroll<Content: View>: View {
 
 // MARK: - Buttons
 
+/// A button's words with someone's name in them, or without it where the name
+/// is too long for one line. Names go up to 40 characters.
+struct NameLabel: View {
+    let named: String
+    let short: String
+
+    init(_ named: String, short: String) {
+        self.named = named
+        self.short = short
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            Text(named).lineLimit(1)
+            Text(short).lineLimit(1)
+        }
+    }
+}
+
 /// The one main action on a screen: accent fill, night type. On a daytime
 /// sky it turns navy with light type, like a night panel.
 struct PrimaryButtonStyle: ButtonStyle {

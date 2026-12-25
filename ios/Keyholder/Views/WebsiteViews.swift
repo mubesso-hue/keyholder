@@ -423,7 +423,8 @@ struct WebsitesSheet: View {
                                 isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } }),
                                 titleVisibility: .visible,
                                 presenting: asking) { site in
-                Button("Ask \(holder)") { Task { await state.askToUnblockWebsite(site) } }
+                // The title above says who: iOS draws this button, and a long name breaks it.
+                Button("Ask") { Task { await state.askToUnblockWebsite(site) } }
                 Button("Cancel", role: .cancel) {}
             }
         }
@@ -443,14 +444,13 @@ struct WebsitesSheet: View {
                 .padding(.bottom, 8)
             WebsiteList(sites: screenTime.websites) { site in
                 if waiting.contains(site.id) {
-                    Text("Waiting for \(holder)")
+                    NameLabel(String(localized: "Waiting for \(holder)"), short: String(localized: "Waiting"))
                         .font(Theme.small)
                         .foregroundStyle(Theme.allowance)
-                        .lineLimit(1)
                 } else {
                     Button { asking = site } label: {
                         HStack(spacing: 3) {
-                            Text("Ask \(holder)").lineLimit(1)
+                            NameLabel(String(localized: "Ask \(holder)"), short: String(localized: "Ask"))
                             Image(systemName: "chevron.right").font(.system(size: 10, weight: .semibold))
                         }
                         .frame(minHeight: 44)

@@ -536,11 +536,16 @@ private struct HomeContent: View {
                     refusalNote
                 }
                 if useSaved || counting || givenTimeWaiting {
-                    Button("Ask \(holderName) for more") { state.sheet = .request }
+                    Button { state.sheet = .request } label: {
+                        NameLabel(String(localized: "Ask \(holderName) for more"), short: String(localized: "Ask for more time"))
+                    }
                         .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
                         .disabled(state.busy)
                 } else {
-                    Button("Ask \(holderName) for a little time") { state.sheet = .request }
+                    Button { state.sheet = .request } label: {
+                        NameLabel(String(localized: "Ask \(holderName) for a little time"),
+                                  short: String(localized: "Ask for a little time"))
+                    }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(state.busy)
                 }

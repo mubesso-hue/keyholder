@@ -90,6 +90,28 @@ final class PagesUITests: XCTestCase {
         shoot("switch-settings", ["-StoreShot", "home", "-PageState", "switchYes", "-PageOpen", "settings", "-ScreenTimeAllowed"], screens: 3)
     }
 
+    /// A keyholder whose name is too long for the buttons, then the longest one allowed.
+    func testLongNames() {
+        for (size, name) in [("long", "Grand-mère Marie ❤️"), ("longest", "Marie-Antoinette de la Tour d'Auvergne ❤️")] {
+            let holder = ["-PageHolder", name]
+            shoot("\(size)-home", ["-StoreShot", "request", "-PageOpen", "home"] + holder)
+            for state in ["saved", "waiting", "refused", "switchAsked", "switchHandedBack"] {
+                shoot("\(size)-home-\(state)", ["-StoreShot", "request", "-PageState", state, "-PageOpen", "home"] + holder)
+            }
+            shoot("\(size)-switch", ["-StoreShot", "home", "-PageOpen", "switch"] + holder)
+            shoot("\(size)-request", ["-StoreShot", "request"] + holder)
+            shoot("\(size)-allowance", ["-StoreShot", "home", "-PageOpen", "allowance", "-ScreenTimeAllowed"] + holder)
+
+            let app = open(["-StoreShot", "websites"] + holder)
+            picture("\(size)-websites")
+            // The home page behind the sheet has a button to ask too.
+            let asks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", french ? "Demander" : "Ask"))
+            asks.allElementsBoundByIndex.first { $0.isHittable }?.tap()
+            Thread.sleep(forTimeInterval: 1)
+            picture("\(size)-websites-ask")
+        }
+    }
+
     func testPages() {
         shoot("keys", ["-StoreShot", "home", "-PageOpen", "keys"])
         shoot("key", ["-StoreShot", "key"], screens: 3)

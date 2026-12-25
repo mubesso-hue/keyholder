@@ -1831,12 +1831,32 @@
         }
       }
     },
+    "Ask for a little time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander un peu de temps"
+          }
+        }
+      }
+    },
     "Ask for more than you have now." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demandez plus que ce que vous avez déjà."
+          }
+        }
+      }
+    },
+    "Ask for more time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander plus de temps"
           }
         }
       }
@@ -5301,6 +5321,16 @@
         }
       }
     },
+    "Save and ask" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer et demander"
+          }
+        }
+      }
+    },
     "Save and ask %@" : {
       "localizations" : {
         "fr" : {
@@ -5327,6 +5357,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refuser"
+          }
+        }
+      }
+    },
+    "Save and ask again" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Enregistrer et redemander"
           }
         }
       }

@@ -6,6 +6,7 @@ import Foundation
 ///
 ///     -StoreShot home -PageState emergency          a situation on the home screen
 ///     -StoreShot home -PageOpen settings            a page or sheet, open
+///     -PageHolder "Grand-mère Marie ❤️"             another name for the keyholder
 ///     -ScreenTimeAllowed                            as if Screen Time access was given
 ///
 /// No account, no network, nothing blocked.
@@ -98,7 +99,8 @@ enum PageCheck {
     /// The story in the situation asked for. Changed as JSON: the models are
     /// what the server sends, and stay constants in the app.
     static func changed(_ snapshot: Snapshot, now: Date) -> Snapshot {
-        guard let situation,
+        let holderName = UserDefaults.standard.string(forKey: "PageHolder")
+        guard situation != nil || holderName != nil,
               let data = try? JSONEncoder().encode(snapshot),
               var story = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return snapshot }
 
@@ -142,7 +144,10 @@ enum PageCheck {
             story["held"] = held
         }
 
+        if let holderName { holdKey(holderName) }
+
         switch situation {
+        case nil: break
         case .switchAsked: story["mySwitch"] = keySwitch("pending")
         case .switchYes: story["mySwitch"] = keySwitch("approved")
         case .switchHandedBack: story["mySwitch"] = keySwitch("approved", ["askedBy": "holder"])
@@ -199,7 +204,7 @@ enum PageCheck {
 
         guard let edited = try? JSONSerialization.data(withJSONObject: story),
               let changed = try? JSONDecoder().decode(Snapshot.self, from: edited) else {
-            fatalError("PageCheck: the made-up situation \(situation.rawValue) doesn't match the models")
+            fatalError("PageCheck: the made-up situation \(situation?.rawValue ?? "") doesn't match the models")
         }
         return changed
     }

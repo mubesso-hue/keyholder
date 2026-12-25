@@ -81,7 +81,7 @@ struct SwitchKeyholderView: View {
         }
 
         VStack(spacing: 14) {
-            Button(way == .ask ? String(localized: "Ask \(holder)") : String(localized: "Continue")) {
+            Button {
                 switch way {
                 case .ask:
                     Task {
@@ -93,6 +93,11 @@ struct SwitchKeyholderView: View {
                 case .emergency:
                     // Its own page, which asks before anything starts.
                     state.sheet = .breakGlass
+                }
+            } label: {
+                switch way {
+                case .ask: NameLabel(String(localized: "Ask \(holder)"), short: String(localized: "Ask"))
+                case .emergency: Text("Continue")
                 }
             }
             .buttonStyle(PrimaryButtonStyle())

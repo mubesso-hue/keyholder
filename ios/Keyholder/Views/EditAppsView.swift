@@ -36,10 +36,12 @@ struct EditAppsView: View {
 
                 VStack(alignment: .leading, spacing: 12) {
                     summary
-                    Button(buttonTitle) {
+                    Button {
                         Task {
                             if await state.saveAppChange(draft) { dismiss() }
                         }
+                    } label: {
+                        buttonLabel
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(!changed || state.busy)
@@ -123,11 +125,14 @@ struct EditAppsView: View {
         .foregroundStyle(.skyMuted)
     }
 
-    private var buttonTitle: String {
+    private var buttonLabel: NameLabel {
         let plan = plan
-        guard plan.opensAnything else { return String(localized: "Save") }
-        if let pending, AppChangePlan.same(pending.opened, plan.opened) { return String(localized: "Save") }
-        return pending == nil ? String(localized: "Save and ask \(holder)") : String(localized: "Save and ask \(holder) again")
+        let save = String(localized: "Save")
+        guard plan.opensAnything else { return NameLabel(save, short: save) }
+        if let pending, AppChangePlan.same(pending.opened, plan.opened) { return NameLabel(save, short: save) }
+        return pending == nil
+            ? NameLabel(String(localized: "Save and ask \(holder)"), short: String(localized: "Save and ask"))
+            : NameLabel(String(localized: "Save and ask \(holder) again"), short: String(localized: "Save and ask again"))
     }
 }
 
