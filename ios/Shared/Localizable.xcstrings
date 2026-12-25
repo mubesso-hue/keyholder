@@ -1651,6 +1651,16 @@
         }
       }
     },
+    "Ask for time" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander du temps"
+          }
+        }
+      }
+    },
     "Asked %@ for %@. Waiting…" : {
       "localizations" : {
         "fr" : {

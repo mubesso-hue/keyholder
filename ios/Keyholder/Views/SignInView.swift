@@ -13,92 +13,111 @@ struct SignInView: View {
     private var invited: Bool { state.pendingInviteCode != nil }
 
     var body: some View {
-        FillOrScroll {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack {
-                    Text("keyholder")
-                        .font(Theme.pixel(18))
-                        .tracking(0.5)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    if !invited {
-                        Button("How it works") { hasSeenWelcome = false }
-                            .buttonStyle(TextActionStyle(color: Theme.muted, size: 15))
-                            .frame(minHeight: 44)
-                    }
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("keyholder")
+                    .font(Theme.pixel(18))
+                    .tracking(0.5)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer()
+                if !invited {
+                    Button("How it works") { hasSeenWelcome = false }
+                        .buttonStyle(TextActionStyle(color: Theme.muted, size: 15))
+                        .frame(minHeight: 44)
                 }
-                .frame(height: 44)
-
-                Spacer(minLength: 16)
-
-                PixelArt(.bear, scale: 5)
-                    .padding(.bottom, 14)
-                TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
-                Text(invited
-                     ? String(localized: "Sign in to see who it's from and what they're asking.")
-                     : String(localized: "One tap makes your account. No email, no password."))
-                    .foregroundStyle(Theme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-
-                offer
-                    .padding(.top, 20)
-
-                Spacer(minLength: 16)
-
-                SignInWithAppleButton(.continue) { request in
-                    nonce = Nonce.random()
-                    request.requestedScopes = [.fullName]
-                    request.nonce = Nonce.sha256(nonce)
-                } onCompletion: { result in
-                    switch result {
-                    case .success(let authorization):
-                        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
-                              let tokenData = credential.identityToken,
-                              let token = String(data: tokenData, encoding: .utf8) else {
-                            state.errorMessage = String(localized: "Apple did not return a sign-in token.")
-                            return
-                        }
-                        // Apple only sends the name on the very first sign-in.
-                        let name = [credential.fullName?.givenName, credential.fullName?.familyName]
-                            .compactMap { $0 }
-                            .joined(separator: " ")
-                        // Kept by the server only to revoke the Apple sign-in if the account is deleted.
-                        let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
-                        Task {
-                            await state.signIn(idToken: token, nonce: nonce, fullName: name.isEmpty ? nil : name,
-                                               authorizationCode: code)
-                        }
-                    case .failure(let error):
-                        if (error as? ASAuthorizationError)?.code != .canceled {
-                            state.errorMessage = Self.message(for: error)
-                        }
-                    }
-                }
-                .signInWithAppleButtonStyle(.white)
-                .frame(height: 50)
-                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .disabled(state.busy)
-
-                LegalLinks(prefix: String(localized: "By continuing you agree to the"))
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 12)
-                    // Clear of the ground strip.
-                    .padding(.bottom, NightSky.groundHeight)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 4)
-            .padding(.bottom, 16)
+            .frame(height: 44)
+
+            // The button below never leaves the screen: on a small iPhone the
+            // words get closer together, then scroll.
+            ViewThatFits(in: .vertical) {
+                intro(compact: false)
+                intro(compact: true)
+                ScrollView { intro(compact: true) }
+                    .scrollIndicators(.hidden)
+            }
+
+            SignInWithAppleButton(.continue) { request in
+                nonce = Nonce.random()
+                request.requestedScopes = [.fullName]
+                request.nonce = Nonce.sha256(nonce)
+            } onCompletion: { result in
+                switch result {
+                case .success(let authorization):
+                    guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                          let tokenData = credential.identityToken,
+                          let token = String(data: tokenData, encoding: .utf8) else {
+                        state.errorMessage = String(localized: "Apple did not return a sign-in token.")
+                        return
+                    }
+                    // Apple only sends the name on the very first sign-in.
+                    let name = [credential.fullName?.givenName, credential.fullName?.familyName]
+                        .compactMap { $0 }
+                        .joined(separator: " ")
+                    // Kept by the server only to revoke the Apple sign-in if the account is deleted.
+                    let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+                    Task {
+                        await state.signIn(idToken: token, nonce: nonce, fullName: name.isEmpty ? nil : name,
+                                           authorizationCode: code)
+                    }
+                case .failure(let error):
+                    if (error as? ASAuthorizationError)?.code != .canceled {
+                        state.errorMessage = Self.message(for: error)
+                    }
+                }
+            }
+            .signInWithAppleButtonStyle(.white)
+            .frame(height: 50)
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .disabled(state.busy)
+
+            LegalLinks(prefix: String(localized: "By continuing you agree to the"))
+                .frame(maxWidth: .infinity)
+                .padding(.top, 12)
+                // Clear of the ground strip.
+                .padding(.bottom, NightSky.groundHeight)
         }
+        .padding(.horizontal, 24)
+        .padding(.top, 4)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(NightSky())
         .font(Theme.body)
         .foregroundStyle(Theme.text)
         .preferredColorScheme(.dark)
     }
 
+    /// Everything between the header and the button. Compact: a small bear beside
+    /// the title instead of a big one above it.
+    private func intro(compact: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: compact ? 8 : 16)
+
+            if !compact {
+                PixelArt(.bear, scale: 5)
+                    .padding(.bottom, 14)
+            }
+            HStack(spacing: 12) {
+                TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
+                if compact { PixelArt(.bear, scale: 2) }
+            }
+            Text(invited
+                 ? String(localized: "Sign in to see who it's from and what they're asking.")
+                 : String(localized: "One tap makes your account. No email, no password."))
+                .foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, compact ? 4 : 8)
+
+            offer(compact: compact)
+                .padding(.top, compact ? 14 : 20)
+
+            Spacer(minLength: compact ? 12 : 16)
+        }
+    }
+
     /// What it costs, before anyone signs up. Prices come from the App Store,
     /// and are shown at Lock, before anything is charged.
-    private var offer: some View {
+    private func offer(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             offerRow(.key, "Holding a key is free", "Always. For as many people as you like.")
             if !invited {
@@ -110,6 +129,7 @@ struct SignInView: View {
             offerRow(.bearHead, "Private by design",
                      "Your keyholder sees your streak, your requests and whether your block is on. Never which apps.")
         }
+        .padding(.vertical, compact ? -6 : 0)
         .panel(radius: 18, padding: 16)
     }
 

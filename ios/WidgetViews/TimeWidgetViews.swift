@@ -126,11 +126,9 @@ struct TimeWidgetHome: View {
     private var askButton: some View {
         let ink = look.widgetButtonInk
         return Link(destination: WidgetLink.ask) {
-            Text("Ask \(holder ?? String(localized: "your keyholder"))")
-                .font(Theme.sans(14, .semibold))
+            WidgetFit(text: String(localized: "Ask \(holder ?? String(localized: "your keyholder"))"),
+                      short: String(localized: "Ask for time"), size: 14, weight: .semibold)
                 .foregroundStyle(fullColor ? ink.buttonText.color : .white)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
                 .padding(.horizontal, 14)
                 .frame(height: 36)
                 .background(RoundedRectangle(cornerRadius: 11, style: .continuous)
