@@ -315,7 +315,7 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   person's blocks, streak or history.
 - **Switching keyholders.** The key passes to someone new while the lock, the
   streak, the allowance and given time stay as they are (migration 0028).
-  Locked, the keyholder has to agree, or hands the key back; then the locked
+  Locked, the keyholder has to agree, or stops holding it; then the locked
   person sends an invite, and the key moves when it's accepted. Until then the
   keyholder has it. A no changes nothing, and no answer in 24 hours ends the
   request: there is no switch by waiting. The way out without the keyholder is
