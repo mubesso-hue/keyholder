@@ -1,0 +1,8 @@
+run: 51809267815  sha: d690b81279f751521dbc7fa87671537051256f62
+Test Case '-[KeyholderUITests.PagesUITests testHome]' passed (170.937 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testLocking]' passed (48.278 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testPages]' passed (92.536 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testSheets]' passed (163.622 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testTour]' passed (46.447 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testWelcome]' passed (61.836 seconds).
+** TEST SUCCEEDED **
