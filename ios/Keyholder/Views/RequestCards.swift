@@ -55,6 +55,7 @@ struct RequestCards: View {
                 Task { await state.decide(request, decision: .approvedTimed, duration: .custom(main)) }
             }
             .buttonStyle(PrimaryButtonStyle(compact: true))
+        } others: {
             Button("Other") { state.sheet = .decide(item) }
                 .buttonStyle(SecondaryButtonStyle())
             Button("Say no") { Task { await state.decide(request, decision: .denied) } }
@@ -78,6 +79,7 @@ struct RequestCards: View {
                     detail: detail) {
             Button("Approve") { Task { await state.decideAppChange(requestID: change.id, approve: true) } }
                 .buttonStyle(PrimaryButtonStyle(compact: true))
+        } others: {
             Button("Say no") { Task { await state.decideAppChange(requestID: change.id, approve: false) } }
                 .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
                 .padding(.horizontal, 10)
@@ -93,6 +95,7 @@ struct RequestCards: View {
                         + (current.isOff ? String(localized: "no allowance now") : String(localized: "now \(current.summary.lowercasedFirst)"))) {
             Button("Approve") { Task { await state.decideAllowance(requestID: ask.id, approve: true) } }
                 .buttonStyle(PrimaryButtonStyle(compact: true))
+        } others: {
             Button("Say no") { Task { await state.decideAllowance(requestID: ask.id, approve: false) } }
                 .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
                 .padding(.horizontal, 10)
@@ -108,10 +111,14 @@ struct RequestCards: View {
 
     // MARK: Pieces
 
-    /// Avatar, yellow dot, what they ask, when; then the answers in a row.
-    private func card<Answers: View>(_ item: HeldKey, title: String, detail: String,
-                                     @ViewBuilder answers: () -> Answers) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+    /// Avatar, yellow dot, what they ask, when; then the answers in a row, or
+    /// the main one above the others where a row would cut its words.
+    private func card<Main: View, Others: View>(_ item: HeldKey, title: String, detail: String,
+                                                @ViewBuilder main: () -> Main,
+                                                @ViewBuilder others: () -> Others) -> some View {
+        let first = main()
+        let rest = others()
+        return VStack(alignment: .leading, spacing: 12) {
             Button {
                 state.path = [.key(item.id)]
             } label: {
@@ -144,8 +151,17 @@ struct RequestCards: View {
             .buttonStyle(.plain)
             .accessibilityHint("Opens \(item.profile.displayName)'s page")
 
-            HStack(spacing: 6) { answers() }
-                .disabled(state.busy)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 6) {
+                    first
+                    rest
+                }
+                VStack(spacing: 6) {
+                    first
+                    HStack(spacing: 6) { rest }
+                }
+            }
+            .disabled(state.busy)
         }
         .panel(radius: 16, padding: 14)
     }

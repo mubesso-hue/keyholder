@@ -2581,6 +2581,16 @@
         }
       }
     },
+    "Every app" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toutes les apps"
+          }
+        }
+      }
+    },
     "Every app is blocked except the few you keep open, like Phone, Messages, Maps and your bank. Apps you install later are blocked too." : {
       "localizations" : {
         "fr" : {
@@ -2637,26 +2647,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tout sauf %@"
-          }
-        }
-      }
-    },
-    "Everything except %lld app" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout sauf %lld app"
-          }
-        }
-      }
-    },
-    "Everything except %lld apps" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout sauf %lld apps"
           }
         }
       }
@@ -4976,7 +4966,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Économisez %lld %%"
+            "value" : "−%lld %%"
           }
         }
       }
@@ -5366,7 +5356,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Quelque chose ne va pas"
+            "value" : "Un problème"
           }
         }
       }

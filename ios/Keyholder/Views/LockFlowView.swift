@@ -40,7 +40,7 @@ struct LockFlowView: View {
 
     var body: some View {
         ZStack {
-            NightSky()
+            NightSky(moonInCorner: true)
             if screenTime.isAuthorized {
                 steps
             } else {
@@ -82,6 +82,8 @@ struct LockFlowView: View {
                 }
                 .scrollIndicators(.hidden)
                 .scrollDismissesKeyboard(.interactively)
+                // Each step opens at its top, however far down the last one was.
+                .id(step)
             }
             bottomBar
                 .padding(.horizontal, 20)
@@ -679,8 +681,7 @@ struct LockFlowView: View {
 
     private var blockingSummary: String {
         if screenTime.mode == .allExcept {
-            let n = screenTime.allowedCount
-            return n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
+            return AppChange.everythingExcept(screenTime.allowedCount)
         }
         let c = screenTime.selectionCounts
         return AppChange.describe(apps: c.apps, categories: c.categories)

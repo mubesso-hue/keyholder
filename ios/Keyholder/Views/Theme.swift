@@ -156,20 +156,40 @@ struct TitleText: View {
         }
     }
 
+    /// The same title with its longest line broken in two, as evenly as its
+    /// words allow: "De retour dans un instant" on a small phone.
+    private var brokenLines: [[Word]] {
+        func length(_ words: ArraySlice<Word>) -> Int { words.reduce(0) { $0 + $1.text.count + 1 } }
+        var lines = self.lines
+        guard let longest = lines.indices.max(by: { length(lines[$0][...]) < length(lines[$1][...]) }),
+              lines[longest].count > 1 else { return lines }
+        let words = lines[longest]
+        let cut = (1..<words.count).min {
+            max(length(words[..<$0]), length(words[$0...])) < max(length(words[..<$1]), length(words[$1...]))
+        } ?? 1
+        lines.replaceSubrange(longest...longest, with: [Array(words[..<cut]), Array(words[cut...])])
+        return lines
+    }
+
     var body: some View {
+        // The title never shrinks or wraps by itself (`fixedSize`), so one that
+        // fits none of these would push the whole page off the right edge.
         ViewThatFits(in: .horizontal) {
             layout(size)
             layout(size * 0.86)
             layout(size * 0.72)
+            layout(size * 0.86, broken: true)
+            layout(size * 0.72, broken: true)
+            layout(size * 0.58, broken: true)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.replacingOccurrences(of: "*", with: "").replacingOccurrences(of: "\n", with: " "))
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func layout(_ size: CGFloat) -> some View {
+    private func layout(_ size: CGFloat, broken: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: -size * 0.16) {
-            ForEach(Array(lines.enumerated()), id: \.offset) { _, words in
+            ForEach(Array((broken ? brokenLines : lines).enumerated()), id: \.offset) { _, words in
                 HStack(alignment: .firstTextBaseline, spacing: size * 0.2) {
                     ForEach(words) { word in
                         if word.heavy {
@@ -312,6 +332,32 @@ struct InfoRow: View {
     }
 }
 
+/// Two things at the ends of a row. When a line can't hold both in full, the
+/// second goes underneath: nothing is cut off, whatever the language and the
+/// text size.
+struct FittedRow<Leading: View, Trailing: View>: View {
+    @ViewBuilder var leading: Leading
+    @ViewBuilder var trailing: Trailing
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                leading.lineLimit(1)
+                Spacer(minLength: 16)
+                trailing.lineLimit(1)
+            }
+            VStack(alignment: .leading, spacing: 3) {
+                leading
+                trailing
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 10)
+        }
+    }
+}
+
 // MARK: - Buttons
 
 /// The one main action on a screen: accent fill, night type. On a daytime
@@ -416,8 +462,9 @@ struct ChoiceChip: View {
             Text(label)
                 .font(Theme.sans(15, selected ? .semibold : .medium))
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(selected ? Theme.night : Theme.text)
+                .padding(.horizontal, 6)
                 .frame(maxWidth: .infinity, minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(selected ? Theme.accent : idle))

@@ -140,9 +140,12 @@ struct PaywallContent: View {
                             HStack(spacing: 6) {
                                 Text(plan.title)
                                     .font(Theme.sans(17, .semibold))
+                                    .lineLimit(1)
                                 if let badge = plan.badge {
                                     Text(badge)
                                         .font(Theme.sans(12, .semibold))
+                                        .lineLimit(1)
+                                        .fixedSize()
                                         .foregroundStyle(Theme.night)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 1)
@@ -155,9 +158,14 @@ struct PaywallContent: View {
                                 .foregroundStyle(.skyMuted)
                                 .fixedSize(horizontal: false, vertical: true)
                             if let trial = plan.trial {
-                                Text("\(trial) free")
-                                    .font(Theme.label)
-                                    .foregroundStyle(Theme.allowance)
+                                // On one line where it can be, a touch smaller if need be.
+                                ViewThatFits(in: .horizontal) {
+                                    Text("\(trial) free").font(Theme.label).lineLimit(1)
+                                    Text("\(trial) free").font(Theme.small).lineLimit(1)
+                                    Text("\(trial) free").font(Theme.label)
+                                        .fixedSize(horizontal: false, vertical: true)
+                                }
+                                .foregroundStyle(Theme.allowance)
                             }
                         }
                         Spacer(minLength: 8)

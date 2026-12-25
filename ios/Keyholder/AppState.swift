@@ -558,7 +558,7 @@ final class AppState: ObservableObject {
             // Every few minutes is plenty; each one used to set off another refresh.
             if let last = lastHeartbeatAt, Date().timeIntervalSince(last) < 5 * 60 { return }
             lastHeartbeatAt = Date()
-            try? await api.heartbeat(authorized: true, shielded: ShieldController.isShielding)
+            await checkIn()
             return
         }
         guard !revocationCheckInFlight else { return }
@@ -569,14 +569,30 @@ final class AppState: ObservableObject {
             try? await Task.sleep(nanoseconds: 1_250_000_000)
             screenTime.refreshStatus()
             if screenTime.isAuthorized {
-                try? await api.heartbeat(authorized: true, shielded: ShieldController.isShielding)
+                await checkIn()
                 return
             }
         }
+        checkInFailed = true
         guard serverNow.timeIntervalSince(block.startedAt) > 60 else { return }
         try? await api.reportRevocation()
         await refreshSilently()
     }
+
+    private func checkIn() async {
+        do {
+            try await api.heartbeat(authorized: true, shielded: ShieldController.isShielding)
+            checkInFailed = false
+        } catch {
+            checkInFailed = true
+        }
+    }
+
+    /// This phone's last check-in didn't get through. Home says the block is
+    /// unverified only then: after 12 hours without opening Keyholder the
+    /// server says so too, but opening it checks in within a second or two,
+    /// and the note only flashed by.
+    @Published private(set) var checkInFailed = false
 
     private var revocationCheckInFlight = false
     private var lastHeartbeatAt: Date?
@@ -883,6 +899,7 @@ final class AppState: ObservableObject {
         UserDefaults.standard.set(true, forKey: "askedForRating")
         SharedStore.focusSchedule = shot.focusSchedule
         notificationStatus = PageCheck.situation == .offer ? .notDetermined : .authorized
+        checkInFailed = PageCheck.situation == .quiet
         if shot.scene == .paywall { plus.showStoreShotPlans() }
         if ProcessInfo.processInfo.arguments.contains("-HabitSample") { HabitSample.install() }
         let story = PageCheck.changed(shot.snapshot, now: shot.now)

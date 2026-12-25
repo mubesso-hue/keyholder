@@ -85,13 +85,12 @@ struct AccountView: View {
     private var plusSection: some View {
         if let access = state.snapshot?.access, access.enforced || access.source != .none || access.status != nil {
             PanelSection(String(localized: "Keyholder Plus"), footer: plusFooter(access)) {
-                HStack {
+                FittedRow {
                     Text("Plan").font(Theme.sans(16))
-                    Spacer()
+                } trailing: {
                     Text(access.summary)
                         .font(Theme.sans(15, .semibold))
                         .foregroundStyle(access.status == .billingIssue ? Theme.allowance : Theme.text)
-                        .multilineTextAlignment(.trailing)
                 }
                 .frame(minHeight: 50)
                 if access.source == .subscription {
@@ -256,7 +255,8 @@ struct AccountView: View {
         let build = info?["CFBundleVersion"] as? String ?? ""
         return Text("Keyholder \(short) (\(build))")
             .font(Theme.small)
-            .foregroundStyle(Theme.disabled)
+            .foregroundStyle(.skyMuted)
+            .followsSky()
             .frame(maxWidth: .infinity, minHeight: 44)
             .contentShape(Rectangle())
             // For support: hold to show what the phone knows about itself.
@@ -296,6 +296,8 @@ struct AccountView: View {
     private func row(_ label: String, color: Color = Theme.accent, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
         }
         .buttonStyle(TextActionStyle(color: color, size: 16, weight: .regular))

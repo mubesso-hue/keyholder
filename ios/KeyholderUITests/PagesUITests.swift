@@ -127,7 +127,7 @@ final class PagesUITests: XCTestCase {
             picture("welcome-\(beat)")
             button(app, beat == 9 ? "Get started" : "Next", beat == 9 ? "Commencer" : "Suivant").tap()
         }
-        Thread.sleep(forTimeInterval: 2)
-        picture("sign-in")
+        // The argument above keeps the welcome on, whatever is tapped.
+        shoot("sign-in", ["-hasSeenWelcome", "YES"])
     }
 }

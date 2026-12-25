@@ -93,17 +93,24 @@ struct SettingsView: View {
     private var blockedSummary: String {
         guard let block else {
             if screenTime.mode == .allExcept {
-                let n = screenTime.allowedCount
-                return n == 1 ? String(localized: "All except \(n) app") : String(localized: "All except \(n) apps")
+                return allExcept(screenTime.allowedCount)
             }
             let c = screenTime.selectionCounts
             return c.apps + c.categories == 0 ? String(localized: "Choose…") : AppChange.describe(apps: c.apps, categories: c.categories)
         }
         if block.isAllExcept {
-            let n = block.allowedCount ?? 0
-            return n == 1 ? String(localized: "All except \(n) app") : String(localized: "All except \(n) apps")
+            return allExcept(block.allowedCount ?? 0)
         }
         return AppChange.describe(apps: block.appCount, categories: block.categoryCount)
+    }
+
+    /// "All except 6 apps", or "Every app" when nothing is kept open.
+    private func allExcept(_ n: Int) -> String {
+        switch n {
+        case 0: return String(localized: "Every app")
+        case 1: return String(localized: "All except \(n) app")
+        default: return String(localized: "All except \(n) apps")
+        }
     }
 
     private var websitesSummary: String {
@@ -188,9 +195,9 @@ struct SettingsView: View {
         if let keyholder = state.snapshot?.keyholder {
             PanelSection(String(localized: "Your keyholder"),
                          footer: isLocked ? String(localized: "You can't remove your keyholder while locked.") : nil) {
-                HStack {
+                FittedRow {
                     Text(keyholder.profile.displayName).font(Theme.sans(16))
-                    Spacer()
+                } trailing: {
                     Button("Rename") { renameTarget = keyholder.profile }
                         .buttonStyle(TextActionStyle())
                 }
@@ -208,14 +215,17 @@ struct SettingsView: View {
             PanelSection(String(localized: "Keys in your hand")) {
                 ForEach(Array(held.enumerated()), id: \.element.id) { index, item in
                     if index > 0 { RowDivider() }
-                    HStack(spacing: 16) {
-                        Text(item.profile.displayName).font(Theme.sans(16)).lineLimit(1)
-                        Spacer()
-                        Button("Rename") { renameTarget = item.profile }
-                            .buttonStyle(TextActionStyle())
-                        Button("Stop holding") { Task { await state.endKey(item.key) } }
-                            .buttonStyle(TextActionStyle(color: Theme.danger))
-                            .disabled(item.block?.isActive == true || state.busy)
+                    FittedRow {
+                        Text(item.profile.displayName).font(Theme.sans(16))
+                    } trailing: {
+                        HStack(spacing: 16) {
+                            Button("Rename") { renameTarget = item.profile }
+                                .buttonStyle(TextActionStyle())
+                            Button("Stop holding") { Task { await state.endKey(item.key) } }
+                                .buttonStyle(TextActionStyle(color: Theme.danger))
+                                .disabled(item.block?.isActive == true || state.busy)
+                        }
+                        .frame(minHeight: 30)
                     }
                     .frame(minHeight: 50)
                 }
@@ -242,6 +252,7 @@ struct SettingsView: View {
                     Text("Match my exact sunset")
                         .font(Theme.sans(16))
                         .foregroundStyle(Theme.text)
+                        .padding(.vertical, 8)
                 }
                 .tint(Theme.accent)
                 .frame(minHeight: 50)
@@ -281,6 +292,7 @@ struct SettingsView: View {
                 Text("Let the scene move")
                     .font(Theme.sans(16))
                     .foregroundStyle(Theme.text)
+                    .padding(.vertical, 8)
             }
             .tint(Theme.accent)
             .frame(minHeight: 50)
@@ -333,17 +345,17 @@ struct SettingsView: View {
                         action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 8) {
-                Text(label)
-                    .font(Theme.sans(16))
-                    .foregroundStyle(enabled ? (accent ? Theme.accent : Theme.text) : Theme.disabled)
-                    .lineLimit(1)
-                    .layoutPriority(1)
-                Spacer(minLength: 8)
-                Text(value)
-                    .font(Theme.body)
-                    .foregroundStyle(enabled ? Theme.muted : Theme.disabled)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                FittedRow {
+                    Text(label)
+                        .font(Theme.sans(16))
+                        .foregroundStyle(enabled ? (accent ? Theme.accent : Theme.text) : Theme.disabled)
+                } trailing: {
+                    if !value.isEmpty {
+                        Text(value)
+                            .font(Theme.body)
+                            .foregroundStyle(enabled ? Theme.muted : Theme.disabled)
+                    }
+                }
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(enabled ? Theme.muted : Theme.disabled)
@@ -360,6 +372,8 @@ struct SettingsView: View {
     private func actionRow(_ label: String, color: Color = Theme.accent, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(label)
+                .multilineTextAlignment(.leading)
+                .padding(.vertical, 10)
                 .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
         }
         .buttonStyle(TextActionStyle(color: color, size: 16, weight: .regular))

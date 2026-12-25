@@ -113,6 +113,7 @@ struct FeedbackView: View {
                 .foregroundStyle(selected ? Theme.night : Theme.text)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
+                .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(selected ? Theme.accent : Theme.panel))

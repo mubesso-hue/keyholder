@@ -451,7 +451,9 @@ struct TourOverlay: View {
         .accessibilityLabel(tour.steps.count > 1 ? String(localized: "Tour, step \(tour.index + 1) of \(tour.steps.count)")
                                                   : String(localized: "Tip"))
         .accessibilityFocused($bubbleFocused)
-        .modifier(BubblePlacement(hole: hole, below: below, margin: margin, container: size))
+        .modifier(BubblePlacement(hole: hole, below: below, margin: margin,
+                                  // The Daily allowance page is a sheet, already clear of the status bar.
+                                  top: onAllowancePage ? 12 : 54, container: size))
     }
 
     /// Three pixel rows that step into a point.
@@ -473,6 +475,8 @@ private struct BubblePlacement: ViewModifier {
     let hole: CGRect?
     let below: Bool
     let margin: CGFloat
+    /// The highest it may go.
+    let top: CGFloat
     let container: CGSize
     @State private var height: CGFloat = 0
 
@@ -480,7 +484,7 @@ private struct BubblePlacement: ViewModifier {
         let y: CGFloat = {
             guard let hole else { return max(margin, (container.height - height) / 2) }
             let wanted = below ? hole.maxY + 6 : hole.minY - 6 - height
-            return min(max(wanted, 54), max(54, container.height - height - 34))
+            return min(max(wanted, top), max(top, container.height - height - 34))
         }()
         content
             .background(GeometryReader { geo in

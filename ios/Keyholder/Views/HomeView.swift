@@ -154,7 +154,7 @@ private struct HomeContent: View {
                     .padding(.top, 10)
             }
 
-            if let block, !block.verified {
+            if let block, !block.verified, state.checkInFailed {
                 note(String(localized: "Your phone hasn't checked in for a while. \(holderName) sees your block as unverified."),
                      color: .skyAllowance)
                     .padding(.top, 10)

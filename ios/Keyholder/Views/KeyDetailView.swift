@@ -355,8 +355,7 @@ struct KeyDetailView: View {
     private func blockingText(_ block: Block) -> String {
         let websites = block.websiteCount ?? 0
         if block.isAllExcept {
-            let n = block.allowedCount ?? 0
-            let apps = n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
+            let apps = AppChange.everythingExcept(block.allowedCount ?? 0)
             return websites > 0 ? String(localized: "\(apps), plus \(AppChange.websites(websites))") : apps
         }
         return AppChange.describe(apps: block.appCount, categories: block.categoryCount, websites: websites)
@@ -414,8 +413,7 @@ struct KeyDetailView: View {
 
     private static func lockedSummary(_ b: HistoryBlock) -> String {
         if b.mode == BlockMode.allExcept.rawValue {
-            let n = b.allowedCount ?? 0
-            return n == 1 ? String(localized: "Everything except \(n) app") : String(localized: "Everything except \(n) apps")
+            return AppChange.everythingExcept(b.allowedCount ?? 0)
         }
         return AppChange.describe(apps: b.appCount ?? 0, categories: b.categoryCount ?? 0)
     }

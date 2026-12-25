@@ -109,7 +109,7 @@ struct Block: Codable, Identifiable, Equatable {
         var text: String
         if isAllExcept {
             let n = allowedCount ?? 0
-            text = String(localized: "Everything except \(AppChange.apps(n))")
+            text = AppChange.everythingExcept(n)
         } else {
             text = "\(AppChange.apps(appCount)), \(AppChange.categories(categoryCount))"
         }
@@ -188,6 +188,12 @@ struct AppChange: Codable, Equatable {
     /// "1 website", "3 websites".
     static func websites(_ n: Int) -> String {
         n == 1 ? String(localized: "\(n) website") : String(localized: "\(n) websites")
+    }
+
+    /// What an everything-except block covers: "Everything except 6 apps", or
+    /// "Every app" when nothing is kept open.
+    static func everythingExcept(_ n: Int) -> String {
+        n == 0 ? String(localized: "Every app") : String(localized: "Everything except \(apps(n))")
     }
 
     /// "1 app", "3 apps".

@@ -26,6 +26,9 @@ struct NightSky: View {
     /// Home only: the tree on the left, standing behind the ground. Its leaves
     /// and the owl in it move, so they are drawn by `HomeScenery` on top.
     var tree = false
+    /// The lock steps only: the moon goes up beside their Back button, where
+    /// nothing else is, instead of behind the title.
+    var moonInCorner = false
 
     @Environment(\.displayScale) private var displayScale
     @Environment(\.skyLook) private var look
@@ -182,7 +185,7 @@ struct NightSky: View {
     /// Draws the whole sky. `travel` slides it sideways; left alone, it is the still sky.
     /// `beforeGround` draws anything that stands on the ground (Home's tree).
     static func paint(in context: inout GraphicsContext, size: CGSize, topInset: CGFloat = 0, bottomInset: CGFloat,
-                      travel: SkyTravel = SkyTravel(), look: SkyLook = .night,
+                      travel: SkyTravel = SkyTravel(), look: SkyLook = .night, moonInCorner: Bool = false,
                       beforeGround: ((inout GraphicsContext) -> Void)? = nil) {
         let px: CGFloat = 2
         // The designs are 195 pixels wide; wider phones spread the sky out.
@@ -265,8 +268,10 @@ struct NightSky: View {
         if travel.moonLoop > 0 {
             moonLeft = (wrap(moonLeft - travel.moonShift + 60, travel.moonLoop) - 60).rounded()
         }
+        let moonTop = moonInCorner ? topInset + 18 : max(88, topInset + 41)
+        if moonInCorner { moonLeft = size.width - 48 }
         if look.moon > 0.01 {
-            PixelArt.draw(.moon, in: &context, at: CGPoint(x: moonLeft, y: max(88, topInset + 41)),
+            PixelArt.draw(.moon, in: &context, at: CGPoint(x: moonLeft, y: moonTop),
                           scale: 4, tint: Theme.muted, opacity: look.moon)
         }
 
@@ -312,7 +317,7 @@ struct NightSky: View {
                              with: .linearGradient(Gradient(colors: look.sky.map(\.color)),
                                                    startPoint: .zero, endPoint: CGPoint(x: 0, y: groundTop)))
                 Self.paint(in: &context, size: size, topInset: topInset, bottomInset: bottomInset,
-                           look: look) { context in
+                           look: look, moonInCorner: moonInCorner) { context in
                     guard tree else { return }
                     HomeScene.drawWood(in: &context,
                                        layout: HomeScene.Layout(size: size, topInset: topInset,
@@ -555,8 +560,11 @@ struct NightPage<Content: View>: View {
                         Task {
                             // Let a page that was just pushed lay out first.
                             try? await Task.sleep(nanoseconds: 450_000_000)
+                            // In the middle, unless that leaves no room for the bubble
+                            // under it (about 230 points): then near the top.
+                            let tall = (tour.targetFrame?.height ?? 0) > geo.size.height - 460
                             withAnimation(reduceMotion ? nil : .easeInOut(duration: 0.25)) {
-                                proxy.scrollTo(anchor, anchor: .center)
+                                proxy.scrollTo(anchor, anchor: tall ? UnitPoint(x: 0.5, y: 0.08) : .center)
                             }
                         }
                     }

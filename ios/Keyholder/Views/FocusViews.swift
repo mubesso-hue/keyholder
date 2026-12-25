@@ -159,6 +159,14 @@ struct FocusTimesSheet: View {
             .navigationTitle("Focus")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                // Drawn here so it shrinks between the two buttons instead of being cut.
+                ToolbarItem(placement: .principal) {
+                    Text("Focus")
+                        .font(Theme.sans(16, .semibold))
+                        .foregroundStyle(Theme.text)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
