@@ -58,7 +58,10 @@ struct WidgetBoard: View {
                 time(.locked, .dawn, wide: true)
                 time(.notLocked, .morning, wide: true)
                 time(.locked, .night, holder: "Marie-Christine", wide: true)
-                time(.allowance(left: 155, of: 180), .sunset, wide: true)
+                HStack(spacing: 12) {
+                    time(.given(left: 20, of: 30), .night, holder: "Marie-Christine")
+                    time(.allowance(left: 155, of: 180), .sunset)
+                }
             case .streak:
                 HStack(spacing: 12) {
                     streak(.running(seconds: 1_083_600, record: 2_095_200), .night)

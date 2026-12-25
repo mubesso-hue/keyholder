@@ -3,9 +3,33 @@ import SwiftUI
 /// The parts both widgets are made of. The app compiles them too, so the page
 /// check can photograph them (`WidgetBoard`).
 
+/// One line, never cut: a touch smaller when it's long, then other words that
+/// say the same in fewer.
+struct WidgetFit: View {
+    let text: String
+    var short: String?
+    let size: CGFloat
+    var weight: Font.Weight = .medium
+
+    var body: some View {
+        if let short {
+            ViewThatFits(in: .horizontal) {
+                Text(text).font(Theme.sans(size, weight)).lineLimit(1)
+                Text(text).font(Theme.sans(size * 0.88, weight)).lineLimit(1)
+                Text(short).font(Theme.sans(size, weight)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+        } else {
+            Text(text).font(Theme.sans(size, weight)).lineLimit(1).minimumScaleFactor(0.75)
+        }
+    }
+}
+
 /// Label, big line and the line or bar under it, at the top left of the sky.
 struct WidgetWords<Under: View>: View {
     let label: String
+    var shortLabel: String?
+    /// Room kept on the label's right for the moon and the sun.
+    var labelInset: CGFloat = 0
     /// The small lock, on the time widget only.
     var lock: PixelSprite?
     let headline: String
@@ -21,12 +45,10 @@ struct WidgetWords<Under: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 6) {
                 if let lock { PixelArt(lock, scale: 1.7, tint: ink.muted.color) }
-                Text(label)
-                    .font(Theme.sans(13, .medium))
+                WidgetFit(text: label, short: shortLabel, size: 13)
                     .foregroundStyle(ink.muted.color)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.8)
             }
+            .padding(.trailing, labelInset)
             Text(headline)
                 .font(Theme.title(size))
                 .foregroundStyle(ink.text.color)
@@ -42,14 +64,12 @@ struct WidgetWords<Under: View>: View {
 /// The line under the big one: "until 17:00".
 struct WidgetLine: View {
     let text: String
+    var short: String?
     let ink: SkyInk
 
     var body: some View {
-        Text(text)
-            .font(Theme.sans(13, .medium))
+        WidgetFit(text: text, short: short, size: 13)
             .foregroundStyle(ink.text.color)
-            .lineLimit(1)
-            .minimumScaleFactor(0.75)
             .padding(.top, 5)
     }
 }

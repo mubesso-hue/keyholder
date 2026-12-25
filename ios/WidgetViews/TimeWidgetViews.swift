@@ -13,6 +13,9 @@ struct TimeWords: Equatable {
     /// How much of the bar is left, for time counted by use.
     let share: Double?
     let isOpen: Bool
+    /// The same in fewer words, for a long name in a small widget.
+    private(set) var shortLabel: String?
+    private(set) var shortLine: String?
 
     init(_ status: LockStatus, holder: String?, at date: Date) {
         let name = holder ?? String(localized: "Your keyholder")
@@ -31,6 +34,7 @@ struct TimeWords: Equatable {
             line = String(localized: "\(name) has your key")
             title = headline
             detail = String(localized: "\(name) has your key")
+            shortLine = String(localized: "Your key is safe")
             share = nil
         case .focus(let until):
             label = "Keyholder"
@@ -48,6 +52,7 @@ struct TimeWords: Equatable {
             share = Double(left) / Double(max(1, whole))
         case .given(let left, let whole):
             label = String(localized: "From \(name)")
+            shortLabel = name
             headline = LockStatus.span(minutes: left)
             line = nil
             title = label
@@ -55,6 +60,7 @@ struct TimeWords: Equatable {
             share = Double(left) / Double(max(1, whole))
         case .clock(let until):
             label = String(localized: "From \(name)")
+            shortLabel = name
             headline = LockStatus.span(minutes: LockStatus.minutesLeft(until: until, at: date))
             line = String(localized: "until \(Self.clock(until))")
             title = label
@@ -82,13 +88,14 @@ struct TimeWidgetHome: View {
     var body: some View {
         let words = TimeWords(status, holder: holder, at: date)
         let ink = look.widgetInk
-        WidgetWords(label: words.label, lock: words.lock, headline: words.headline, ink: ink) {
+        WidgetWords(label: words.label, shortLabel: words.shortLabel, labelInset: wide ? 0 : 24,
+                    lock: words.lock, headline: words.headline, ink: ink) {
             if let share = words.share {
                 WidgetBar(share: share, color: barColor, empty: fullColor ? look.widgetBarEmpty : .white.opacity(0.25))
                     .frame(maxWidth: 126)
                     .padding(.top, 9)
             } else if let line = words.line {
-                WidgetLine(text: line, ink: ink)
+                WidgetLine(text: line, short: words.shortLine, ink: ink)
             }
         }
         // Clear of the owl's branch, which starts right of the middle.
@@ -151,11 +158,8 @@ struct TimeWidgetRectangle: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
-            Text(words.detail)
-                .font(Theme.sans(14, .medium))
+            WidgetFit(text: words.detail, short: words.shortLine, size: 14)
                 .opacity(0.85)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
             if let share = words.share {
                 WidgetBar(share: share, color: .white, empty: .white.opacity(0.3))
                     .padding(.top, 5)

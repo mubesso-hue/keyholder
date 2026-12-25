@@ -7461,6 +7461,16 @@
         }
       }
     },
+    "Your key is safe" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Clé en lieu sûr"
+          }
+        }
+      }
+    },
     "Your keyholder" : {
       "localizations" : {
         "fr" : {

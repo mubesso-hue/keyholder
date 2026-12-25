@@ -102,7 +102,7 @@ struct WidgetScene: View {
             guard !wide, !sunIsLow, twilight < 0.5, let colors = look.clouds.first else { return }
             let unit: CGFloat = 2
             let x: CGFloat = bearOnRight ? 16 : 108 + stretch
-            let y = top - 36
+            let y = top - 29
             var body = Path()
             body.addRect(rect(x + 2 * unit, y, 4 * unit, unit))
             body.addRect(rect(x + unit, y + unit, 7 * unit, unit))
