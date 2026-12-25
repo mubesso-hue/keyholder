@@ -1,8 +1,5 @@
-run: 51802648806  sha: eb7c548ab721648f257f369da73b13cf8b8fa061
-Test Case '-[KeyholderUITests.PagesUITests testHome]' passed (177.617 seconds).
-Test Case '-[KeyholderUITests.PagesUITests testLocking]' passed (39.720 seconds).
-Test Case '-[KeyholderUITests.PagesUITests testPages]' passed (83.353 seconds).
-Test Case '-[KeyholderUITests.PagesUITests testSheets]' passed (140.826 seconds).
-Test Case '-[KeyholderUITests.PagesUITests testTour]' passed (39.692 seconds).
-Test Case '-[KeyholderUITests.PagesUITests testWelcome]' passed (52.567 seconds).
-** TEST SUCCEEDED **
+run: 51807282371  sha: d598a938e04cdc2309394c5f58035c5c5723e862
+@__swiftmacro_14KeyholderTests011ShortScreenB0V5short4TestfMp_.swift:12:10: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+@__swiftmacro_14KeyholderTests011ShortScreenB0V5short4TestfMp_.swift:12:10: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+@__swiftmacro_14KeyholderTests011ShortScreenB0V5short4TestfMp_.swift:12:10: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+** TEST FAILED **
