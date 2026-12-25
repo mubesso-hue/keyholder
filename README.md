@@ -81,7 +81,11 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres scripts/test_schema.sh
    **App Groups**, **Push Notifications**, **Sign in with Apple**. Create ids for
    the three Screen Time extensions (`.monitor`, `.shield`, `.shieldaction`)
    with Family Controls and the same App Group, and one for the widgets
-   (`.widget`) with the App Group only.
+   (`.widget`) with the App Group only. Automatic signing can create a missing
+   id, but only when Xcode is signed in to the Apple account: the archive of
+   build 33, with the App Store Connect key, was refused ("Authentication
+   failed") until the widget's id existed. For a new extension, archive once
+   with `-allowProvisioningUpdates` and no `-authenticationKey…` options.
 2. Request the **Family Controls (Distribution)** entitlement at
    developer.apple.com/contact/request/family-controls-distribution. Development
    builds work without it; TestFlight and the App Store do not.
@@ -245,8 +249,9 @@ most) and at most 500 signals.
 Not for the App Store: take it out before submitting a build by reverting the
 commits whose titles start with "Habit test".
 Switching keyholders: `0028_switch_keyholder.sql` applied and `send-push`
-deployed with its French (version 21, 25 Dec 2026). The app side, the widgets
-and the "said no" note on the home page are coded, in no build yet.
+deployed with its French (version 21, 25 Dec 2026). Build 33 (d735181, Testers
+only) has the app side of it, the widgets and the "said no" note on the home
+page, with the habit test still in. Not yet tried on a phone.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
