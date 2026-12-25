@@ -31,7 +31,13 @@ final class ScreenTimeController: ObservableObject {
         }
     }
 
-    var isAuthorized: Bool { status == .approved }
+    var isAuthorized: Bool {
+        #if DEBUG
+        // The simulator has no Screen Time: some pages could never be looked at.
+        if PageCheck.screenTimeAllowed { return true }
+        #endif
+        return status == .approved
+    }
 
     var selectionCounts: (apps: Int, categories: Int) {
         (selection.applicationTokens.count, selection.categoryTokens.count)

@@ -7,9 +7,14 @@ on:
   pull_request:
     paths: ["ios/**", ".github/workflows/ios.yml"]
   workflow_dispatch:
+    inputs:
+      pages:
+        description: Only photograph every page (English, French, large text, small iPhone)
+        type: boolean
+        default: false
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}${{ inputs.pages && '-pages' || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -18,6 +23,7 @@ permissions:
 jobs:
   build:
     name: Compile app and extensions (device SDK, unsigned)
+    if: ${{ !inputs.pages }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -164,6 +170,7 @@ jobs:
     # with the made-up story of the store screenshots: no account, no network.
     # The result goes to ui-check.log on the ci-logs branch.
     name: UI tests in the simulator
+    if: ${{ !inputs.pages }}
     runs-on: macos-15
     timeout-minutes: 50
     steps:
@@ -320,3 +327,105 @@ jobs:
           path: |
             ios/ui.log
             ios/ui.xcresult
+
+  pages:
+    # Every page, photographed on the smallest iPhone the app runs on, for a
+    # person to look at (KeyholderUITests/PagesUITests). Only when asked for:
+    #   gh api -X POST repos/OWNER/REPO/actions/workflows/ios.yml/dispatches -f ref=BRANCH -F 'inputs[pages]=true'
+    # The pictures go to pages/<language><size>/ on the ci-logs branch.
+    name: Pages (${{ matrix.folder }})
+    if: ${{ inputs.pages }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { folder: en, lang: en, text: "" }
+          - { folder: fr, lang: fr, text: "" }
+          - { folder: en-large, lang: en, text: UICTContentSizeCategoryXXXL }
+          - { folder: fr-large, lang: fr, text: UICTContentSizeCategoryXXXL }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Generate project
+        working-directory: ios
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Make a small iPhone
+        id: sim
+        run: |
+          TYPE=com.apple.CoreSimulator.SimDeviceType.iPhone-SE-3rd-generation
+          for RUNTIME in $(xcrun simctl list runtimes available | grep -oE 'com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]+' | sort -rV); do
+            if UDID=$(xcrun simctl create "Small iPhone" "$TYPE" "$RUNTIME" 2>/dev/null); then
+              echo "Small iPhone on $RUNTIME"
+              echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No runtime takes an iPhone SE"; xcrun simctl list runtimes; exit 1
+
+      - name: Photograph the pages
+        working-directory: ios
+        env:
+          TEST_RUNNER_PAGES_LANG: ${{ matrix.lang }}
+          TEST_RUNNER_PAGES_TEXT: ${{ matrix.text }}
+        run: |
+          set +e
+          xcrun simctl boot "${{ steps.sim.outputs.udid }}"
+          xcrun simctl bootstatus "${{ steps.sim.outputs.udid }}" -b > /dev/null
+          xcodebuild test \
+            -project Keyholder.xcodeproj \
+            -scheme Keyholder \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
+            -only-testing:KeyholderUITests/PagesUITests \
+            -derivedDataPath DerivedData \
+            -resultBundlePath pages.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            > pages.log 2>&1
+          status=$?
+          grep -E "Test Case .*(passed|failed|skipped)|error:|\*\* TEST (SUCCEEDED|FAILED) \*\*" pages.log | sed -E 's#/Users/runner/work/keyholder/keyholder/##g' | tee pages-summary.txt
+          xcrun xcresulttool export attachments --path pages.xcresult --output-path shots > /dev/null 2>&1
+          exit $status
+
+      - name: Publish the pictures to ci-logs
+        if: always()
+        working-directory: ios
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch ci-logs "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ci-logs
+          FOLDER="ci-logs/pages/${{ matrix.folder }}"
+          rm -rf "$FOLDER"; mkdir -p "$FOLDER"
+          { echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA"; cat pages-summary.txt; } > "$FOLDER/result.txt" 2>/dev/null
+          python3 - > pages.txt <<'PY'
+          import json, pathlib, re
+          manifest = pathlib.Path("shots/manifest.json")
+          for test in json.loads(manifest.read_text()) if manifest.exists() else []:
+              for a in test.get("attachments", []):
+                  file, name = a["exportedFileName"], a.get("suggestedHumanReadableName", "")
+                  if file.endswith(".png") and name.startswith("page-"):
+                      print(f"shots/{file}", re.sub(r"_\d+_[0-9A-F-]{36}\.png$", "", name)[5:])
+          PY
+          while read -r file name; do
+            sips -s format jpeg -s formatOptions 80 "$file" --out "$FOLDER/$name.jpg" > /dev/null
+          done < pages.txt
+          cd ci-logs
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A pages
+          git commit --quiet -m "pages ${{ matrix.folder }} $GITHUB_RUN_ID" || exit 0
+          for attempt in 1 2 3 4 5 6; do
+            git push --quiet origin ci-logs && exit 0
+            sleep $((attempt * 5))
+            git pull --quiet --rebase origin ci-logs
+          done
+          exit 1

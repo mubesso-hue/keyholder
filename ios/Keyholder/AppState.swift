@@ -882,16 +882,18 @@ final class AppState: ObservableObject {
         storeShot = shot
         UserDefaults.standard.set(true, forKey: "askedForRating")
         SharedStore.focusSchedule = shot.focusSchedule
-        notificationStatus = .authorized
+        notificationStatus = PageCheck.situation == .offer ? .notDetermined : .authorized
         if shot.scene == .paywall { plus.showStoreShotPlans() }
         if ProcessInfo.processInfo.arguments.contains("-HabitSample") { HabitSample.install() }
-        snapshot = shot.snapshot
+        let story = PageCheck.changed(shot.snapshot, now: shot.now)
+        snapshot = story
         clockOffset = shot.now.timeIntervalSinceNow
         phase = .signedIn
+        guard !PageCheck.staysHome else { return }
         Task { [weak self] in
             try? await Task.sleep(nanoseconds: 600_000_000)
-            self?.path = shot.path
-            self?.sheet = shot.sheet
+            self?.path = PageCheck.path(story) ?? shot.path
+            self?.sheet = PageCheck.sheet(story) ?? shot.sheet
         }
     }
     #endif

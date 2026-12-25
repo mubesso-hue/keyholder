@@ -1,0 +1,141 @@
+#if DEBUG
+import Foundation
+
+/// More of the store screenshots' made-up story, in Debug builds only, so the
+/// UI tests can photograph every page and every situation (`PagesUITests`):
+///
+///     -StoreShot home -PageState emergency          a situation on the home screen
+///     -StoreShot home -PageOpen settings            a page or sheet, open
+///     -ScreenTimeAllowed                            as if Screen Time access was given
+///
+/// No account, no network, nothing blocked.
+enum PageCheck {
+    /// What's different from the story in StoreShots.swift.
+    enum Situation: String {
+        /// Just signed up: nobody holds your key, you hold nobody's.
+        case nobody
+        /// Someone holds your key and you aren't locked.
+        case ready
+        /// Not locked, with a streak that can still be kept.
+        case grace
+        /// Asked for 30 minutes, no answer yet.
+        case waiting
+        /// Everything-except: time running, and time saved for later.
+        case open, saved
+        /// The emergency unlock is running; or the wait after Keyholder Plus ended.
+        case emergency, plusEnded
+        /// The free trial ends today.
+        case trial
+        /// The phone hasn't checked in for a while.
+        case quiet
+        /// The person you hold asks for time, for apps and for more allowance.
+        case requests
+        /// iOS hasn't been asked about notifications.
+        case offer
+    }
+
+    static var situation: Situation? {
+        UserDefaults.standard.string(forKey: "PageState").flatMap(Situation.init(rawValue:))
+    }
+
+    static let screenTimeAllowed = StoreShot.current != nil
+        && ProcessInfo.processInfo.arguments.contains("-ScreenTimeAllowed")
+
+    /// The sheet `-PageOpen` names, if it names one.
+    static func sheet(_ snapshot: Snapshot) -> AppState.Sheet? {
+        switch UserDefaults.standard.string(forKey: "PageOpen") {
+        case "lock": return .lock
+        case "breakGlass": return .breakGlass
+        case "invite": return .invite
+        case "accept": return .accept(code: nil)
+        case "editApps": return .editApps
+        case "allowance": return .allowance
+        default: return nil
+        }
+    }
+
+    /// `-PageOpen home`: the home screen itself, whatever the scene would open on it.
+    static var staysHome: Bool { UserDefaults.standard.string(forKey: "PageOpen") == "home" }
+
+    /// The page `-PageOpen` names, if it names one.
+    static func path(_ snapshot: Snapshot) -> [AppState.Route]? {
+        switch UserDefaults.standard.string(forKey: "PageOpen") {
+        case "keys": return [.keys]
+        case "settings": return [.settings]
+        case "account": return [.settings, .account]
+        case "feedback": return [.settings, .feedback]
+        default: return nil
+        }
+    }
+
+    /// The story in the situation asked for. Changed as JSON: the models are
+    /// what the server sends, and stay constants in the app.
+    static func changed(_ snapshot: Snapshot, now: Date) -> Snapshot {
+        guard let situation,
+              let data = try? JSONEncoder().encode(snapshot),
+              var story = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return snapshot }
+
+        func at(hours: Double) -> Double { now.addingTimeInterval(hours * 3_600).timeIntervalSinceReferenceDate }
+        func change(_ key: String, _ values: [String: Any]) {
+            var part = story[key] as? [String: Any] ?? [:]
+            part.merge(values) { _, new in new }
+            story[key] = part
+        }
+        func ask(_ values: [String: Any]) -> [String: Any] {
+            var request: [String: Any] = [
+                "id": "5A000000-0000-4000-8000-000000000051",
+                "blockId": "5A000000-0000-4000-8000-000000000011",
+                "requesterId": "5A000000-0000-4000-8000-000000000001",
+                "holderId": "5A000000-0000-4000-8000-000000000002",
+                "status": "pending", "createdAt": at(hours: -0.2),
+            ]
+            request.merge(values) { _, new in new }
+            return request
+        }
+
+        switch situation {
+        case .nobody:
+            story["keyholder"] = nil
+            story["block"] = nil
+            story["held"] = [Any]()
+            story["streak"] = ["pausedSeconds": 0, "bestSeconds": 0]
+            change("access", ["hasAccess": false, "active": false, "source": "none", "willRenew": false])
+        case .ready, .offer:
+            story["block"] = nil
+        case .grace:
+            story["block"] = nil
+            // `StreakState.isOnGrace` reads the phone's own clock, not the story's.
+            change("streak", ["graceUntil": Date().addingTimeInterval(20 * 3_600).timeIntervalSinceReferenceDate])
+        case .waiting:
+            story["myPendingRequest"] = ask(["requestedMinutes": 30, "kind": "time"])
+        case .open:
+            change("block", ["mode": "all_except", "allowedCount": 6, "unlockUntil": at(hours: 0.4)])
+        case .saved:
+            change("block", ["mode": "all_except", "allowedCount": 6, "creditSeconds": 900])
+        case .emergency:
+            change("block", ["breakGlassStartedAt": at(hours: -1), "breakGlassEndsAt": at(hours: 23)])
+        case .plusEnded:
+            change("block", ["breakGlassStartedAt": at(hours: -1), "breakGlassEndsAt": at(hours: 23), "plusEndedWait": true])
+            change("access", ["hasAccess": false, "active": false, "status": "expired", "willRenew": false])
+        case .trial:
+            change("access", ["status": "trial", "expiresAt": at(hours: 5)])
+        case .quiet:
+            change("block", ["verified": false])
+        case .requests:
+            guard var held = story["held"] as? [[String: Any]], !held.isEmpty else { break }
+            held[0]["pendingAppChange"] = ask([
+                "id": "5A000000-0000-4000-8000-000000000052", "kind": "apps",
+                "change": ["mode": "selected", "openedApps": 2, "openedCategories": 1, "openedWebsites": 3],
+            ])
+            held[0]["pendingAllowance"] = ask(["id": "5A000000-0000-4000-8000-000000000053", "minutes": 60])
+            story["held"] = held
+        }
+
+        guard let edited = try? JSONSerialization.data(withJSONObject: story),
+              let changed = try? JSONDecoder().decode(Snapshot.self, from: edited) else {
+            fatalError("PageCheck: the made-up situation \(situation.rawValue) doesn't match the models")
+        }
+        return changed
+    }
+}
+#endif
