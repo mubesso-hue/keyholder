@@ -74,12 +74,15 @@ final class PagesUITests: XCTestCase {
 
         let app = open(["-StoreShot", "home", "-PageOpen", "switch"])
         picture("switch-1")
-        button(app, "Emergency unlock", "Déverrouillage d’urgence").tap()
+        // By its second sentence: the home page behind has an emergency button too.
+        button(app, "can't refuse", "ne peut pas refuser").tap()
         Thread.sleep(forTimeInterval: 0.6)
         picture("switch-2-emergency")
         button(app, "Continue", "Continuer").tap()
         Thread.sleep(forTimeInterval: 2.5)
         picture("switch-3-emergency")
+
+        shoot("key-handBack", ["-StoreShot", "key"], screens: 3)
 
         shoot("switch-ready", ["-StoreShot", "home", "-PageState", "ready", "-PageOpen", "switch"])
         shoot("switch-send", ["-StoreShot", "home", "-PageState", "switchSent", "-PageOpen", "switchInvite"], screens: 2)
