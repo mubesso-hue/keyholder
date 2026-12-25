@@ -467,7 +467,7 @@ medium).
 English and French; the device's language picks one.
 
 - **App:** every string is in `ios/Shared/Localizable.xcstrings`, one catalog
-  compiled into the app and all three extensions, with the English text as the
+  compiled into the app and all four extensions, with the English text as the
   key. SwiftUI literals are looked up on their own; text built in code goes
   through `String(localized:)`. A new string needs its French in the catalog:
   the `iOS build` workflow lists every string without French under "French
@@ -496,12 +496,16 @@ English and French; the device's language picks one.
   tested (`deno test supabase/functions/_shared/`), and the SQL it feeds is
   covered by `scripts/test_scenario.sql`. `revenuecat-webhook` and
   `billing-sync` have not yet run against a live RevenueCat project.
-- The iOS app, all three extensions and the unit tests **compile** on the
+- The iOS app, all four extensions and the unit tests **compile** on the
   `iOS build` workflow (device SDK, unsigned). The unit tests are not run there.
-  The same workflow checks that every app string has French; the French app
-  has not yet been looked at on a phone. It also builds and runs
+  The same workflow checks that every app string has French. Run with `pages`
+  on, it photographs every page and widget on a simulated iPhone SE, in English
+  and French, at the usual text size and a large one; the French has been read
+  there, not yet on a phone. It also builds and runs
   `ios/Checks/FocusCheck` (focus-time arithmetic: overnight windows, clocks
   changing, the wake-up intervals) with `swiftc`.
+- The widgets have run on the simulator's Home Screen. Whether iOS redraws one
+  while a blocked app is in use is still to be seen on a phone.
 - Builds have run on real iPhones through TestFlight. Screen Time, the shield,
   push and Sign in with Apple only work on a device signed with your team, so
   every release needs a pass on two phones (see PLAN.md).
