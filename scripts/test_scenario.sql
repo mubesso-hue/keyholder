@@ -1232,11 +1232,240 @@ reset role;
 select pg_temp.as_nobody();
 select pg_temp.assert_raises($$select public.send_feedback('bug', 'x')$$, 'not authenticated');
 
+-- Switching keyholders (0028) -------------------------------------------------
+-- Mia is locked, Sol has the key, and Ari is who Mia wants next.
+\set mia 'e0000000-0000-0000-0000-000000000001'
+\set sol 'e0000000-0000-0000-0000-000000000002'
+\set ari 'e0000000-0000-0000-0000-000000000003'
+insert into auth.users (id, raw_user_meta_data) values
+  (:'mia', '{"full_name":"Mia"}'), (:'sol', '{"full_name":"Sol"}'), (:'ari', '{"full_name":"Ari"}');
+select pg_temp.as_user(:'mia');
+select pg_temp.assert_raises($$select public.request_key_switch()$$, 'nobody holds your key');
+select pg_temp.assert_raises($$select public.create_switch_invite()$$, 'switch not open');
+-- A pact: Sol holds Mia's key, and Mia holds Sol's.
+insert into public.keys (holder_id, locked_id) values (:'sol', :'mia') returning id as solkey \gset
+insert into public.keys (holder_id, locked_id) values (:'mia', :'sol');
+select id as mia_block from public.start_block(24, 3, 1, 'selected', 0) \gset
+select pg_temp.as_user(:'sol');
+select id as sol_block from public.start_block(24, 1, 0, 'selected', 0) \gset
+select public.give_credit(:'mia', 30);
+select pg_temp.as_user(:'mia');
+update public.streaks set started_at = now() - interval '9 days' where user_id = :'mia';
+select to_jsonb(s) - 'updated_at' as mia_streak from public.streaks s where user_id = :'mia' \gset
+select to_jsonb(b) - 'key_id' as mia_lock from public.blocks b where id = :'mia_block' \gset
+
+-- Asking: Sol is told, not who is next; the lock and the key stay put.
+select id as sw1 from public.request_key_switch() \gset
+select pg_temp.ok((select id = :'sw1' from public.request_key_switch()), 'asking twice is asking once');
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'sol' and category = 'KEY_SWITCH_REQUEST'), 'the keyholder is told once');
+select pg_temp.ok((select title = 'Mia would like to switch keyholders' from public.notifications where user_id = :'sol' and category = 'KEY_SWITCH_REQUEST'), 'in these words');
+select pg_temp.ok((public.me_snapshot() -> 'my_switch') @> '{"status": "pending", "asked_by": "locked", "quiet": false, "invite": null}', 'the app shows it waiting');
+select pg_temp.assert_raises($$select public.create_switch_invite()$$, 'switch not open');
+select pg_temp.assert_raises($$select public.decide_key_switch('$$ || :'sw1' || $$', true)$$, 'not your key');
+-- An ordinary invite is no way around the answer.
+select public.create_invite('hold_mine') as sneak \gset
+select pg_temp.as_user(:'ari');
+select pg_temp.assert_raises($$select public.accept_invite('$$ || :'sneak' || $$')$$, 'already holds');
+select pg_temp.assert_raises($$select public.decide_key_switch('$$ || :'sw1' || $$', true)$$, 'not your key');
+select pg_temp.assert_raises($$select public.hand_back_key('$$ || :'solkey' || $$')$$, 'not your key');
+
+-- No: nothing changes, and the app says so for a day.
+select pg_temp.as_user(:'sol');
+select pg_temp.ok((public.me_snapshot() -> 'held' -> 0 -> 'key_switch') @> '{"status": "pending"}', 'the keyholder has it to answer');
+select status from public.decide_key_switch(:'sw1', false);
+select pg_temp.assert_raises($$select public.decide_key_switch('$$ || :'sw1' || $$', true)$$, 'already decided');
+select pg_temp.as_user(:'mia');
+select pg_temp.ok((public.me_snapshot() -> 'my_switch' ->> 'status') = 'denied', 'the app shows the no');
+select pg_temp.ok((select title = 'Sol said no to the switch' and body = 'Ask again, or use the emergency unlock.' from public.notifications where user_id = :'mia' and category = 'KEY_SWITCH_DECIDED'), 'and a notification says it');
+select pg_temp.assert_raises($$select public.create_switch_invite()$$, 'switch not open');
+select pg_temp.ok((select key_id = :'solkey' and status = 'active' from public.blocks where id = :'mia_block'), 'the lock is as it was');
+update public.key_switches set created_at = created_at - interval '26 hours', closed_at = closed_at - interval '25 hours',
+  decided_at = decided_at - interval '25 hours' where id = :'sw1';
+select pg_temp.ok(jsonb_typeof(public.me_snapshot() -> 'my_switch') = 'null', 'gone after a day');
+
+-- No answer: it ends after 24 hours, and never switches by itself.
+select id as sw2 from public.request_key_switch() \gset
+update public.key_switches set expires_at = now() - interval '1 minute', created_at = now() - interval '24 hours' where id = :'sw2';
+select pg_temp.as_user(:'sol');
+select pg_temp.assert_raises($$select public.decide_key_switch('$$ || :'sw2' || $$', true)$$, 'already decided');
+select public.cron_tick();
+select pg_temp.ok((select status = 'expired' from public.key_switches where id = :'sw2'), 'silence is not a yes');
+select pg_temp.as_user(:'mia');
+select pg_temp.ok((public.me_snapshot() -> 'my_switch' ->> 'status') = 'expired', 'the app shows nobody answered');
+select pg_temp.ok((select holder_id = :'sol' from public.keys where locked_id = :'mia' and status = 'active'), 'the key has not moved');
+
+-- Withdrawn, then asked again.
+select id as sw3 from public.request_key_switch() \gset
+select public.cancel_key_switch();
+select pg_temp.ok((select status = 'cancelled' from public.key_switches where id = :'sw3'), 'withdrawn');
+select pg_temp.ok(jsonb_typeof(public.me_snapshot() -> 'my_switch') = 'null', 'nothing left to show');
+select id as sw4 from public.request_key_switch() \gset
+
+-- Yes: an invite can be made, the same one each time.
+select pg_temp.as_user(:'sol');
+select status from public.decide_key_switch(:'sw4', true);
+select pg_temp.as_user(:'mia');
+select pg_temp.ok((public.me_snapshot() -> 'my_switch') @> '{"status": "approved"}', 'the app shows the yes');
+select public.create_switch_invite() ->> 'code' as swcode \gset
+select pg_temp.ok((public.create_switch_invite() ->> 'code') = :'swcode', 'one invite per switch');
+select pg_temp.ok((public.me_snapshot() -> 'my_switch' -> 'invite' ->> 'code') = :'swcode', 'the app can show it again');
+select pg_temp.ok((select i.expires_at = w.expires_at from public.invites i join public.key_switches w on w.id = i.switch_id where i.code = :'swcode'), 'it lasts as long as the yes');
+-- Until someone accepts, Sol has the key and can still give time.
+select public.request_unlock(20);
+select public.request_allowance(60);
+select public.request_app_change(1, 0, 2, 1, 0);
+select pg_temp.as_user(:'sol');
+select pg_temp.ok((public.me_snapshot() -> 'held' -> 0 -> 'pending_request') @> '{"requested_minutes": 20}', 'requests still go to the keyholder');
+select pg_temp.ok((public.me_snapshot() -> 'held' -> 0 -> 'key_switch' ->> 'status') = 'approved', 'who sees the switch going on');
+select pg_temp.ok((public.me_snapshot() -> 'held' -> 0 -> 'key_switch' -> 'invite') is null, 'but not the invite');
+select pg_temp.assert_raises($$select public.accept_invite('$$ || :'swcode' || $$')$$, 'already hold that key');
+select pg_temp.assert_raises($$select public.end_key('$$ || :'solkey' || $$')$$, 'while a block is active');
+
+-- Ari opens the link and accepts: the key moves, nothing else does.
+select pg_temp.as_user(:'ari');
+select pg_temp.ok(public.get_invite(:'swcode') @> '{"mode": "hold_mine", "inviter_name": "Mia", "usable": true, "already_locked": true}', 'the invite says they are locked');
+select pg_temp.ok(position('Sol' in public.get_invite(:'swcode')::text) = 0 and position(:'sol' in public.get_invite(:'swcode')::text) = 0, 'and not who has the key');
+select id as arikey, holder_id = :'ari' as ari_holds from public.accept_invite(:'swcode') \gset
+select pg_temp.ok(:'ari_holds', 'the new person has the key');
+select pg_temp.ok((select count(*) = 1 from public.keys where locked_id = :'mia' and status = 'active'), 'and nobody else');
+select pg_temp.ok((select status = 'ended' and ended_reason = 'switched' from public.keys where id = :'solkey'), 'the old key is over');
+select pg_temp.ok((select key_id = :'arikey' from public.blocks where id = :'mia_block'), 'the lock follows the key');
+select pg_temp.ok((select to_jsonb(b) - 'key_id' = :'mia_lock'::jsonb from public.blocks b where id = :'mia_block'), 'and is otherwise untouched, given time included');
+select pg_temp.ok((select to_jsonb(s) - 'updated_at' = :'mia_streak'::jsonb from public.streaks s where user_id = :'mia'), 'the streak continues');
+select pg_temp.ok((select status = 'active' from public.blocks where id = :'sol_block')
+  and exists (select 1 from public.keys where locked_id = :'sol' and holder_id = :'mia' and status = 'active'), 'in a pact, the other key stays');
+select pg_temp.ok((select count(*) = 0 from public.unlock_requests where block_id = :'mia_block' and status = 'pending')
+  and (select count(*) = 0 from public.allowance_requests where block_id = :'mia_block' and status = 'pending'), 'what was asked of Sol is dropped');
+select pg_temp.assert_raises($$select public.accept_invite('$$ || :'swcode' || $$')$$, 'already used');
+-- A fresh start for Ari.
+select pg_temp.ok((public.me_snapshot() -> 'held' -> 0) @> '{"requests_this_week": 0, "pending_request": null, "key_switch": null}', 'no old requests for the new person');
+select pg_temp.ok(public.key_history(:'mia') @> '{"requests": 0, "given": 0, "requests_list": []}', 'and no old history');
+select pg_temp.ok(position('Sol' in public.me_snapshot()::text) = 0 and position(:'sol' in public.me_snapshot()::text) = 0, 'nor a trace of who had it');
+select pg_temp.ok(position(:'sol' in public.export_my_data()::text) = 0 and position('Sol' in public.export_my_data()::text) = 0, 'nor in their data');
+select public.give_credit(:'mia', 10);
+-- Mia.
+select pg_temp.as_user(:'mia');
+select pg_temp.ok((public.me_snapshot() -> 'my_switch' ->> 'status') = 'done' and (public.me_snapshot() -> 'keyholder' -> 'profile' ->> 'display_name') = 'Ari', 'the app shows who has it now');
+select pg_temp.ok((select title = 'Ari has your key now' and body = 'Your lock and your streak continue.' from public.notifications where user_id = :'mia' and category = 'KEY_SWITCHED'), 'and a notification says it');
+-- Sol: told that it moved, and nothing about whom to.
+select pg_temp.as_user(:'sol');
+select pg_temp.ok((select title = 'You no longer hold Mia''s key' and body = 'Someone new has it now. Thank you for keeping it safe.' from public.notifications where user_id = :'sol' and category = 'KEY_ENDED'), 'the old keyholder is told');
+select pg_temp.ok(position('Ari' in public.me_snapshot()::text) = 0 and position(:'ari' in public.me_snapshot()::text) = 0, 'not who has it');
+select pg_temp.ok(position('Ari' in public.export_my_data()::text) = 0 and position(:'ari' in public.export_my_data()::text) = 0, 'nor in their data');
+select pg_temp.assert_raises($$select public.give_credit('$$ || :'mia' || $$', 10)$$, 'not hold');
+select pg_temp.assert_raises($$select public.key_history('$$ || :'mia' || $$')$$, 'do not hold');
+set role authenticated;
+select pg_temp.ok((select count(*) = 0 from public.keys where holder_id = :'ari'), 'nor by reading the tables');
+select pg_temp.ok((select count(*) = 0 from public.invites), 'the invite least of all');
+select pg_temp.ok((select count(*) = 0 from public.profiles where id = :'ari'), 'or the profile');
+select pg_temp.ok((select count(*) = 0 from public.events where payload::text like '%' || :'ari' || '%'), 'or the events');
+select pg_temp.assert_raises($$update public.key_switches set status = 'approved'$$, 'permission denied');
+reset role;
+select pg_temp.as_user(:'ari');
+set role authenticated;
+select pg_temp.ok((select count(*) = 0 from public.key_switches), 'the new person cannot read the switch');
+select pg_temp.ok((select count(*) = 0 from public.profiles where id = :'sol'), 'or who was there before');
+reset role;
+
+-- Handed back: no asking, no time limit, and no way to refuse it.
+select id as sw5, status = 'approved' and asked_by = 'holder' and expires_at is null as handed from public.hand_back_key(:'arikey') \gset
+select pg_temp.ok(:'handed', 'the keyholder hands the key back');
+select pg_temp.ok((select id = :'sw5' from public.hand_back_key(:'arikey')), 'once');
+select pg_temp.ok((select holder_id = :'ari' from public.keys where locked_id = :'mia' and status = 'active'), 'and keeps it until someone new accepts');
+select pg_temp.as_user(:'mia');
+select pg_temp.ok((select title = 'Ari handed back your key' and body = 'Choose who''s next. Ari keeps it until someone accepts.' from public.notifications where user_id = :'mia' and data ->> 'request_id' = :'sw5'), 'the locked person is told');
+select public.cancel_key_switch();
+select pg_temp.ok((select status = 'approved' from public.key_switches where id = :'sw5'), 'which they cannot undo');
+
+-- An emergency unlock ends any switch, and none starts during one.
+select public.create_switch_invite() ->> 'code' as swcode2 \gset
+select public.start_break_glass();
+select pg_temp.ok((select status = 'cancelled' from public.key_switches where id = :'sw5'), 'an emergency unlock ends the switch');
+select pg_temp.assert_raises($$select public.request_key_switch()$$, 'emergency unlock is running');
+select pg_temp.as_user(:'ari');
+select pg_temp.assert_raises($$select public.hand_back_key('$$ || :'arikey' || $$')$$, 'emergency unlock is running');
+select pg_temp.as_user(:'sol');
+select pg_temp.ok(public.get_invite(:'swcode2') is null, 'its link stops working');
+select pg_temp.assert_raises($$select public.accept_invite('$$ || :'swcode2' || $$')$$, 'invite expired');
+select pg_temp.as_user(:'mia');
+select public.cancel_break_glass();
+
+-- A yes nobody used in 7 days runs out.
+select id as sw6 from public.request_key_switch() \gset
+select pg_temp.as_user(:'ari');
+select status from public.decide_key_switch(:'sw6', true);
+update public.key_switches set expires_at = now() - interval '1 minute' where id = :'sw6';
+select pg_temp.as_user(:'mia');
+select pg_temp.assert_raises($$select public.create_switch_invite()$$, 'switch not open');
+select public.cron_tick();
+select pg_temp.ok((select status = 'expired' from public.key_switches where id = :'sw6') and jsonb_typeof(public.me_snapshot() -> 'my_switch') = 'null', 'a yes lasts 7 days');
+
+-- The end of the lock drops a question nobody needs to answer anymore.
+select id as sw7 from public.request_key_switch() \gset
+select pg_temp.as_user(:'ari');
+select public.holder_unlock(:'mia', 'approved_end', null);
+select pg_temp.ok((select status = 'cancelled' from public.key_switches where id = :'sw7'), 'the lock ended first');
+
+-- Not locked: no answer needed. The keyholder is told when it's done, not before.
+select pg_temp.as_user(:'mia');
+select status = 'approved' and quiet as at_once, id as sw8 from public.request_key_switch() \gset
+select pg_temp.ok(:'at_once', 'not locked: nobody has to agree');
+select public.create_switch_invite() ->> 'code' as swcode3 \gset
+select pg_temp.as_user(:'ari');
+select pg_temp.ok(jsonb_typeof(public.me_snapshot() -> 'held' -> 0 -> 'key_switch') = 'null', 'the keyholder sees nothing yet');
+set role authenticated;
+select pg_temp.ok((select count(*) = 0 from public.key_switches where id = :'sw8'), 'nor in the table');
+reset role;
+select pg_temp.assert_raises($$select public.hand_back_key('$$ || :'arikey' || $$')$$, 'block not active');
+-- Kept in reserve, then locked: it dies with the lock. Asking is the only way.
+select pg_temp.as_user(:'mia');
+select id as mia_block2 from public.start_block(24, 3, 1, 'selected', 0) \gset
+select pg_temp.ok((select status = 'cancelled' from public.key_switches where id = :'sw8'), 'locking ends a switch nobody agreed to');
+select pg_temp.as_user(:'sol');
+select pg_temp.ok(public.get_invite(:'swcode3') is null, 'and its link');
+select pg_temp.assert_raises($$select public.accept_invite('$$ || :'swcode3' || $$')$$, 'invite expired');
+select pg_temp.as_user(:'ari');
+select public.holder_unlock(:'mia', 'approved_end', null);
+select pg_temp.as_user(:'mia');
+select id as sw9 from public.request_key_switch() \gset
+select public.create_switch_invite() ->> 'code' as swcode4 \gset
+select pg_temp.as_user(:'sol');
+select pg_temp.ok(public.get_invite(:'swcode4') @> '{"already_locked": false}', 'not locked, and the invite says nothing of it');
+select count(*) from public.accept_invite(:'swcode4');
+select pg_temp.ok((select holder_id = :'sol' from public.keys where locked_id = :'mia' and status = 'active'), 'the key moves without a lock too');
+select pg_temp.as_user(:'mia');
+select pg_temp.ok((select body = 'You can lock whenever you want.' from public.notifications where user_id = :'mia' and category = 'KEY_SWITCHED' order by id desc limit 1), 'and nothing is said about a lock');
+
+-- The key ended while a link was out: it becomes an invite like any other.
+select id as sw10, key_id as solkey2 from public.request_key_switch() \gset
+select public.create_switch_invite() ->> 'code' as swcode5 \gset
+select public.end_key(:'solkey2');
+select pg_temp.ok((select status = 'cancelled' from public.key_switches where id = :'sw10'), 'no key, no switch');
+select pg_temp.as_user(:'ari');
+select pg_temp.ok(public.get_invite(:'swcode5') @> '{"usable": true}', 'the link still works');
+select count(*) from public.accept_invite(:'swcode5');
+select pg_temp.ok((select holder_id = :'ari' from public.keys where locked_id = :'mia' and status = 'active'), 'and brings a keyholder');
+
+-- App Review: the demo keyholder says yes within a minute.
+select pg_temp.as_user(:'mia');
+select public.start_block(24, 3, 1, 'selected', 0);
+select id as sw11 from public.request_key_switch() \gset
+insert into public.app_settings (key, value) values ('demo_holder_id', to_jsonb(:'ari'::text))
+  on conflict (key) do update set value = excluded.value;
+select public.cron_tick();
+select pg_temp.ok((select status = 'approved' from public.key_switches where id = :'sw11'), 'the demo keyholder agrees');
+delete from public.app_settings where key = 'demo_holder_id';
+select pg_temp.as_user(:'mia');
+select pg_temp.ok(jsonb_array_length(public.export_my_data() -> 'key_switches') >= 8, 'switches are in your data');
+select pg_temp.as_nobody();
+
 -- Nothing is callable without signing in.
 set role anon;
 select pg_temp.assert_raises('select public.me_snapshot()', 'permission denied');
 select pg_temp.assert_raises($$select public.get_invite('X')$$, 'permission denied');
 select pg_temp.assert_raises($$select public.send_feedback('bug', 'x')$$, 'permission denied');
+select pg_temp.assert_raises('select public.request_key_switch()', 'permission denied');
+select pg_temp.assert_raises('select count(*) from public.key_switches', 'permission denied');
 reset role;
 
 select 'scenario ok';

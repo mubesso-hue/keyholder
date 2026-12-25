@@ -34,6 +34,13 @@ enum PageCheck {
         case requests
         /// iOS hasn't been asked about notifications.
         case offer
+        /// Switching keyholders: asked, agreed, handed back, invite sent, refused,
+        /// no answer, and someone new has the key (locked, then not locked).
+        case switchAsked, switchYes, switchHandedBack, switchSent, switchNo, switchSilent, switchDone, switchDoneOpen
+        /// Not locked, with the invite for the next keyholder out.
+        case switchReady
+        /// The person you hold asks to switch, or is choosing someone new.
+        case switchAsks, switchLeaves
     }
 
     static var situation: Situation? {
@@ -52,6 +59,9 @@ enum PageCheck {
         case "accept": return .accept(code: nil)
         case "editApps": return .editApps
         case "allowance": return .allowance
+        case "switch": return .switchKeyholder
+        case "switchInvite": return .switchInvite
+        case "invited": return .accept(code: "7KQM2XRB")
         default: return nil
         }
     }
@@ -68,6 +78,12 @@ enum PageCheck {
         case "feedback": return [.settings, .feedback]
         default: return nil
         }
+    }
+
+    /// The invite behind any code: from someone already locked, or not.
+    static func invite(code: String) -> InvitePreview {
+        InvitePreview(code: code, mode: .holdMine, inviterId: UUID(), inviterName: "Robin", usable: true,
+                      alreadyLocked: situation != .nobody)
     }
 
     /// The refused request, in the situation that has one.
@@ -104,7 +120,44 @@ enum PageCheck {
             return request
         }
 
+        func keySwitch(_ status: String, _ values: [String: Any] = [:]) -> [String: Any] {
+            var it: [String: Any] = [
+                "id": "5A000000-0000-4000-8000-000000000061", "status": status, "askedBy": "locked", "quiet": false,
+                "createdAt": at(hours: -0.1), "expiresAt": at(hours: status == "pending" ? 23.9 : 167),
+            ]
+            it.merge(values) { _, new in new }
+            return it
+        }
+        let invite: [String: Any] = ["code": "7KQM2XRB", "expiresAt": at(hours: 167)]
+        func holdKey(_ name: String) {
+            guard var keyholder = story["keyholder"] as? [String: Any],
+                  var profile = keyholder["profile"] as? [String: Any] else { return }
+            profile["displayName"] = name
+            keyholder["profile"] = profile
+            story["keyholder"] = keyholder
+        }
+        func heldSwitch(_ value: [String: Any]) {
+            guard var held = story["held"] as? [[String: Any]], !held.isEmpty else { return }
+            held[0]["keySwitch"] = value
+            story["held"] = held
+        }
+
         switch situation {
+        case .switchAsked: story["mySwitch"] = keySwitch("pending")
+        case .switchYes: story["mySwitch"] = keySwitch("approved")
+        case .switchHandedBack: story["mySwitch"] = keySwitch("approved", ["askedBy": "holder"])
+        case .switchSent: story["mySwitch"] = keySwitch("approved", ["invite": invite])
+        case .switchNo: story["mySwitch"] = keySwitch("denied", ["closedAt": at(hours: -0.1)])
+        case .switchSilent: story["mySwitch"] = keySwitch("expired", ["closedAt": at(hours: -0.1)])
+        case .switchDone, .switchDoneOpen:
+            story["mySwitch"] = keySwitch("done", ["closedAt": at(hours: -0.1)])
+            holdKey("Robin")
+            if situation == .switchDoneOpen { story["block"] = nil }
+        case .switchReady:
+            story["block"] = nil
+            story["mySwitch"] = keySwitch("approved", ["quiet": true, "invite": invite])
+        case .switchAsks: heldSwitch(keySwitch("pending"))
+        case .switchLeaves: heldSwitch(keySwitch("approved"))
         case .nobody:
             story["keyholder"] = nil
             story["block"] = nil

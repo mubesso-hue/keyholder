@@ -184,6 +184,13 @@ const RULES: Rule[] = [
   // Keyholder Plus ended during a lock (migration 0023).
   [rx("(.+)'s lock is ending"), (n) => `Le verrouillage ${ofWho(n)} va prendre fin`],
   [rx("(.+) renewed Keyholder Plus"), (n) => `${who(n)} a renouvelé Keyholder Plus`],
+  // Switching keyholders (migration 0028).
+  [rx("(.+) would like to switch keyholders"), (n) => `${who(n)} aimerait changer de keyholder`],
+  [rx("(.+) said yes to the switch"), (n) => `${who(n)} a accepté le changement`],
+  [rx("(.+) said no to the switch"), (n) => `${who(n)} a refusé le changement`],
+  [rx("(.+) handed back your key"), (n) => `${who(n)} souhaite rendre votre clé`],
+  [rx("(.+) has your key now"), (n) => `${who(n)} garde désormais votre clé`],
+  [rx("You no longer hold (.+)'s key"), (n) => `Vous ne gardez plus la clé ${ofWho(n)}`],
 
   // ---- titles without a name -------------------------------------------------
   exact("Your lock was lifted", "Votre verrouillage a été levé"),
@@ -271,4 +278,14 @@ const RULES: Rule[] = [
     "Son Keyholder Plus a pris fin. Vous gardez toujours sa clé."),
   [rx("Their lock ends in (\\d+) hours unless you unlock them sooner\\."),
     (h) => `Son verrouillage prend fin dans ${h}${NBSP}heures, sauf si vous le levez avant.`],
+  // Switching keyholders (migration 0028).
+  exact("They'd choose someone new. You keep their key until then.",
+    "Vous gardez sa clé jusqu’à ce que quelqu’un d’autre l’accepte."),
+  [rx("Choose who's next\\. (.+) keeps (?:your key|it) until someone accepts\\."),
+    (n) => `Choisissez à qui confier votre clé. ${who(n)} la garde jusqu’à ce que quelqu’un accepte.`],
+  exact("Ask again, or use the emergency unlock.", "Demandez de nouveau, ou utilisez le déverrouillage d’urgence."),
+  exact("Your lock and your streak continue.", "Votre verrouillage et votre série continuent."),
+  exact("You can lock whenever you want.", "Vous pouvez verrouiller quand vous voulez."),
+  exact("Someone new has it now. Thank you for keeping it safe.",
+    "Quelqu’un d’autre l’a maintenant. Merci d’en avoir pris soin."),
 ];

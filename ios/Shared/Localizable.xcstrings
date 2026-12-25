@@ -101,6 +101,26 @@
         }
       }
     },
+    "%@ can't refuse. Your lock ends after %lld hours and your streak resets." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ ne peut pas refuser. Votre verrouillage prend fin après %2$lld heures et votre série repart de zéro."
+          }
+        }
+      }
+    },
+    "%@ chooses someone new. You keep it until then." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ choisit quelqu’un d’autre. Vous la gardez jusque-là."
+          }
+        }
+      }
+    },
     "%@ decides how much. Turning it down is always up to you." : {
       "localizations" : {
         "fr" : {
@@ -127,6 +147,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ décide de la durée. Vos apps s’ouvrent dès que le temps est accordé ; reverrouillez pour garder le reste jusqu’à minuit."
+          }
+        }
+      }
+    },
+    "%@ didn't answer about the switch" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ n’a pas répondu pour le changement"
           }
         }
       }
@@ -181,6 +211,16 @@
         }
       }
     },
+    "%@ handed back your key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ souhaite rendre votre clé"
+          }
+        }
+      }
+    },
     "%@ has not asked. You can still give time." : {
       "localizations" : {
         "fr" : {
@@ -197,6 +237,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a votre clé"
+          }
+        }
+      }
+    },
+    "%@ has your key now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garde désormais votre clé"
+          }
+        }
+      }
+    },
+    "%@ has your key now. They won't see who you choose next." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a votre clé et ne verra pas qui vous choisissez ensuite."
           }
         }
       }
@@ -251,6 +311,16 @@
         }
       }
     },
+    "%@ is choosing a new keyholder. You keep the key until someone accepts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ choisit un nouveau keyholder. Vous gardez la clé jusqu’à ce que quelqu’un accepte."
+          }
+        }
+      }
+    },
     "%@ is in a focus time until %@." : {
       "localizations" : {
         "fr" : {
@@ -281,6 +351,26 @@
         }
       }
     },
+    "%@ is told as soon as you ask." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est au courant dès que vous demandez."
+          }
+        }
+      }
+    },
+    "%@ is told right away. You keep the key until someone new accepts it, and you can't take this back." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est au courant tout de suite. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte, et vous ne pouvez pas revenir en arrière."
+          }
+        }
+      }
+    },
     "%@ is told right now, and again when it completes." : {
       "localizations" : {
         "fr" : {
@@ -307,6 +397,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ attend votre réponse"
+          }
+        }
+      }
+    },
+    "%@ keeps it until someone accepts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ la garde jusqu’à ce que quelqu’un accepte."
+          }
+        }
+      }
+    },
+    "%@ keeps your key until someone accepts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garde votre clé jusqu’à ce que quelqu’un accepte."
+          }
+        }
+      }
+    },
+    "%@ keeps your key until someone new accepts. They're told then, but not who it is." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garde votre clé jusqu’à ce que quelqu’un d’autre accepte, et l’apprendra à ce moment-là, sans savoir qui c’est."
+          }
+        }
+      }
+    },
+    "%@ keeps your key until then." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garde votre clé jusque-là."
+          }
+        }
+      }
+    },
+    "%@ keeps your key until then. Locking now cancels the invite." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ garde votre clé jusque-là. Verrouiller maintenant annule l’invitation."
           }
         }
       }
@@ -391,6 +531,26 @@
         }
       }
     },
+    "%@ said no to the switch" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a refusé le changement"
+          }
+        }
+      }
+    },
+    "%@ said yes to the switch" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a accepté le changement"
+          }
+        }
+      }
+    },
     "%@ started an emergency unlock" : {
       "localizations" : {
         "fr" : {
@@ -437,6 +597,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vous propose d’échanger vos clés sur Keyholder."
+          }
+        }
+      }
+    },
+    "%@ wants to switch keyholders" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ veut changer de keyholder"
           }
         }
       }
@@ -557,6 +727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · le maximum pour un verrouillage"
+          }
+        }
+      }
+    },
+    "%@ · you keep their key until someone new accepts" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · vous gardez sa clé jusqu’à ce que quelqu’un d’autre accepte"
           }
         }
       }
@@ -1611,12 +1791,32 @@
         }
       }
     },
+    "Ask %@ to let go" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander l’accord de %@"
+          }
+        }
+      }
+    },
     "Ask %@ to unblock %@?" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Demander à %1$@ de déverrouiller %2$@ ?"
+          }
+        }
+      }
+    },
+    "Ask again, or use the emergency unlock." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demandez de nouveau, ou utilisez le déverrouillage d’urgence."
           }
         }
       }
@@ -1667,6 +1867,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez demandé %2$@ à %1$@. En attente…"
+          }
+        }
+      }
+    },
+    "Asked %@ to let go" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demande envoyée à %@"
           }
         }
       }
@@ -2067,6 +2277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisir ce qui reste ouvert"
+          }
+        }
+      }
+    },
+    "Choose who's next" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisir le prochain keyholder"
           }
         }
       }
@@ -3021,6 +3241,36 @@
         }
       }
     },
+    "Hand back %@'s key?" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendre la clé de %@ ?"
+          }
+        }
+      }
+    },
+    "Hand back the key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendre la clé"
+          }
+        }
+      }
+    },
+    "Hand it back" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rendre la clé"
+          }
+        }
+      }
+    },
     "Hear when %@ answers" : {
       "localizations" : {
         "fr" : {
@@ -3187,6 +3437,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "S’il prend fin pendant un verrouillage, votre verrouillage prend fin aussi, une fois écoulé le délai de déverrouillage d’urgence que vous avez choisi."
+          }
+        }
+      }
+    },
+    "If they say yes, you choose who's next. You stay locked and your streak continues." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Avec son accord, vous choisissez à qui confier votre clé. Vous restez verrouillé et votre série continue."
           }
         }
       }
@@ -3577,6 +3837,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Les laisser bouger"
+          }
+        }
+      }
+    },
+    "Let them switch" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accepter"
           }
         }
       }
@@ -4281,6 +4551,16 @@
         }
       }
     },
+    "Not while your lock is ending. Cancel the emergency unlock first." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible pendant que votre verrouillage prend fin. Annulez d’abord le déverrouillage d’urgence."
+          }
+        }
+      }
+    },
     "Nothing else this week." : {
       "localizations" : {
         "fr" : {
@@ -4307,6 +4587,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien ne reste ouvert : toutes les apps seront verrouillées. Les appels téléphoniques fonctionnent toujours."
+          }
+        }
+      }
+    },
+    "Nothing starts until you confirm on the next page." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne commence avant votre confirmation à la page suivante."
           }
         }
       }
@@ -5141,6 +5431,16 @@
         }
       }
     },
+    "Send it to the person you choose. %@ keeps your key until they accept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Envoyez-la à la personne de votre choix. %@ garde votre clé jusqu’à son accord."
+          }
+        }
+      }
+    },
     "Send the *key*" : {
       "localizations" : {
         "fr" : {
@@ -5247,6 +5547,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Blocage actif"
+          }
+        }
+      }
+    },
+    "Show the invite" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voir l’invitation"
           }
         }
       }
@@ -5661,6 +5971,26 @@
         }
       }
     },
+    "Switch *keyholder*" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de *keyholder*"
+          }
+        }
+      }
+    },
+    "Switch keyholder" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Changer de keyholder"
+          }
+        }
+      }
+    },
     "Tap a tile to lock or unlock it" : {
       "localizations" : {
         "fr" : {
@@ -5697,6 +6027,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le lien ouvre Keyholder sur son iPhone. Si la personne n’a pas encore l’app, il indique où la trouver ; le même lien fonctionne une fois l’app installée. Valable 7 jours."
+          }
+        }
+      }
+    },
+    "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid until %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le lien ouvre Keyholder sur son iPhone. Si la personne n’a pas encore l’app, il indique où la trouver ; le même lien fonctionne une fois l’app installée. Valable jusqu’au %@."
           }
         }
       }
@@ -5777,6 +6117,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cette demande a déjà reçu une réponse."
+          }
+        }
+      }
+    },
+    "That switch is over. Ask your keyholder again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce changement n’est plus possible. Demandez de nouveau à votre keyholder."
           }
         }
       }
@@ -6041,12 +6391,32 @@
         }
       }
     },
+    "They open Keyholder, tap Enter a code, and type this code. Valid until %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La personne ouvre Keyholder, touche Saisir un code et tape ce code. Valable jusqu’au %@."
+          }
+        }
+      }
+    },
     "They'll need a new keyholder before they can lock." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Il lui faudra un nouveau keyholder pour pouvoir verrouiller."
+          }
+        }
+      }
+    },
+    "They're already locked, so you start as soon as you accept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son verrouillage est déjà en cours : vous commencez dès que vous acceptez."
           }
         }
       }
@@ -6541,12 +6911,42 @@
         }
       }
     },
+    "Waiting for someone to accept" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente d’un nouveau keyholder"
+          }
+        }
+      }
+    },
     "Waiting for your answer" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Attend votre réponse"
+          }
+        }
+      }
+    },
+    "Waiting. You're still locked." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente. Vous restez verrouillé."
+          }
+        }
+      }
+    },
+    "Waiting…" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente…"
           }
         }
       }
@@ -6811,6 +7211,16 @@
         }
       }
     },
+    "You already hold that key." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous gardez déjà cette clé."
+          }
+        }
+      }
+    },
     "You are in a mutual pact. Completing this also lifts %@'s block." : {
       "localizations" : {
         "fr" : {
@@ -6901,6 +7311,16 @@
         }
       }
     },
+    "You can lock whenever you want." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous pouvez verrouiller quand vous voulez."
+          }
+        }
+      }
+    },
     "You can make it longer later, never shorter." : {
       "localizations" : {
         "fr" : {
@@ -6981,16 +7401,6 @@
         }
       }
     },
-    "You can't remove your keyholder while locked." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vous ne pouvez pas retirer votre keyholder pendant un verrouillage."
-          }
-        }
-      }
-    },
     "You can't sign out while your apps are locked. Ask your keyholder to end the block first." : {
       "localizations" : {
         "fr" : {
@@ -7017,6 +7427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous ne pouvez pas arrêter de garder cette clé pendant le verrouillage."
+          }
+        }
+      }
+    },
+    "You can't switch keyholders while your lock is ending." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous ne pouvez pas changer de keyholder pendant que votre verrouillage prend fin."
           }
         }
       }
@@ -7157,6 +7577,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous avez refusé"
+          }
+        }
+      }
+    },
+    "You stay locked while you switch." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous restez verrouillé pendant le changement."
           }
         }
       }
@@ -7497,6 +7927,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre keyholder voit votre série, vos demandes et si votre verrouillage est actif. Jamais quelles apps."
+          }
+        }
+      }
+    },
+    "Your lock and your streak continue." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre verrouillage et votre série continuent."
           }
         }
       }

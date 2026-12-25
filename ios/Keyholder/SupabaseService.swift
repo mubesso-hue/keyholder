@@ -123,6 +123,38 @@ final class SupabaseService {
         try await client.rpc("end_key", params: ["p_key_id": id.uuidString]).execute().value
     }
 
+    // MARK: Switching keyholders (migration 0028)
+
+    /// Locked: asks the keyholder to let go of the key. Not locked: starts right away.
+    @discardableResult
+    func requestKeySwitch() async throws -> KeySwitch {
+        try await client.rpc("request_key_switch").execute().value
+    }
+
+    func cancelKeySwitch() async throws {
+        try await client.rpc("cancel_key_switch").execute()
+    }
+
+    /// The invite for the next keyholder, once the switch is agreed.
+    func createSwitchInvite() async throws -> SwitchInvite {
+        try await client.rpc("create_switch_invite").execute().value
+    }
+
+    private struct DecideSwitchParams: Encodable {
+        let pSwitchId: String
+        let pApprove: Bool
+    }
+
+    func decideKeySwitch(id: UUID, approve: Bool) async throws {
+        try await client.rpc("decide_key_switch", params: DecideSwitchParams(
+            pSwitchId: id.uuidString, pApprove: approve)).execute()
+    }
+
+    /// The keyholder lets go of a locked person's key: they choose who's next.
+    func handBackKey(id: UUID) async throws {
+        try await client.rpc("hand_back_key", params: ["p_key_id": id.uuidString]).execute()
+    }
+
     // MARK: Blocks
 
     private struct StartBlockParams: Encodable {
@@ -472,7 +504,7 @@ final class SupabaseService {
     /// that drive the home screen. RLS scopes what is delivered.
     func subscribeToChanges(onChange: @escaping @Sendable () -> Void) async -> RealtimeSubscription {
         let channel = client.channel("home")
-        let streams = ["unlock_requests", "blocks", "keys", "streaks", "allowance_requests"].map { table in
+        let streams = ["unlock_requests", "blocks", "keys", "streaks", "allowance_requests", "key_switches"].map { table in
             channel.postgresChange(AnyAction.self, schema: "public", table: table)
         }
         let listeners = streams.map { stream in
@@ -542,6 +574,9 @@ extension Error {
             ("too many invites", String(localized: "That's a lot of invites for one day. Try again tomorrow.")),
             ("while locked", String(localized: "You can't delete your account while your apps are locked. Ask your keyholder to end the block, or use emergency unlock.")),
             ("someone already holds that key", String(localized: "Someone already holds that key.")),
+            ("you already hold that key", String(localized: "You already hold that key.")),
+            ("switch not open", String(localized: "That switch is over. Ask your keyholder again.")),
+            ("emergency unlock is running", String(localized: "Not while your lock is ending. Cancel the emergency unlock first.")),
             ("invite already used", String(localized: "That invite was already used. Ask for a new one.")),
             ("invite expired", String(localized: "That invite has expired. Ask for a new one.")),
             ("own invite", String(localized: "That's your own invite. Send it to someone else.")),

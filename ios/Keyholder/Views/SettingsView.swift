@@ -193,8 +193,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var keyholderSection: some View {
         if let keyholder = state.snapshot?.keyholder {
-            PanelSection(String(localized: "Your keyholder"),
-                         footer: isLocked ? String(localized: "You can't remove your keyholder while locked.") : nil) {
+            PanelSection(String(localized: "Your keyholder"), footer: keyholderFooter) {
                 FittedRow {
                     Text(keyholder.profile.displayName).font(Theme.sans(16))
                 } trailing: {
@@ -203,9 +202,45 @@ struct SettingsView: View {
                 }
                 .frame(minHeight: 50)
                 RowDivider()
-                actionRow(String(localized: "Remove keyholder"), color: Theme.danger) { Task { await state.endKey(keyholder.key) } }
-                    .disabled(isLocked || state.busy)
+                navRow(String(localized: "Switch keyholder"), value: switchSummary,
+                       enabled: !state.busy && !lockIsEnding && !state.lockedByAnotherAccount, accent: true) { openSwitch() }
+                if !isLocked {
+                    RowDivider()
+                    actionRow(String(localized: "Remove keyholder"), color: Theme.danger) { Task { await state.endKey(keyholder.key) } }
+                        .disabled(state.busy)
+                }
             }
+        }
+    }
+
+    /// An emergency unlock, or the wait after Keyholder Plus: no switching during either.
+    private var lockIsEnding: Bool { block?.isBreakingGlass == true }
+
+    private var keyholderFooter: String? {
+        guard isLocked else { return nil }
+        return lockIsEnding ? String(localized: "You can't switch keyholders while your lock is ending.")
+                            : String(localized: "You stay locked while you switch.")
+    }
+
+    /// Where the switch stands, if one is going on.
+    private var switchSummary: String {
+        switch switchNote {
+        case .waiting, .sent: return String(localized: "Waiting…")
+        case .agreed, .handedBack: return String(localized: "Choose who's next")
+        case .refused, .unanswered, .done, nil: return ""
+        }
+    }
+
+    private var switchNote: KeySwitch.Note? {
+        state.snapshot?.mySwitch?.note(isLocked: isLocked, at: state.serverNow)
+    }
+
+    private func openSwitch() {
+        switch switchNote {
+        // Its card on the home page has the way to withdraw it.
+        case .waiting: state.path = []
+        case .agreed, .handedBack, .sent: state.sheet = .switchInvite
+        case .refused, .unanswered, .done, nil: state.sheet = .switchKeyholder
         }
     }
 

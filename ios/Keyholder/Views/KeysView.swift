@@ -93,7 +93,8 @@ struct KeysView: View {
     @ViewBuilder
     private func status(_ item: HeldKey, block: Block?, now: Date) -> some View {
         let waiting = block != nil
-            && (item.pendingRequest != nil || item.pendingAppChange != nil || item.pendingAllowance != nil)
+            && (item.pendingRequest != nil || item.pendingAppChange != nil || item.pendingAllowance != nil
+                || item.keySwitch?.isPending(at: now) == true)
         HStack(spacing: 6) {
             if waiting {
                 Rectangle().fill(Theme.allowance).frame(width: 6, height: 6)

@@ -63,6 +63,30 @@ final class PagesUITests: XCTestCase {
         shoot("home-requests", ["-StoreShot", "home", "-PageState", "requests"], screens: 2)
     }
 
+    /// Switching keyholders, for all three people.
+    func testSwitch() {
+        for state in ["switchAsked", "switchYes", "switchHandedBack", "switchSent", "switchNo", "switchSilent",
+                      "switchDone", "switchDoneOpen", "switchReady"] {
+            shoot("home-\(state)", ["-StoreShot", "request", "-PageState", state, "-PageOpen", "home"])
+        }
+        shoot("home-switchAsks", ["-StoreShot", "request", "-PageState", "switchAsks", "-PageOpen", "home"])
+        shoot("key-switchLeaves", ["-StoreShot", "key", "-PageState", "switchLeaves"], screens: 3)
+
+        let app = open(["-StoreShot", "home", "-PageOpen", "switch"])
+        picture("switch-1")
+        button(app, "Emergency unlock", "Déverrouillage d’urgence").tap()
+        Thread.sleep(forTimeInterval: 0.6)
+        picture("switch-2-emergency")
+        button(app, "Continue", "Continuer").tap()
+        Thread.sleep(forTimeInterval: 2.5)
+        picture("switch-3-emergency")
+
+        shoot("switch-ready", ["-StoreShot", "home", "-PageState", "ready", "-PageOpen", "switch"])
+        shoot("switch-send", ["-StoreShot", "home", "-PageState", "switchSent", "-PageOpen", "switchInvite"], screens: 2)
+        shoot("switch-invited", ["-StoreShot", "home", "-PageOpen", "invited"])
+        shoot("switch-settings", ["-StoreShot", "home", "-PageState", "switchYes", "-PageOpen", "settings", "-ScreenTimeAllowed"], screens: 3)
+    }
+
     func testPages() {
         shoot("keys", ["-StoreShot", "home", "-PageOpen", "keys"])
         shoot("key", ["-StoreShot", "key"], screens: 3)

@@ -49,6 +49,10 @@ struct HomeView: View {
             case .plus:
                 // Renewing stops the wait on the server; the snapshot it brings closes this.
                 PaywallSheet(onUnlocked: {})
+            case .switchKeyholder:
+                SwitchKeyholderView()
+            case .switchInvite:
+                SwitchKeyholderView(sending: true)
             }
         }
     }
@@ -169,6 +173,11 @@ private struct HomeContent: View {
             RequestCards(held: snapshot.held, now: now)
                 .padding(.top, 28)
 
+            if let keySwitch = snapshot.mySwitch, let note = switchNote, SwitchNote.isOnTop(note) {
+                SwitchNote(keySwitch: keySwitch, note: note, holder: holderName, isLocked: block != nil)
+                    .padding(.top, 12)
+            }
+
             if state.shouldOfferNotifications {
                 notificationsPanel
                     .padding(.top, 12)
@@ -203,10 +212,15 @@ private struct HomeContent: View {
                 allowanceStatus
                     .followsSky()
             }
+            if let keySwitch = snapshot.mySwitch, let note = switchNote, !SwitchNote.isOnTop(note) {
+                switchWords(SwitchNote(keySwitch: keySwitch, note: note, holder: holderName, isLocked: block != nil),
+                            isCard: note == .waiting)
+                    .padding(.top, wordsOnCards ? 12 : 24)
+            }
             actions
                 .followsSky()
                 .tourAnchor(.homeAction)
-                .padding(.top, wordsOnCards ? 12 : 24)
+                .padding(.top, wordsOnCards || switchWordsShown ? 12 : 24)
             footer
                 .padding(.top, 20)
                 .padding(.bottom, Self.footerBottomPadding)
@@ -313,6 +327,31 @@ private struct HomeContent: View {
             return String(localized: "Your free trial ends \(when). Without Keyholder Plus, your lock ends \(block.coolingOffHours) hours later.")
         }
         return String(localized: "Your free trial ends \(when). After that, locking again needs Keyholder Plus.")
+    }
+
+    // MARK: Switching keyholders
+
+    /// How the switch to another keyholder is going, if there is one. Not
+    /// during an emergency unlock, which ends it, nor on a phone locked for
+    /// another account.
+    private var switchNote: KeySwitch.Note? {
+        guard snapshot.keyholder != nil, !state.lockedByAnotherAccount else { return nil }
+        return snapshot.mySwitch?.note(isLocked: block != nil, at: now)
+    }
+
+    private var switchWordsShown: Bool { switchNote.map { !SwitchNote.isOnTop($0) } ?? false }
+
+    /// Words alone sit on the sky, or on a card where the branches reach them,
+    /// like the other notes. With a button they are always a card.
+    @ViewBuilder
+    private func switchWords(_ words: SwitchNote, isCard: Bool) -> some View {
+        if isCard {
+            words
+        } else if wordsOnCards {
+            words.panel(padding: 14)
+        } else {
+            words.followsSky()
+        }
     }
 
     // MARK: Emergency unlock running
@@ -491,8 +530,9 @@ private struct HomeContent: View {
                      ?? String(localized: "Asked \(holderName). Waiting…"), color: .skyAllowance)
                     .frame(maxWidth: .infinity, minHeight: 44, alignment: .center)
             } else {
+                // Only from the person who holds the key now: it may have moved since.
                 if let request = state.latestTimeRequest, request.blockId == block.id,
-                   request.isRefused(onTheDayOf: now) {
+                   request.holderId == snapshot.keyholder?.profile.id, request.isRefused(onTheDayOf: now) {
                     refusalNote
                 }
                 if useSaved || counting || givenTimeWaiting {

@@ -12,6 +12,10 @@ on:
         description: Only photograph every page (English, French, large text, small iPhone)
         type: boolean
         default: false
+      only:
+        description: With pages, one test of PagesUITests, such as testSwitch (all of them when empty)
+        type: string
+        default: ""
 
 concurrency:
   group: ios-${{ github.ref }}${{ inputs.pages && '-pages' || '' }}
@@ -332,6 +336,7 @@ jobs:
     # Every page, photographed on the smallest iPhone the app runs on, for a
     # person to look at (KeyholderUITests/PagesUITests). Only when asked for:
     #   gh api -X POST repos/OWNER/REPO/actions/workflows/ios.yml/dispatches -f ref=BRANCH -F 'inputs[pages]=true'
+    # Add -f 'inputs[only]=testSwitch' for one test: the other pictures stay as they were.
     # The pictures go to pages/<language><size>/ on the ci-logs branch.
     name: Pages (${{ matrix.folder }})
     if: ${{ inputs.pages }}
@@ -378,6 +383,7 @@ jobs:
         env:
           TEST_RUNNER_PAGES_LANG: ${{ matrix.lang }}
           TEST_RUNNER_PAGES_TEXT: ${{ matrix.text }}
+          ONLY: ${{ inputs.only }}
         run: |
           set +e
           xcrun simctl boot "${{ steps.sim.outputs.udid }}"
@@ -386,7 +392,7 @@ jobs:
             -project Keyholder.xcodeproj \
             -scheme Keyholder \
             -destination "id=${{ steps.sim.outputs.udid }}" \
-            -only-testing:KeyholderUITests/PagesUITests \
+            "-only-testing:KeyholderUITests/PagesUITests${ONLY:+/$ONLY}" \
             -derivedDataPath DerivedData \
             -resultBundlePath pages.xcresult \
             CODE_SIGNING_ALLOWED=NO \
@@ -401,10 +407,12 @@ jobs:
         working-directory: ios
         env:
           GH_TOKEN: ${{ github.token }}
+          ONLY: ${{ inputs.only }}
         run: |
           git clone --quiet --depth 1 --branch ci-logs "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ci-logs
           FOLDER="ci-logs/pages/${{ matrix.folder }}"
-          rm -rf "$FOLDER"; mkdir -p "$FOLDER"
+          if [ -z "$ONLY" ]; then rm -rf "$FOLDER"; fi
+          mkdir -p "$FOLDER"
           { echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA"; cat pages-summary.txt; } > "$FOLDER/result.txt" 2>/dev/null
           python3 - > pages.txt <<'PY'
           import json, pathlib, re

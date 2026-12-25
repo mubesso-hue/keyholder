@@ -110,7 +110,9 @@ function apnsHost(): string {
 // push also wakes the app in the background.
 const WAKES_APP = new Set(["UNLOCK_DECIDED", "BLOCK_ENDED", "KEY_ENDED", "APP_CHANGE_DECIDED", "ALLOWANCE_CHANGED", "CREDIT_GIVEN",
   // Keyholder Plus ended or came back during a lock (0023): the end of the wait is scheduled or cancelled on the phone.
-  "PLUS_ENDED", "PLUS_RENEWED"]);
+  "PLUS_ENDED", "PLUS_RENEWED",
+  // Someone new holds the key (0028): their name is on the shield of a blocked app.
+  "KEY_SWITCHED"]);
 
 type SendResult = { ok: boolean; status: number; reason?: string; host?: string };
 type PushKind = "alert" | "background";

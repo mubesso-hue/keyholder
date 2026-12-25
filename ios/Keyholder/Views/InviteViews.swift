@@ -46,7 +46,6 @@ struct InviteView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var mode: InviteMode = .mutual
     @State private var code: String?
-    @State private var copied = false
 
     private var hasKeyholder: Bool { state.snapshot?.keyholder != nil }
 
@@ -55,7 +54,7 @@ struct InviteView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     if let code {
-                        created(code)
+                        SendKeyPage(code: code, mode: mode, intro: mode.title + ". " + mode.detail)
                     } else {
                         choose
                     }
@@ -124,14 +123,24 @@ struct InviteView: View {
         .buttonStyle(PrimaryButtonStyle())
         .disabled(state.busy)
     }
+}
 
-    // MARK: 2. Send it
+/// Page 2 of an invite: the code, and the link to send. Also for the invite
+/// that brings the next keyholder (SwitchKeyholderView).
+struct SendKeyPage: View {
+    @EnvironmentObject private var state: AppState
+    let code: String
+    let mode: InviteMode
+    /// What the invite is for, under the title.
+    let intro: String
+    /// When it stops working, if that isn't 7 days from now.
+    var expiresAt: Date?
+    @State private var copied = false
 
-    @ViewBuilder
-    private func created(_ code: String) -> some View {
+    var body: some View {
         let link = InviteLink.url(code: code)
         TitleText(String(localized: "Send the *key*"), size: 40)
-        Text(mode.title + ". " + mode.detail)
+        Text(intro)
             .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
 
@@ -157,7 +166,7 @@ struct InviteView: View {
         .panel(radius: 18, padding: 18)
 
         VStack(spacing: 10) {
-            ShareLink(item: message(code, link: link)) {
+            ShareLink(item: message(link: link)) {
                 Text("Send invite")
             }
             .buttonStyle(PrimaryButtonStyle())
@@ -170,17 +179,27 @@ struct InviteView: View {
             .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
         }
 
-        Text(InviteLink.host != nil
-             ? String(localized: "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid for 7 days.")
-             : String(localized: "They open Keyholder, tap Enter a code, and type this code. Valid for 7 days."))
+        Text(instructions)
             .font(Theme.small)
             .foregroundStyle(.skyMuted)
             .fixedSize(horizontal: false, vertical: true)
     }
 
+    private var instructions: String {
+        if let expiresAt {
+            let day = expiresAt.formatted(.dateTime.weekday(.wide).day().month(.wide))
+            return InviteLink.host != nil
+                ? String(localized: "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid until \(day).")
+                : String(localized: "They open Keyholder, tap Enter a code, and type this code. Valid until \(day).")
+        }
+        return InviteLink.host != nil
+            ? String(localized: "Tapping the link opens Keyholder on their iPhone. If they don't have the app yet, it shows where to get it; the same link works once it's installed. Valid for 7 days.")
+            : String(localized: "They open Keyholder, tap Enter a code, and type this code. Valid for 7 days.")
+    }
+
     /// What lands in their messages: one sentence and the link. Without a site
     /// the code is spelled out too, since the app-only link isn't tappable everywhere.
-    private func message(_ code: String, link: URL) -> String {
+    private func message(link: URL) -> String {
         let name = state.snapshot?.me.displayName ?? String(localized: "A friend")
         let ask: String
         switch mode {
@@ -243,6 +262,11 @@ struct AcceptInviteView: View {
                             Text(describe(preview))
                                 .foregroundStyle(.skyMuted)
                                 .fixedSize(horizontal: false, vertical: true)
+                            if preview.alreadyLocked == true {
+                                Text("They're already locked, so you start as soon as you accept.")
+                                    .foregroundStyle(.skyMuted)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
                             if preview.usable {
                                 Button("Accept") {
                                     Task {

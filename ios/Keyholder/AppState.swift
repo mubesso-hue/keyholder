@@ -38,6 +38,10 @@ final class AppState: ObservableObject {
         case websites
         /// Keyholder Plus, to keep a lock whose Plus has ended.
         case plus
+        /// Settings › Switch keyholder.
+        case switchKeyholder
+        /// The invite for the next keyholder, once the switch is agreed.
+        case switchInvite
         case accept(code: String?)
         case decide(HeldKey)
 
@@ -52,6 +56,8 @@ final class AppState: ObservableObject {
             case .focus: return "focus"
             case .websites: return "websites"
             case .plus: return "plus"
+            case .switchKeyholder: return "switchKeyholder"
+            case .switchInvite: return "switchInvite"
             case .accept: return "accept"
             case .decide(let held): return "decide-\(held.id)"
             }
@@ -1131,6 +1137,9 @@ final class AppState: ObservableObject {
     /// The invite for a code, or nil when there is none (or it was used, or
     /// has expired). Only real failures raise the alert.
     func previewInvite(code: String) async -> InvitePreview? {
+        #if DEBUG
+        if storeShot != nil { return PageCheck.invite(code: code) }
+        #endif
         do {
             return try await api.getInvite(code: code)
         } catch let error where error.isCancellation {
@@ -1152,6 +1161,46 @@ final class AppState: ObservableObject {
 
     func endKey(_ key: Key) async {
         await run { try await self.api.endKey(id: key.id) }
+    }
+
+    // MARK: Switching keyholders
+
+    /// Asks the keyholder to let go of the key. True when they've been asked.
+    func askToSwitch() async -> Bool {
+        var asked = false
+        await run {
+            try await self.api.requestKeySwitch()
+            asked = true
+        }
+        return asked
+    }
+
+    /// The invite to send to the next keyholder, made when there isn't one yet.
+    /// While nothing is locked, this is also what starts the switch.
+    func switchInvite() async -> SwitchInvite? {
+        let going = snapshot?.mySwitch
+        if let invite = going?.invite, going?.isAgreed(at: serverNow) == true, invite.expiresAt > serverNow { return invite }
+        var invite: SwitchInvite?
+        await run {
+            if self.snapshot?.block?.isActive != true, going?.isAgreed(at: self.serverNow) != true {
+                try await self.api.requestKeySwitch()
+            }
+            invite = try await self.api.createSwitchInvite()
+        }
+        return invite
+    }
+
+    func cancelSwitch() async {
+        await run { try await self.api.cancelKeySwitch() }
+    }
+
+    /// The keyholder answers someone who would like to switch.
+    func decideSwitch(id: UUID, approve: Bool) async {
+        await run { try await self.api.decideKeySwitch(id: id, approve: approve) }
+    }
+
+    func handBack(_ key: Key) async {
+        await run { try await self.api.handBackKey(id: key.id) }
     }
 
     func updateDisplayName(_ name: String) async {
@@ -1223,14 +1272,19 @@ final class AppState: ObservableObject {
             if let requestID { await decideAllowance(requestID: requestID, approve: true) }
         case PushRegistrar.Action.denyAllowance:
             if let requestID { await decideAllowance(requestID: requestID, approve: false) }
+        case PushRegistrar.Action.approveSwitch:
+            if let requestID { await decideSwitch(id: requestID, approve: true) }
+        case PushRegistrar.Action.denySwitch:
+            if let requestID { await decideSwitch(id: requestID, approve: false) }
         default:
             await refresh()
             // Tapping a request notification lands on the home screen, where
             // every request waits with its answer buttons.
             let category = userInfo["category"] as? String
             let asksHolder = [PushRegistrar.unlockRequestCategory, PushRegistrar.appChangeRequestCategory,
-                              PushRegistrar.allowanceRequestCategory].contains(category ?? "")
-            if asksHolder {
+                              PushRegistrar.allowanceRequestCategory, PushRegistrar.switchRequestCategory].contains(category ?? "")
+            // So does the answer about a switch: its card is there.
+            if asksHolder || PushRegistrar.switchNewsCategories.contains(category ?? "") {
                 tour.stop()
                 sheet = nil
                 path = []

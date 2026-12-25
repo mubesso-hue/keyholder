@@ -10,6 +10,7 @@ struct KeyDetailView: View {
     @State private var renameTarget: Profile?
     @State private var confirmEnd = false
     @State private var confirmStop = false
+    @State private var confirmHandBack = false
     @State private var choosingAllowance = false
     @State private var weekOpen = true
 
@@ -71,8 +72,16 @@ struct KeyDetailView: View {
             if let block, let endsAt = block.breakGlassEndsAt {
                 emergencyBanner(held, endsAt: endsAt)
             }
-            if block != nil, held.pendingRequest != nil || held.pendingAppChange != nil || held.pendingAllowance != nil {
+            if block != nil, held.pendingRequest != nil || held.pendingAppChange != nil || held.pendingAllowance != nil
+                || held.keySwitch?.isPending(at: state.serverNow) == true {
                 waitingNote(name)
+            }
+            if held.keySwitch?.isAgreed(at: state.serverNow) == true {
+                Text("\(name) is choosing a new keyholder. You keep the key until someone accepts.")
+                    .font(Theme.label)
+                    .foregroundStyle(.skyMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .panel()
             }
             if block == nil {
                 Text("When \(name) locks, you'll get a notification. Their requests show up on your home screen.")
@@ -308,7 +317,18 @@ struct KeyDetailView: View {
     @ViewBuilder
     private func bottomAction(_ held: HeldKey, block: Block?) -> some View {
         VStack(spacing: 4) {
-            if block != nil {
+            if let block {
+                // Not while the lock is ending anyway, nor twice.
+                if !block.isBreakingGlass, held.keySwitch?.isAgreed(at: state.serverNow) != true {
+                    Button("Hand back the key") { confirmHandBack = true }
+                        .buttonStyle(TextActionStyle(color: Theme.text))
+                        .frame(minHeight: 44)
+                        .disabled(state.busy)
+                    Text("\(held.profile.displayName) chooses someone new. You keep it until then.")
+                        .font(Theme.sans(12))
+                        .foregroundStyle(.skyMuted)
+                        .padding(.bottom, 10)
+                }
                 Button("End their block") { confirmEnd = true }
                     .buttonStyle(TextActionStyle(color: Theme.danger))
                     .frame(minHeight: 44)
@@ -326,7 +346,13 @@ struct KeyDetailView: View {
                     .foregroundStyle(.skyMuted)
             }
         }
+        .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
+        .confirmationDialog("Hand back \(held.profile.displayName)'s key?", isPresented: $confirmHandBack, titleVisibility: .visible) {
+            Button("Hand it back") { Task { await state.handBack(held.key) } }
+        } message: {
+            Text("\(held.profile.displayName) is told right away. You keep the key until someone new accepts it, and you can't take this back.")
+        }
         .confirmationDialog("End \(held.profile.displayName)'s block?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End block", role: .destructive) { Task { await end(held) } }
         } message: {

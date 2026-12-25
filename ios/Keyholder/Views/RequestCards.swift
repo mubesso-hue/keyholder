@@ -11,7 +11,8 @@ struct RequestCards: View {
     /// Whether anything is waiting, so the tour's tip has something to point at.
     private var hasRequests: Bool {
         held.contains { $0.block?.isActive == true
-            && ($0.pendingRequest != nil || $0.pendingAppChange != nil || $0.pendingAllowance != nil) }
+            && ($0.pendingRequest != nil || $0.pendingAppChange != nil || $0.pendingAllowance != nil
+                || $0.keySwitch?.isPending(at: now) == true) }
     }
 
     var body: some View {
@@ -33,6 +34,9 @@ struct RequestCards: View {
                     }
                     if let ask = item.pendingAllowance {
                         allowanceCard(item, ask: ask)
+                    }
+                    if let ask = item.keySwitch, ask.isPending(at: now) {
+                        switchCard(item, ask: ask)
                     }
                 }
             }
@@ -97,6 +101,21 @@ struct RequestCards: View {
                 .buttonStyle(PrimaryButtonStyle(compact: true))
         } others: {
             Button("Say no") { Task { await state.decideAllowance(requestID: ask.id, approve: false) } }
+                .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
+                .padding(.horizontal, 10)
+                .frame(minHeight: 40)
+        }
+    }
+
+    /// Who they would choose isn't said: they may not know each other.
+    private func switchCard(_ item: HeldKey, ask: KeySwitch) -> some View {
+        card(item,
+             title: String(localized: "\(item.profile.displayName) wants to switch keyholders"),
+             detail: String(localized: "\(ago(ask.createdAt)) · you keep their key until someone new accepts")) {
+            Button("Let them switch") { Task { await state.decideSwitch(id: ask.id, approve: true) } }
+                .buttonStyle(PrimaryButtonStyle(compact: true))
+        } others: {
+            Button("Say no") { Task { await state.decideSwitch(id: ask.id, approve: false) } }
                 .buttonStyle(TextActionStyle(color: Theme.muted, size: 14, weight: .regular))
                 .padding(.horizontal, 10)
                 .frame(minHeight: 40)

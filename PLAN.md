@@ -313,8 +313,17 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   the Settings app can't move, or confirmed by the server.
 - **A key that has ended opens nothing.** A former keyholder no longer sees the
   person's blocks, streak or history.
+- **Switching keyholders.** The key passes to someone new while the lock, the
+  streak, the allowance and given time stay as they are (migration 0028).
+  Locked, the keyholder has to agree, or hands the key back; then the locked
+  person sends an invite, and the key moves when it's accepted. Until then the
+  keyholder has it. A no changes nothing, and no answer in 24 hours ends the
+  request: there is no switch by waiting. The way out without the keyholder is
+  the emergency unlock. The old keyholder never sees who is next, and the new
+  one never sees who was before, or any earlier request. Not locked, nobody has
+  to agree, and locking drops an invite still out.
 
 ## 9. Not in v1
 
-Websites, multiple keyholders, key transfer, standing auto-approve rules, shared
+Multiple keyholders, lending a key for a few days, standing auto-approve rules, shared
 pact streak, escalating cooling-off, Android.

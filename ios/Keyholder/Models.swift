@@ -270,6 +270,70 @@ extension AllowanceSchedule {
     }
 }
 
+/// My key on its way from one keyholder to another (migration 0028). The lock
+/// goes on meanwhile, and the keyholder has the key until someone new accepts.
+struct KeySwitch: Codable, Identifiable, Equatable {
+    enum Status: String, Codable {
+        /// Asked, and not answered yet.
+        case pending
+        /// Someone new may be invited.
+        case approved
+        case denied, cancelled, expired, done
+        /// Added on the server after this build.
+        case other
+
+        init(from decoder: Decoder) throws {
+            self = Status(rawValue: try decoder.singleValueContainer().decode(String.self)) ?? .other
+        }
+    }
+
+    let id: UUID
+    let status: Status
+    /// "locked" when the locked person asked, "holder" when the key was handed back.
+    let askedBy: String
+    /// Started while nothing was locked: nobody had to agree, and the
+    /// keyholder is told once the key has moved.
+    let quiet: Bool
+    let createdAt: Date
+    /// A day to answer, then a week to find someone. Nil: handed back, no limit.
+    let expiresAt: Date?
+    let closedAt: Date?
+    /// The invite sent for it, for as long as it can be used. Mine only.
+    var invite: SwitchInvite? = nil
+
+    var isHandedBack: Bool { askedBy == "holder" }
+
+    func isPending(at now: Date) -> Bool { status == .pending && !isOver(at: now) }
+    func isAgreed(at now: Date) -> Bool { status == .approved && !isOver(at: now) }
+    private func isOver(at now: Date) -> Bool { expiresAt.map { $0 <= now } ?? false }
+
+    /// What the home page of the locked person says about it.
+    enum Note: Equatable { case waiting, agreed, handedBack, sent, refused, unanswered, done }
+
+    func note(isLocked: Bool, at now: Date) -> Note? {
+        switch status {
+        case .pending:
+            guard isLocked else { return nil }
+            return isPending(at: now) ? .waiting : .unanswered
+        case .approved:
+            guard isAgreed(at: now) else { return nil }
+            if let invite, invite.expiresAt > now { return .sent }
+            if isHandedBack { return .handedBack }
+            return quiet ? nil : .agreed
+        case .denied: return isLocked ? .refused : nil
+        case .expired: return isLocked ? .unanswered : nil
+        case .done: return .done
+        case .cancelled, .other: return nil
+        }
+    }
+}
+
+/// The invite that brings the next keyholder.
+struct SwitchInvite: Codable, Equatable {
+    let code: String
+    let expiresAt: Date
+}
+
 /// One person whose key I hold.
 struct HeldKey: Codable, Identifiable, Equatable {
     let key: Key
@@ -284,6 +348,8 @@ struct HeldKey: Codable, Identifiable, Equatable {
     let requestsThisWeek: Int
     /// When the focus time they're in now ends; nil when they aren't in one.
     var focusUntil: Date? = nil
+    /// They asked to switch keyholders, or may do it now. Nil from older servers.
+    var keySwitch: KeySwitch? = nil
 
     var id: UUID { key.id }
 }
@@ -305,6 +371,9 @@ struct Snapshot: Codable, Equatable {
     let access: AccessState?
     /// When the focus time going on now ends, by the server's clock.
     var focusUntil: Date? = nil
+    /// My switch to another keyholder: the one going on, or for a day how the
+    /// last one ended. Nil from older servers.
+    var mySwitch: KeySwitch? = nil
 }
 
 /// Keyholder Plus, as the server sees it (`me_snapshot().access`). Only
@@ -476,6 +545,9 @@ struct InvitePreview: Codable {
     let inviterId: UUID
     let inviterName: String
     let usable: Bool
+    /// The inviter is locked now: whoever accepts holds the key of a running
+    /// lock. Nil from older servers.
+    var alreadyLocked: Bool? = nil
 }
 
 /// Durations offered when asking for or granting time.

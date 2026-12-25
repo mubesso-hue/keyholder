@@ -1,7 +1,7 @@
 // deno test supabase/functions/_shared/push_i18n_test.ts
 //
 // Every sentence the migrations can write into public.notifications (as of
-// 0026), each with a French rule. If a migration adds or rewords a push, add
+// 0028), each with a French rule. If a migration adds or rewords a push, add
 // it here: a sentence without a rule goes out in English to French phones.
 
 import { allowance, localizePush, opened, pushLang, translate } from "./push_i18n.ts";
@@ -112,6 +112,20 @@ const SENTENCES: string[] = [
   // 0024: given time ends at midnight.
   "Your apps are open until midnight. It only counts down while you're using them.",
   "Your apps are open now. Lock again any time to keep the rest until midnight.",
+  // 0028: switching keyholders.
+  "Léa would like to switch keyholders",
+  "They'd choose someone new. You keep their key until then.",
+  "Léa said yes to the switch",
+  "Choose who's next. Léa keeps your key until someone accepts.",
+  "Léa said no to the switch",
+  "Ask again, or use the emergency unlock.",
+  "Léa handed back your key",
+  "Choose who's next. Léa keeps it until someone accepts.",
+  "Léa has your key now",
+  "Your lock and your streak continue.",
+  "You can lock whenever you want.",
+  "You no longer hold Léa's key",
+  "Someone new has it now. Thank you for keeping it safe.",
 ];
 
 Deno.test("every English push sentence has French", () => {
@@ -144,6 +158,10 @@ Deno.test("specific French", () => {
     "counted time after focus, typographic apostrophes");
   equal(translate("Someone's lock is ending"), "Le verrouillage de quelqu’un va prendre fin", "ending, default name");
   equal(translate("Léa's lock is ending"), "Le verrouillage de Léa va prendre fin", "ending is not ended");
+  equal(translate("Léa said no to the switch"), "Léa a refusé le changement", "the switch, not a no to time");
+  equal(translate("You no longer hold Someone's key"), "Vous ne gardez plus la clé de quelqu’un", "whose key, default name");
+  equal(translate("Choose who's next. Léa keeps it until someone accepts."),
+    "Choisissez à qui confier votre clé. Léa la garde jusqu’à ce que quelqu’un accepte.", "handed back");
   equal(translate("An English sentence nobody wrote a rule for."), null, "unknown stays null");
 });
 

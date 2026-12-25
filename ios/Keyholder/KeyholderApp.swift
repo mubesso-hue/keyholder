@@ -70,11 +70,16 @@ enum PushRegistrar {
         static let denyApps = "DENY_APPS"
         static let approveAllowance = "APPROVE_ALLOWANCE"
         static let denyAllowance = "DENY_ALLOWANCE"
+        static let approveSwitch = "APPROVE_SWITCH"
+        static let denySwitch = "DENY_SWITCH"
     }
 
     static let unlockRequestCategory = "UNLOCK_REQUEST"
     static let appChangeRequestCategory = "APP_CHANGE_REQUEST"
     static let allowanceRequestCategory = "ALLOWANCE_REQUEST"
+    static let switchRequestCategory = "KEY_SWITCH_REQUEST"
+    /// Your keyholder answered about the switch, or someone new has your key.
+    static let switchNewsCategories: Set<String> = ["KEY_SWITCH_DECIDED", "KEY_SWITCHED"]
     static var heartbeatTaskID: String { "\(Bundle.main.bundleIdentifier ?? "com.keyholder.app").heartbeat" }
 
     static func configureCategories() {
@@ -103,7 +108,14 @@ enum PushRegistrar {
         let allowance = UNNotificationCategory(identifier: allowanceRequestCategory,
                                                actions: [approveAllowance, denyAllowance],
                                                intentIdentifiers: [], options: [])
-        UNUserNotificationCenter.current().setNotificationCategories([category, appChange, allowance])
+        let approveSwitch = UNNotificationAction(identifier: Action.approveSwitch, title: String(localized: "Let them switch"),
+                                                 options: [.authenticationRequired])
+        let denySwitch = UNNotificationAction(identifier: Action.denySwitch, title: String(localized: "Say no"),
+                                              options: [.authenticationRequired, .destructive])
+        let keySwitch = UNNotificationCategory(identifier: switchRequestCategory,
+                                               actions: [approveSwitch, denySwitch],
+                                               intentIdentifiers: [], options: [])
+        UNUserNotificationCenter.current().setNotificationCategories([category, appChange, allowance, keySwitch])
     }
 
     static func requestPermissionAndRegister() async {
