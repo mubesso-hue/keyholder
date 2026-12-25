@@ -68,8 +68,9 @@ final class AppState: ObservableObject {
     @Published var path: [Route] = []
     /// An invite code from a link that arrived before sign-in finished.
     @Published private(set) var pendingInviteCode: String?
-    /// Whether iOS has been asked about notifications, and the answer.
-    @Published private(set) var notificationStatus: UNAuthorizationStatus = .notDetermined
+    /// Whether iOS has been asked about notifications, and the answer. Nil
+    /// until iOS says: a guess would flash the offer on the home screen.
+    @Published private(set) var notificationStatus: UNAuthorizationStatus?
     /// This phone is locked under a different account than the one signed in.
     @Published private(set) var lockedByAnotherAccount = false
     @Published var busy = false
@@ -169,6 +170,9 @@ final class AppState: ObservableObject {
             pendingAppleCode = nil
             Task { await api.linkApple(authorizationCode: code) }
         }
+        // Before the home screen has something to show: its offer to turn
+        // notifications on is there from the start, or not at all.
+        await refreshNotificationStatus()
         await refresh()
         if let userID { await plus.start(userID: userID) }
         channel = await api.subscribeToChanges { [weak self] in
@@ -215,8 +219,13 @@ final class AppState: ObservableObject {
     /// Whether to offer turning notifications on: iOS hasn't been asked yet,
     /// and there is someone to hear from.
     var shouldOfferNotifications: Bool {
-        guard notificationStatus == .notDetermined, let snapshot else { return false }
-        return snapshot.keyholder != nil || !snapshot.held.isEmpty
+        guard let snapshot else { return false }
+        return Self.offersNotifications(notificationStatus,
+                                        someoneToHearFrom: snapshot.keyholder != nil || !snapshot.held.isEmpty)
+    }
+
+    nonisolated static func offersNotifications(_ status: UNAuthorizationStatus?, someoneToHearFrom: Bool) -> Bool {
+        status == .notDetermined && someoneToHearFrom
     }
 
     func askForNotifications() async {

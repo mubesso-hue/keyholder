@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import UserNotifications
 @testable import Keyholder
 
 /// The clock the emergency unlock relies on when the phone is offline: it must
@@ -239,5 +240,26 @@ struct LockEndedTests {
         #expect(!ShieldUnlock.saysEnded(["active": false]))
         #expect(!ShieldUnlock.saysEnded(["error": "refused"]))
         #expect(!ShieldUnlock.saysEnded(nil))
+    }
+}
+
+/// The home screen offers to turn notifications on only when iOS has said it
+/// was never asked. Before iOS has answered, the offer used to flash.
+@Suite("Offering notifications")
+struct NotificationOfferTests {
+    @Test("Nothing is offered until iOS has answered")
+    func unknown() {
+        #expect(!AppState.offersNotifications(nil, someoneToHearFrom: true))
+    }
+
+    @Test("Offered when never asked, once there is someone to hear from")
+    func neverAsked() {
+        #expect(AppState.offersNotifications(.notDetermined, someoneToHearFrom: true))
+        #expect(!AppState.offersNotifications(.notDetermined, someoneToHearFrom: false))
+    }
+
+    @Test("Not offered after an answer", arguments: [UNAuthorizationStatus.authorized, .denied, .provisional])
+    func answered(status: UNAuthorizationStatus) {
+        #expect(!AppState.offersNotifications(status, someoneToHearFrom: true))
     }
 }
