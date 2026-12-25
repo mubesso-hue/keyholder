@@ -13,82 +13,83 @@ struct SignInView: View {
     private var invited: Bool { state.pendingInviteCode != nil }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Text("keyholder")
-                    .font(Theme.pixel(18))
-                    .tracking(0.5)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer()
-                if !invited {
-                    Button("How it works") { hasSeenWelcome = false }
-                        .buttonStyle(TextActionStyle(color: Theme.muted, size: 15))
-                        .frame(minHeight: 44)
-                }
-            }
-            .frame(height: 44)
-
-            Spacer(minLength: 16)
-
-            PixelArt(.bear, scale: 5)
-                .padding(.bottom, 14)
-            TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
-            Text(invited
-                 ? String(localized: "Sign in to see who it's from and what they're asking.")
-                 : String(localized: "One tap makes your account. No email, no password."))
-                .foregroundStyle(Theme.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 8)
-
-            offer
-                .padding(.top, 20)
-
-            Spacer(minLength: 16)
-
-            SignInWithAppleButton(.continue) { request in
-                nonce = Nonce.random()
-                request.requestedScopes = [.fullName]
-                request.nonce = Nonce.sha256(nonce)
-            } onCompletion: { result in
-                switch result {
-                case .success(let authorization):
-                    guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
-                          let tokenData = credential.identityToken,
-                          let token = String(data: tokenData, encoding: .utf8) else {
-                        state.errorMessage = String(localized: "Apple did not return a sign-in token.")
-                        return
-                    }
-                    // Apple only sends the name on the very first sign-in.
-                    let name = [credential.fullName?.givenName, credential.fullName?.familyName]
-                        .compactMap { $0 }
-                        .joined(separator: " ")
-                    // Kept by the server only to revoke the Apple sign-in if the account is deleted.
-                    let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
-                    Task {
-                        await state.signIn(idToken: token, nonce: nonce, fullName: name.isEmpty ? nil : name,
-                                           authorizationCode: code)
-                    }
-                case .failure(let error):
-                    if (error as? ASAuthorizationError)?.code != .canceled {
-                        state.errorMessage = Self.message(for: error)
+        FillOrScroll {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("keyholder")
+                        .font(Theme.pixel(18))
+                        .tracking(0.5)
+                        .accessibilityAddTraits(.isHeader)
+                    Spacer()
+                    if !invited {
+                        Button("How it works") { hasSeenWelcome = false }
+                            .buttonStyle(TextActionStyle(color: Theme.muted, size: 15))
+                            .frame(minHeight: 44)
                     }
                 }
-            }
-            .signInWithAppleButtonStyle(.white)
-            .frame(height: 50)
-            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .disabled(state.busy)
+                .frame(height: 44)
 
-            LegalLinks(prefix: String(localized: "By continuing you agree to the"))
-                .frame(maxWidth: .infinity)
-                .padding(.top, 12)
-                // Clear of the ground strip.
-                .padding(.bottom, NightSky.groundHeight)
+                Spacer(minLength: 16)
+
+                PixelArt(.bear, scale: 5)
+                    .padding(.bottom, 14)
+                TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
+                Text(invited
+                     ? String(localized: "Sign in to see who it's from and what they're asking.")
+                     : String(localized: "One tap makes your account. No email, no password."))
+                    .foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+
+                offer
+                    .padding(.top, 20)
+
+                Spacer(minLength: 16)
+
+                SignInWithAppleButton(.continue) { request in
+                    nonce = Nonce.random()
+                    request.requestedScopes = [.fullName]
+                    request.nonce = Nonce.sha256(nonce)
+                } onCompletion: { result in
+                    switch result {
+                    case .success(let authorization):
+                        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                              let tokenData = credential.identityToken,
+                              let token = String(data: tokenData, encoding: .utf8) else {
+                            state.errorMessage = String(localized: "Apple did not return a sign-in token.")
+                            return
+                        }
+                        // Apple only sends the name on the very first sign-in.
+                        let name = [credential.fullName?.givenName, credential.fullName?.familyName]
+                            .compactMap { $0 }
+                            .joined(separator: " ")
+                        // Kept by the server only to revoke the Apple sign-in if the account is deleted.
+                        let code = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) }
+                        Task {
+                            await state.signIn(idToken: token, nonce: nonce, fullName: name.isEmpty ? nil : name,
+                                               authorizationCode: code)
+                        }
+                    case .failure(let error):
+                        if (error as? ASAuthorizationError)?.code != .canceled {
+                            state.errorMessage = Self.message(for: error)
+                        }
+                    }
+                }
+                .signInWithAppleButtonStyle(.white)
+                .frame(height: 50)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .disabled(state.busy)
+
+                LegalLinks(prefix: String(localized: "By continuing you agree to the"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, 12)
+                    // Clear of the ground strip.
+                    .padding(.bottom, NightSky.groundHeight)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 4)
+            .padding(.bottom, 16)
         }
-        .padding(.horizontal, 24)
-        .padding(.top, 4)
-        .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(NightSky())
         .font(Theme.body)
         .foregroundStyle(Theme.text)
@@ -118,7 +119,9 @@ struct SignInView: View {
                 .frame(width: 28, height: 28)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(Theme.sans(16, .semibold))
+                Text(title)
+                    .font(Theme.sans(16, .semibold))
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(detail)
                     .font(Theme.label)
                     .foregroundStyle(Theme.muted)

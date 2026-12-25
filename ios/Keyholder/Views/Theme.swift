@@ -238,6 +238,22 @@ struct FittedRow<Leading: View, Trailing: View>: View {
     }
 }
 
+/// A page laid out to fill the screen, spacers and all, that scrolls when its
+/// words need more room than there is: a small iPhone, large text, French.
+struct FillOrScroll<Content: View>: View {
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        GeometryReader { page in
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, minHeight: page.size.height, alignment: .topLeading)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+        }
+    }
+}
+
 // MARK: - Buttons
 
 /// The one main action on a screen: accent fill, night type. On a daytime
@@ -322,6 +338,8 @@ struct DangerButtonStyle: ButtonStyle {
         configuration.label
             .font(Theme.button)
             .foregroundStyle(Theme.night)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
             .padding(.horizontal, 18)
             .frame(maxWidth: .infinity, minHeight: 44)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.danger))

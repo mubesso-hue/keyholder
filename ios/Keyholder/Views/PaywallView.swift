@@ -125,6 +125,26 @@ struct PaywallContent: View {
 
     // MARK: Plans
 
+    private func planTitle(of plan: PlusStore.Plan) -> some View {
+        Text(plan.title)
+            .font(Theme.sans(17, .semibold))
+            .lineLimit(1)
+    }
+
+    @ViewBuilder
+    private func planBadge(of plan: PlusStore.Plan) -> some View {
+        if let badge = plan.badge {
+            Text(badge)
+                .font(Theme.sans(12, .semibold))
+                .lineLimit(1)
+                .fixedSize()
+                .foregroundStyle(Theme.night)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 1)
+                .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Theme.success))
+        }
+    }
+
     private var plans: some View {
         VStack(spacing: 10) {
             ForEach(plus.plans) { plan in
@@ -137,20 +157,15 @@ struct PaywallContent: View {
                             .fill(isSelected ? Theme.allowance : Theme.divider)
                             .frame(width: 10, height: 10)
                         VStack(alignment: .leading, spacing: 2) {
-                            HStack(spacing: 6) {
-                                Text(plan.title)
-                                    .font(Theme.sans(17, .semibold))
-                                    .lineLimit(1)
-                                if let badge = plan.badge {
-                                    Text(badge)
-                                        .font(Theme.sans(12, .semibold))
-                                        .lineLimit(1)
-                                        .fixedSize()
-                                        .foregroundStyle(Theme.night)
-                                        .padding(.horizontal, 6)
-                                        .padding(.vertical, 1)
-                                        .background(RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                            .fill(Theme.success))
+                            // The saving goes underneath rather than cut the name.
+                            ViewThatFits(in: .horizontal) {
+                                HStack(spacing: 6) {
+                                    planTitle(of: plan)
+                                    planBadge(of: plan)
+                                }
+                                VStack(alignment: .leading, spacing: 3) {
+                                    planTitle(of: plan)
+                                    planBadge(of: plan)
                                 }
                             }
                             Text(plan.detail)

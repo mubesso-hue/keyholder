@@ -12,68 +12,69 @@ struct BreakGlassView: View {
         let endsAt = state.serverNow.addingTimeInterval(TimeInterval(hours) * 3600)
 
         NavigationStack {
-            VStack(alignment: .leading, spacing: 24) {
-                HStack(spacing: 12) {
-                    PixelArt(.emergency, scale: 4)
-                    TitleText(String(localized: "Emergency *unlock*"), size: 40)
-                }
+            FillOrScroll {
+                VStack(alignment: .leading, spacing: 24) {
+                    HStack(spacing: 12) {
+                        PixelArt(.emergency, scale: 4)
+                        TitleText(String(localized: "Emergency *unlock*"), size: 40)
+                    }
 
-                if let pendingEnd = block?.breakGlassEndsAt {
-                    Countdown(until: pendingEnd, offset: state.clockOffset, prefix: String(localized: "Ends in "))
-                        .font(Theme.sans(22, .semibold))
-                    if block?.endsForPlus == true {
-                        // Started because Keyholder Plus ended: only renewing stops it.
-                        Text("Your Keyholder Plus has ended, so your lock ends then. \(holder) knows. Renew it to keep your lock and your streak.")
-                            .foregroundStyle(.skyMuted)
-                        Spacer()
-                        Button("Renew Keyholder Plus") { state.sheet = .plus }
+                    if let pendingEnd = block?.breakGlassEndsAt {
+                        Countdown(until: pendingEnd, offset: state.clockOffset, prefix: String(localized: "Ends in "))
+                            .font(Theme.sans(22, .semibold))
+                        if block?.endsForPlus == true {
+                            // Started because Keyholder Plus ended: only renewing stops it.
+                            Text("Your Keyholder Plus has ended, so your lock ends then. \(holder) knows. Renew it to keep your lock and your streak.")
+                                .foregroundStyle(.skyMuted)
+                            Spacer()
+                            Button("Renew Keyholder Plus") { state.sheet = .plus }
+                                .buttonStyle(PrimaryButtonStyle())
+                                .disabled(state.busy)
+                        } else {
+                            Text("Already started. \(holder) knows. Cancel to keep your streak.")
+                                .foregroundStyle(.skyMuted)
+                            Spacer()
+                            Button("Cancel emergency unlock") {
+                                Task {
+                                    await state.cancelBreakGlass()
+                                    dismiss()
+                                }
+                            }
                             .buttonStyle(PrimaryButtonStyle())
                             .disabled(state.busy)
+                        }
                     } else {
-                        Text("Already started. \(holder) knows. Cancel to keep your streak.")
-                            .foregroundStyle(.skyMuted)
+                        VStack(alignment: .leading, spacing: 14) {
+                            row("clock", "Your block ends at \(endsAt.shortDateTime), in \(hours) hours.")
+                            row("bell.fill", "\(holder) is told right now, and again when it completes.")
+                            row("flame", "Your streak resets when it completes. Your record stays.")
+                            row("arrow.uturn.backward", "Cancel any time before then and nothing is lost.")
+                            row("hand.raised", "\(holder) can cut the wait short by unlocking you.")
+                            if state.snapshot?.held.contains(where: { $0.profile.id == state.snapshot?.keyholder?.profile.id }) == true {
+                                row("person.2", "You are in a mutual pact. Completing this also lifts \(holder)'s block.")
+                            }
+                        }
+                        .font(Theme.body)
+
                         Spacer()
-                        Button("Cancel emergency unlock") {
-                            Task {
-                                await state.cancelBreakGlass()
-                                dismiss()
-                            }
-                        }
-                        .buttonStyle(PrimaryButtonStyle())
-                        .disabled(state.busy)
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 14) {
-                        row("clock", "Your block ends at \(endsAt.shortDateTime), in \(hours) hours.")
-                        row("bell.fill", "\(holder) is told right now, and again when it completes.")
-                        row("flame", "Your streak resets when it completes. Your record stays.")
-                        row("arrow.uturn.backward", "Cancel any time before then and nothing is lost.")
-                        row("hand.raised", "\(holder) can cut the wait short by unlocking you.")
-                        if state.snapshot?.held.contains(where: { $0.profile.id == state.snapshot?.keyholder?.profile.id }) == true {
-                            row("person.2", "You are in a mutual pact. Completing this also lifts \(holder)'s block.")
-                        }
-                    }
-                    .font(Theme.body)
 
-                    Spacer()
-
-                    Button("Start the \(hours) hour wait") { confirming = true }
-                        .buttonStyle(DangerButtonStyle())
-                        .disabled(state.busy)
-                    .confirmationDialog("Start the \(hours) hour wait?", isPresented: $confirming, titleVisibility: .visible) {
-                        Button("Start emergency unlock", role: .destructive) {
-                            Task {
-                                await state.startBreakGlass()
-                                dismiss()
+                        Button("Start the \(hours) hour wait") { confirming = true }
+                            .buttonStyle(DangerButtonStyle())
+                            .disabled(state.busy)
+                        .confirmationDialog("Start the \(hours) hour wait?", isPresented: $confirming, titleVisibility: .visible) {
+                            Button("Start emergency unlock", role: .destructive) {
+                                Task {
+                                    await state.startBreakGlass()
+                                    dismiss()
+                                }
                             }
+                        } message: {
+                            Text("\(holder) will be notified immediately.")
                         }
-                    } message: {
-                        Text("\(holder) will be notified immediately.")
                     }
                 }
+                .padding(24)
             }
-            .padding(24)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Theme.night.ignoresSafeArea())
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Close") { dismiss() } }
