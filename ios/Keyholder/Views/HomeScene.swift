@@ -64,11 +64,22 @@ final class HomeScene: ObservableObject {
             self.topInset = topInset
             self.displayScale = displayScale
             groundTop = size.height - bottomInset - NightGround.height
-            // The tree stands 161 pixels tall and has to end below the title
-            // and its line of text, which take about 247 points under the status bar.
-            let fit = (groundTop - topInset - 247) / 161
+            let fit = Self.treeFit(pageHeight: groundTop - topInset + NightGround.height)
             let pixels = (min(3, max(2, fit)) * displayScale).rounded(.down)
             unit = max(1, pixels) / displayScale
+        }
+
+        /// Points per pixel the tree has room for. It stands 161 pixels tall
+        /// and has to end below the title and its line of text, which take
+        /// about 247 points under the status bar.
+        private static func treeFit(pageHeight: CGFloat) -> CGFloat {
+            (pageHeight - NightGround.height - 247) / 161
+        }
+
+        /// A screen too short for the tree at its designed size (iPhone SE and
+        /// mini): there its branches reach the words above the buttons.
+        static func isShort(pageHeight: CGFloat) -> Bool {
+            pageHeight > 0 && treeFit(pageHeight: pageHeight) < 3
         }
 
         /// The top-left corner of one of the tree's cells.

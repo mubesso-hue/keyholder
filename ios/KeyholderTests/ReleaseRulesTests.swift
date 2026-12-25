@@ -263,3 +263,15 @@ struct NotificationOfferTests {
         #expect(!AppState.offersNotifications(status, someoneToHearFrom: true))
     }
 }
+
+@Suite("Home on a short screen")
+struct ShortScreenTests {
+    /// The height between the status bar and the home bar.
+    @Test("Words go on cards on iPhone SE and mini, and nowhere else",
+          arguments: [("SE", 667.0 - 20, true), ("mini", 812.0 - 50 - 34, true),
+                      ("14", 844.0 - 47 - 34, false), ("15", 852.0 - 59 - 34, false),
+                      ("XR", 896.0 - 48 - 34, false), ("not laid out yet", 0, false)])
+    func short(phone: String, height: Double, expected: Bool) {
+        #expect(HomeScene.Layout.isShort(pageHeight: height) == expected)
+    }
+}

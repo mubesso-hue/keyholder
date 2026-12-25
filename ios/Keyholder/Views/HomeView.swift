@@ -116,6 +116,12 @@ private struct HomeContent: View {
     let snapshot: Snapshot
     let now: Date
     let scene: HomeScene
+    @Environment(\.nightPageHeight) private var pageHeight
+
+    /// On a short screen the tree's branches reach the words above the
+    /// buttons, which are hard to read over them by day: there they sit on
+    /// cards, like the requests.
+    private var wordsOnCards: Bool { HomeScene.Layout.isShort(pageHeight: pageHeight) }
 
     private var holderName: String { snapshot.keyholder?.profile.displayName ?? String(localized: "your keyholder") }
     private var block: Block? { snapshot.block?.isActive == true ? snapshot.block : nil }
@@ -200,7 +206,7 @@ private struct HomeContent: View {
             actions
                 .followsSky()
                 .tourAnchor(.homeAction)
-                .padding(.top, 24)
+                .padding(.top, wordsOnCards ? 12 : 24)
             footer
                 .padding(.top, 20)
                 .padding(.bottom, Self.footerBottomPadding)
@@ -362,7 +368,7 @@ private struct HomeContent: View {
         let hasApps = today.hasApps
         let hasAllowance = total > 0 && hasApps
         let given = givenTimeBar
-        VStack(alignment: .leading, spacing: 10) {
+        let words = VStack(alignment: .leading, spacing: 10) {
             // The allowance while it lasts (and while it's paused by a moved
             // clock); after it, or without one, the time the keyholder gave.
             if hasAllowance && (today.available || SharedStore.clockLooksMoved || given == nil) {
@@ -371,13 +377,13 @@ private struct HomeContent: View {
                              clockMoved: SharedStore.clockLooksMoved)
                     .tourAnchor(.allowance)
                 if givenTimeWaiting {
-                    note(String(localized: "Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up."))
+                    line(String(localized: "Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up."))
                 }
             } else if let given {
                 GivenTimeBar(left: given.left, total: given.total, holder: holderName)
                     .tourAnchor(.allowance)
                 if hasAllowance {
-                    note(String(localized: "Today's allowance is used up. It's back at midnight."))
+                    line(String(localized: "Today's allowance is used up. It's back at midnight."))
                 }
             } else if total > 0 {
                 Button {
@@ -389,8 +395,13 @@ private struct HomeContent: View {
                 .buttonStyle(TextActionStyle(color: Theme.allowance, size: 14))
             }
             if let asked = snapshot.myAllowanceRequest {
-                note(String(localized: "Asked \(holderName) for \(asked.schedule.summary.lowercasedFirst). Waiting…"))
+                line(String(localized: "Asked \(holderName) for \(asked.schedule.summary.lowercasedFirst). Waiting…"))
             }
+        }
+        if !wordsOnCards {
+            words
+        } else if total > 0 || given != nil || snapshot.myAllowanceRequest != nil {
+            words.panel(padding: 14)
         }
     }
 
@@ -461,7 +472,9 @@ private struct HomeContent: View {
                 Button("Lock again now") { Task { await state.stopCredit() } }
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(state.busy)
-                note(String(localized: "What's left stays yours until midnight."))
+                // Under the button, clear of the branches: never on a card.
+                line(String(localized: "What's left stays yours until midnight."))
+                    .followsSky()
             } else if useSaved {
                 // Time saved with Lock again. New time starts on its own.
                 Button("Use my time · \(UnlockDuration.format(seconds: block.credit))") {
@@ -568,12 +581,23 @@ private struct HomeContent: View {
 
     // MARK: Pieces
 
-    /// A line of type on the sky, in the ink of the sky behind it.
+    /// A line of type on the sky, in the ink of the sky behind it. On a short
+    /// screen it sits on a card.
+    @ViewBuilder
     private func note(_ text: String, color: SkyInkStyle = .skyMuted) -> some View {
+        if wordsOnCards {
+            line(text, color: color)
+                .panel(padding: 14)
+        } else {
+            line(text, color: color)
+                .followsSky()
+        }
+    }
+
+    private func line(_ text: String, color: SkyInkStyle = .skyMuted) -> some View {
         Text(text)
             .font(Theme.label)
             .foregroundStyle(color)
             .fixedSize(horizontal: false, vertical: true)
-            .followsSky()
     }
 }
