@@ -87,8 +87,8 @@ struct SignInView: View {
         .preferredColorScheme(.dark)
     }
 
-    /// Everything between the header and the button. Compact: a small bear beside
-    /// the title instead of a big one above it.
+    /// Everything between the header and the button. Compact: closer together,
+    /// without the big bear.
     private func intro(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: compact ? 8 : 16)
@@ -97,10 +97,7 @@ struct SignInView: View {
                 PixelArt(.bear, scale: 5)
                     .padding(.bottom, 14)
             }
-            HStack(spacing: 12) {
-                TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
-                if compact { PixelArt(.bear, scale: 2) }
-            }
+            TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
             Text(invited
                  ? String(localized: "Sign in to see who it's from and what they're asking.")
                  : String(localized: "One tap makes your account. No email, no password."))

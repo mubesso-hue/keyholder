@@ -152,7 +152,7 @@ struct TimeWidgetRectangle: View {
             HStack(spacing: 6) {
                 PixelArt(words.lock, scale: 2, tint: .white)
                 Text(words.title)
-                    .font(Theme.sans(16, .bold))
+                    .font(WidgetFont.sans(16, .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -200,7 +200,7 @@ struct TimeWidgetCircle: View {
             PixelArt(words.lock, scale: 3, tint: .white)
         case .focus(let until):
             Text(TimeWords.clock(until))
-                .font(Theme.sans(15, .bold))
+                .font(WidgetFont.sans(15, .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
         case .allowance(let left, _), .given(let left, _):
@@ -213,11 +213,11 @@ struct TimeWidgetCircle: View {
     private func minutes(_ left: Int) -> some View {
         VStack(spacing: -2) {
             Text(verbatim: "\(left)")
-                .font(Theme.sans(19, .bold))
+                .font(WidgetFont.sans(19, .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             Text(verbatim: "min")
-                .font(Theme.sans(10, .semibold))
+                .font(WidgetFont.sans(10, .semibold))
         }
     }
 }

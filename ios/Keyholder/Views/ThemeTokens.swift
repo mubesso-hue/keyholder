@@ -32,13 +32,13 @@ enum Theme {
     // MARK: Fonts
 
     /// DM Sans: body, labels, buttons.
-    static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        variable(family: "DM Sans", size: size, weight: weight)
+    static func sans(_ size: CGFloat, _ weight: Font.Weight = .regular, limit: CGFloat = 1.3) -> Font {
+        variable(family: "DM Sans", size: size, weight: weight, limit: limit)
     }
 
     /// Instrument Serif Italic: screen titles.
-    static func title(_ size: CGFloat = 48) -> Font {
-        Font(uiTitle(size) as CTFont)
+    static func title(_ size: CGFloat = 48, limit: CGFloat = 1.12) -> Font {
+        Font(uiTitle(size, limit: limit) as CTFont)
     }
 
     /// Pixelify Sans: the wordmark and the device id.
@@ -64,18 +64,19 @@ enum Theme {
         uiVariable(family: "DM Sans", size: size, weight: weight)
     }
 
-    static func uiTitle(_ size: CGFloat) -> UIFont {
-        let size = scaled(size, limit: 1.12)
+    static func uiTitle(_ size: CGFloat, limit: CGFloat = 1.12) -> UIFont {
+        let size = scaled(size, limit: limit)
         return UIFont(name: "InstrumentSerif-Italic", size: size)
             ?? UIFont(descriptor: UIFontDescriptor(fontAttributes: [.family: "Instrument Serif"]), size: size)
     }
 
-    private static func variable(family: String, size: CGFloat, weight: Font.Weight) -> Font {
-        Font(uiVariable(family: family, size: size, weight: weight) as CTFont)
+    private static func variable(family: String, size: CGFloat, weight: Font.Weight, limit: CGFloat = 1.3) -> Font {
+        Font(uiVariable(family: family, size: size, weight: weight, limit: limit) as CTFont)
     }
 
     /// The bundled sans and pixel fonts are variable fonts: the weight is an axis value.
-    private static func uiVariable(family: String, size: CGFloat, weight: Font.Weight) -> UIFont {
+    private static func uiVariable(family: String, size: CGFloat, weight: Font.Weight,
+                                   limit: CGFloat = 1.3) -> UIFont {
         let wght: CGFloat
         switch weight {
         case .medium: wght = 500
@@ -89,7 +90,7 @@ enum Theme {
             UIFontDescriptor.AttributeName(rawValue: kCTFontVariationAttribute as String): [weightAxis: wght],
         ])
         // The pixel wordmark keeps its size; everything in DM Sans scales.
-        return UIFont(descriptor: descriptor, size: family == "DM Sans" ? scaled(size) : size)
+        return UIFont(descriptor: descriptor, size: family == "DM Sans" ? scaled(size, limit: limit) : size)
     }
 
     /// Navigation bars, alerts and pickers that UIKit draws for us.

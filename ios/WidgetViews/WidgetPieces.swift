@@ -3,6 +3,14 @@ import SwiftUI
 /// The parts both widgets are made of. The app compiles them too, so the page
 /// check can photograph them (`WidgetBoard`).
 
+/// The app's fonts, growing less with the iPhone's text size: a widget can't
+/// scroll, and the bear stands right under the words.
+enum WidgetFont {
+    static func sans(_ size: CGFloat, _ weight: Font.Weight) -> Font { Theme.sans(size, weight, limit: 1.12) }
+    static func title(_ size: CGFloat) -> Font { Theme.title(size, limit: 1.03) }
+    static func uiTitle(_ size: CGFloat) -> UIFont { Theme.uiTitle(size, limit: 1.03) }
+}
+
 /// One line, never cut: a touch smaller when it's long, then other words that
 /// say the same in fewer.
 struct WidgetFit: View {
@@ -14,12 +22,12 @@ struct WidgetFit: View {
     var body: some View {
         if let short {
             ViewThatFits(in: .horizontal) {
-                Text(text).font(Theme.sans(size, weight)).lineLimit(1)
-                Text(text).font(Theme.sans(size * 0.88, weight)).lineLimit(1)
-                Text(short).font(Theme.sans(size, weight)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(text).font(WidgetFont.sans(size, weight)).lineLimit(1)
+                Text(text).font(WidgetFont.sans(size * 0.88, weight)).lineLimit(1)
+                Text(short).font(WidgetFont.sans(size, weight)).lineLimit(1).minimumScaleFactor(0.6)
             }
         } else {
-            Text(text).font(Theme.sans(size, weight)).lineLimit(1).minimumScaleFactor(0.75)
+            Text(text).font(WidgetFont.sans(size, weight)).lineLimit(1).minimumScaleFactor(0.75)
         }
     }
 }
@@ -39,7 +47,7 @@ struct WidgetWords<Under: View>: View {
     /// Long words ("Not locked") start smaller; anything longer still shrinks to fit.
     private var size: CGFloat { headline.count > 7 ? 31 : 37 }
     /// The serif's line is taller than its letters: this much of it is air.
-    private var air: CGFloat { max(0, Theme.uiTitle(size).lineHeight - size) }
+    private var air: CGFloat { max(0, WidgetFont.uiTitle(size).lineHeight - size) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -50,7 +58,7 @@ struct WidgetWords<Under: View>: View {
             }
             .padding(.trailing, labelInset)
             Text(headline)
-                .font(Theme.title(size))
+                .font(WidgetFont.title(size))
                 .foregroundStyle(ink.text.color)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
