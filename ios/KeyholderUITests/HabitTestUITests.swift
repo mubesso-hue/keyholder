@@ -50,6 +50,21 @@ final class HabitTestUITests: XCTestCase {
         picture("habits-off")
     }
 
+    /// Apple's own list is empty in the simulator; what's above it isn't.
+    func testRecommendationsAboveThePicker() {
+        let app = settings(["-ShowTests", "-HabitSample"])
+        open(app)
+        let count = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Apps to count")).firstMatch
+        XCTAssertTrue(count.waitForExistence(timeout: 10), "No row to choose the apps")
+        for _ in 0..<6 where !count.isHittable { app.swipeUp() }
+        count.tap()
+        XCTAssertTrue(words(app, "Social, Games, Entertainment").waitForExistence(timeout: 10), "No recommendation")
+        XCTAssertTrue(words(app, "Productivity & Finance, Travel, Utilities").exists, "Nothing about what to leave out")
+        picture("habit-picker")
+        app.buttons["Cancel"].tap()
+        XCTAssertTrue(count.waitForExistence(timeout: 5), "Cancel didn't close the list")
+    }
+
     /// Three made-up weeks: one app turning into a habit, maps, a late game,
     /// and one marked useful.
     func testThePagesWithThreeWeeksOfNumbers() {

@@ -362,7 +362,7 @@ struct HabitAskView: View {
                     HabitRow(token: token, detail: "\(HabitRules.habitMinutes) min or more on \(shown.regularDays) of the last \(HabitRules.window) days") {}
                         .frame(minHeight: 72)
                 }
-                PanelSection("Why Keyholder asks", footer: "Counted on this iPhone. Nobody else sees it, not even your keyholder.") {
+                PanelSection("Why Keyholder asks", footer: "Counted on this iPhone. Nobody else sees it, not even your keyholder. In this test, Yes only writes your answer down: nothing is blocked.") {
                     ForEach(HabitSign.allCases, id: \.self) { sign in
                         if sign != HabitSign.allCases.first { RowDivider() }
                         row(sign)
@@ -381,13 +381,6 @@ struct HabitAskView: View {
                     .buttonStyle(SecondaryButtonStyle(fullWidth: true, onSky: true))
                 Button { answer(.later) } label: { Text(verbatim: "Not now").frame(maxWidth: .infinity, minHeight: 44) }
                     .buttonStyle(TextActionStyle(color: Theme.muted, size: 15))
-                    .followsSky()
-                Text(verbatim: "This is a test: Yes only writes your answer down. Nothing is blocked.")
-                    .font(Theme.small)
-                    .foregroundStyle(.skyMuted)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-                    .fixedSize(horizontal: false, vertical: true)
                     .followsSky()
             }
             .padding(.bottom, NightSky.groundHeight)
@@ -486,7 +479,7 @@ struct HabitTimeView: View {
         var parts: [String] = []
         if day.plan.close.contains(app) {
             let returns = day.returns[app] ?? 0
-            parts.append(returns == 1 ? "at least 1 return" : "at least \(returns) returns")
+            parts.append(returns == 0 ? "no returns" : returns == 1 ? "at least 1 return" : "at least \(returns) returns")
         }
         if day.late.contains(app) { parts.append("late at night") }
         guard !parts.isEmpty else { return nil }
