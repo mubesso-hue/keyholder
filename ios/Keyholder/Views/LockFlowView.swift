@@ -401,11 +401,10 @@ struct LockFlowView: View {
             SectionLabel(String(localized: "Moments of the day"))
                 .padding(.horizontal, 4)
                 .padding(.bottom, 8)
-            VStack(spacing: 0) {
-                ForEach(Array(FocusSchedule.Moment.allCases.enumerated()), id: \.element) { i, moment in
-                    if i > 0 { RowDivider() }
-                    momentRow(moment)
-                }
+            // Hours beside the names, or under all of them when one doesn't fit.
+            ViewThatFits(in: .horizontal) {
+                momentRows(stacked: false)
+                momentRows(stacked: true)
             }
             .padding(.horizontal, 16)
             .background(RoundedRectangle(cornerRadius: 16, style: .continuous).fill(Theme.panel))
@@ -468,7 +467,16 @@ struct LockFlowView: View {
         .sheet(item: $editingFocus) { focusEditor($0) }
     }
 
-    private func momentRow(_ moment: FocusSchedule.Moment) -> some View {
+    private func momentRows(stacked: Bool) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(FocusSchedule.Moment.allCases.enumerated()), id: \.element) { i, moment in
+                if i > 0 { RowDivider() }
+                momentRow(moment, stacked: stacked)
+            }
+        }
+    }
+
+    private func momentRow(_ moment: FocusSchedule.Moment, stacked: Bool) -> some View {
         let on = focus.windows.contains(moment.window)
         let unavailable = !on && focusFull
         return Button {
@@ -484,13 +492,23 @@ struct LockFlowView: View {
                 Rectangle()
                     .fill(on ? Theme.allowance : Theme.divider)
                     .frame(width: 10, height: 10)
-                Text(FocusText.title(moment)).font(Theme.sans(16, on ? .semibold : .regular))
-                Spacer()
-                Text(FocusText.hours(moment.window))
-                    .font(Theme.sans(15, on ? .semibold : .regular))
-                    .monospacedDigit()
-                    .foregroundStyle(on ? Theme.text : Theme.muted)
+                let layout = stacked
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                    : AnyLayout(HStackLayout(spacing: 12))
+                layout {
+                    Text(FocusText.title(moment))
+                        .font(Theme.sans(16, on ? .semibold : .regular))
+                        .lineLimit(1)
+                    if !stacked { Spacer(minLength: 0) }
+                    Text(FocusText.hours(moment.window))
+                        .font(Theme.sans(15, on ? .semibold : .regular))
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .foregroundStyle(on ? Theme.text : Theme.muted)
+                }
+                if stacked { Spacer(minLength: 0) }
             }
+            .padding(.vertical, stacked ? 8 : 0)
             .frame(minHeight: 54)
             .contentShape(Rectangle())
         }

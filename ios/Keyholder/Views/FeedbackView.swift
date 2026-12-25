@@ -53,6 +53,7 @@ struct FeedbackView: View {
                     kindButton(choice)
                 }
             }
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.top, 24)
 
             editor
@@ -111,10 +112,13 @@ struct FeedbackView: View {
             Text(choice.label)
                 .font(Theme.sans(15, .semibold))
                 .foregroundStyle(selected ? Theme.night : Theme.text)
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
                 .minimumScaleFactor(0.8)
                 .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .padding(.vertical, 4)
+                // Both as tall as the taller one, when large text takes two lines.
+                .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(selected ? Theme.accent : Theme.panel))
                 .contentShape(Rectangle())
