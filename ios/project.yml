@@ -225,7 +225,7 @@ targets:
       - path: Keyholder/Views/PixelArt.swift
       - path: Keyholder/Views/HomeSceneArt.swift
       - path: Keyholder/Views/SunArt.swift
-      - path: Keyholder/Views/Theme.swift
+      - path: Keyholder/Views/ThemeTokens.swift
       - path: Keyholder/Resources/Fonts/DMSans.ttf
         buildPhase: resources
       - path: Keyholder/Resources/Fonts/InstrumentSerif-Italic.ttf
