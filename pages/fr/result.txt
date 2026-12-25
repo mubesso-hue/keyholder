@@ -1,3 +1,11 @@
-run: 51839539578  sha: 2380b68ca42d25f36ec11b64e1dd816e830b3f1a
-Test Case '-[KeyholderUITests.PagesUITests testSwitch]' passed (240.639 seconds).
+run: 51842150396  sha: 2380b68ca42d25f36ec11b64e1dd816e830b3f1a
+Test Case '-[KeyholderUITests.PagesUITests testHome]' passed (137.937 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testLocking]' passed (40.098 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testPages]' passed (84.503 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testSheets]' passed (144.587 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testSwitch]' passed (161.296 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testTour]' passed (38.839 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testWelcome]' passed (56.681 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testWidgets]' passed (39.249 seconds).
+Test Case '-[KeyholderUITests.PagesUITests testWidgetsOnTheHomeScreen]' passed (66.304 seconds).
 ** TEST SUCCEEDED **
