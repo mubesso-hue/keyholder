@@ -191,6 +191,16 @@
         }
       }
     },
+    "%@ has your key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a votre clé"
+          }
+        }
+      }
+    },
     "%@ holds the key to this app." : {
       "localizations" : {
         "fr" : {
@@ -297,6 +307,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ attend votre réponse"
+          }
+        }
+      }
+    },
+    "%@ left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore %@"
           }
         }
       }
@@ -901,6 +921,16 @@
         }
       }
     },
+    "%lldh" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld h"
+          }
+        }
+      }
+    },
     "%lldh %@m" : {
       "localizations" : {
         "fr" : {
@@ -1037,6 +1067,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "6 mois"
+          }
+        }
+      }
+    },
+    "< 1h" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "< 1 h"
           }
         }
       }
@@ -2841,6 +2881,16 @@
         }
       }
     },
+    "From %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De %@"
+          }
+        }
+      }
+    },
     "Gave %@" : {
       "localizations" : {
         "fr" : {
@@ -3087,6 +3137,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Comment ça marche"
+          }
+        }
+      }
+    },
+    "How long you've been locked, and your record." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Depuis combien de temps vos apps sont verrouillées, et votre record."
           }
         }
       }
@@ -4771,6 +4831,16 @@
         }
       }
     },
+    "Record %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Record %@"
+          }
+        }
+      }
+    },
     "Reduce Motion is on in your iPhone's settings. This lets the bear, the owl and the birds move in Keyholder anyway." : {
       "localizations" : {
         "fr" : {
@@ -5501,6 +5571,16 @@
         }
       }
     },
+    "Streak" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Série"
+          }
+        }
+      }
+    },
     "Streak paused at %@. Find a keyholder and lock before %@ to keep it." : {
       "localizations" : {
         "fr" : {
@@ -5587,6 +5667,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Touchez des apps ci-dessus pour changer ce qui est verrouillé."
+          }
+        }
+      }
+    },
+    "Tap to lock" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez pour verrouiller"
           }
         }
       }
@@ -6067,6 +6157,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jeudi"
+          }
+        }
+      }
+    },
+    "Time left" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps restant"
           }
         }
       }
@@ -6597,6 +6697,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quand %@ verrouillera ses apps, vous recevrez une notification. Ses demandes s’afficheront sur votre écran d’accueil."
+          }
+        }
+      }
+    },
+    "Whether your apps are locked, and how long you can still use them." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si vos apps sont verrouillées, et combien de temps vous pouvez encore les utiliser."
           }
         }
       }
@@ -7585,6 +7695,16 @@
         }
       }
     },
+    "at %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "à %@"
+          }
+        }
+      }
+    },
     "change apps" : {
       "localizations" : {
         "fr" : {
@@ -7821,6 +7941,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "moins d’une minute"
+          }
+        }
+      }
+    },
+    "until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "jusqu’à %@"
           }
         }
       }

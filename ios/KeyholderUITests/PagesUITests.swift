@@ -130,4 +130,63 @@ final class PagesUITests: XCTestCase {
         // The argument above keeps the welcome on, whatever is tapped.
         shoot("sign-in", ["-hasSeenWelcome", "YES"])
     }
+
+    /// The widgets' own views, in every state (`WidgetBoard`).
+    func testWidgets() {
+        for page in ["small", "medium", "states", "streak", "lock"] {
+            shoot("widgets-\(page)", ["-WidgetBoard", page])
+        }
+    }
+
+    /// The real thing: both widgets from iOS's gallery, onto the Home Screen.
+    /// It shows that the extension starts and has its fonts. Pictures only, as
+    /// Apple's own screens change: wherever it stops, the last one shows why.
+    func testWidgetsOnTheHomeScreen() {
+        _ = open(["-hasSeenWelcome", "YES"])
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 2)
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+        func tap(_ names: [String], in query: XCUIElementQuery, wait: TimeInterval = 5) -> Bool {
+            let found = query.matching(NSPredicate(format: "label IN %@", names)).firstMatch
+            guard found.waitForExistence(timeout: wait) else { return false }
+            found.tap()
+            Thread.sleep(forTimeInterval: 1.5)
+            return true
+        }
+
+        // Hold an empty part of the Home Screen until the icons shake.
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.72)).press(forDuration: 2.5)
+        Thread.sleep(forTimeInterval: 1.5)
+        picture("widget-1-editing")
+        // "Edit", then "Add Widget" from iOS 18; a plus before.
+        if tap(["Edit", "Modifier"], in: board.buttons) { picture("widget-2-menu") }
+        guard tap(["Add Widget", "Ajouter un widget", "Ajouter widget"], in: board.buttons) else {
+            return picture("widget-stopped")
+        }
+        let search = board.searchFields.firstMatch
+        guard search.waitForExistence(timeout: 8) else { return picture("widget-stopped") }
+        search.tap()
+        search.typeText("Keyholder")
+        Thread.sleep(forTimeInterval: 3)
+        picture("widget-3-search")
+        let ours = board.cells.matching(NSPredicate(format: "label CONTAINS 'Keyholder'")).firstMatch
+        let row = ours.exists ? ours : board.staticTexts["Keyholder"].firstMatch
+        guard row.waitForExistence(timeout: 5) else { return picture("widget-stopped") }
+        row.tap()
+        // Each size of each widget is a page: photograph them all, then add the first.
+        for page in 1...4 {
+            Thread.sleep(forTimeInterval: 2.5)
+            picture("widget-4-gallery-\(page)")
+            board.swipeLeft()
+        }
+        for _ in 1...4 { board.swipeRight() }
+        let add = board.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget' OR label CONTAINS 'Ajouter'")).firstMatch
+        guard add.waitForExistence(timeout: 5) else { return picture("widget-stopped") }
+        add.tap()
+        Thread.sleep(forTimeInterval: 3)
+        XCUIDevice.shared.press(.home)
+        Thread.sleep(forTimeInterval: 4)
+        picture("widget-5-home")
+    }
 }

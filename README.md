@@ -17,13 +17,16 @@ keyholder/
 │   └── test_scenario.sql
 ├── site/                             website: home, help and legal pages, the invite page (/invite/CODE)
 └── ios/
-    ├── project.yml                   XcodeGen spec: app + 3 extensions
+    ├── project.yml                   XcodeGen spec: app + 4 extensions
     ├── Config.xcconfig               team, bundle id, Supabase URL/key
     ├── Keyholder/                    SwiftUI app
     ├── Shared/                       code compiled into the app and every extension
     ├── KeyholderMonitor/             DeviceActivityMonitor: re-shield / lift / heartbeat
     ├── KeyholderShield/              custom shield UI ("Phone down. Look up. Ask Sarah.")
-    └── KeyholderShieldAction/        "Ask" button on the shield → unlock request
+    ├── KeyholderShieldAction/        "Ask" button on the shield → unlock request
+    ├── KeyholderWidget/              the Home Screen and Lock Screen widgets
+    ├── WidgetViews/                  what the widgets look like (also in the app, for pictures)
+    └── WidgetRefresh/                tells iOS when a widget has something new to say
 ```
 
 ## 1. Supabase
@@ -76,8 +79,9 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres scripts/test_schema.sh
 
 1. Apple Developer › Identifiers: create the app id with **Family Controls**,
    **App Groups**, **Push Notifications**, **Sign in with Apple**. Create ids for
-   the three extensions (`.monitor`, `.shield`, `.shieldaction`) with Family
-   Controls and the same App Group.
+   the three Screen Time extensions (`.monitor`, `.shield`, `.shieldaction`)
+   with Family Controls and the same App Group, and one for the widgets
+   (`.widget`) with the App Group only.
 2. Request the **Family Controls (Distribution)** entitlement at
    developer.apple.com/contact/request/family-controls-distribution. Development
    builds work without it; TestFlight and the App Store do not.
@@ -438,6 +442,25 @@ else. As a fallback, `demo_gives_plus = true` in `app_settings` makes the code
 also grant free access (an `access_grants` row for 30 days, separate from the
 App Store trial), should a review need it. The steps for the reviewer are in
 `store/app-store.md`. After approval, a new code (or none) can replace this one.
+
+## The widgets
+
+Two of them, drawn over the same sky as the home page: **Time left** (Home
+Screen small and medium, Lock Screen) and **Streak** (Home Screen small and
+medium).
+
+- The app and the Screen Time extensions write to the App Group; the widget only
+  reads it (`Shared/WidgetStore.swift`). It has no Family Controls entitlement,
+  so it compiles none of the files that use Screen Time's types.
+- `Shared/LockStatus.swift` holds the rules, with no iOS types in them. From what
+  is stored now they give the status at any later moment, so each widget is
+  handed its next 12 hours at once: focus times, midnight, each minute of a
+  running clock, the sky. Only time counted by use needs a new drawing.
+- `WidgetRefresh` asks for one when what a widget shows is no longer true. iOS
+  allows a few dozen a day, so the background count asks in about fifteen steps,
+  and by the minute for the last three. It always runs last, after the lock.
+- To see every state: launch a Debug build with `-WidgetBoard small` (or
+  `medium`, `states`, `streak`, `lock`).
 
 ## 7. Languages
 

@@ -90,6 +90,13 @@ enum SkySettings {
         return SkyPlace.city(of: timeZone)
     }
 
+    /// The settings as one text, to notice that the widgets' sky changed. It
+    /// leaves the time zone's city unread: the monitor asks, with little memory.
+    static var widgetSky: String {
+        let place = exactPlace.map { "\($0.latitude) \($0.longitude)" } ?? "city"
+        return "\(mode.rawValue) \(place) \(TimeZone.current.identifier)"
+    }
+
     /// The sky right now, as the settings say.
     static func look(at date: Date = Date(), timeZone: TimeZone = .current) -> SkyLook {
         guard let phase = mode.phase else {

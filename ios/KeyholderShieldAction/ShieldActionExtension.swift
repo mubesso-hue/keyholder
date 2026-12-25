@@ -34,7 +34,9 @@ final class ShieldActionExtension: ShieldActionDelegate {
         DispatchQueue.global(qos: .userInitiated).async {
             // Opened: the shields are gone and the app shows. Otherwise the
             // page is drawn again with what happened.
-            completion(self.primaryPressed() ? .none : .defer)
+            let opened = self.primaryPressed()
+            WidgetRefresh.check()
+            completion(opened ? .none : .defer)
         }
     }
 

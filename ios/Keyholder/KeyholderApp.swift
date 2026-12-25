@@ -12,9 +12,22 @@ struct KeyholderApp: App {
     @StateObject private var sky = SkyClock.shared
     @Environment(\.scenePhase) private var scenePhase
 
+    @ViewBuilder
+    private var root: some View {
+        #if DEBUG
+        if let page = WidgetBoard.current {
+            WidgetBoard(page: page)
+        } else {
+            RootView()
+        }
+        #else
+        RootView()
+        #endif
+    }
+
     var body: some Scene {
         WindowGroup {
-            RootView()
+            root
                 .followsSceneMotion()
                 .environmentObject(state)
                 .environmentObject(state.screenTime)
@@ -38,6 +51,8 @@ struct KeyholderApp: App {
                         Task.detached(priority: .utility) { HabitWatch.keepGoing() }
                     } else if phase == .background {
                         PushRegistrar.scheduleBackgroundHeartbeat()
+                        // Whatever was changed while the app was open.
+                        WidgetRefresh.check()
                     }
                 }
         }

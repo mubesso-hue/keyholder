@@ -203,6 +203,9 @@ final class AppState: ObservableObject {
         offlineRetry = nil
         pendingRealtimeRefresh?.cancel()
         unlockTimer?.cancel()
+        SharedStore.streak = nil
+        wantsToAskSince = nil
+        WidgetRefresh.check()
         await plus.stop()
         tour.stop()
         let old = channel
@@ -452,6 +455,9 @@ final class AppState: ObservableObject {
         clockOffset = snap.serverTime.timeIntervalSinceNow
         let me = snap.me.id.uuidString
         lockedByAnotherAccount = SharedStore.isLockedByAnotherAccount(than: me)
+        SharedStore.streak = snap.streak
+        // Last, once the phone's lock is in step with the server.
+        defer { WidgetRefresh.check() }
         guard !lockedByAnotherAccount else {
             checkLeftoverBlock()
             return
@@ -464,6 +470,7 @@ final class AppState: ObservableObject {
         screenTime.reconcile(block: snap.block, holderName: snap.keyholder?.profile.displayName,
                              userID: me, now: serverNow)
         tour.snapshotChanged(snap, userID: snap.me.id)
+        openAskFromWidget()
     }
 
     /// iOS closes the app's connections while it's in the background, so the
@@ -938,6 +945,7 @@ final class AppState: ObservableObject {
         await run {
             try await self.api.setFocusTimes(schedule)
             self.screenTime.applyFocus(schedule, userID: self.userID?.uuidString)
+            WidgetRefresh.check()
             saved = true
         }
         return saved
@@ -1153,7 +1161,13 @@ final class AppState: ObservableObject {
     // MARK: Deep links and notifications
 
     /// Invite links: `keyholder://invite/CODE` and `https://<site>/invite/CODE`.
+    /// And the widget's "Ask Sam" button: `keyholder://ask`.
     func handle(url: URL) {
+        if WidgetLink.isAsk(url) {
+            wantsToAskSince = Date()
+            openAskFromWidget()
+            return
+        }
         guard let code = InviteLink.code(from: url) else { return }
         if phase == .signedIn {
             tour.stop()
@@ -1163,6 +1177,24 @@ final class AppState: ObservableObject {
             // Opened from a link before signing in: show it right after.
             pendingInviteCode = code
         }
+    }
+
+    /// When the widget's button was tapped, until the page to ask opens. The
+    /// tap may have started the app, which first has to hear from the server.
+    private var wantsToAskSince: Date?
+
+    /// Opens the page to ask for time, where the home page would offer it.
+    /// Otherwise the tap just leads home.
+    private func openAskFromWidget() {
+        guard let since = wantsToAskSince, phase == .signedIn, let snapshot else { return }
+        wantsToAskSince = nil
+        // Too late: it would open in the middle of something else.
+        guard abs(since.timeIntervalSinceNow) < 20, !lockedByAnotherAccount, sheet == nil,
+              let block = snapshot.block, block.isActive, snapshot.keyholder != nil,
+              snapshot.myPendingRequest == nil, !block.isTemporarilyUnlocked(at: serverNow) else { return }
+        tour.stop()
+        path = []
+        sheet = .request
     }
 
     /// Opens an invite that arrived while signed out. Called once signed in.

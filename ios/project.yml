@@ -44,6 +44,8 @@ targets:
     sources:
       - path: Keyholder
       - path: Shared
+      - path: WidgetRefresh
+      - path: WidgetViews
     dependencies:
       - package: Supabase
         product: Supabase
@@ -54,6 +56,8 @@ targets:
       - target: KeyholderShield
         embed: true
       - target: KeyholderShieldAction
+        embed: true
+      - target: KeyholderWidget
         embed: true
     settings:
       base:
@@ -130,6 +134,7 @@ targets:
     sources:
       - path: KeyholderMonitor
       - path: Shared
+      - path: WidgetRefresh
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).monitor
@@ -180,6 +185,7 @@ targets:
     sources:
       - path: KeyholderShieldAction
       - path: Shared
+      - path: WidgetRefresh
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).shieldaction
@@ -197,4 +203,48 @@ targets:
       path: KeyholderShieldAction/KeyholderShieldAction.entitlements
       properties:
         com.apple.developer.family-controls: true
+        com.apple.security.application-groups: ["$(APP_GROUP_ID)"]
+
+  # The Home Screen and Lock Screen widgets. They read what the app saved and
+  # draw it. No Screen Time access (Apple grants that extension by extension),
+  # so none of the files that use Screen Time's types.
+  KeyholderWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: KeyholderWidget
+      - path: WidgetViews
+      - path: Shared
+        excludes:
+          - AppChangePlan.swift
+          - HabitWatch.swift
+          - SharedStore+ScreenTime.swift
+          - ShieldController.swift
+          - ShieldPage.swift
+      # The app's own drawings, colours and fonts.
+      - path: Keyholder/Views/PixelArt.swift
+      - path: Keyholder/Views/HomeSceneArt.swift
+      - path: Keyholder/Views/SunArt.swift
+      - path: Keyholder/Views/Theme.swift
+      - path: Keyholder/Resources/Fonts/DMSans.ttf
+        buildPhase: resources
+      - path: Keyholder/Resources/Fonts/InstrumentSerif-Italic.ttf
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).widget
+    info:
+      path: KeyholderWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Keyholder
+        CFBundleLocalizations: [en, fr]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+        UIAppFonts: [DMSans.ttf, InstrumentSerif-Italic.ttf]
+        APP_GROUP_ID: $(APP_GROUP_ID)
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+    entitlements:
+      path: KeyholderWidget/KeyholderWidget.entitlements
+      properties:
         com.apple.security.application-groups: ["$(APP_GROUP_ID)"]

@@ -162,10 +162,6 @@ final class SkyLocator: NSObject, CLLocationManagerDelegate {
 
 // MARK: - Colours
 
-extension SkyColor {
-    var color: Color { Color(.sRGB, red: red, green: green, blue: blue, opacity: alpha) }
-}
-
 /// The tones type on the sky comes in.
 enum SkyTone {
     case text, muted, accent, allowance, danger, success

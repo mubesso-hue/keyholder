@@ -1,15 +1,15 @@
 import Foundation
-import FamilyControls
-import DeviceActivity
 
 /// App Group storage shared by the app and its extensions. Everything the
-/// extensions need to act without the app running lives here.
+/// extensions need to act without the app running lives here. What needs
+/// Screen Time's own types is in `SharedStore+ScreenTime.swift`: the widgets
+/// read this file and have no Screen Time access.
 enum SharedStore {
-    private static var defaults: UserDefaults {
+    static var defaults: UserDefaults {
         UserDefaults(suiteName: SharedConfig.appGroupID) ?? .standard
     }
 
-    private enum Key {
+    enum Key {
         static let selection = "selection"
         static let holderName = "holderName"
         static let blockID = "blockID"
@@ -26,6 +26,7 @@ enum SharedStore {
         static let allowanceMinutes = "allowanceMinutes"
         static let allowanceDays = "allowanceDays"
         static let allowanceSelection = "allowanceSelection"
+        static let allowanceHasApps = "allowanceHasApps"
         static let allowanceExhaustedDay = "allowanceExhaustedDay"
         static let allowanceUsedDay = "allowanceUsedDay"
         static let allowanceUsedMinutes = "allowanceUsedMinutes"
@@ -35,22 +36,7 @@ enum SharedStore {
         static let blockedWebsites = "blockedWebsites"
     }
 
-    // MARK: Blocked apps
-
-    /// The apps and categories the user chose. Opaque tokens; only valid on this device.
-    static var selection: FamilyActivitySelection? {
-        get {
-            guard let data = defaults.data(forKey: Key.selection) else { return nil }
-            return try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
-        }
-        set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Key.selection)
-            } else {
-                defaults.removeObject(forKey: Key.selection)
-            }
-        }
-    }
+    // MARK: Blocked apps and websites
 
     /// The websites the current or next block blocks, in the order chosen.
     /// Kept between locks, like the apps.
@@ -77,45 +63,6 @@ enum SharedStore {
     /// The mode saved at the last lock, or nil on a phone that has never locked.
     static var savedBlockMode: BlockMode? {
         defaults.string(forKey: Key.blockMode).flatMap(BlockMode.init(rawValue:))
-    }
-
-    /// The apps that stay open in everything-except mode. Remembered between
-    /// locks, so after the first time the essentials are already set up.
-    static var allowedSelection: FamilyActivitySelection? {
-        get {
-            guard let data = defaults.data(forKey: Key.allowedSelection) else { return nil }
-            return try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
-        }
-        set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Key.allowedSelection)
-            } else {
-                defaults.removeObject(forKey: Key.allowedSelection)
-            }
-        }
-    }
-
-    /// The selection that shields the current or next block, for a mode.
-    static func selection(for mode: BlockMode) -> FamilyActivitySelection {
-        switch mode {
-        case .selected: return selection ?? FamilyActivitySelection()
-        case .allExcept: return allowedSelection ?? FamilyActivitySelection(includeEntireCategory: true)
-        }
-    }
-
-    /// An app change sent to the keyholder and not yet answered.
-    static var pendingAppChange: PendingAppChange? {
-        get {
-            guard let data = defaults.data(forKey: Key.pendingAppChange) else { return nil }
-            return try? JSONDecoder().decode(PendingAppChange.self, from: data)
-        }
-        set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Key.pendingAppChange)
-            } else {
-                defaults.removeObject(forKey: Key.pendingAppChange)
-            }
-        }
     }
 
     // MARK: Daily allowance
@@ -146,23 +93,6 @@ enum SharedStore {
     /// The whole week as this phone has it.
     static var allowanceSchedule: AllowanceSchedule {
         AllowanceSchedule(minutes: allowanceMinutes, days: allowanceDays)
-    }
-
-    /// The apps Screen Time counts for the allowance. On a block of picked
-    /// apps it mirrors the blocked apps (`MonitorScheduler.alignAllowanceApps`);
-    /// on everything-except it's the apps chosen for it, remembered between locks.
-    static var allowanceSelection: FamilyActivitySelection? {
-        get {
-            guard let data = defaults.data(forKey: Key.allowanceSelection) else { return nil }
-            return try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
-        }
-        set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: Key.allowanceSelection)
-            } else {
-                defaults.removeObject(forKey: Key.allowanceSelection)
-            }
-        }
     }
 
     /// Time given and not used yet, for the shield screen.
@@ -202,21 +132,6 @@ enum SharedStore {
     static var creditCountingTotal: Int? {
         get { defaults.object(forKey: "creditCountingTotal") as? Int }
         set { defaults.set(newValue, forKey: "creditCountingTotal") }
-    }
-
-    /// The apps the running count covers.
-    static var creditCountedSelection: FamilyActivitySelection? {
-        get {
-            guard let data = defaults.data(forKey: "creditCountedSelection") else { return nil }
-            return try? JSONDecoder().decode(FamilyActivitySelection.self, from: data)
-        }
-        set {
-            if let newValue, let data = try? JSONEncoder().encode(newValue) {
-                defaults.set(data, forKey: "creditCountedSelection")
-            } else {
-                defaults.removeObject(forKey: "creditCountedSelection")
-            }
-        }
     }
 
     /// When given time ends: midnight where this phone is, on the day it was
@@ -303,14 +218,6 @@ enum SharedStore {
     static var allowanceMarksVersion: Int {
         get { defaults.integer(forKey: "allowanceMarksVersion") }
         set { defaults.set(newValue, forKey: "allowanceMarksVersion") }
-    }
-
-    /// True while today's allowance apps may be open. Not while the phone's
-    /// date looks set by hand: Screen Time would start counting a new day.
-    static var allowanceAvailableToday: Bool {
-        guard allowanceMinutes > 0, allowanceExhaustedDay != today, !clockLooksMoved,
-              let selection = allowanceSelection, !AppChangePlan.isEmpty(selection) else { return false }
-        return true
     }
 
     /// Now, to tell which day it is: the phone's clock, unless it looks set by
@@ -485,15 +392,6 @@ enum SharedStore {
         lastExtensionEvent = "\(ISO8601DateFormatter().string(from: Date())) \(event)"
     }
 
-    /// When a one-off DeviceActivity window (unlock, Break Glass) is meant to end.
-    static func scheduledEnd(for name: DeviceActivityName) -> Date? {
-        defaults.object(forKey: "scheduledEnd.\(name.rawValue)") as? Date
-    }
-
-    static func setScheduledEnd(_ date: Date?, for name: DeviceActivityName) {
-        defaults.set(date, forKey: "scheduledEnd.\(name.rawValue)")
-    }
-
     /// When Keyholder last started each activity, to tell its echoes from a stop
     /// (`ScreenTimeRepair`). Kept after a block ends, so a late echo is still known.
     static var startedAt: [String: Date] {
@@ -501,55 +399,5 @@ enum SharedStore {
             .mapValues(Date.init(timeIntervalSince1970:))
     }
 
-    /// Noted before stopping or starting: Screen Time's echoes can arrive first.
-    static func noteStarted(_ names: [DeviceActivityName], at date: Date = Date()) {
-        var stored = defaults.dictionary(forKey: "activityStartedAt") as? [String: Double] ?? [:]
-        for name in names { stored[name.rawValue] = date.timeIntervalSince1970 }
-        defaults.set(stored, forKey: "activityStartedAt")
-    }
 
-    static func forgetStarted(_ names: [DeviceActivityName]) {
-        var stored = defaults.dictionary(forKey: "activityStartedAt") as? [String: Double] ?? [:]
-        for name in names { stored[name.rawValue] = nil }
-        defaults.set(stored, forKey: "activityStartedAt")
-    }
-
-    /// The state the repair rules read, from what's stored now.
-    static func repairState() -> ScreenTimeRepair.State {
-        ScreenTimeRepair.State(
-            blockActive: blockActive,
-            unlockUntil: unlockUntil,
-            breakGlassEndsAt: breakGlassEndsAt,
-            creditEnd: isOpenForGivenTime ? scheduledEnd(for: .credit) : nil,
-            allowanceOn: allowanceMinutes > 0 && allowanceSelection.map { !AppChangePlan.isEmpty($0) } == true,
-            allowanceUsedUp: allowanceExhaustedDay == today,
-            allowanceTodayStartedAt: startedAt[DeviceActivityName.allowanceToday.rawValue],
-            focusBoundaries: blockActive ? focusSchedule.boundaries : []
-        )
-    }
-
-    static func clearBlockState() {
-        blockID = nil
-        blockActive = false
-        blockOwnerID = nil
-        unlockUntil = nil
-        breakGlassEndsAt = nil
-        pendingShieldRequestAt = nil
-        shieldNotice = nil
-        pendingAppChange = nil
-        allowanceMinutes = 0
-        allowanceDays = nil
-        allowanceExhaustedDay = nil
-        allowanceSetAt = nil
-        creditSeconds = 0
-        creditBlockID = nil
-        creditTotalSeconds = 0
-        creditUsedSeconds = 0
-        creditReportedSeconds = 0
-        creditBarBaseUsed = nil
-        creditCountingTotal = nil
-        creditCountedSelection = nil
-        creditExpiresAt = nil
-        denyAppRemoval = false
-    }
 }
