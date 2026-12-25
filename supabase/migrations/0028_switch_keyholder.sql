@@ -53,6 +53,15 @@ grant all on public.key_switches to service_role;
 alter table public.invites add column if not exists switch_id uuid references public.key_switches (id) on delete set null;
 create index if not exists invites_switch_idx on public.invites (switch_id) where switch_id is not null;
 
+-- A keyholder can read what happened under their own key, and nothing from
+-- before: earlier events can name the person who held it then.
+drop policy if exists events_select on public.events;
+create policy events_select on public.events for select to authenticated
+  using (user_id = auth.uid()
+         or exists (select 1 from public.keys k
+                     where k.locked_id = events.user_id and k.holder_id = auth.uid()
+                       and k.status = 'active' and events.created_at >= k.created_at));
+
 -- The app refreshes when one changes.
 do $$ begin
   if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
@@ -128,6 +137,11 @@ begin
     return w;
   end if;
 
+  -- Every ask is a notification on someone's phone.
+  if (select count(*) from public.key_switches
+       where locked_id = me and asked_by = 'locked' and not quiet and created_at > now() - interval '1 day') >= 5 then
+    raise exception 'too many switch requests today';
+  end if;
   insert into public.key_switches (key_id, locked_id, holder_id, expires_at)
   values (k.id, me, k.holder_id, now() + interval '24 hours') returning * into w;
   perform public._event(me, b.id, 'switch_requested');

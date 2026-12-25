@@ -1294,6 +1294,12 @@ select pg_temp.as_user(:'mia');
 select pg_temp.ok((public.me_snapshot() -> 'my_switch' ->> 'status') = 'expired', 'the app shows nobody answered');
 select pg_temp.ok((select holder_id = :'sol' from public.keys where locked_id = :'mia' and status = 'active'), 'the key has not moved');
 
+-- Five asks a day at most: each one is a notification.
+insert into public.key_switches (key_id, locked_id, holder_id, status, closed_at)
+  select :'solkey', :'mia', :'sol', 'cancelled', now() from generate_series(1, 5);
+select pg_temp.assert_raises($$select public.request_key_switch()$$, 'too many switch requests');
+delete from public.key_switches where locked_id = :'mia' and status = 'cancelled';
+
 -- Withdrawn, then asked again.
 select id as sw3 from public.request_key_switch() \gset
 select public.cancel_key_switch();
@@ -1364,6 +1370,8 @@ reset role;
 select pg_temp.as_user(:'ari');
 set role authenticated;
 select pg_temp.ok((select count(*) = 0 from public.key_switches), 'the new person cannot read the switch');
+select pg_temp.ok((select count(*) = 1 and bool_and(type = 'keyholder_switched') from public.events
+                    where user_id = :'mia' and type in ('switch_requested', 'switch_approved', 'keyholder_switched')), 'nor what happened before');
 select pg_temp.ok((select count(*) = 0 from public.profiles where id = :'sol'), 'or who was there before');
 reset role;
 

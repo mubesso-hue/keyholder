@@ -4551,16 +4551,6 @@
         }
       }
     },
-    "Not while your lock is ending. Cancel the emergency unlock first." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Impossible pendant que votre verrouillage prend fin. Annulez d’abord le déverrouillage d’urgence."
-          }
-        }
-      }
-    },
     "Nothing else this week." : {
       "localizations" : {
         "fr" : {
@@ -7647,6 +7637,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Session terminée. Reconnectez-vous."
+          }
+        }
+      }
+    },
+    "You've asked several times today. Try again tomorrow." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez déjà demandé plusieurs fois aujourd’hui. Réessayez demain."
           }
         }
       }
