@@ -15,6 +15,8 @@ struct SettingsView: View {
     @State private var choosingWait = false
     @State private var choosingApps = false
     @State private var renameTarget: Profile?
+    /// Someone locked now, whose key is about to look for a new keyholder.
+    @State private var handBackTarget: HeldKey?
     /// TestFlight builds show the habit test (HabitTestView).
     @State private var showsTests = false
 
@@ -256,14 +258,24 @@ struct SettingsView: View {
                         HStack(spacing: 16) {
                             Button("Rename") { renameTarget = item.profile }
                                 .buttonStyle(TextActionStyle())
-                            Button("Stop holding") { Task { await state.endKey(item.key) } }
-                                .buttonStyle(TextActionStyle(color: Theme.danger))
-                                .disabled(item.block?.isActive == true || state.busy)
+                            Button("Stop holding") {
+                                if item.block?.isActive == true { handBackTarget = item }
+                                else { Task { await state.endKey(item.key) } }
+                            }
+                            .buttonStyle(TextActionStyle(color: Theme.danger))
+                            .disabled(state.busy || (item.block?.isActive == true && !item.canHandBack(at: state.serverNow)))
                         }
                         .frame(minHeight: 30)
                     }
                     .frame(minHeight: 50)
                 }
+            }
+            .confirmationDialog("Stop holding \(handBackTarget?.profile.displayName ?? "")'s key?",
+                                isPresented: Binding { handBackTarget != nil } set: { if !$0 { handBackTarget = nil } },
+                                titleVisibility: .visible, presenting: handBackTarget) { item in
+                Button("Stop holding") { Task { await state.handBack(item.key) } }
+            } message: { item in
+                Text.stopHolding(whileLocked: item.profile.displayName)
             }
         }
     }

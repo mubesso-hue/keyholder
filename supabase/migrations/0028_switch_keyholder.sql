@@ -220,7 +220,7 @@ begin
 
   v_name := public._name(me);
   perform public._event(k.locked_id, b.id, 'key_handed_back');
-  perform public._notify(k.locked_id, v_name || ' handed back your key',
+  perform public._notify(k.locked_id, v_name || ' wants to stop holding your key',
     'Choose who''s next. ' || v_name || ' keeps it until someone accepts.',
     'KEY_SWITCH_DECIDED', jsonb_build_object('request_id', w.id, 'approved', true));
   return w;

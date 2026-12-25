@@ -188,7 +188,7 @@ const RULES: Rule[] = [
   [rx("(.+) would like to switch keyholders"), (n) => `${who(n)} aimerait changer de keyholder`],
   [rx("(.+) said yes to the switch"), (n) => `${who(n)} a accepté le changement`],
   [rx("(.+) said no to the switch"), (n) => `${who(n)} a refusé le changement`],
-  [rx("(.+) handed back your key"), (n) => `${who(n)} souhaite rendre votre clé`],
+  [rx("(.+) wants to stop holding your key"), (n) => `${who(n)} ne souhaite plus garder votre clé`],
   [rx("(.+) has your key now"), (n) => `${who(n)} garde désormais votre clé`],
   [rx("You no longer hold (.+)'s key"), (n) => `Vous ne gardez plus la clé ${ofWho(n)}`],
 

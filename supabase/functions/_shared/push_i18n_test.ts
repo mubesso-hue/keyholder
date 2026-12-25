@@ -119,7 +119,7 @@ const SENTENCES: string[] = [
   "Choose who's next. Léa keeps your key until someone accepts.",
   "Léa said no to the switch",
   "Ask again, or use the emergency unlock.",
-  "Léa handed back your key",
+  "Léa wants to stop holding your key",
   "Choose who's next. Léa keeps it until someone accepts.",
   "Léa has your key now",
   "Your lock and your streak continue.",

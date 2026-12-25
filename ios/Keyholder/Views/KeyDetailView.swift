@@ -48,10 +48,13 @@ struct KeyDetailView: View {
                 Button { state.sheet = .decide(held) } label: { Label("Give time…", systemImage: "clock") }
             }
             Button { renameTarget = held.profile } label: { Label("Rename…", systemImage: "pencil") }
-            Button(role: .destructive) { confirmStop = true } label: {
+            // While they're locked, the key first has to find someone new.
+            Button(role: .destructive) {
+                if held.block?.isActive == true { confirmHandBack = true } else { confirmStop = true }
+            } label: {
                 Label("Stop holding their key", systemImage: "xmark.circle")
             }
-            .disabled(held.block?.isActive == true)
+            .disabled(held.block?.isActive == true && !held.canHandBack(at: state.serverNow))
         } label: {
             SkyPixelArt(.more, scale: 2)
                 .frame(width: 44, height: 44, alignment: .trailing)
@@ -317,14 +320,13 @@ struct KeyDetailView: View {
     @ViewBuilder
     private func bottomAction(_ held: HeldKey, block: Block?) -> some View {
         VStack(spacing: 4) {
-            if let block {
-                // Not while the lock is ending anyway, nor twice.
-                if !block.isBreakingGlass, held.keySwitch?.isAgreed(at: state.serverNow) != true {
-                    Button("Hand back the key") { confirmHandBack = true }
+            if block != nil {
+                if held.canHandBack(at: state.serverNow) {
+                    Button("Stop holding their key") { confirmHandBack = true }
                         .buttonStyle(TextActionStyle(color: Theme.text))
                         .frame(minHeight: 44)
                         .disabled(state.busy)
-                    Text("\(held.profile.displayName) chooses someone new. You keep it until then.")
+                    Text("They stay locked and keep their streak. You hold it until someone new accepts.")
                         .font(Theme.sans(12))
                         .foregroundStyle(.skyMuted)
                         .padding(.bottom, 10)
@@ -348,10 +350,10 @@ struct KeyDetailView: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .confirmationDialog("Hand back \(held.profile.displayName)'s key?", isPresented: $confirmHandBack, titleVisibility: .visible) {
-            Button("Hand it back") { Task { await state.handBack(held.key) } }
+        .confirmationDialog("Stop holding \(held.profile.displayName)'s key?", isPresented: $confirmHandBack, titleVisibility: .visible) {
+            Button("Stop holding") { Task { await state.handBack(held.key) } }
         } message: {
-            Text("\(held.profile.displayName) is told right away. You keep the key until someone new accepts it, and you can't take this back.")
+            Text.stopHolding(whileLocked: held.profile.displayName)
         }
         .confirmationDialog("End \(held.profile.displayName)'s block?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("End block", role: .destructive) { Task { await end(held) } }
@@ -485,4 +487,11 @@ struct KeyDetailView: View {
 private extension String {
     /// "keep 2 more apps open" → "Keep 2 more apps open".
     var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+}
+
+extension Text {
+    /// What happens to a running lock when its keyholder stops holding the key.
+    static func stopHolding(whileLocked name: String) -> Text {
+        Text("\(name) is told right away, stays locked and keeps their streak. You hold the key until someone new accepts it, and you can't take this back.")
+    }
 }

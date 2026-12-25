@@ -111,16 +111,6 @@
         }
       }
     },
-    "%@ chooses someone new. You keep it until then." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ choisit quelqu’un d’autre. Vous la gardez jusque-là."
-          }
-        }
-      }
-    },
     "%@ decides how much. Turning it down is always up to you." : {
       "localizations" : {
         "fr" : {
@@ -207,16 +197,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ vous a accordé du temps jusqu’à minuit."
-          }
-        }
-      }
-    },
-    "%@ handed back your key" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ souhaite rendre votre clé"
           }
         }
       }
@@ -361,12 +341,12 @@
         }
       }
     },
-    "%@ is told right away. You keep the key until someone new accepts it, and you can't take this back." : {
+    "%@ is told right away, stays locked and keeps their streak. You hold the key until someone new accepts it, and you can't take this back." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ est au courant tout de suite. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte, et vous ne pouvez pas revenir en arrière."
+            "value" : "%@ est au courant tout de suite. Son verrouillage et sa série continuent. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte, et vous ne pouvez pas revenir en arrière."
           }
         }
       }
@@ -587,6 +567,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ veut %@"
+          }
+        }
+      }
+    },
+    "%@ wants to stop holding your key" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ ne souhaite plus garder votre clé"
           }
         }
       }
@@ -3237,36 +3227,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Compris"
-          }
-        }
-      }
-    },
-    "Hand back %@'s key?" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rendre la clé de %@ ?"
-          }
-        }
-      }
-    },
-    "Hand back the key" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rendre la clé"
-          }
-        }
-      }
-    },
-    "Hand it back" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rendre la clé"
           }
         }
       }
@@ -6387,6 +6347,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La personne ouvre Keyholder, touche Saisir un code et tape ce code. Valable jusqu’au %@."
+          }
+        }
+      }
+    },
+    "They stay locked and keep their streak. You hold it until someone new accepts." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Son verrouillage et sa série continuent. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte."
           }
         }
       }

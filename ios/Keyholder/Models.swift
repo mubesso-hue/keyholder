@@ -352,6 +352,13 @@ struct HeldKey: Codable, Identifiable, Equatable {
     var keySwitch: KeySwitch? = nil
 
     var id: UUID { key.id }
+
+    /// They're locked, and the key could start looking for someone new: not
+    /// while the lock is ending anyway, nor once it already does.
+    func canHandBack(at now: Date) -> Bool {
+        guard let block, block.isActive else { return false }
+        return !block.isBreakingGlass && keySwitch?.isAgreed(at: now) != true
+    }
 }
 
 /// Everything the home screen needs. Produced by the `me_snapshot()` RPC.

@@ -182,7 +182,7 @@ struct SwitchNote: View {
                 sendButton(String(localized: "Choose who's next"))
             }
         case .handedBack:
-            card(String(localized: "\(holder) handed back your key"),
+            card(String(localized: "\(holder) wants to stop holding your key"),
                  String(localized: "\(holder) keeps it until someone accepts.")) {
                 sendButton(String(localized: "Choose who's next"))
             }

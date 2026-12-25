@@ -1381,7 +1381,7 @@ select pg_temp.ok(:'handed', 'the keyholder hands the key back');
 select pg_temp.ok((select id = :'sw5' from public.hand_back_key(:'arikey')), 'once');
 select pg_temp.ok((select holder_id = :'ari' from public.keys where locked_id = :'mia' and status = 'active'), 'and keeps it until someone new accepts');
 select pg_temp.as_user(:'mia');
-select pg_temp.ok((select title = 'Ari handed back your key' and body = 'Choose who''s next. Ari keeps it until someone accepts.' from public.notifications where user_id = :'mia' and data ->> 'request_id' = :'sw5'), 'the locked person is told');
+select pg_temp.ok((select title = 'Ari wants to stop holding your key' and body = 'Choose who''s next. Ari keeps it until someone accepts.' from public.notifications where user_id = :'mia' and data ->> 'request_id' = :'sw5'), 'the locked person is told');
 select public.cancel_key_switch();
 select pg_temp.ok((select status = 'approved' from public.key_switches where id = :'sw5'), 'which they cannot undo');
 
