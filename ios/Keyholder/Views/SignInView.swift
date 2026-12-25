@@ -97,7 +97,8 @@ struct SignInView: View {
                 PixelArt(.bear, scale: 5)
                     .padding(.bottom, 14)
             }
-            TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"))
+            TitleText(invited ? String(localized: "You're *invited*") : String(localized: "Start *here*"),
+                      size: compact ? 40 : 48)
             Text(invited
                  ? String(localized: "Sign in to see who it's from and what they're asking.")
                  : String(localized: "One tap makes your account. No email, no password."))
@@ -106,7 +107,7 @@ struct SignInView: View {
                 .padding(.top, compact ? 4 : 8)
 
             offer(compact: compact)
-                .padding(.top, compact ? 14 : 20)
+                .padding(.top, compact ? 12 : 20)
 
             Spacer(minLength: compact ? 12 : 16)
         }
@@ -116,21 +117,22 @@ struct SignInView: View {
     /// and are shown at Lock, before anything is charged.
     private func offer(compact: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            offerRow(.key, "Holding a key is free", "Always. For as many people as you like.")
+            offerRow(.key, "Holding a key is free", "Always. For as many people as you like.", compact: compact)
             if !invited {
                 RowDivider()
                 offerRow(.lock, "Locking your phone: Keyholder Plus",
-                         "Monthly, yearly, or once for good. You see the prices when you first lock.")
+                         "Monthly, yearly, or once for good. You see the prices when you first lock.", compact: compact)
             }
             RowDivider()
             offerRow(.bearHead, "Private by design",
-                     "Your keyholder sees your streak, your requests and whether your block is on. Never which apps.")
+                     "Your keyholder sees your streak, your requests and whether your block is on. Never which apps.", compact: compact)
         }
         .padding(.vertical, compact ? -6 : 0)
         .panel(radius: 18, padding: 16)
     }
 
-    private func offerRow(_ sprite: PixelSprite, _ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
+    private func offerRow(_ sprite: PixelSprite, _ title: LocalizedStringKey, _ detail: LocalizedStringKey,
+                          compact: Bool) -> some View {
         HStack(alignment: .top, spacing: 14) {
             PixelArt(sprite, scale: 2, tint: Theme.text)
                 .frame(width: 28, height: 28)
@@ -146,7 +148,7 @@ struct SignInView: View {
             }
             Spacer(minLength: 0)
         }
-        .padding(.vertical, 10)
+        .padding(.vertical, compact ? 7 : 10)
         .accessibilityElement(children: .combine)
     }
 
