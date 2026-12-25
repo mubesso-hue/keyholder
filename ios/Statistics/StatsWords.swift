@@ -41,8 +41,14 @@ enum StatsWords {
         }
     }
 
-    /// "Wednesday, December 23", "December 21 – 27", "December".
+    /// "Wednesday, December 23", "December 21 – 27", "December". It stands
+    /// alone, so it starts with a capital in French too: "Décembre".
     static func title(_ period: StatsPeriod, now: Date, calendar: Calendar = StatsPeriod.calendar) -> String {
+        let words = date(period, now: now, calendar: calendar)
+        return words.prefix(1).localizedUppercase + words.dropFirst()
+    }
+
+    private static func date(_ period: StatsPeriod, now: Date, calendar: Calendar) -> String {
         let thisYear = calendar.isDate(period.start, equalTo: now, toGranularity: .year)
         switch period.span {
         case .day:

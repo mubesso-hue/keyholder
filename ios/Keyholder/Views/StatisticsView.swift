@@ -127,7 +127,7 @@ struct StatisticsView: View {
 
     private var dates: some View {
         HStack(spacing: 0) {
-            arrow("chevron.left", label: String(localized: "Earlier"), enabled: period.start > earliest) {
+            arrow("chevron.left", label: String(localized: "Earlier"), side: .leading, enabled: period.start > earliest) {
                 day = period.previous(calendar: calendar).start
             }
             Text(StatsWords.title(period, now: now, calendar: calendar))
@@ -136,7 +136,7 @@ struct StatisticsView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity)
-            arrow("chevron.right", label: String(localized: "Later"), enabled: !isCurrent) {
+            arrow("chevron.right", label: String(localized: "Later"), side: .trailing, enabled: !isCurrent) {
                 let next = period.next(calendar: calendar)
                 day = next.contains(now) ? nil : next.start
             }
@@ -144,13 +144,15 @@ struct StatisticsView: View {
         .followsSky()
     }
 
-    private func arrow(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
+    private func arrow(_ symbol: String, label: String, side: Alignment, enabled: Bool,
+                       action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.skyText)
                 .opacity(enabled ? 1 : 0.3)
-                .frame(width: 44, height: 44)
+                .padding(.horizontal, 4)
+                .frame(width: 44, height: 44, alignment: side)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -272,7 +274,9 @@ struct StatisticsView: View {
     private func askedCard(_ count: UsageHistory.Asked) -> some View {
         HStack(alignment: .top, spacing: 8) {
             figure("\(count.asked)", String(localized: "asked"))
+            Spacer(minLength: 0)
             figure("\(count.yes)", String(localized: "yes"))
+            Spacer(minLength: 0)
             figure(StatsWords.length(count.given), String(localized: "time given"))
         }
         .panel(padding: 18)
@@ -282,7 +286,9 @@ struct StatisticsView: View {
         let current = streak.currentSeconds(at: now)
         return HStack(alignment: .top, spacing: 8) {
             figure(StreakState.format(current), String(localized: "streak"))
+                .frame(maxWidth: .infinity, alignment: .leading)
             figure(StreakState.format(max(current, streak.bestSeconds)), String(localized: "record"))
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
         .panel(padding: 18)
     }
@@ -292,7 +298,6 @@ struct StatisticsView: View {
             Text(value).font(Theme.sans(20, .medium)).foregroundStyle(Theme.text).lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(Theme.small).foregroundStyle(Theme.muted).lineLimit(1).minimumScaleFactor(0.7)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 
@@ -305,8 +310,11 @@ struct StatisticsView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title(moment)).font(Theme.body).foregroundStyle(Theme.text)
+                            .fixedSize(horizontal: false, vertical: true)
                         Text(moment.at.shortTime).font(Theme.small).foregroundStyle(Theme.muted)
                     }
+                    // What was asked stays on one line; a long name wraps.
+                    .layoutPriority(1)
                     Spacer(minLength: 8)
                     Text(outcome(moment))
                         .font(Theme.label)
@@ -390,7 +398,10 @@ private struct ScreenTimeCard: View {
     private func card(@ViewBuilder _ content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             cardTitle(String(localized: "Screen time, whole iPhone"))
-            content().frame(height: ScreenTimeStory.height(for: period.span))
+            ScreenTimeStory.longest(period, now: now)
+                .fixedSize(horizontal: false, vertical: true)
+                .hidden()
+                .overlay(alignment: .topLeading) { content() }
         }
         .panel(padding: 18)
     }

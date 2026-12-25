@@ -14,8 +14,6 @@ extension Theme {
 struct StatsTotal: View {
     let minutes: Int
     let comparison: String?
-    /// The extension's room is measured in advance: one line, smaller if need be.
-    var oneLine = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 3) {
@@ -28,9 +26,7 @@ struct StatsTotal: View {
                 Text(comparison)
                     .font(Theme.label)
                     .foregroundStyle(Theme.text)
-                    .lineLimit(oneLine ? 1 : nil)
-                    .minimumScaleFactor(oneLine ? 0.6 : 1)
-                    .fixedSize(horizontal: false, vertical: !oneLine)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .accessibilityElement(children: .combine)
@@ -125,7 +121,7 @@ struct ScreenTimeStory: View {
             if let period, let total = figures.total {
                 StatsTotal(minutes: total, comparison: figures.compared.map {
                     StatsWords.comparison($0.current, with: $0.reference, period: period, atThisPoint: $0.atThisPoint)
-                }, oneLine: true)
+                })
                 if period.span == .week {
                     Spacer(minLength: 12)
                     WeekBars(days: bars(period), colors: [Theme.accent])
@@ -147,11 +143,12 @@ struct ScreenTimeStory: View {
         }
     }
 
-    /// The room it takes, known before iOS draws it: the page can't measure
-    /// what another process puts there.
-    static func height(for span: StatsSpan) -> CGFloat {
-        let total = Theme.scaled(28) * 1.35 + 3 + Theme.scaled(14) * 1.4
-        guard span == .week else { return total.rounded(.up) }
-        return (total + 14 + WeekBars.barHeight + 24 + 8 + Theme.scaled(12) * 1.4 + 4).rounded(.up)
+    /// The longest it can get for a period, in this language and text size.
+    /// Another process draws the real one, so the page can't measure that:
+    /// it makes room for this instead.
+    static func longest(_ period: StatsPeriod, now: Date) -> ScreenTimeStory {
+        let days = period.days().map { _ -> Int? in 88 }
+        return ScreenTimeStory(period: period, figures: ScreenTimeFigures(
+            total: 5_935, compared: (0, period.span == .month ? 1_255 : 655, period.contains(now)), days: days), now: now)
     }
 }
