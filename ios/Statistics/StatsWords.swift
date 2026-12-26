@@ -67,12 +67,12 @@ enum StatsWords {
         case .days(let count, let almost):
             let days = count == 1 ? String(localized: "1 whole day") : String(localized: "\(count) whole days")
             let words = almost ? String(localized: "almost \(days)") : days
-            return sense.soFar ? String(localized: "That's *\(words)*\nso far.")
-                : String(localized: "That's *\(words),*\nday and night.")
+            return sense.soFar ? String(localized: "That’s *\(words)*\nso far.")
+                : String(localized: "That’s *\(words),*\nday and night.")
         case .share(let share):
             let words = words(share)
-            return sense.soFar ? String(localized: "That's *\(words)*\nyou were awake so far.")
-                : String(localized: "That's *\(words)*\nyou were awake.")
+            return sense.soFar ? String(localized: "That’s *\(words)*\nyou were awake so far.")
+                : String(localized: "That’s *\(words)*\nyou were awake.")
         }
     }
 

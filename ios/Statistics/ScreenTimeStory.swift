@@ -16,7 +16,7 @@ struct ScreenTimeStory: View {
                     StatsWords.comparison($0.current, with: $0.reference, period: period, atThisPoint: $0.atThisPoint)
                 })
                 if let sense {
-                    Rectangle().fill(Theme.divider).frame(height: 1).padding(.vertical, 14)
+                    Rectangle().fill(Theme.divider).frame(height: 1).padding(.top, 14).padding(.bottom, 8)
                     SenseText(sense: sense)
                 }
                 switch period.span {
@@ -55,7 +55,8 @@ extension ScreenTimeSense {
         let calendar = StatsPeriod.calendar
         let today = calendar.startOfDay(for: now)
         guard period.span != .day, period.start < today else { return nil }
-        return ScreenTimeSense(headline: .days(3, almost: true),
+        // Short words are drawn at full size, which takes the most room.
+        return ScreenTimeSense(headline: .days(3, almost: false),
                                support: .share(Share(part: 2, of: 3, closeness: .moreThan)), soFar: period.contains(now))
     }
 }
@@ -68,14 +69,12 @@ private struct SenseText: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            // Always two lines in the same room, whatever size they need.
             ViewThatFits(in: .horizontal) {
                 headline(Self.size)
                 headline(Self.size * 0.86)
                 headline(Self.size * 0.74)
                 headline(Self.size * 0.62)
             }
-            .frame(height: Theme.scaled(Self.size, limit: 1.12) * 2.1, alignment: .bottomLeading)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: TitleWord.plain(StatsWords.headline(sense))))
             if let support = sense.support {

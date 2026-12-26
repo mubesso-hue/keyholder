@@ -8921,7 +8921,7 @@
         }
       }
     },
-    "That's *%@*\nso far." : {
+    "That’s *%@*\nso far." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -8931,7 +8931,7 @@
         }
       }
     },
-    "That's *%@,*\nday and night." : {
+    "That’s *%@,*\nday and night." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -8941,7 +8941,7 @@
         }
       }
     },
-    "That's *%@*\nyou were awake so far." : {
+    "That’s *%@*\nyou were awake so far." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
@@ -8951,7 +8951,7 @@
         }
       }
     },
-    "That's *%@*\nyou were awake." : {
+    "That’s *%@*\nyou were awake." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
