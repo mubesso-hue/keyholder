@@ -265,7 +265,8 @@ Both switches last 7 days: `0029_switch_deadline.sql` applied and `send-push`
 deployed with its French (version 22, 26 Dec 2026), with a reminder one day
 before. If nobody accepts, a keyholder who said yes keeps the key and the lock
 goes on; one who wanted to stop is let go and the lock ends, the streak paused
-for 24 hours. The dates are on the home page from build 36.
+for 24 hours. The dates are on the home page from build 36 (9871eb1, Testers
+only, 27 Dec 2026). Not yet tried on a phone.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
