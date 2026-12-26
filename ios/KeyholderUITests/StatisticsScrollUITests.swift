@@ -2,14 +2,19 @@ import XCTest
 
 /// The statistics page scrolls wherever the finger lands. The screen time
 /// report on it is drawn by another process, which takes every touch on it
-/// unless the app keeps them: `-PageReport` puts the real one on the page.
+/// unless the app keeps them. The simulator never starts the report, so
+/// something else from another process takes its place (`-PageReport`).
 final class StatisticsScrollUITests: XCTestCase {
     private var app: XCUIApplication!
 
     override func setUp() {
         continueAfterFailure = true
+        open("-PageReport")
+    }
+
+    private func open(_ report: String) {
         app = XCUIApplication()
-        app.launchArguments = ["-StoreShot", "home", "-PageOpen", "statistics", "-PageReport", "-ScreenTimeAllowed"]
+        app.launchArguments = ["-StoreShot", "home", "-PageOpen", "statistics", report]
         app.launch()
         XCTAssertTrue(cardTitle.waitForExistence(timeout: 20), "No screen time card")
         // The report comes from its own process, a little after the page.
@@ -56,6 +61,16 @@ final class StatisticsScrollUITests: XCTestCase {
             XCTAssertLessThan(moved, -60, "A finger \(below) points into the report doesn't scroll the page")
             _ = drag(from: 8, app.frame.height * 0.7, up: cardTitle.frame.minY - title.minY)
         }
+    }
+
+    /// The checks here mean something only while this holds: without the app's
+    /// layer, a finger on the other process's view doesn't scroll the page.
+    func testWithoutTheLayerTheReportTakesTheTouches() {
+        open("-PageBareReport")
+        bringUpTheCard()
+        picture("statistics-report-bare")
+        let moved = drag(from: app.frame.midX, cardTitle.frame.maxY + 140, up: -110)
+        XCTAssertLessThan(abs(moved), 20, "The stand-in doesn't take touches: it can't stand in for the report")
     }
 
     func testAFlickOnTheReportScrollsThePage() {

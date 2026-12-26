@@ -384,6 +384,20 @@ private struct ScreenTimeCard: View {
     }()
 
     var body: some View {
+        #if DEBUG
+        if PageCheck.bareReport {
+            card { OtherProcess() }
+        } else if PageCheck.report {
+            card { OtherProcess().keepingTouches() }
+        } else {
+            real
+        }
+        #else
+        real
+        #endif
+    }
+
+    @ViewBuilder private var real: some View {
         if let sample {
             card { sample }
         } else if screenTime.isAuthorized, Self.extensionIncluded {
@@ -391,8 +405,7 @@ private struct ScreenTimeCard: View {
                 DeviceActivityReport(ScreenTimeReport.context(period.span), filter: ScreenTimeReport.filter(period))
                     // A new page is a new report, not the last one changing.
                     .id(period)
-                    .allowsHitTesting(false)
-                    .overlay { KeepsTouches().accessibilityHidden(true) }
+                    .keepingTouches()
             }
         }
     }
@@ -410,7 +423,7 @@ private struct ScreenTimeCard: View {
 
     private var sample: ScreenTimeStory? {
         #if DEBUG
-        guard state.storeShot != nil, !PageCheck.report else { return nil }
+        guard state.storeShot != nil else { return nil }
         return ScreenTimeStory(period: period, figures: .make(StoreShot.screenTime(now: now), period: period, now: now), now: now)
         #else
         return nil
@@ -431,6 +444,12 @@ private struct KeepsTouches: UIViewRepresentable {
     }
 
     func updateUIView(_ view: UIView, context: Context) {}
+}
+
+private extension View {
+    func keepingTouches() -> some View {
+        allowsHitTesting(false).overlay { KeepsTouches().accessibilityHidden(true) }
+    }
 }
 
 // MARK: - Charts

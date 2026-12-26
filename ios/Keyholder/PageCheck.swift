@@ -1,5 +1,7 @@
 #if DEBUG
 import Foundation
+import PhotosUI
+import SwiftUI
 
 /// More of the store screenshots' made-up story, in Debug builds only, so the
 /// UI tests can photograph every page and every situation (`PagesUITests`):
@@ -9,7 +11,8 @@ import Foundation
 ///     -PageHolder "Grand-mère Marie ❤️"             another name for the keyholder
 ///     -ScreenTimeAllowed                            as if Screen Time access was given
 ///     -PageHeavy                                    a lot more screen time on the statistics page
-///     -PageReport                                   iOS's own screen time report on that page, not a picture of one
+///     -PageReport                                   something another process draws, in place of that page's report
+///     -PageBareReport                               the same, without what keeps its touches in the app
 ///
 /// No account, no network, nothing blocked.
 enum PageCheck {
@@ -55,8 +58,8 @@ enum PageCheck {
 
     static let heavy = ProcessInfo.processInfo.arguments.contains("-PageHeavy")
 
-    /// The simulator has no numbers for it, but it takes touches like the real one.
-    static let report = ProcessInfo.processInfo.arguments.contains("-PageReport")
+    static let bareReport = ProcessInfo.processInfo.arguments.contains("-PageBareReport")
+    static let report = bareReport || ProcessInfo.processInfo.arguments.contains("-PageReport")
 
     /// The sheet `-PageOpen` names, if it names one.
     static func sheet(_ snapshot: Snapshot) -> AppState.Sheet? {
@@ -215,6 +218,16 @@ enum PageCheck {
             fatalError("PageCheck: the made-up situation \(situation?.rawValue ?? "") doesn't match the models")
         }
         return changed
+    }
+}
+
+/// Stands in for the screen time report, which the simulator never starts.
+/// The photo picker is drawn by another process too, and takes touches the same way.
+struct OtherProcess: View {
+    var body: some View {
+        PhotosPicker(selection: .constant([]), matching: .images) { EmptyView() }
+            .photosPickerStyle(.inline)
+            .photosPickerAccessoryVisibility(.hidden)
     }
 }
 #endif
