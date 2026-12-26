@@ -81,4 +81,11 @@ extension Date {
 
     var shortTime: String { Self.timeFormatter.string(from: self) }
     var shortDateTime: String { Self.dateTimeFormatter.string(from: self) }
+
+    /// The day something ends, in a sentence: "Saturday, January 2". With the
+    /// time once it is less than a day away.
+    func deadline(from now: Date) -> String {
+        let day = Date.FormatStyle.dateTime.weekday(.wide).month(.wide).day()
+        return formatted(timeIntervalSince(now) < 86_400 ? day.hour().minute() : day)
+    }
 }

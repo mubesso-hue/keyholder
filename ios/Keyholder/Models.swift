@@ -279,6 +279,8 @@ struct KeySwitch: Codable, Identifiable, Equatable {
         /// Someone new may be invited.
         case approved
         case denied, cancelled, expired, done
+        /// They had their yes, and nobody accepted in 7 days (migration 0029).
+        case ranOut = "ran_out"
         /// Added on the server after this build.
         case other
 
@@ -295,7 +297,8 @@ struct KeySwitch: Codable, Identifiable, Equatable {
     /// keyholder is told once the key has moved.
     let quiet: Bool
     let createdAt: Date
-    /// A day to answer, then a week to find someone. Nil: handed back, no limit.
+    /// A day to answer, then a week to find someone, whoever wanted the switch.
+    /// At the end of a key that was handed back, the lock ends.
     let expiresAt: Date?
     let closedAt: Date?
     /// The invite sent for it, for as long as it can be used. Mine only.
@@ -308,7 +311,7 @@ struct KeySwitch: Codable, Identifiable, Equatable {
     private func isOver(at now: Date) -> Bool { expiresAt.map { $0 <= now } ?? false }
 
     /// What the home page of the locked person says about it.
-    enum Note: Equatable { case waiting, agreed, handedBack, sent, refused, unanswered, done }
+    enum Note: Equatable { case waiting, agreed, handedBack, sent, refused, unanswered, ranOut, done }
 
     func note(isLocked: Bool, at now: Date) -> Note? {
         switch status {
@@ -316,12 +319,16 @@ struct KeySwitch: Codable, Identifiable, Equatable {
             guard isLocked else { return nil }
             return isPending(at: now) ? .waiting : .unanswered
         case .approved:
-            guard isAgreed(at: now) else { return nil }
+            guard isAgreed(at: now) else {
+                // Not locked, another can start at once. Handed back, the lock is ending.
+                return isLocked && !quiet && !isHandedBack ? .ranOut : nil
+            }
             if let invite, invite.expiresAt > now { return .sent }
             if isHandedBack { return .handedBack }
             return quiet ? nil : .agreed
         case .denied: return isLocked ? .refused : nil
         case .expired: return isLocked ? .unanswered : nil
+        case .ranOut: return isLocked ? .ranOut : nil
         case .done: return .done
         case .cancelled, .other: return nil
         }

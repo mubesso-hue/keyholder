@@ -162,13 +162,14 @@ struct SwitchNote: View {
     let note: KeySwitch.Note
     let holder: String
     let isLocked: Bool
+    let now: Date
 
     /// The notes that ask for something, under the title. The others sit
     /// above the page's main button.
     static func isOnTop(_ note: KeySwitch.Note) -> Bool {
         switch note {
         case .agreed, .handedBack, .sent: return true
-        case .waiting, .refused, .unanswered, .done: return false
+        case .waiting, .refused, .unanswered, .ranOut, .done: return false
         }
     }
 
@@ -183,19 +184,28 @@ struct SwitchNote: View {
             .panel(padding: 14)
         case .agreed:
             card(String(localized: "\(holder) said yes to the switch"),
-                 String(localized: "\(holder) keeps your key until someone accepts.")) {
+                 withDeadline { String(localized: "Choose someone by \($0). \(holder) keeps your key until they accept.") }) {
                 sendButton(String(localized: "Choose who's next"))
             }
         case .handedBack:
             card(String(localized: "\(holder) wants to stop holding your key"),
-                 String(localized: "\(holder) keeps it until someone accepts.")) {
+                 withDeadline {
+                     isLocked ? String(localized: "Choose someone by \($0). Until then, you can still ask \(holder) for time.")
+                              : String(localized: "Choose someone by \($0). \(holder) keeps your key until they accept.")
+                 }) {
                 sendButton(String(localized: "Choose who's next"))
             }
         case .sent:
             card(String(localized: "Waiting for someone to accept"),
-                 keySwitch.quiet && !isLocked
-                    ? String(localized: "\(holder) keeps your key until then. Locking now cancels the invite.")
-                    : String(localized: "\(holder) keeps your key until then.")) {
+                 withDeadline {
+                     if keySwitch.quiet && !isLocked {
+                         String(localized: "The invite works until \($0). Locking before then cancels it.")
+                     } else if keySwitch.isHandedBack && isLocked {
+                         String(localized: "The invite works until \($0). Until then, you can still ask \(holder) for time.")
+                     } else {
+                         String(localized: "The invite works until \($0). \(holder) keeps your key until they accept.")
+                     }
+                 }) {
                 HStack(spacing: 6) {
                     sendButton(String(localized: "Show the invite"))
                     // A key that was handed back can't be refused.
@@ -206,6 +216,8 @@ struct SwitchNote: View {
             words(String(localized: "\(holder) said no to the switch"), String(localized: "Ask again, or use the emergency unlock."))
         case .unanswered:
             words(String(localized: "\(holder) didn't answer about the switch"), String(localized: "Ask again, or use the emergency unlock."))
+        case .ranOut:
+            words(String(localized: "The switch ran out"), String(localized: "\(holder) still has your key. You can ask again."))
         case .done:
             words(String(localized: "\(holder) has your key now"),
                   isLocked ? String(localized: "Your lock and your streak continue.")
@@ -213,12 +225,25 @@ struct SwitchNote: View {
         }
     }
 
-    private func words(_ title: String, _ detail: String) -> some View {
+    /// Words that say when the 7 days end, with the date standing out.
+    private func withDeadline(_ words: (String) -> String) -> Text {
+        guard let expiresAt = keySwitch.expiresAt else {
+            return Text("\(holder) keeps your key until someone accepts.")
+        }
+        let date = expiresAt.deadline(from: now)
+        let all = words(date)
+        guard let range = all.range(of: date) else { return Text(all) }
+        return Text(all[..<range.lowerBound]) + Text(date).foregroundStyle(.skyAllowance) + Text(all[range.upperBound...])
+    }
+
+    private func words(_ title: String, _ detail: String) -> some View { words(title, Text(detail)) }
+
+    private func words(_ title: String, _ detail: Text) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title)
                 .font(Theme.sans(14, .semibold))
                 .foregroundStyle(.skyText)
-            Text(detail)
+            detail
                 .font(Theme.label)
                 .foregroundStyle(.skyMuted)
         }
@@ -226,7 +251,7 @@ struct SwitchNote: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func card<Actions: View>(_ title: String, _ detail: String,
+    private func card<Actions: View>(_ title: String, _ detail: Text,
                                      @ViewBuilder actions: () -> Actions) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             words(title, detail)

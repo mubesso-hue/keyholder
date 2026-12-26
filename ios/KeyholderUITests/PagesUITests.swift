@@ -66,11 +66,13 @@ final class PagesUITests: XCTestCase {
     /// Switching keyholders, for all three people.
     func testSwitch() {
         for state in ["switchAsked", "switchYes", "switchHandedBack", "switchSent", "switchNo", "switchSilent",
+                      "switchLastDay", "switchSentBack", "switchRanOut", "switchReleased",
                       "switchDone", "switchDoneOpen", "switchReady"] {
             shoot("home-\(state)", ["-StoreShot", "request", "-PageState", state, "-PageOpen", "home"])
         }
         shoot("home-switchAsks", ["-StoreShot", "request", "-PageState", "switchAsks", "-PageOpen", "home"])
         shoot("key-switchLeaves", ["-StoreShot", "key", "-PageState", "switchLeaves"], screens: 3)
+        shoot("key-switchLeavesBack", ["-StoreShot", "key", "-PageState", "switchLeavesBack"])
 
         let app = open(["-StoreShot", "home", "-PageOpen", "switch"])
         picture("switch-1")

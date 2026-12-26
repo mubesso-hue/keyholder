@@ -45,6 +45,11 @@ function ofWho(name: string): string {
   return name === "Someone" ? "de quelqu’un" : `de ${name}`;
 }
 
+// After "à": "à Léa", "à quelqu’un".
+function toWho(name: string): string {
+  return name === "Someone" ? "quelqu’un" : name;
+}
+
 // public._fmt_minutes: "45 min", "2 h", "1 h 30 min". Same in French.
 function minutes(s: string): string {
   return s;
@@ -193,6 +198,10 @@ const RULES: Rule[] = [
   [rx("You no longer hold (.+)'s key"), (n) => `Vous ne gardez plus la clé ${ofWho(n)}`],
 
   // ---- titles without a name -------------------------------------------------
+  // A switch has a deadline (migration 0029).
+  exact("One day left to switch", "Plus qu’un jour pour changer de keyholder"),
+  exact("Your lock ends tomorrow", "Votre verrouillage prend fin demain"),
+  exact("The switch ran out", "Le délai pour changer est écoulé"),
   exact("Your lock was lifted", "Votre verrouillage a été levé"),
   exact("Your block was lifted", "Votre verrouillage a été levé"),
   exact("Your lock has ended", "Votre verrouillage a pris fin"),
@@ -283,6 +292,26 @@ const RULES: Rule[] = [
     "Vous gardez sa clé jusqu’à ce que quelqu’un d’autre l’accepte."),
   [rx("Choose who's next\\. (.+) keeps (?:your key|it) until someone accepts\\."),
     (n) => `Choisissez à qui confier votre clé. ${who(n)} la garde jusqu’à ce que quelqu’un accepte.`],
+  // ... with a deadline (migration 0029).
+  [rx("You have 7 days to choose who's next\\. (.+) keeps your key until someone accepts\\."),
+    (n) => `Vous avez 7${NBSP}jours pour choisir à qui confier votre clé. ${who(n)} la garde jusqu’à ce que quelqu’un accepte.`],
+  [rx("Choose who's next within 7 days, or your lock ends\\. (.+) keeps it until someone accepts\\."),
+    (n) => `Confiez votre clé à quelqu’un d’autre dans les 7${NBSP}jours, sinon votre verrouillage prendra fin. ${who(n)} la garde jusqu’à ce que quelqu’un accepte.`],
+  [rx("Choose who's next by tomorrow, or you'll have to ask (.+) again\\."),
+    (n) => `Choisissez à qui confier votre clé d’ici demain, sinon il faudra redemander à ${toWho(n)}.`],
+  [rx("Nobody has accepted your invite yet\\. If nobody does by tomorrow, you'll have to ask (.+) again\\."),
+    (n) => `Personne n’a encore accepté votre invitation. Sans réponse d’ici demain, il faudra redemander à ${toWho(n)}.`],
+  [rx("(.+) is letting go of your key\\. Choose who's next to stay locked\\."),
+    (n) => `${who(n)} ne gardera plus votre clé. Confiez-la à quelqu’un d’autre pour rester verrouillé.`],
+  [rx("(.+) is letting go of your key\\. Nobody has accepted your invite yet\\."),
+    (n) => `${who(n)} ne gardera plus votre clé. Personne n’a encore accepté votre invitation.`],
+  [rx("Nobody accepted in 7 days\\. (.+) still has your key\\."),
+    (n) => `Personne n’a accepté en 7${NBSP}jours. ${who(n)} a toujours votre clé.`],
+  exact("Nobody took your key in 7 days. Lock again within 24 hours to keep your streak.",
+    `Personne n’a pris votre clé en 7${NBSP}jours. Verrouillez de nouveau dans les 24${NBSP}heures pour garder votre série.`),
+  exact("Nobody else took it in 7 days, so their lock has ended.",
+    `Personne d’autre ne l’a prise en 7${NBSP}jours${NBSP}: son verrouillage a pris fin.`),
+  exact("Nobody else took it in 7 days.", `Personne d’autre ne l’a prise en 7${NBSP}jours.`),
   exact("Ask again, or use the emergency unlock.", "Demandez de nouveau, ou utilisez le déverrouillage d’urgence."),
   exact("Your lock and your streak continue.", "Votre verrouillage et votre série continuent."),
   exact("You can lock whenever you want.", "Vous pouvez verrouiller quand vous voulez."),

@@ -43,10 +43,14 @@ enum PageCheck {
         /// Switching keyholders: asked, agreed, handed back, invite sent, refused,
         /// no answer, and someone new has the key (locked, then not locked).
         case switchAsked, switchYes, switchHandedBack, switchSent, switchNo, switchSilent, switchDone, switchDoneOpen
+        /// The end of the 7 days: the last day, the invite out for a key handed
+        /// back, nobody accepted, and the lock that ended with it.
+        case switchLastDay, switchSentBack, switchRanOut, switchReleased
         /// Not locked, with the invite for the next keyholder out.
         case switchReady
-        /// The person you hold asks to switch, or is choosing someone new.
-        case switchAsks, switchLeaves
+        /// The person you hold asks to switch, or is choosing someone new: you
+        /// said yes, or you wanted to stop.
+        case switchAsks, switchLeaves, switchLeavesBack
     }
 
     static var situation: Situation? {
@@ -165,6 +169,14 @@ enum PageCheck {
         case .switchSent: story["mySwitch"] = keySwitch("approved", ["invite": invite])
         case .switchNo: story["mySwitch"] = keySwitch("denied", ["closedAt": at(hours: -0.1)])
         case .switchSilent: story["mySwitch"] = keySwitch("expired", ["closedAt": at(hours: -0.1)])
+        case .switchLastDay: story["mySwitch"] = keySwitch("approved", ["askedBy": "holder", "expiresAt": at(hours: 20)])
+        case .switchSentBack: story["mySwitch"] = keySwitch("approved", ["askedBy": "holder", "invite": invite])
+        case .switchRanOut: story["mySwitch"] = keySwitch("ran_out", ["closedAt": at(hours: -0.1)])
+        case .switchReleased:
+            story["keyholder"] = nil
+            story["block"] = nil
+            // `StreakState.isOnGrace` reads the phone's own clock, not the story's.
+            change("streak", ["graceUntil": Date().addingTimeInterval(23 * 3_600).timeIntervalSinceReferenceDate])
         case .switchDone, .switchDoneOpen:
             story["mySwitch"] = keySwitch("done", ["closedAt": at(hours: -0.1)])
             holdKey("Robin")
@@ -174,6 +186,7 @@ enum PageCheck {
             story["mySwitch"] = keySwitch("approved", ["quiet": true, "invite": invite])
         case .switchAsks: heldSwitch(keySwitch("pending"))
         case .switchLeaves: heldSwitch(keySwitch("approved"))
+        case .switchLeavesBack: heldSwitch(keySwitch("approved", ["askedBy": "holder"]))
         case .nobody:
             story["keyholder"] = nil
             story["block"] = nil

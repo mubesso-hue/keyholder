@@ -79,8 +79,8 @@ struct KeyDetailView: View {
                 || held.keySwitch?.isPending(at: state.serverNow) == true {
                 waitingNote(name)
             }
-            if held.keySwitch?.isAgreed(at: state.serverNow) == true {
-                Text("\(name) is choosing a new keyholder. You keep the key until someone accepts.")
+            if let keySwitch = held.keySwitch, keySwitch.isAgreed(at: state.serverNow) {
+                choosing(name, keySwitch)
                     .font(Theme.label)
                     .foregroundStyle(.skyMuted)
                     .fixedSize(horizontal: false, vertical: true)
@@ -317,6 +317,14 @@ struct KeyDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// A key being handed back is let go of when its 7 days end.
+    private func choosing(_ name: String, _ keySwitch: KeySwitch) -> Text {
+        if keySwitch.isHandedBack, let expiresAt = keySwitch.expiresAt {
+            return Text("\(name) is choosing a new keyholder. You keep the key until someone accepts, \(expiresAt.deadline(from: state.serverNow)) at the latest.")
+        }
+        return Text("\(name) is choosing a new keyholder. You keep the key until someone accepts.")
+    }
+
     @ViewBuilder
     private func bottomAction(_ held: HeldKey, block: Block?) -> some View {
         VStack(spacing: 4) {
@@ -326,7 +334,7 @@ struct KeyDetailView: View {
                         .buttonStyle(TextActionStyle(color: Theme.text))
                         .frame(minHeight: 44)
                         .disabled(state.busy)
-                    Text("They stay locked and keep their streak. You hold it until someone new accepts.")
+                    Text("They stay locked and keep their streak. You hold it until someone new accepts, for 7 days at most.")
                         .font(Theme.sans(12))
                         .foregroundStyle(.skyMuted)
                         .padding(.bottom, 10)
@@ -492,6 +500,6 @@ private extension String {
 extension Text {
     /// What happens to a running lock when its keyholder stops holding the key.
     static func stopHolding(whileLocked name: String) -> Text {
-        Text("\(name) is told right away, stays locked and keeps their streak. You hold the key until someone new accepts it, and you can't take this back.")
+        Text("\(name) is told right away, stays locked and keeps their streak. You hold the key until someone new accepts it. If nobody has in 7 days, their lock ends. You can't take this back.")
     }
 }

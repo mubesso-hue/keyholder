@@ -126,6 +126,21 @@ const SENTENCES: string[] = [
   "You can lock whenever you want.",
   "You no longer hold Léa's key",
   "Someone new has it now. Thank you for keeping it safe.",
+  // 0029: a switch has a deadline.
+  "You have 7 days to choose who's next. Léa keeps your key until someone accepts.",
+  "Choose who's next within 7 days, or your lock ends. Léa keeps it until someone accepts.",
+  "One day left to switch",
+  "Choose who's next by tomorrow, or you'll have to ask Léa again.",
+  "Nobody has accepted your invite yet. If nobody does by tomorrow, you'll have to ask Léa again.",
+  "Your lock ends tomorrow",
+  "Léa is letting go of your key. Choose who's next to stay locked.",
+  "Léa is letting go of your key. Nobody has accepted your invite yet.",
+  "The switch ran out",
+  "Nobody accepted in 7 days. Léa still has your key.",
+  "Your lock has ended",
+  "Nobody took your key in 7 days. Lock again within 24 hours to keep your streak.",
+  "Nobody else took it in 7 days, so their lock has ended.",
+  "Nobody else took it in 7 days.",
 ];
 
 Deno.test("every English push sentence has French", () => {
@@ -162,6 +177,10 @@ Deno.test("specific French", () => {
   equal(translate("You no longer hold Someone's key"), "Vous ne gardez plus la clé de quelqu’un", "whose key, default name");
   equal(translate("Choose who's next. Léa keeps it until someone accepts."),
     "Choisissez à qui confier votre clé. Léa la garde jusqu’à ce que quelqu’un accepte.", "handed back");
+  equal(translate("Choose who's next by tomorrow, or you'll have to ask Someone again."),
+    "Choisissez à qui confier votre clé d’ici demain, sinon il faudra redemander à quelqu’un.", "asked again, default name");
+  equal(translate("Nobody accepted in 7 days. Léa still has your key."),
+    `Personne n’a accepté en 7${NBSP}jours. Léa a toujours votre clé.`, "ran out");
   equal(translate("An English sentence nobody wrote a rule for."), null, "unknown stays null");
 });
 

@@ -175,7 +175,7 @@ private struct HomeContent: View {
                 .padding(.top, 28)
 
             if let keySwitch = snapshot.mySwitch, let note = switchNote, SwitchNote.isOnTop(note) {
-                SwitchNote(keySwitch: keySwitch, note: note, holder: holderName, isLocked: block != nil)
+                SwitchNote(keySwitch: keySwitch, note: note, holder: holderName, isLocked: block != nil, now: now)
                     .padding(.top, 12)
             }
 
@@ -214,7 +214,7 @@ private struct HomeContent: View {
                     .followsSky()
             }
             if let keySwitch = snapshot.mySwitch, let note = switchNote, !SwitchNote.isOnTop(note) {
-                switchWords(SwitchNote(keySwitch: keySwitch, note: note, holder: holderName, isLocked: block != nil),
+                switchWords(SwitchNote(keySwitch: keySwitch, note: note, holder: holderName, isLocked: block != nil, now: now),
                             isCard: note == .waiting)
                     .padding(.top, wordsOnCards ? 12 : 24)
             }

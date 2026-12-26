@@ -232,7 +232,7 @@ struct SettingsView: View {
         switch switchNote {
         case .waiting, .sent: return String(localized: "Waiting…")
         case .agreed, .handedBack: return String(localized: "Choose who's next")
-        case .refused, .unanswered, .done, nil: return ""
+        case .refused, .unanswered, .ranOut, .done, nil: return ""
         }
     }
 
@@ -245,7 +245,7 @@ struct SettingsView: View {
         // Its card on the home page has the way to withdraw it.
         case .waiting: state.path = []
         case .agreed, .handedBack, .sent: state.sheet = .switchInvite
-        case .refused, .unanswered, .done, nil: state.sheet = .switchKeyholder
+        case .refused, .unanswered, .ranOut, .done, nil: state.sheet = .switchKeyholder
         }
     }
 

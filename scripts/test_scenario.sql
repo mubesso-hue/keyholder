@@ -1375,13 +1375,13 @@ select pg_temp.ok((select count(*) = 1 and bool_and(type = 'keyholder_switched')
 select pg_temp.ok((select count(*) = 0 from public.profiles where id = :'sol'), 'or who was there before');
 reset role;
 
--- Handed back: no asking, no time limit, and no way to refuse it.
-select id as sw5, status = 'approved' and asked_by = 'holder' and expires_at is null as handed from public.hand_back_key(:'arikey') \gset
+-- Handed back: no asking, 7 days to find someone (0029), and no way to refuse it.
+select id as sw5, status = 'approved' and asked_by = 'holder' and expires_at = now() + interval '7 days' as handed from public.hand_back_key(:'arikey') \gset
 select pg_temp.ok(:'handed', 'the keyholder hands the key back');
 select pg_temp.ok((select id = :'sw5' from public.hand_back_key(:'arikey')), 'once');
 select pg_temp.ok((select holder_id = :'ari' from public.keys where locked_id = :'mia' and status = 'active'), 'and keeps it until someone new accepts');
 select pg_temp.as_user(:'mia');
-select pg_temp.ok((select title = 'Ari wants to stop holding your key' and body = 'Choose who''s next. Ari keeps it until someone accepts.' from public.notifications where user_id = :'mia' and data ->> 'request_id' = :'sw5'), 'the locked person is told');
+select pg_temp.ok((select title = 'Ari wants to stop holding your key' and body = 'Choose who''s next within 7 days, or your lock ends. Ari keeps it until someone accepts.' from public.notifications where user_id = :'mia' and data ->> 'request_id' = :'sw5'), 'the locked person is told');
 select public.cancel_key_switch();
 select pg_temp.ok((select status = 'approved' from public.key_switches where id = :'sw5'), 'which they cannot undo');
 
@@ -1406,7 +1406,13 @@ update public.key_switches set expires_at = now() - interval '1 minute' where id
 select pg_temp.as_user(:'mia');
 select pg_temp.assert_raises($$select public.create_switch_invite()$$, 'switch not open');
 select public.cron_tick();
-select pg_temp.ok((select status = 'expired' from public.key_switches where id = :'sw6') and jsonb_typeof(public.me_snapshot() -> 'my_switch') = 'null', 'a yes lasts 7 days');
+select pg_temp.ok((select status = 'expired' from public.key_switches where id = :'sw6'), 'a yes lasts 7 days');
+select pg_temp.ok((public.me_snapshot() -> 'my_switch' ->> 'status') = 'ran_out', 'the app shows it ran out, not that nobody answered');
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'mia' and title = 'The switch ran out' and body = 'Nobody accepted in 7 days. Ari still has your key.'), 'and she is told');
+select pg_temp.ok((select status = 'active' from public.blocks where user_id = :'mia' order by started_at desc limit 1)
+                  and (select holder_id = :'ari' from public.keys where locked_id = :'mia' and status = 'active'), 'the lock goes on, with the same keyholder');
+update public.key_switches set closed_at = closed_at - interval '25 hours', decided_at = decided_at - interval '8 days' where id = :'sw6';
+select pg_temp.ok(jsonb_typeof(public.me_snapshot() -> 'my_switch') = 'null', 'gone after a day');
 
 -- The end of the lock drops a question nobody needs to answer anymore.
 select id as sw7 from public.request_key_switch() \gset
@@ -1465,6 +1471,137 @@ select pg_temp.ok((select status = 'approved' from public.key_switches where id 
 delete from public.app_settings where key = 'demo_holder_id';
 select pg_temp.as_user(:'mia');
 select pg_temp.ok(jsonb_array_length(public.export_my_data() -> 'key_switches') >= 8, 'switches are in your data');
+select pg_temp.as_nobody();
+
+-- A switch has a deadline (0029) ---------------------------------------------
+\set zoe '00000000-0000-0000-0000-000000000d01'
+\set tom '00000000-0000-0000-0000-000000000d02'
+\set ivy '00000000-0000-0000-0000-000000000d03'
+insert into auth.users (id, raw_user_meta_data) values
+  (:'zoe', '{"full_name":"Zoe"}'), (:'tom', '{"full_name":"Tom"}'), (:'ivy', '{"full_name":"Ivy"}');
+insert into public.access_grants (user_id, until, note) values (:'zoe', now() + interval '1 year', 'test'), (:'tom', now() + interval '1 year', 'test')
+  on conflict (user_id) do nothing;
+select pg_temp.as_user(:'zoe');
+select public.create_invite('mutual') as dlcode \gset
+select pg_temp.as_user(:'tom');
+select count(*) from public.accept_invite(:'dlcode');
+select public.start_block(24, 2, 0, 'selected', 0);
+select pg_temp.as_user(:'zoe');
+select id as zoelock from public.start_block(24, 2, 0, 'selected', 0) \gset
+update public.streaks set started_at = now() - interval '10 days' where user_id = :'zoe';
+select id as zoekey from public.keys where locked_id = :'zoe' and status = 'active' \gset
+
+-- One day before the end of a yes: one reminder, not two.
+select id as dl1 from public.request_key_switch() \gset
+select pg_temp.as_user(:'tom');
+select status from public.decide_key_switch(:'dl1', true);
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'zoe' and title = 'Tom said yes to the switch' and body = 'You have 7 days to choose who''s next. Tom keeps your key until someone accepts.'), 'the yes says how long it lasts');
+select public.cron_tick();
+select pg_temp.ok((select reminded_at is null from public.key_switches where id = :'dl1'), 'not on the first day');
+update public.key_switches set expires_at = now() + interval '23 hours 59 minutes' where id = :'dl1';
+select pg_temp.ok((public.cron_tick() ->> 'switches_reminded') = '1', 'a day before the end');
+select pg_temp.ok((public.cron_tick() ->> 'switches_reminded') = '0', 'once');
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'zoe' and title = 'One day left to switch' and body = 'Choose who''s next by tomorrow, or you''ll have to ask Tom again.'), 'in these words');
+select pg_temp.ok((select count(*) = 0 from public.notifications where user_id = :'tom' and title = 'One day left to switch'), 'to the locked person only');
+
+-- With the invite sent there is nobody left to choose.
+update public.key_switches set reminded_at = null where id = :'dl1';
+select pg_temp.as_user(:'zoe');
+select public.create_switch_invite() ->> 'code' as dlcode1 \gset
+select public.cron_tick();
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'zoe' and body = 'Nobody has accepted your invite yet. If nobody does by tomorrow, you''ll have to ask Tom again.'), 'other words once the invite is out');
+
+-- Tom hands the key back meanwhile: 7 days from then, for the invite too.
+select pg_temp.as_user(:'tom');
+select id = :'dl1' and expires_at = now() + interval '7 days' and reminded_at is null as again from public.hand_back_key(:'zoekey') \gset
+select pg_temp.ok(:'again', 'handed back: the 7 days start again');
+select pg_temp.ok((select i.expires_at = w.expires_at from public.invites i join public.key_switches w on w.id = i.switch_id where i.code = :'dlcode1'), 'and the invite lasts as long');
+update public.key_switches set expires_at = now() + interval '23 hours' where id = :'dl1';
+select public.cron_tick();
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'zoe' and title = 'Your lock ends tomorrow' and body = 'Tom is letting go of your key. Nobody has accepted your invite yet.'), 'a day before the lock ends');
+update public.invites set expires_at = now() - interval '1 minute' where code = :'dlcode1';
+update public.key_switches set reminded_at = null where id = :'dl1';
+select public.cron_tick();
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'zoe' and title = 'Your lock ends tomorrow' and body = 'Tom is letting go of your key. Choose who''s next to stay locked.'), 'and with nobody invited');
+update public.key_switches set reminded_at = null, expires_at = now() + interval '3 hours' where id = :'dl1';
+select pg_temp.ok((public.cron_tick() ->> 'switches_reminded') = '0', 'never "tomorrow" for tonight');
+
+-- The end of a key handed back: the lock is lifted, the streak waits 24 hours.
+select pg_temp.as_user(:'zoe');
+select id as dlask from public.request_unlock(30) \gset
+update public.key_switches set expires_at = now() - interval '1 second' where id = :'dl1';
+select pg_temp.ok((select id = :'dl1' and status = 'approved' from public.request_key_switch()), 'asking in that very minute changes nothing');
+select pg_temp.ok((public.cron_tick() ->> 'keys_released') = '1', 'nobody took it in 7 days');
+select pg_temp.ok((select status = 'ended' and ended_reason = 'orphaned' from public.blocks where id = :'zoelock'), 'the lock ends');
+select pg_temp.ok((select status = 'ended' and ended_reason = 'handed_back' from public.keys where id = :'zoekey'), 'the keyholder is free');
+select pg_temp.ok((select status = 'expired' and closed_at is not null from public.key_switches where id = :'dl1'), 'the switch is over');
+select pg_temp.ok((select status = 'cancelled' from public.unlock_requests where id = :'dlask'), 'and so is what was asked');
+select pg_temp.ok((select started_at is not null and pause_started_at is not null and grace_until > now() + interval '23 hours' from public.streaks where user_id = :'zoe'), 'the streak is paused, for a day');
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'zoe' and category = 'BLOCK_ENDED' and title = 'Your lock has ended' and body = 'Nobody took your key in 7 days. Lock again within 24 hours to keep your streak.'), 'she is told');
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'tom' and category = 'KEY_ENDED' and title = 'You no longer hold Zoe''s key' and body = 'Nobody else took it in 7 days, so their lock has ended.'), 'and so is he');
+select pg_temp.ok((public.me_snapshot() -> 'keyholder') = 'null' and (public.me_snapshot() -> 'block') = 'null' and (public.me_snapshot() -> 'my_switch') = 'null', 'the app shows nobody has the key');
+select pg_temp.ok((public.cron_tick() ->> 'keys_released') = '0', 'once');
+select pg_temp.ok((select count(*) = 0 from public.events where type = 'cron_error' and user_id in (:'zoe', :'tom')), 'without an error');
+
+-- In a pact, only that key: Zoe still has Tom's, and his lock goes on.
+select pg_temp.ok((select count(*) = 1 from public.keys where holder_id = :'zoe' and locked_id = :'tom' and status = 'active')
+                  and (select count(*) = 1 from public.blocks where user_id = :'tom' and status = 'active'), 'the other half of a pact stays');
+
+-- Someone new within the day: the streak picks up where it was.
+select public.create_invite('hold_mine') as dlcode2 \gset
+select pg_temp.as_user(:'ivy');
+select count(*) from public.accept_invite(:'dlcode2');
+select pg_temp.as_user(:'zoe');
+select public.start_block(24, 2, 0, 'selected', 0);
+select pg_temp.ok((select grace_until is null and pause_started_at is null and public.streak_seconds(s, now()) between 9.9 * 86400 and 10.1 * 86400 from public.streaks s where user_id = :'zoe'), 'the streak goes on');
+
+-- Handed back, and someone accepts before the end: the lock never stops.
+select id as ivykey from public.keys where locked_id = :'zoe' and status = 'active' \gset
+select pg_temp.as_user(:'ivy');
+select id as dl2 from public.hand_back_key(:'ivykey') \gset
+select pg_temp.as_user(:'zoe');
+select public.create_switch_invite() ->> 'code' as dlcode3 \gset
+update public.key_switches set expires_at = now() + interval '1 minute' where id = :'dl2';
+select pg_temp.as_user(:'sol');
+select count(*) from public.accept_invite(:'dlcode3');
+select public.cron_tick();
+select pg_temp.ok((select holder_id = :'sol' from public.keys where locked_id = :'zoe' and status = 'active')
+                  and (select count(*) = 1 from public.blocks where user_id = :'zoe' and status = 'active'), 'accepted at the last minute');
+
+-- The lock ended another way first: the key is let go of all the same, quietly.
+select id as solkey3 from public.keys where locked_id = :'zoe' and status = 'active' \gset
+select id as dl3 from public.hand_back_key(:'solkey3') \gset
+update public.blocks set status = 'ended', ended_at = now(), ended_reason = 'holder_ended' where user_id = :'zoe' and status = 'active';
+update public.key_switches set expires_at = now() + interval '23 hours' where id = :'dl3';
+select pg_temp.ok((public.cron_tick() ->> 'switches_reminded') = '0', 'no lock, no reminder that it ends');
+update public.key_switches set expires_at = now() - interval '1 second' where id = :'dl3';
+select pg_temp.ok((public.cron_tick() ->> 'keys_released') = '1', 'the key is let go of');
+select pg_temp.ok((select count(*) = 1 from public.notifications where user_id = :'zoe' and title = 'Sol no longer holds your key' and body = 'Nothing is blocked right now.')
+                  and (select count(*) = 1 from public.notifications where user_id = :'sol' and title = 'You no longer hold Zoe''s key' and body = 'Nobody else took it in 7 days.'), 'both are told');
+
+-- Not locked, and nobody accepted: nothing to say, another can start at once.
+select pg_temp.as_user(:'zoe');
+select public.create_invite('hold_mine') as dlcode4 \gset
+select pg_temp.as_user(:'ivy');
+select count(*) from public.accept_invite(:'dlcode4');
+select pg_temp.as_user(:'zoe');
+select id as dl4 from public.request_key_switch() \gset
+select count(*) as told from public.notifications where user_id = :'zoe' \gset
+update public.key_switches set expires_at = now() + interval '23 hours' where id = :'dl4';
+select public.cron_tick();
+update public.key_switches set expires_at = now() - interval '1 second' where id = :'dl4';
+select public.cron_tick();
+select pg_temp.ok((select status = 'expired' from public.key_switches where id = :'dl4') and jsonb_typeof(public.me_snapshot() -> 'my_switch') = 'null'
+                  and (select count(*) = :told from public.notifications where user_id = :'zoe')
+                  and (select holder_id = :'ivy' from public.keys where locked_id = :'zoe' and status = 'active'), 'a quiet switch ends quietly');
+select pg_temp.as_nobody();
+
+-- The two new functions are for the server only.
+select pg_temp.as_user(:'zoe');
+set role authenticated;
+select pg_temp.assert_raises($$select public._switch_ran_out('$$ || :'dl4' || $$', now())$$, 'permission denied');
+select pg_temp.assert_raises($$select public._remind_switch('$$ || :'dl4' || $$', now())$$, 'permission denied');
+reset role;
 select pg_temp.as_nobody();
 
 -- Nothing is callable without signing in.

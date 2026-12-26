@@ -71,6 +71,26 @@
         }
       }
     },
+    "%@ is choosing a new keyholder. You keep the key until someone accepts, %@ at the latest." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ choisit un nouveau keyholder. Vous gardez la clé jusqu’à ce que quelqu’un accepte, au plus tard le %2$@."
+          }
+        }
+      }
+    },
+    "%@ is told right away, stays locked and keeps their streak. You hold the key until someone new accepts it. If nobody has in 7 days, their lock ends. You can't take this back." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ est au courant tout de suite. Son verrouillage et sa série continuent. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte. Si personne ne l’a fait dans les 7 jours, son verrouillage prend fin. Vous ne pouvez pas revenir en arrière."
+          }
+        }
+      }
+    },
     "%@ less than %@" : {
       "localizations" : {
         "fr" : {
@@ -107,6 +127,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ a dit non"
+          }
+        }
+      }
+    },
+    "%@ still has your key. You can ask again." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a toujours votre clé. Vous pouvez redemander."
           }
         }
       }
@@ -401,16 +431,6 @@
         }
       }
     },
-    "%@ is told right away, stays locked and keeps their streak. You hold the key until someone new accepts it, and you can't take this back." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ est au courant tout de suite. Son verrouillage et sa série continuent. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte, et vous ne pouvez pas revenir en arrière."
-          }
-        }
-      }
-    },
     "%@ is told right now, and again when it completes." : {
       "localizations" : {
         "fr" : {
@@ -441,16 +461,6 @@
         }
       }
     },
-    "%@ keeps it until someone accepts." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ la garde jusqu’à ce que quelqu’un accepte."
-          }
-        }
-      }
-    },
     "%@ keeps your key until someone accepts." : {
       "localizations" : {
         "fr" : {
@@ -467,26 +477,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ garde votre clé jusqu’à ce que quelqu’un d’autre accepte, et l’apprendra à ce moment-là, sans savoir qui c’est."
-          }
-        }
-      }
-    },
-    "%@ keeps your key until then." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ garde votre clé jusque-là."
-          }
-        }
-      }
-    },
-    "%@ keeps your key until then. Locking now cancels the invite." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ garde votre clé jusque-là. Verrouiller maintenant annule l’invitation."
           }
         }
       }
@@ -2357,6 +2347,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Choisissez au moins une app."
+          }
+        }
+      }
+    },
+    "Choose someone by %@. %@ keeps your key until they accept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez quelqu’un avant le %1$@. %2$@ garde votre clé jusqu’à son accord."
+          }
+        }
+      }
+    },
+    "Choose someone by %@. Until then, you can still ask %@ for time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choisissez quelqu’un avant le %1$@. D’ici là, vous pouvez toujours demander du temps à %2$@."
           }
         }
       }
@@ -6521,6 +6531,36 @@
         }
       }
     },
+    "The invite works until %@. %@ keeps your key until they accept." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’invitation est valable jusqu’au %1$@. %2$@ garde votre clé en attendant."
+          }
+        }
+      }
+    },
+    "The invite works until %@. Locking before then cancels it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’invitation est valable jusqu’au %@. Si vous verrouillez avant, elle est annulée."
+          }
+        }
+      }
+    },
+    "The invite works until %@. Until then, you can still ask %@ for time." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L’invitation est valable jusqu’au %1$@. D’ici là, vous pouvez toujours demander du temps à %2$@."
+          }
+        }
+      }
+    },
     "the month of %@" : {
       "localizations" : {
         "en" : {
@@ -6563,6 +6603,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Autant que %@"
+          }
+        }
+      }
+    },
+    "The switch ran out" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le délai pour changer est écoulé"
           }
         }
       }
@@ -6717,12 +6767,12 @@
         }
       }
     },
-    "They stay locked and keep their streak. You hold it until someone new accepts." : {
+    "They stay locked and keep their streak. You hold it until someone new accepts, for 7 days at most." : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Son verrouillage et sa série continuent. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte."
+            "value" : "Son verrouillage et sa série continuent. Vous gardez la clé jusqu’à ce que quelqu’un d’autre l’accepte, pendant 7 jours au plus."
           }
         }
       }
