@@ -391,6 +391,8 @@ private struct ScreenTimeCard: View {
                 DeviceActivityReport(ScreenTimeReport.context(period.span), filter: ScreenTimeReport.filter(period))
                     // A new page is a new report, not the last one changing.
                     .id(period)
+                    .allowsHitTesting(false)
+                    .overlay { KeepsTouches().accessibilityHidden(true) }
             }
         }
     }
@@ -414,6 +416,21 @@ private struct ScreenTimeCard: View {
         return nil
         #endif
     }
+}
+
+/// Lies over the report and keeps its touches in the app. iOS hands a finger
+/// on the report to the process that draws it, and the page under it then
+/// neither scrolls nor goes back on a swipe. The report has nothing to tap.
+private struct KeepsTouches: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        // iOS looks through a layer with nothing drawn on it: this is the
+        // card's own colour, too faint to see.
+        view.backgroundColor = UIColor(Theme.panel).withAlphaComponent(0.02)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {}
 }
 
 // MARK: - Charts
