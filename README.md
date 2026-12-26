@@ -259,6 +259,13 @@ Switching keyholders: `0028_switch_keyholder.sql` applied and `send-push`
 deployed with its French (version 21, 25 Dec 2026). Build 33 (d735181, Testers
 only) has the app side of it, the widgets and the "said no" note on the home
 page, with the habit test still in. Not yet tried on a phone.
+Build 35 (6f2c13e, Testers only) adds the statistics page and its Screen Time
+report extension, and keeps long names from breaking the buttons.
+Both switches last 7 days: `0029_switch_deadline.sql` applied and `send-push`
+deployed with its French (version 22, 26 Dec 2026), with a reminder one day
+before. If nobody accepts, a keyholder who said yes keeps the key and the lock
+goes on; one who wanted to stop is let go and the lock ends, the streak paused
+for 24 hours. The dates are on the home page from build 36.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
