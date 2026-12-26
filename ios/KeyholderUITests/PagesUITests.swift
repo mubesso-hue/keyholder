@@ -122,24 +122,36 @@ final class PagesUITests: XCTestCase {
         let status = button(app, "Locked", "Verrouill")
         if status.exists { status.tap() } else { XCTFail("No status line to tap") }
         Thread.sleep(forTimeInterval: 1.5)
-        func both(_ name: String) {
+        func both(_ name: String, screens: Int = 2) {
             picture(name)
-            scroll(app)
-            picture(name + "-2")
-            app.swipeDown(velocity: .fast)
+            for screen in 2...screens {
+                scroll(app)
+                picture("\(name)-\(screen)")
+            }
+            for _ in 2...screens { app.swipeDown(velocity: .fast) }
             Thread.sleep(forTimeInterval: 1)
         }
-        both("statistics-week")
+        both("statistics-week", screens: 3)
         let earlier = button(app, "Earlier", "Avant")
         earlier.tap()
         Thread.sleep(forTimeInterval: 1)
-        both("statistics-lastweek")
+        both("statistics-lastweek", screens: 3)
         button(app, "Day", "Jour").tap()
         Thread.sleep(forTimeInterval: 1)
         both("statistics-day")
         button(app, "Month", "Mois").tap()
         Thread.sleep(forTimeInterval: 1)
-        both("statistics-month")
+        both("statistics-month", screens: 3)
+        // A lot of screen time: whole days instead of a share of the hours awake.
+        let heavy = open(["-StoreShot", "home", "-PageOpen", "statistics", "-PageHeavy"])
+        for (period, tap) in [("lastweek", ("Earlier", "Avant")), ("month", ("Month", "Mois"))] {
+            button(heavy, tap.0, tap.1).tap()
+            Thread.sleep(forTimeInterval: 1)
+            for _ in 1...2 { scroll(heavy) }
+            picture("statistics-heavy-\(period)")
+            for _ in 1...2 { heavy.swipeDown(velocity: .fast) }
+            Thread.sleep(forTimeInterval: 1)
+        }
         shoot("statistics-longest", ["-StoreShot", "home", "-PageOpen", "statistics", "-PageHolder", "Marie-Antoinette de la Tour Auvergne ❤️"])
     }
 

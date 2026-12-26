@@ -8,6 +8,7 @@ import Foundation
 ///     -StoreShot home -PageOpen settings            a page or sheet, open
 ///     -PageHolder "Grand-mère Marie ❤️"             another name for the keyholder
 ///     -ScreenTimeAllowed                            as if Screen Time access was given
+///     -PageHeavy                                    a lot more screen time on the statistics page
 ///
 /// No account, no network, nothing blocked.
 enum PageCheck {
@@ -50,6 +51,8 @@ enum PageCheck {
 
     static let screenTimeAllowed = StoreShot.current != nil
         && ProcessInfo.processInfo.arguments.contains("-ScreenTimeAllowed")
+
+    static let heavy = ProcessInfo.processInfo.arguments.contains("-PageHeavy")
 
     /// The sheet `-PageOpen` names, if it names one.
     static func sheet(_ snapshot: Snapshot) -> AppState.Sheet? {

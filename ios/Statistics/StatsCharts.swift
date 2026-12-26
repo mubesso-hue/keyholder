@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The pieces both the app and the report extension draw: a big number with
-// its comparison, and the week's bars.
+// its comparison, the week's bars and the screen time card.
 
 extension Theme {
     /// Given time in a chart, next to the allowance's gold. The app's mint is
@@ -109,46 +109,16 @@ struct WeekBars: View {
     }
 }
 
-/// The whole phone's screen time, drawn by the report extension. iOS keeps
-/// the numbers in there: the app gives it a place on the page, never sees them.
-struct ScreenTimeStory: View {
-    let period: StatsPeriod?
-    let figures: ScreenTimeFigures
-    let now: Date
+/// A coloured square and what it stands for.
+struct LegendEntry: View {
+    let color: Color
+    let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if let period, let total = figures.total {
-                StatsTotal(minutes: total, comparison: figures.compared.map {
-                    StatsWords.comparison($0.current, with: $0.reference, period: period, atThisPoint: $0.atThisPoint)
-                })
-                if period.span == .week {
-                    Spacer(minLength: 12)
-                    WeekBars(days: bars(period), colors: [Theme.accent])
-                }
-            } else {
-                Text("iOS has no numbers for these days.")
-                    .font(Theme.label)
-                    .foregroundStyle(Theme.muted)
-            }
+        HStack(spacing: 7) {
+            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
+            Text(text).font(Theme.small).foregroundStyle(Theme.muted)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-    }
-
-    private func bars(_ period: StatsPeriod) -> [WeekBars.Day] {
-        let calendar = StatsPeriod.calendar
-        return zip(zip(period.days(calendar: calendar), StatsWords.weekdayLetters(calendar: calendar)), figures.days).map { day, minutes in
-            WeekBars.Day(id: day.0, letter: day.1, parts: minutes.map { [$0] }, isToday: calendar.isDate(day.0, inSameDayAs: now),
-                         spoken: "\(day.0.formatted(.dateTime.weekday(.wide))), \(StatsWords.length(minutes ?? 0))")
-        }
-    }
-
-    /// The longest it can get for a period, in this language and text size.
-    /// Another process draws the real one, so the page can't measure that:
-    /// it makes room for this instead.
-    static func longest(_ period: StatsPeriod, now: Date) -> ScreenTimeStory {
-        let days = period.days().map { _ -> Int? in 88 }
-        return ScreenTimeStory(period: period, figures: ScreenTimeFigures(
-            total: 5_935, compared: (0, period.span == .month ? 1_255 : 655, period.contains(now)), days: days), now: now)
+        .accessibilityElement(children: .combine)
     }
 }

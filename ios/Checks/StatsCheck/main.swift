@@ -2,7 +2,7 @@ import Foundation
 
 // Runs the statistics page's arithmetic for real on the CI Mac (the app's own
 // tests are only compiled there), and anywhere else Swift runs:
-//   swiftc -o stats-check Statistics/StatsPeriod.swift Shared/AllowanceLog.swift Keyholder/UsageHistory.swift Checks/StatsCheck/*.swift
+//   swiftc -o stats-check Statistics/StatsPeriod.swift Statistics/ScreenTimeSense.swift Shared/AllowanceLog.swift Keyholder/UsageHistory.swift Checks/StatsCheck/*.swift
 
 var failures = 0
 func check(_ ok: Bool, _ what: String, line: Int = #line) {
@@ -144,6 +144,37 @@ let dailies = (0..<55).map { i -> ScreenTimeFigures.Piece in
 }
 let month = ScreenTimeFigures.make(dailies, period: december, now: friday, calendar: calendar)
 check(month.total == 25 * 60 && month.compared?.current == 24 * 60 && month.compared?.reference == 48 * 60, "a month: finished days only")
+
+// What it amounts to
+typealias Sense = ScreenTimeSense
+func sense(_ minutesByDay: [Int?], _ period: StatsPeriod, now: Date = friday) -> Sense? {
+    let total = minutesByDay.compactMap { $0 }.reduce(0, +)
+    return .make(ScreenTimeFigures(total: total > 0 ? total : nil, compared: nil, days: minutesByDay), period: period, now: now, calendar: calendar)
+}
+let lastWeek = week.previous(calendar: calendar)
+check(sense([570, 615, 660, 540, 645, 720, 570], lastWeek)
+    == Sense(headline: .days(3, almost: false), support: .share(.init(part: 2, of: 3, closeness: .almost)), soFar: false), "72 h are 3 whole days, almost 2 of every 3 hours awake")
+check(sense([185, 170, 200, 180, 190, 215, 204], lastWeek)
+    == Sense(headline: .share(.init(part: 1, of: 5, closeness: .exactly)), support: .almostOneDay, soFar: false), "22 h 24 are 1 hour in 5, almost a day")
+check(sense([600, 600, 600, 600, 600, 600, 660], lastWeek)?.headline == .days(3, almost: true), "71 h are almost 3 days")
+check(sense([600, 600, 600, 600, 600, 600, 600], lastWeek)?.headline == .days(3, almost: true)
+    && sense([590, 590, 590, 590, 590, 590, 590], lastWeek)?.headline == .days(2, almost: false), "69 h aren't")
+check(sense([1440, 0, 0, 0, 0, 0, 0], lastWeek)?.headline == .days(1, almost: false), "24 h are one")
+check(sense([240, 240, 240, 240, 5, nil, nil], week)
+    == Sense(headline: .share(.init(part: 1, of: 4, closeness: .exactly)), support: nil, soFar: true), "today isn't over, so it isn't in the share")
+check(sense([90, nil, nil, nil, nil, nil, nil], week, now: at(12, 21, 9)) == nil, "nothing to say on a Monday morning")
+check(sense([300], StatsPeriod(.day, containing: friday, calendar: calendar)) == nil, "nor about a day")
+check(sense([0, 0, 0, 240, 240, 240, 240], lastWeek)?.headline == .share(.init(part: 1, of: 4, closeness: .exactly)), "days iOS has forgotten aren't days without a phone")
+let monthDays: [Int?] = Array(repeating: 188, count: 24) + [30] + Array(repeating: nil, count: 6)
+check(sense(monthDays, december) == Sense(headline: .days(3, almost: false), support: .pace(48), soFar: true), "a month: whole days, and a year at this pace")
+check(sense([300, 300, 300, 300, 300, 300, 10] + Array(repeating: nil, count: 24), december, now: at(12, 7, 9))
+    == Sense(headline: .days(1, almost: false), support: .share(.init(part: 1, of: 3, closeness: .almost)), soFar: true), "no yearly pace before a week of finished days")
+check(Sense.Share(0.04) == .init(part: 1, of: 10, closeness: .lessThan) && Sense.Share(0.95) == .init(part: 3, of: 4, closeness: .moreThan), "very little and very much")
+check(Sense.Share(0) == nil, "and nothing at all")
+check(stride(from: 0.1, to: 0.8, by: 0.001).allSatisfy { fraction in
+    guard let share = Sense.Share(fraction) else { return false }
+    return abs(fraction * Double(share.of) / Double(share.part) - 1) < 0.16
+}, "never far from the truth")
 
 // The files on the phone
 SharedStore.defaults.removeObject(forKey: "allowanceLogOwner")

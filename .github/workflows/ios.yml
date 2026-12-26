@@ -132,7 +132,7 @@ jobs:
         working-directory: ios
         run: |
           set -o pipefail
-          swiftc -o stats-check Statistics/StatsPeriod.swift Shared/AllowanceLog.swift Keyholder/UsageHistory.swift Checks/StatsCheck/*.swift 2>&1 | tee stats-check.txt
+          swiftc -o stats-check Statistics/StatsPeriod.swift Statistics/ScreenTimeSense.swift Shared/AllowanceLog.swift Keyholder/UsageHistory.swift Checks/StatsCheck/*.swift 2>&1 | tee stats-check.txt
           ./stats-check 2>&1 | tee -a stats-check.txt
 
       # The log and artifact blobs are not reachable from every network, so

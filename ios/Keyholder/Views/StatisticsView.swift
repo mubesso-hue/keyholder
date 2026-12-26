@@ -418,19 +418,6 @@ private struct ScreenTimeCard: View {
 
 // MARK: - Charts
 
-private struct LegendEntry: View {
-    let color: Color
-    let text: String
-
-    var body: some View {
-        HStack(spacing: 7) {
-            RoundedRectangle(cornerRadius: 2).fill(color).frame(width: 10, height: 10)
-            Text(text).font(Theme.small).foregroundStyle(Theme.muted)
-        }
-        .accessibilityElement(children: .combine)
-    }
-}
-
 /// A day's allowance and given time in one bar.
 private struct SplitBar: View {
     let first: Int

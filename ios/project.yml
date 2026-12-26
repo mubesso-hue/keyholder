@@ -266,7 +266,10 @@ targets:
       - path: Statistics
       - path: Shared/Localizable.xcstrings
       - path: Keyholder/Views/ThemeTokens.swift
+      - path: Keyholder/Views/HeavyText.swift
       - path: Keyholder/Resources/Fonts/DMSans.ttf
+        buildPhase: resources
+      - path: Keyholder/Resources/Fonts/InstrumentSerif-Italic.ttf
         buildPhase: resources
     settings:
       base:
@@ -278,7 +281,7 @@ targets:
         CFBundleLocalizations: [en, fr]
         EXAppExtensionAttributes:
           EXExtensionPointIdentifier: com.apple.deviceactivityui.report-extension
-        UIAppFonts: [DMSans.ttf]
+        UIAppFonts: [DMSans.ttf, InstrumentSerif-Italic.ttf]
     entitlements:
       path: KeyholderReport/KeyholderReport.entitlements
       properties:

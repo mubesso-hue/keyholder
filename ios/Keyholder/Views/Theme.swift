@@ -13,34 +13,11 @@ struct TitleText: View {
         self.size = size
     }
 
-    private struct Word: Identifiable {
-        let id: Int
-        let text: String
-        let heavy: Bool
-    }
-
-    private var lines: [[Word]] {
-        var id = 0
-        return text.components(separatedBy: "\n").map { line in
-            var heavy = false
-            var words: [Word] = []
-            // Asterisks toggle the heavy style; spaces split words.
-            for (index, part) in line.components(separatedBy: "*").enumerated() {
-                heavy = index % 2 == 1
-                for word in part.split(separator: " ") {
-                    words.append(Word(id: id, text: String(word), heavy: heavy))
-                    id += 1
-                }
-            }
-            return words
-        }
-    }
-
     /// The same title with its longest line broken in two, as evenly as its
     /// words allow: "De retour dans un instant" on a small phone.
-    private var brokenLines: [[Word]] {
-        func length(_ words: ArraySlice<Word>) -> Int { words.reduce(0) { $0 + $1.text.count + 1 } }
-        var lines = self.lines
+    private var brokenLines: [[TitleWord]] {
+        func length(_ words: ArraySlice<TitleWord>) -> Int { words.reduce(0) { $0 + $1.text.count + 1 } }
+        var lines = TitleWord.lines(of: text)
         guard let longest = lines.indices.max(by: { length(lines[$0][...]) < length(lines[$1][...]) }),
               lines[longest].count > 1 else { return lines }
         let words = lines[longest]
@@ -63,52 +40,19 @@ struct TitleText: View {
             layout(size * 0.58, broken: true)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(text.replacingOccurrences(of: "*", with: "").replacingOccurrences(of: "\n", with: " "))
+        .accessibilityLabel(TitleWord.plain(text))
         .accessibilityAddTraits(.isHeader)
     }
 
     private func layout(_ size: CGFloat, broken: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: -size * 0.16) {
-            ForEach(Array((broken ? brokenLines : lines).enumerated()), id: \.offset) { _, words in
-                HStack(alignment: .firstTextBaseline, spacing: size * 0.2) {
-                    ForEach(words) { word in
-                        if word.heavy {
-                            HeavyText(text: word.text, font: Theme.title(size), spread: size * 0.022, tracking: size * 0.04)
-                        } else {
-                            Text(word.text).font(Theme.title(size))
-                        }
-                    }
-                }
+            ForEach(Array((broken ? brokenLines : TitleWord.lines(of: text)).enumerated()), id: \.offset) { _, words in
+                TitleLine(words: words, size: size)
             }
         }
         .foregroundStyle(.skyText)
         .fixedSize()
         .followsSky()
-    }
-}
-
-/// The same word drawn nine times a hair apart: a stroke in the text colour.
-/// That makes each letter fatter without moving it apart, so the letters get
-/// that room back as extra tracking (the website does the same).
-private struct HeavyText: View {
-    let text: String
-    let font: Font
-    let spread: CGFloat
-    let tracking: CGFloat
-
-    private static let directions: [(CGFloat, CGFloat)] = [
-        (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1), (0.7, 0.7), (-0.7, 0.7), (0.7, -0.7), (-0.7, -0.7),
-    ]
-
-    var body: some View {
-        ZStack {
-            ForEach(0..<Self.directions.count, id: \.self) { i in
-                Text(text)
-                    .font(font)
-                    .tracking(tracking)
-                    .offset(x: Self.directions[i].0 * spread, y: Self.directions[i].1 * spread)
-            }
-        }
     }
 }
 

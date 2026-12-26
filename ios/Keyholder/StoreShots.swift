@@ -209,6 +209,7 @@ struct StoreShot {
     }
 
     /// The whole phone's screen time, an hour at a time: the simulator has none.
+    /// Four times as much with `-PageHeavy`.
     static func screenTime(now: Date) -> [ScreenTimeFigures.Piece] {
         let calendar = StatsPeriod.calendar
         let today = calendar.startOfDay(for: now)
@@ -217,7 +218,8 @@ struct StoreShot {
             return (8..<23).compactMap { hour in
                 guard let start = calendar.date(bySettingHour: hour, minute: 0, second: 0, of: day), start < now else { return nil }
                 let minutes = 8 + (ago * 5 + hour) % 7 + (ago > 6 ? 2 : 0)
-                return .init(interval: DateInterval(start: start, duration: 3_600), seconds: Double(minutes) * 60)
+                return .init(interval: DateInterval(start: start, duration: 3_600),
+                             seconds: Double(PageCheck.heavy ? min(minutes * 4, 60) : minutes) * 60)
             }
         }
     }

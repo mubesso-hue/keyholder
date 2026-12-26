@@ -8870,6 +8870,196 @@
           }
         }
       }
+    },
+    "1 whole day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 jour entier"
+          }
+        }
+      }
+    },
+    "%lld whole days" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours entiers"
+          }
+        }
+      }
+    },
+    "almost %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "presque %@"
+          }
+        }
+      }
+    },
+    "more than %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "plus de %@"
+          }
+        }
+      }
+    },
+    "less than %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "moins de %@"
+          }
+        }
+      }
+    },
+    "That's *%@*\nso far." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soit *%@*\njusqu’ici."
+          }
+        }
+      }
+    },
+    "That's *%@,*\nday and night." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soit *%@,*\njour et nuit."
+          }
+        }
+      }
+    },
+    "That's *%@*\nyou were awake so far." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soit *%@*\nde vos journées jusqu’ici."
+          }
+        }
+      }
+    },
+    "That's *%@*\nyou were awake." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Soit *%@*\nde vos journées."
+          }
+        }
+      }
+    },
+    "%@ you were awake." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de vos journées."
+          }
+        }
+      }
+    },
+    "1 hour in %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 heure sur %lld"
+          }
+        }
+      }
+    },
+    "%lld of every %lld hours" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld heures sur %2$lld"
+          }
+        }
+      }
+    },
+    "Almost 1 whole day in total." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presque 1 jour entier au total."
+          }
+        }
+      }
+    },
+    "At this pace, %@." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À ce rythme, %@."
+          }
+        }
+      }
+    },
+    "%lld whole days a year" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld jours entiers par an"
+          }
+        }
+      }
+    },
+    "On your iPhone" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sur l’iPhone"
+          }
+        }
+      }
+    },
+    "Awake" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Éveil"
+          }
+        }
+      }
+    },
+    "Sleep, 8 h" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sommeil, 8 h"
+          }
+        }
+      }
+    },
+    "Your screen time, put end to end from the start of the month." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre temps d’écran, mis bout à bout depuis le début du mois."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

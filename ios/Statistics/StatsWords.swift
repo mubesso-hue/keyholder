@@ -44,8 +44,7 @@ enum StatsWords {
     /// "Wednesday, December 23", "December 21 – 27", "December". It stands
     /// alone, so it starts with a capital in French too: "Décembre".
     static func title(_ period: StatsPeriod, now: Date, calendar: Calendar = StatsPeriod.calendar) -> String {
-        let words = date(period, now: now, calendar: calendar)
-        return words.prefix(1).localizedUppercase + words.dropFirst()
+        capitalized(date(period, now: now, calendar: calendar))
     }
 
     private static func date(_ period: StatsPeriod, now: Date, calendar: Calendar) -> String {
@@ -60,6 +59,41 @@ enum StatsWords {
             return thisYear ? period.start.formatted(.dateTime.month(.wide))
                 : period.start.formatted(.dateTime.month(.wide).year())
         }
+    }
+
+    /// The screen time card's sentence, as a title: "That's *3 whole days,*\nday and night."
+    static func headline(_ sense: ScreenTimeSense) -> String {
+        switch sense.headline {
+        case .days(let count, let almost):
+            let days = count == 1 ? String(localized: "1 whole day") : String(localized: "\(count) whole days")
+            let words = almost ? String(localized: "almost \(days)") : days
+            return sense.soFar ? String(localized: "That's *\(words)*\nso far.")
+                : String(localized: "That's *\(words),*\nday and night.")
+        case .share(let share):
+            let words = words(share)
+            return sense.soFar ? String(localized: "That's *\(words)*\nyou were awake so far.")
+                : String(localized: "That's *\(words)*\nyou were awake.")
+        }
+    }
+
+    /// "Almost 2 of every 3 hours you were awake."
+    static func sentence(_ share: ScreenTimeSense.Share) -> String {
+        capitalized(String(localized: "\(words(share)) you were awake."))
+    }
+
+    private static func words(_ share: ScreenTimeSense.Share) -> String {
+        let hours = share.part == 1 ? String(localized: "1 hour in \(share.of)")
+            : String(localized: "\(share.part) of every \(share.of) hours")
+        return switch share.closeness {
+        case .exactly: hours
+        case .almost: String(localized: "almost \(hours)")
+        case .moreThan: String(localized: "more than \(hours)")
+        case .lessThan: String(localized: "less than \(hours)")
+        }
+    }
+
+    private static func capitalized(_ words: String) -> String {
+        words.prefix(1).localizedUppercase + words.dropFirst()
     }
 
     /// M T W T F S S, from Monday.
