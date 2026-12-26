@@ -1,4 +1,5 @@
 import DeviceActivity
+import ExtensionKit
 import SwiftUI
 
 /// Draws the whole phone's screen time inside the statistics page. iOS runs it
@@ -15,8 +16,7 @@ struct ReportExtension: DeviceActivityReportExtension {
 
 struct ScreenTimeScene: DeviceActivityReportScene {
     struct Configuration {
-        let period: StatsPeriod?
-        let figures: ScreenTimeFigures
+        let pages: [ScreenTimePages.Page]
         let now: Date
     }
 
@@ -28,15 +28,15 @@ struct ScreenTimeScene: DeviceActivityReportScene {
 
     func makeConfiguration(representing data: DeviceActivityResults<DeviceActivityData>) async -> Configuration {
         let now = Date()
-        var period: StatsPeriod?
+        var strip: ScreenTimeStrip?
         var pieces: [ScreenTimeFigures.Piece] = []
         for await device in data {
-            period = ScreenTimeReport.period(span, from: device.segmentInterval)
+            strip = ScreenTimeReport.strip(span, from: device.segmentInterval)
             for await segment in device.activitySegments where segment.totalActivityDuration > 0 {
                 pieces.append(.init(interval: segment.dateInterval, seconds: segment.totalActivityDuration))
             }
         }
-        return Configuration(period: period, figures: period.map { ScreenTimeFigures.make(pieces, period: $0, now: now) } ?? .none, now: now)
+        return Configuration(pages: ScreenTimePages.make(strip, span: span, pieces: pieces, now: now), now: now)
     }
 }
 
@@ -44,7 +44,7 @@ struct ReportPage: View {
     let configuration: ScreenTimeScene.Configuration
 
     var body: some View {
-        ScreenTimeStory(period: configuration.period, figures: configuration.figures, now: configuration.now)
+        ScreenTimePages(pages: configuration.pages, now: configuration.now)
             // The card it sits in is the app's; this is another process's window on it.
             .background(Theme.panel)
             .environment(\.colorScheme, .dark)

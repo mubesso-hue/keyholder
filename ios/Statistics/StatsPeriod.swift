@@ -108,6 +108,47 @@ struct StatsPeriod: Hashable {
     }
 }
 
+/// Periods side by side in one screen time report, oldest first. Every report
+/// takes iOS seconds to bring up, and several at once can mix up their
+/// numbers: so one draws them all, and the page slides along it.
+struct ScreenTimeStrip: Hashable {
+    let pages: [StatsPeriod]
+
+    /// More pages, fewer waits further back; but more for iOS to read first.
+    static func count(_ span: StatsSpan) -> Int { span == .day ? 7 : 2 }
+
+    init(ending last: StatsPeriod, calendar: Calendar = StatsPeriod.calendar) {
+        var pages = [last]
+        while pages.count < Self.count(last.span) { pages.insert(pages[0].previous(calendar: calendar), at: 0) }
+        self.pages = pages
+    }
+
+    /// The strip a period is on. The first one ends today, this week or this
+    /// month; the others follow on from it, further back.
+    init(showing period: StatsPeriod, now: Date, calendar: Calendar = StatsPeriod.calendar) {
+        var strip = Self(ending: StatsPeriod(period.span, containing: max(now, period.start), calendar: calendar), calendar: calendar)
+        while period.start < strip.pages[0].start {
+            strip = Self(ending: strip.pages[0].previous(calendar: calendar), calendar: calendar)
+        }
+        self = strip
+    }
+
+    /// The other way round, in the extension. Nil when the dates aren't those
+    /// of a strip of this kind: better no numbers than another report's.
+    init?(_ span: StatsSpan, covering interval: DateInterval, calendar: Calendar = StatsPeriod.calendar) {
+        self.init(ending: StatsPeriod(span, containing: interval.end.addingTimeInterval(-1), calendar: calendar), calendar: calendar)
+        let own = self.interval(calendar: calendar)
+        guard abs(own.start.timeIntervalSince(interval.start)) < 43_200, abs(own.end.timeIntervalSince(interval.end)) < 43_200 else { return nil }
+    }
+
+    var span: StatsSpan { pages[0].span }
+
+    /// Its pages and what the first of them is compared with.
+    func interval(calendar: Calendar = StatsPeriod.calendar) -> DateInterval {
+        DateInterval(start: pages[0].reference(calendar: calendar).start, end: pages[pages.count - 1].end)
+    }
+}
+
 extension DateInterval {
     /// How much of `seconds`, spread evenly over this interval, falls inside
     /// another. Something that happened at one moment is in it or not.

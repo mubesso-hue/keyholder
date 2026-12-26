@@ -176,6 +176,26 @@ check(stride(from: 0.1, to: 0.8, by: 0.001).allSatisfy { fraction in
     return abs(fraction * Double(share.of) / Double(share.part) - 1) < 0.16
 }, "never far from the truth")
 
+// Several periods in one report
+for span in StatsSpan.allCases {
+    let latest = StatsPeriod(span, containing: friday, calendar: calendar)
+    var period = latest
+    var seen: [ScreenTimeStrip] = []
+    for _ in 0..<40 {
+        let strip = ScreenTimeStrip(showing: period, now: friday, calendar: calendar)
+        check(strip.pages.contains(period) && strip.pages.count == ScreenTimeStrip.count(span), "\(span): a period is on its strip")
+        check(ScreenTimeStrip(span, covering: strip.interval(calendar: calendar), calendar: calendar) == strip, "\(span): the extension finds the same pages")
+        for other in StatsSpan.allCases where other != span {
+            check(ScreenTimeStrip(other, covering: strip.interval(calendar: calendar), calendar: calendar) == nil, "\(span): never taken for a \(other)")
+        }
+        if seen.last != strip { seen.append(strip) }
+        period = period.previous(calendar: calendar)
+    }
+    check(seen[0].pages.last == latest, "\(span): the first strip ends now")
+    check(Set(seen).count == seen.count && zip(seen, seen.dropFirst()).allSatisfy { $0.pages[0].start == $1.pages.last?.end }, "\(span): strips follow on, none twice")
+    check(zip(seen[0].pages, seen[0].pages.dropFirst()).allSatisfy { $0.end == $1.start }, "\(span): and so do their pages")
+}
+
 // The files on the phone
 SharedStore.defaults.removeObject(forKey: "allowanceLogOwner")
 AllowanceLog.note(used: 3)

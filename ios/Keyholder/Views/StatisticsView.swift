@@ -369,13 +369,21 @@ private func cardTitle(_ text: String) -> some View {
 
 // MARK: - The whole phone
 
-/// Screen time for every app. The number is drawn by iOS in the report
-/// extension: this page only makes room for it.
+/// Screen time for every app. The numbers are drawn by iOS in the report
+/// extension: this page only makes room for them, and slides the report along
+/// to the period shown (`ScreenTimeStrip`).
 private struct ScreenTimeCard: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var screenTime: ScreenTimeController
+    @Environment(\.scenePhase) private var scenePhase
     let period: StatsPeriod
     let now: Date
+
+    /// The last strip of each kind that was shown: they stay, out of sight, so
+    /// going back to days from the week doesn't wait for iOS again.
+    @State private var kept: [ScreenTimeStrip] = []
+    /// A new number brings up new reports.
+    @State private var round = 0
 
     /// A build can leave the extension out while Apple's approval for it is awaited.
     private static let extensionIncluded: Bool = {
@@ -383,50 +391,84 @@ private struct ScreenTimeCard: View {
         return FileManager.default.fileExists(atPath: folder.path)
     }()
 
-    var body: some View {
+    private var isShown: Bool {
         #if DEBUG
-        if PageCheck.bareReport {
-            card { OtherProcess() }
-        } else if PageCheck.report {
-            card { OtherProcess().keepingTouches() }
-        } else {
-            real
-        }
-        #else
-        real
+        if state.storeShot != nil { return true }
         #endif
+        return screenTime.isAuthorized && Self.extensionIncluded
     }
 
-    @ViewBuilder private var real: some View {
-        if let sample {
-            card { sample }
-        } else if screenTime.isAuthorized, Self.extensionIncluded {
-            card {
-                DeviceActivityReport(ScreenTimeReport.context(period.span), filter: ScreenTimeReport.filter(period))
-                    // A new page is a new report, not the last one changing.
-                    .id(period)
+    private struct Slot: Hashable {
+        let strip: ScreenTimeStrip
+        let round: Int
+    }
+
+    var body: some View {
+        if isShown {
+            let strip = ScreenTimeStrip(showing: period, now: now)
+            let strips = [strip] + kept.filter { $0.span != strip.span }
+            VStack(alignment: .leading, spacing: 0) {
+                cardTitle(String(localized: "Screen time, whole iPhone"))
+                ScreenTimeStory.longest(period, now: now)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .hidden()
+                    // The report covers it when it comes.
+                    .overlay { ProgressView().tint(Theme.muted) }
+                    .overlay(alignment: .topLeading) {
+                        ZStack(alignment: .topLeading) {
+                            ForEach(strips.map { Slot(strip: $0, round: round) }, id: \.self) { slot in
+                                window(on: slot.strip)
+                                    .opacity(slot.strip == strip ? 1 : 0)
+                                    .accessibilityHidden(slot.strip != strip)
+                            }
+                        }
+                    }
+                    .clipped()
                     .keepingTouches()
+            }
+            .panel(padding: 18)
+            .onChange(of: strip, initial: true) { _, strip in
+                kept = kept.filter { $0.span != strip.span } + [strip]
+            }
+            // Its numbers are old by then, and iOS can come back with it empty.
+            .onChange(of: scenePhase) { old, _ in
+                guard old == .background else { return }
+                kept = [strip]
+                round += 1
             }
         }
     }
 
-    private func card(@ViewBuilder _ content: () -> some View) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            cardTitle(String(localized: "Screen time, whole iPhone"))
-            ScreenTimeStory.longest(period, now: now)
-                .fixedSize(horizontal: false, vertical: true)
-                .hidden()
-                .overlay(alignment: .topLeading) { content() }
+    /// A strip, as tall as its tallest page can get, slid along to the period
+    /// shown. Its size never changes, so nothing has to be drawn again.
+    private func window(on strip: ScreenTimeStrip) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(strip.pages, id: \.self) { page in
+                ScreenTimeStory.longest(page, now: now).fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .panel(padding: 18)
+        .hidden()
+        .overlay {
+            GeometryReader { room in
+                report(strip)
+                    .frame(width: room.size.width * CGFloat(strip.pages.count), height: room.size.height)
+                    .offset(x: -room.size.width * CGFloat(strip.pages.firstIndex(of: period) ?? 0))
+            }
+        }
     }
 
-    private var sample: ScreenTimeStory? {
+    @ViewBuilder private func report(_ strip: ScreenTimeStrip) -> some View {
         #if DEBUG
-        guard state.storeShot != nil else { return nil }
-        return ScreenTimeStory(period: period, figures: .make(StoreShot.screenTime(now: now), period: period, now: now), now: now)
+        if PageCheck.report {
+            OtherProcess()
+        } else if state.storeShot != nil {
+            ScreenTimePages(pages: ScreenTimePages.make(strip, span: strip.span, pieces: StoreShot.screenTime(now: now), now: now), now: now)
+                .background(Theme.panel)
+        } else {
+            DeviceActivityReport(ScreenTimeReport.context(strip.span), filter: ScreenTimeReport.filter(strip))
+        }
         #else
-        return nil
+        DeviceActivityReport(ScreenTimeReport.context(strip.span), filter: ScreenTimeReport.filter(strip))
         #endif
     }
 }
@@ -447,8 +489,17 @@ private struct KeepsTouches: UIViewRepresentable {
 }
 
 private extension View {
-    func keepingTouches() -> some View {
-        allowsHitTesting(false).overlay { KeepsTouches().accessibilityHidden(true) }
+    @ViewBuilder func keepingTouches() -> some View {
+        #if DEBUG
+        if PageCheck.bareReport { self } else { covered }
+        #else
+        covered
+        #endif
+    }
+
+    /// To the edges of the screen: the report goes on under them, unseen.
+    private var covered: some View {
+        allowsHitTesting(false).overlay { KeepsTouches().padding(.horizontal, -42).accessibilityHidden(true) }
     }
 }
 

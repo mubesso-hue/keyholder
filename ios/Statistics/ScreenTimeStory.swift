@@ -48,6 +48,38 @@ struct ScreenTimeStory: View {
     }
 }
 
+/// A strip's pages side by side, each as wide as the card they show in.
+struct ScreenTimePages: View {
+    struct Page {
+        let period: StatsPeriod?
+        let figures: ScreenTimeFigures
+    }
+
+    let pages: [Page]
+    let now: Date
+
+    /// Without a strip (iOS sent nothing), every page says so.
+    static func make(_ strip: ScreenTimeStrip?, span: StatsSpan, pieces: [ScreenTimeFigures.Piece], now: Date) -> [Page] {
+        guard let strip else { return Array(repeating: Page(period: nil, figures: .none), count: ScreenTimeStrip.count(span)) }
+        return strip.pages.map { Page(period: $0, figures: .make(pieces, period: $0, now: now)) }
+    }
+
+    var body: some View {
+        GeometryReader { room in
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(Array(pages.enumerated()), id: \.offset) { _, page in
+                    ScreenTimeStory(period: page.period, figures: page.figures, now: now)
+                        .frame(width: room.size.width / CGFloat(max(pages.count, 1)), height: room.size.height, alignment: .topLeading)
+                        .clipped()
+                        // Which one it is, for someone who can't see the others are out of the way.
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(Text(verbatim: page.period.map { StatsWords.title($0, now: now, calendar: StatsPeriod.calendar) } ?? ""))
+                }
+            }
+        }
+    }
+}
+
 extension ScreenTimeSense {
     /// The most that can be said about a period at this point, so the page
     /// leaves no empty room on a Monday, when there's nothing to say yet.
