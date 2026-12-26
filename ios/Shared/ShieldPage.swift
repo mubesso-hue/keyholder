@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 /// What the page over a locked app says and what its main button does. Kept
 /// apart from the extensions so both agree, and so the wording can be tested.
@@ -53,7 +53,8 @@ enum ShieldPage: Equatable {
         case .locked:
             title = String(localized: "Phone down. Look up.")
             subtitle = String(localized: "\(holder) holds the key to this app.")
-            primary = String(localized: "Ask \(holder)")
+            // The line above already says who; a name too long for the button is left out.
+            primary = Self.fitsButton(holder) ? String(localized: "Ask \(holder)") : String(localized: "Ask for time")
         case .focus(let until):
             title = String(localized: "Focus time")
             subtitle = String(localized: "Until \(Self.clock(until)). Any time you have waits until then.")
@@ -62,6 +63,16 @@ enum ShieldPage: Equatable {
         if let notice { subtitle = notice }
         if let emergencyEnds { subtitle += String(localized: "\n\nYour emergency unlock ends \(emergencyEnds).") }
         return Text(title: title, subtitle: subtitle, primary: primary, secondary: String(localized: "Close"))
+    }
+
+    /// Whether a name fits on one line of the page's main button. iOS draws that
+    /// button and nothing about it can be changed: it is narrow, wraps its words
+    /// and has room for two lines. A third is cut off, with the top of the first.
+    /// "Demander à" takes one line, so the name has to fit on the other.
+    static func fitsButton(_ name: String) -> Bool {
+        let size = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17)
+        let font = UIFont.systemFont(ofSize: size, weight: .semibold)
+        return (name as NSString).size(withAttributes: [.font: font]).width <= 96
     }
 
     /// "12 min", "1 h 5 min".

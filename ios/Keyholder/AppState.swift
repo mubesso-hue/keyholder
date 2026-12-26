@@ -24,6 +24,8 @@ final class AppState: ObservableObject {
         case account
         /// "Report a bug or suggest an idea", from Settings.
         case feedback
+        /// "Your time": what was asked for, given and used.
+        case statistics
         /// TestFlight only: which apps are becoming a habit (`HabitWatch`).
         case habitTest
         /// "Want less of this?", for one app by its place in `HabitWatch.apps`.
@@ -323,6 +325,7 @@ final class AppState: ObservableObject {
     /// once nothing is locked, so whatever this phone still enforces for it goes.
     private func letGoOfDeletedAccount() async {
         tour.forget(userID: userID)
+        if let userID { AllowanceLog.forget(owner: "\(userID)") }
         if !lockedByAnotherAccount {
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
@@ -351,6 +354,7 @@ final class AppState: ObservableObject {
             return false
         }
         tour.forget(userID: userID)
+        if let userID { AllowanceLog.forget(owner: "\(userID)") }
         await plus.stop()
         // Another account's running block keeps its device identity.
         if !lockedByAnotherAccount {
@@ -468,6 +472,8 @@ final class AppState: ObservableObject {
             checkLeftoverBlock()
             return
         }
+        // Before anything can count: whose numbers these are.
+        AllowanceLog.start(owner: me)
         settlePendingAppChange(snap)
         settleAllowance(snap)
         // Focus times first: they decide what reconcile leaves open.
@@ -858,6 +864,17 @@ final class AppState: ObservableObject {
         if let storeShot { return storeShot.history }
         #endif
         return try? await api.keyHistory(lockedID: held.profile.id)
+    }
+
+    /// For the statistics page: the server's part since a moment, and this
+    /// phone's allowance. Throws when the server can't be read.
+    func usageHistory(since: Date) async throws -> UsageHistory {
+        #if DEBUG
+        if let storeShot { return storeShot.usage }
+        #endif
+        var history = try await api.usageHistory(since: since, now: serverNow)
+        (history.allowance, history.allowanceSince) = await Task.detached { (AllowanceLog.all(), AllowanceLog.since) }.value
+        return history
     }
 
     /// Your private name for someone you're tied to. Empty goes back to their own name.

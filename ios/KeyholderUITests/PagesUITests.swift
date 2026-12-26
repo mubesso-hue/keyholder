@@ -90,6 +90,71 @@ final class PagesUITests: XCTestCase {
         shoot("switch-settings", ["-StoreShot", "home", "-PageState", "switchYes", "-PageOpen", "settings", "-ScreenTimeAllowed"], screens: 3)
     }
 
+    /// A keyholder whose name is too long for the buttons, then the longest one allowed.
+    func testLongNames() {
+        for (size, name) in [("long", "Grand-mère Marie ❤️"), ("longest", "Marie-Antoinette de la Tour Auvergne ❤️")] {
+            let holder = ["-PageHolder", name]
+            shoot("\(size)-home", ["-StoreShot", "request", "-PageOpen", "home"] + holder)
+            for state in ["saved", "waiting", "refused", "switchAsked", "switchHandedBack"] {
+                shoot("\(size)-home-\(state)", ["-StoreShot", "request", "-PageState", state, "-PageOpen", "home"] + holder)
+            }
+            shoot("\(size)-switch", ["-StoreShot", "home", "-PageOpen", "switch"] + holder)
+            shoot("\(size)-request", ["-StoreShot", "request"] + holder)
+            shoot("\(size)-allowance", ["-StoreShot", "home", "-PageOpen", "allowance", "-ScreenTimeAllowed"] + holder)
+
+            let app = open(["-StoreShot", "websites"] + holder)
+            // The blocked websites are under the popular ones.
+            scroll(app)
+            scroll(app)
+            picture("\(size)-websites")
+            // The home page behind the sheet has a button to ask too.
+            let asks = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", french ? "Demander" : "Ask"))
+            asks.allElementsBoundByIndex.first { $0.isHittable }?.tap()
+            Thread.sleep(forTimeInterval: 1)
+            picture("\(size)-websites-ask")
+        }
+    }
+
+    /// "Your time": the week it opens on, the last whole week, a day and a
+    /// month, from the line at the bottom of the home screen.
+    func testStatistics() {
+        let app = open(["-StoreShot", "request", "-PageOpen", "home"])
+        let status = button(app, "Locked", "Verrouill")
+        if status.exists { status.tap() } else { XCTFail("No status line to tap") }
+        Thread.sleep(forTimeInterval: 1.5)
+        func both(_ name: String, screens: Int = 2) {
+            picture(name)
+            for screen in 2...screens {
+                scroll(app)
+                picture("\(name)-\(screen)")
+            }
+            for _ in 2...screens { app.swipeDown(velocity: .fast) }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        both("statistics-week", screens: 3)
+        let earlier = button(app, "Earlier", "Avant")
+        earlier.tap()
+        Thread.sleep(forTimeInterval: 1)
+        both("statistics-lastweek", screens: 3)
+        button(app, "Day", "Jour").tap()
+        Thread.sleep(forTimeInterval: 1)
+        both("statistics-day")
+        button(app, "Month", "Mois").tap()
+        Thread.sleep(forTimeInterval: 1)
+        both("statistics-month", screens: 3)
+        // A lot of screen time: whole days instead of a share of the hours awake.
+        let heavy = open(["-StoreShot", "home", "-PageOpen", "statistics", "-PageHeavy"])
+        for (period, tap) in [("lastweek", ("Earlier", "Avant")), ("month", ("Month", "Mois"))] {
+            button(heavy, tap.0, tap.1).tap()
+            Thread.sleep(forTimeInterval: 1)
+            for _ in 1...2 { scroll(heavy) }
+            picture("statistics-heavy-\(period)")
+            for _ in 1...2 { heavy.swipeDown(velocity: .fast) }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        shoot("statistics-longest", ["-StoreShot", "home", "-PageOpen", "statistics", "-PageHolder", "Marie-Antoinette de la Tour Auvergne ❤️"])
+    }
+
     func testPages() {
         shoot("keys", ["-StoreShot", "home", "-PageOpen", "keys"])
         shoot("key", ["-StoreShot", "key"], screens: 3)

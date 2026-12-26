@@ -1,12 +1,18 @@
 #if DEBUG
 import Foundation
+import PhotosUI
+import SwiftUI
 
 /// More of the store screenshots' made-up story, in Debug builds only, so the
 /// UI tests can photograph every page and every situation (`PagesUITests`):
 ///
 ///     -StoreShot home -PageState emergency          a situation on the home screen
 ///     -StoreShot home -PageOpen settings            a page or sheet, open
+///     -PageHolder "Grand-mère Marie ❤️"             another name for the keyholder
 ///     -ScreenTimeAllowed                            as if Screen Time access was given
+///     -PageHeavy                                    a lot more screen time on the statistics page
+///     -PageReport                                   something another process draws, in place of that page's report
+///     -PageBareReport                               the same, without what keeps its touches in the app
 ///
 /// No account, no network, nothing blocked.
 enum PageCheck {
@@ -50,6 +56,11 @@ enum PageCheck {
     static let screenTimeAllowed = StoreShot.current != nil
         && ProcessInfo.processInfo.arguments.contains("-ScreenTimeAllowed")
 
+    static let heavy = ProcessInfo.processInfo.arguments.contains("-PageHeavy")
+
+    static let bareReport = ProcessInfo.processInfo.arguments.contains("-PageBareReport")
+    static let report = bareReport || ProcessInfo.processInfo.arguments.contains("-PageReport")
+
     /// The sheet `-PageOpen` names, if it names one.
     static func sheet(_ snapshot: Snapshot) -> AppState.Sheet? {
         switch UserDefaults.standard.string(forKey: "PageOpen") {
@@ -76,6 +87,7 @@ enum PageCheck {
         case "settings": return [.settings]
         case "account": return [.settings, .account]
         case "feedback": return [.settings, .feedback]
+        case "statistics": return [.statistics]
         default: return nil
         }
     }
@@ -98,7 +110,8 @@ enum PageCheck {
     /// The story in the situation asked for. Changed as JSON: the models are
     /// what the server sends, and stay constants in the app.
     static func changed(_ snapshot: Snapshot, now: Date) -> Snapshot {
-        guard let situation,
+        let holderName = UserDefaults.standard.string(forKey: "PageHolder")
+        guard situation != nil || holderName != nil,
               let data = try? JSONEncoder().encode(snapshot),
               var story = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] else { return snapshot }
 
@@ -142,7 +155,10 @@ enum PageCheck {
             story["held"] = held
         }
 
+        if let holderName { holdKey(holderName) }
+
         switch situation {
+        case nil: break
         case .switchAsked: story["mySwitch"] = keySwitch("pending")
         case .switchYes: story["mySwitch"] = keySwitch("approved")
         case .switchHandedBack: story["mySwitch"] = keySwitch("approved", ["askedBy": "holder"])
@@ -199,9 +215,29 @@ enum PageCheck {
 
         guard let edited = try? JSONSerialization.data(withJSONObject: story),
               let changed = try? JSONDecoder().decode(Snapshot.self, from: edited) else {
-            fatalError("PageCheck: the made-up situation \(situation.rawValue) doesn't match the models")
+            fatalError("PageCheck: the made-up situation \(situation?.rawValue ?? "") doesn't match the models")
         }
         return changed
+    }
+}
+
+/// Stands in for the screen time report, which the simulator never starts.
+/// The photo picker is drawn by another process too, and takes touches the same way.
+struct OtherProcess: View {
+    @MainActor private static var started = 0
+    /// The first one started is 1: one that stayed keeps its number.
+    @State private var number = 0
+
+    var body: some View {
+        PhotosPicker(selection: .constant([]), matching: .images) { EmptyView() }
+            .photosPickerStyle(.inline)
+            .photosPickerAccessoryVisibility(.hidden)
+            .overlay { Text(verbatim: "Report \(number)") }
+            .onAppear {
+                guard number == 0 else { return }
+                Self.started += 1
+                number = Self.started
+            }
     }
 }
 #endif

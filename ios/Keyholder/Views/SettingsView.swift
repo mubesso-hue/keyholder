@@ -34,6 +34,9 @@ struct SettingsView: View {
 
             VStack(alignment: .leading, spacing: 24) {
                 yourBlock
+                PanelSection {
+                    navRow(String(localized: "Statistics"), value: "", enabled: true) { state.path.append(.statistics) }
+                }
                 you
                 screenTimeSection
                 if let block { emergencyWait(block) }

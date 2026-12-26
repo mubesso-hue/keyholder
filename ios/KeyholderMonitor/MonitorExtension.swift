@@ -59,6 +59,7 @@ final class MonitorExtension: DeviceActivityMonitor {
             SharedStore.note("allowance used up")
             SharedStore.allowanceExhaustedDay = SharedStore.today
             SharedStore.setAllowanceUsed(SharedStore.allowanceMinutes)
+            AllowanceLog.ranOut()
             // Given time comes after the allowance: from here its apps count
             // against whatever the keyholder gave, and stay open while that lasts.
             recountGivenTime()

@@ -17,7 +17,7 @@ keyholder/
 │   └── test_scenario.sql
 ├── site/                             website: home, help and legal pages, the invite page (/invite/CODE)
 └── ios/
-    ├── project.yml                   XcodeGen spec: app + 4 extensions
+    ├── project.yml                   XcodeGen spec: app + 5 extensions
     ├── Config.xcconfig               team, bundle id, Supabase URL/key
     ├── Keyholder/                    SwiftUI app
     ├── Shared/                       code compiled into the app and every extension
@@ -25,6 +25,8 @@ keyholder/
     ├── KeyholderShield/              custom shield UI ("Phone down. Look up. Ask Sarah.")
     ├── KeyholderShieldAction/        "Ask" button on the shield → unlock request
     ├── KeyholderWidget/              the Home Screen and Lock Screen widgets
+    ├── KeyholderReport/              draws the whole phone's screen time on the statistics page
+    ├── Statistics/                   the statistics page's calendar, words and charts (app + report)
     ├── WidgetViews/                  what the widgets look like (also in the app, for pictures)
     └── WidgetRefresh/                tells iOS when a widget has something new to say
 ```
@@ -80,7 +82,8 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres scripts/test_schema.sh
 1. Apple Developer › Identifiers: create the app id with **Family Controls**,
    **App Groups**, **Push Notifications**, **Sign in with Apple**. Create ids for
    the three Screen Time extensions (`.monitor`, `.shield`, `.shieldaction`)
-   with Family Controls and the same App Group, and one for the widgets
+   with Family Controls and the same App Group, one for the screen time report
+   (`.report`) with Family Controls only, and one for the widgets
    (`.widget`) with the App Group only. Automatic signing can create a missing
    id, but only when Xcode is signed in to the Apple account: the archive of
    build 33, with the App Store Connect key, was refused ("Authentication
@@ -88,7 +91,11 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres scripts/test_schema.sh
    with `-allowProvisioningUpdates` and no `-authenticationKey…` options.
 2. Request the **Family Controls (Distribution)** entitlement at
    developer.apple.com/contact/request/family-controls-distribution. Development
-   builds work without it; TestFlight and the App Store do not.
+   builds work without it; TestFlight and the App Store do not. Each id with
+   Family Controls needs its own request, `.report` included. While that one is
+   awaited, a build can go out without it: take the `KeyholderReport` dependency
+   (two lines) out of the app target in `ios/project.yml`, and the statistics
+   page leaves out the whole phone's screen time.
 3. Keys: create an **APNs auth key** (.p8). Put its id, your team id and the file
    contents in the Supabase function secrets above.
 

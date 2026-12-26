@@ -212,6 +212,19 @@ struct ShieldPageTests {
         #expect(ready.primary == "Use my time")
     }
 
+    @Test("A name too long for the button is left out of it, and stays in the line",
+          arguments: ["Grand-mère Marie ❤️", "Marie-Antoinette", "WWWWWWWWWW", String(repeating: "a", count: 40)])
+    func longName(_ name: String) {
+        let locked = ShieldPage.locked.text(holder: name)
+        #expect(locked.primary == "Ask for time")
+        #expect(locked.subtitle == "\(name) holds the key to this app.")
+    }
+
+    @Test("Everyday names stay on the button", arguments: ["Sam", "Sarah", "Caroline", "Marc ❤️"])
+    func shortName(_ name: String) {
+        #expect(ShieldPage.locked.text(holder: name).primary == "Ask \(name)")
+    }
+
     @Test("What the last press came to replaces the line")
     func notice() {
         let text = ShieldPage.asked(at: now).text(holder: "Sarah", notice: "No answer yet. Checked at 14:07.", emergencyEnds: "30/11, 14:00")
