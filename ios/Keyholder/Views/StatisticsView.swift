@@ -408,7 +408,7 @@ private struct ScreenTimeCard: View {
 
     private var sample: ScreenTimeStory? {
         #if DEBUG
-        guard state.storeShot != nil else { return nil }
+        guard state.storeShot != nil, !PageCheck.report else { return nil }
         return ScreenTimeStory(period: period, figures: .make(StoreShot.screenTime(now: now), period: period, now: now), now: now)
         #else
         return nil

@@ -9,6 +9,7 @@ import Foundation
 ///     -PageHolder "Grand-mère Marie ❤️"             another name for the keyholder
 ///     -ScreenTimeAllowed                            as if Screen Time access was given
 ///     -PageHeavy                                    a lot more screen time on the statistics page
+///     -PageReport                                   iOS's own screen time report on that page, not a picture of one
 ///
 /// No account, no network, nothing blocked.
 enum PageCheck {
@@ -53,6 +54,9 @@ enum PageCheck {
         && ProcessInfo.processInfo.arguments.contains("-ScreenTimeAllowed")
 
     static let heavy = ProcessInfo.processInfo.arguments.contains("-PageHeavy")
+
+    /// The simulator has no numbers for it, but it takes touches like the real one.
+    static let report = ProcessInfo.processInfo.arguments.contains("-PageReport")
 
     /// The sheet `-PageOpen` names, if it names one.
     static func sheet(_ snapshot: Snapshot) -> AppState.Sheet? {
