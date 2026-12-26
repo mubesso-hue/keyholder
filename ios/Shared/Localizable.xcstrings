@@ -2356,7 +2356,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choisissez quelqu’un avant le %1$@. %2$@ garde votre clé jusqu’à son accord."
+            "value" : "Choisissez quelqu’un avant le %1$@. %2$@ garde votre clé en attendant."
           }
         }
       }
