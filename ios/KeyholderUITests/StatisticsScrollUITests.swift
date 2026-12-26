@@ -101,4 +101,31 @@ final class StatisticsScrollUITests: XCTestCase {
             }
         }
     }
+
+    /// iOS takes seconds to bring a report up: it isn't thrown away on going
+    /// to another day, or from the week to the month and back.
+    func testReportsStayLoaded() {
+        func expect(_ number: Int, _ place: String) {
+            XCTAssertTrue(app.staticTexts["Report \(number)"].waitForExistence(timeout: 5), "\(place): not report \(number)")
+            XCTAssertFalse(app.staticTexts["Report \(number + 1)"].exists, "\(place): a new report")
+        }
+        expect(1, "This week")
+        app.buttons["Month"].tap()
+        expect(2, "This month")
+        app.buttons["Week"].tap()
+        expect(1, "Back to this week")
+        app.buttons["Earlier"].tap()
+        expect(1, "Last week")
+        app.buttons["Later"].tap()
+        app.buttons["Day"].tap()
+        expect(3, "Today")
+        app.buttons["Earlier"].tap()
+        expect(3, "Yesterday")
+        app.buttons["Later"].tap()
+        expect(3, "Back to today")
+        app.buttons["Month"].tap()
+        expect(2, "Back to this month")
+        app.buttons["Week"].tap()
+        expect(1, "Back to this week again")
+    }
 }

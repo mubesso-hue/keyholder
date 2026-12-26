@@ -224,10 +224,20 @@ enum PageCheck {
 /// Stands in for the screen time report, which the simulator never starts.
 /// The photo picker is drawn by another process too, and takes touches the same way.
 struct OtherProcess: View {
+    @MainActor private static var started = 0
+    /// The first one started is 1: one that stayed keeps its number.
+    @State private var number = 0
+
     var body: some View {
         PhotosPicker(selection: .constant([]), matching: .images) { EmptyView() }
             .photosPickerStyle(.inline)
             .photosPickerAccessoryVisibility(.hidden)
+            .overlay { Text(verbatim: "Report \(number)") }
+            .onAppear {
+                guard number == 0 else { return }
+                Self.started += 1
+                number = Self.started
+            }
     }
 }
 #endif
