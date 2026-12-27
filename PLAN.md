@@ -320,7 +320,9 @@ DM Sans text, pixel-art icons and bear. Tokens live in `ios/Keyholder/Views/Them
   person sends an invite, and the key moves when it's accepted. Until then the
   keyholder has it. A no changes nothing, and no answer in 24 hours ends the
   request: there is no switch by waiting. The way out without the keyholder is
-  the emergency unlock. The old keyholder never sees who is next, and the new
+  the emergency unlock. Cancelling that unlock doesn't undo a key handed back: it
+  stays handed back, with the same deadline (migration 0030). The old keyholder
+  never sees who is next, and the new
   one never sees who was before, or any earlier request. Not locked, nobody has
   to agree, and locking drops an invite still out.
 
