@@ -82,8 +82,8 @@ const raw = name => `../screenshots/raw/${lang}/${name}.png`;
 // Where the brought-forward parts sit in their captures: x, y, width, height,
 // in the capture's pixels.
 const CROPS = {
-  en: { howLong: [60, 527, 1200, 622], request: [72, 982, 1176, 355], hours: [60, 1006, 1200, 836], widget: [405, 486, 510, 510], stats: [72, 1682, 1176, 217] },
-  fr: { howLong: [60, 527, 1200, 622], request: [72, 982, 1176, 355], hours: [60, 1123, 1200, 836], widget: [405, 486, 510, 510], stats: [72, 1682, 1176, 217] },
+  en: { howLong: [60, 527, 1200, 622], request: [72, 982, 1176, 355], hours: [60, 1006, 1200, 836], widget: [405, 486, 510, 510], pact: [72, 1382, 1176, 143] },
+  fr: { howLong: [60, 527, 1200, 622], request: [72, 982, 1176, 355], hours: [60, 1123, 1200, 836], widget: [405, 486, 510, 510], pact: [72, 1382, 1176, 143] },
 }[lang];
 
 // Picture by picture: the time of day, which capture, and what comes forward
@@ -95,7 +95,7 @@ const PANELS = [
   { phase: 'midday', shot: 'answer', crops: [{ key: 'request', x: 70, y: 'over', k: 1, rot: -2 }] },
   { phase: 'afternoon', shot: 'focusing', crops: [{ key: 'hours', from: 'focus', x: 50, y: 1385, k: 0.7, rot: -3, radius: 80 }] },
   { phase: 'sunset', shot: 'daily', crops: [{ key: 'widget', from: 'widget', x: 690, y: 1330, k: 1.05, rot: 4, plain: true, radius: 66 }] },
-  { phase: 'night', shot: 'pact', crops: [{ key: 'stats', x: 46, y: 1900, k: 0.86, rot: -2 }] },
+  { phase: 'night', shot: 'pact', crops: [{ key: 'pact', x: 72, y: 'over', k: 1, rot: -2, radius: 50 }] },
 ];
 const scene = Scene(PANELS.map(p => p.phase));
 document.body.style.width = scene.W + 'px';
@@ -195,8 +195,8 @@ function paintFront() {
   bear(3 * PW - 290, { upTo: NO_KEY });
   bear(3 * PW + 20, { recolor: HONEY, flip: true });
   // At the end each holds the other's.
-  bear(6 * PW + 30, { recolor: HONEY });
-  bear(6 * PW + 970, { flip: true });
+  bear(6 * PW + 20, { recolor: HONEY, flip: true });
+  bear(6 * PW + 945, {});
   scene.rows(ctx, SPRITES.owlFlying, PW - 135, 1500, 10);
   scene.rows(ctx, SPRITES.owl, 6 * PW + 850, 830 - 14 * 10 + 20, 10);
   scene.rows(ctx, SPRITES.bird, 2 * PW + 60, 1330, 9);
