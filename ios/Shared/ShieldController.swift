@@ -22,6 +22,9 @@ extension DeviceActivityName {
     /// While given time lasts on a block of picked apps: counts the minutes
     /// spent in them. Runs to the end of the day, then starts again.
     static let credit = Self(ScreenTimeRepair.Activity.credit)
+    /// Ends when that time could first all be used: a check by the clock that
+    /// the apps shut even if Screen Time's count comes late (`GivenTime.atCheck`).
+    static let creditCheck = Self(ScreenTimeRepair.Activity.creditCheck)
 }
 
 extension DeviceActivityEvent.Name {
@@ -419,6 +422,7 @@ enum MonitorScheduler {
            let end = SharedStore.scheduledEnd(for: .credit), end > Date(),
            SharedStore.creditCountingTotal == SharedStore.creditTotalSeconds,
            let counted = SharedStore.creditCountedSelection, sameApps(counted, selection) {
+            ensureCreditCheck()
             return true
         }
         do {
@@ -449,9 +453,12 @@ enum MonitorScheduler {
         SharedStore.setScheduledEnd(end, for: .credit)
         SharedStore.creditCountingTotal = total
         SharedStore.creditCountedSelection = selection
+        // The check follows what's left now, not what was left before.
+        SharedStore.setScheduledEnd(nil, for: .creditCheck)
         if center.activities.contains(.credit) { center.stopMonitoring([.credit]) }
 
         let minutes = max(1, Int((Double(total - base) / 60).rounded()))
+        SharedStore.creditMarkMinutes = UsageMarks.step(minutes: minutes)
         func event(after m: Int) -> DeviceActivityEvent {
             DeviceActivityEvent(applications: selection.applicationTokens,
                                 categories: selection.categoryTokens,
@@ -469,12 +476,30 @@ enum MonitorScheduler {
             repeats: false
         )
         try center.startMonitoring(.credit, during: schedule, events: events)
+        ensureCreditCheck()
     }
 
-    static func stopCreditCounting() {
+    /// `keepingCheck` leaves the check by the clock to come once more: it
+    /// shuts the apps again, should that not have worked.
+    static func stopCreditCounting(keepingCheck: Bool = false) {
         SharedStore.creditCountingTotal = nil
         SharedStore.creditCountedSelection = nil
-        cancel(.credit)
+        if keepingCheck { cancel(.credit) } else { cancel(.credit, .creditCheck) }
+    }
+
+    /// While given time is being counted, one check by the clock is always
+    /// ahead. Does nothing if there is one.
+    static func ensureCreditCheck(now: Date = Date()) {
+        guard SharedStore.isOpenForGivenTime else { return }
+        if let end = SharedStore.scheduledEnd(for: .creditCheck), end > now,
+           DeviceActivityCenter().activities.contains(.creditCheck) { return }
+        do {
+            try schedule(.creditCheck, until: GivenTime.checkTime(left: SharedStore.creditLeftSeconds, now: now))
+        } catch {
+            // The marks still end it; only the second look is missing.
+            SharedStore.setScheduledEnd(nil, for: .creditCheck)
+            SharedStore.note("given time check failed: \(error)")
+        }
     }
 
     private static func sameApps(_ a: FamilyActivitySelection, _ b: FamilyActivitySelection) -> Bool {

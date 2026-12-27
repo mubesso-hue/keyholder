@@ -266,6 +266,12 @@ deployed with its French (version 22, 26 Dec 2026), with a reminder one day
 before. If nobody accepts, a keyholder who said yes keeps the key and the lock
 goes on; one who wanted to stop is let go and the lock ends, the streak paused
 for 24 hours. The dates are on the home page from build 36.
+Build 39 (branch `testflight/build39-habit`, TestFlight only) is build 36, habit
+test included, plus build 38's fix: given time ends by itself. The last given
+minute puts the shields back first and stops the count last, and a second check
+goes by the clock (`creditCheck`, `GivenTime.atCheck`), because iOS can hand
+Screen Time's marks over late. The habit test is not meant for version 1.0:
+that line is `claude/adoring-planck-11vcsa`.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.

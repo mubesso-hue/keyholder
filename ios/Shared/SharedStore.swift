@@ -139,6 +139,18 @@ enum SharedStore {
         set { defaults.set(newValue, forKey: "creditCountingTotal") }
     }
 
+    /// When Screen Time last counted some of it, and how many minutes apart
+    /// it does (`UsageMarks.step`), for the check by the clock.
+    static var creditMarkAt: Date? {
+        get { defaults.object(forKey: "creditMarkAt") as? Date }
+        set { defaults.set(newValue, forKey: "creditMarkAt") }
+    }
+
+    static var creditMarkMinutes: Int {
+        get { max(1, defaults.integer(forKey: "creditMarkMinutes")) }
+        set { defaults.set(newValue, forKey: "creditMarkMinutes") }
+    }
+
     /// When given time ends: midnight where this phone is, on the day it was
     /// given (the server works it out). Nil from servers before that rule.
     static var creditExpiresAt: Date? {

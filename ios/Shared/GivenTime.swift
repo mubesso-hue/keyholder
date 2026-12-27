@@ -24,4 +24,36 @@ enum GivenTime {
         guard left > 0 else { return 0 }
         return left + max(0, used - (baseUsed ?? used))
     }
+
+    // MARK: Making sure it ends
+
+    /// When to check on given time by the clock. Screen Time's marks say how
+    /// much is used, but iOS can hand them over late, several at once, while
+    /// someone stays in one app. Time can't be used faster than the clock
+    /// runs, so from now it lasts at least `left`; a minute more lets the last
+    /// mark arrive by itself.
+    static func checkTime(left: Int, now: Date) -> Date {
+        now.addingTimeInterval(TimeInterval(left) + 60)
+    }
+
+    /// Whether marks are coming in as they do while a blocked app is open:
+    /// one every `markMinutes`, and a minute's grace.
+    static func isBeingCounted(lastMark: Date?, markMinutes: Int, now: Date) -> Bool {
+        guard let lastMark else { return false }
+        let age = now.timeIntervalSince(lastMark)
+        return age >= 0 && age < TimeInterval(max(1, markMinutes) * 60 + 60)
+    }
+
+    enum AtCheck: Equatable {
+        /// Used up, or open with no sign of it being counted: the apps shut.
+        /// Any time left stays, and "Use my time" on the page over the app
+        /// opens them again.
+        case shut
+        /// Some was left unused along the way and the marks are coming in.
+        case checkAgain
+    }
+
+    static func atCheck(left: Int, lastMark: Date?, markMinutes: Int, now: Date) -> AtCheck {
+        left > 0 && isBeingCounted(lastMark: lastMark, markMinutes: markMinutes, now: now) ? .checkAgain : .shut
+    }
 }
