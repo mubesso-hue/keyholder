@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "deny": [
+      "mcp__*",
+      "Bash(supabase *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh workflow *)",
+      "Bash(gh secret *)",
+      "Read(~/.appstoreconnect/**)",
+      "Read(~/.keyholder-tools/**)",
+      "Read(~/.ssh/**)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\""
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "touch \"$CLAUDE_PROJECT_DIR/.claude/.guard-loaded\""
+          }
+        ]
+      }
+    ]
+  }
+}
