@@ -943,6 +943,7 @@ final class AppState: ObservableObject {
         notificationStatus = PageCheck.situation == .offer ? .notDetermined : .authorized
         checkInFailed = PageCheck.situation == .quiet
         if shot.scene == .paywall { plus.showStoreShotPlans() }
+        if let sky = shot.sky { SkyClock.shared.setMode(sky) }
         if ProcessInfo.processInfo.arguments.contains("-HabitSample") { HabitSample.install() }
         let story = PageCheck.changed(shot.snapshot, now: shot.now)
         snapshot = story

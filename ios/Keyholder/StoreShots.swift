@@ -2,10 +2,13 @@
 import Foundation
 
 /// App Store screenshots, in Debug builds only. Launched with
-/// `-StoreShot home` (or decide, request, focus, focusHome, key, paywall, websites), the app
-/// shows made-up people at 9:41 instead of an account: no sign-in, no
-/// network, nothing saved to a server. `scripts/store_screenshots.sh` runs
-/// every scene in the simulator.
+/// `-StoreShot home` (or another scene below), the app shows made-up people at
+/// 9:41 instead of an account: no sign-in, no network, nothing saved to a
+/// server. `scripts/store_screenshots.sh` runs the store's scenes in the
+/// simulator, each at its own time of day:
+///
+///     -StoreTime 16:41        another time than 9:41
+///     -StoreSky afternoon     that sky (a `SkyMode`), wherever the sun is
 struct StoreShot {
     enum Scene: String, CaseIterable {
         /// Locked, with Alex asking for time and today's allowance.
@@ -20,6 +23,16 @@ struct StoreShot {
         case focusHome
         /// Alex's page: their streak and their week.
         case key
+        /// The store's own: locked, nobody asking, no allowance to explain yet.
+        case locked
+        /// The same, just after asking Sam for 30 minutes.
+        case asked
+        /// The other side: Alex asks for 30 minutes. Alex holds this phone's key too.
+        case answer
+        /// Locked with today's allowance, nobody asking.
+        case daily
+        /// Alex's page when each holds the other's key.
+        case pact
         /// The Keyholder Plus paywall, with sample plans at the US launch prices and
         /// the free week. Not a store screenshot: it's the review screenshot for
         /// the in-app purchases (App Store Connect › each purchase › Review Information).
@@ -31,7 +44,10 @@ struct StoreShot {
     }
 
     let scene: Scene
-    /// 9:41 today, the time in the status bar. The app's clock runs from it.
+    /// The sky to hold, with `-StoreSky`.
+    let sky = UserDefaults.standard.string(forKey: "StoreSky").flatMap(SkyMode.init(rawValue:))
+    /// 9:41 today unless `-StoreTime` says otherwise: the time in the status
+    /// bar. The app's clock runs from it.
     let now: Date
     let snapshot: Snapshot
     /// Today's allowance on the home screen: minutes a day, minutes used.
@@ -55,12 +71,12 @@ struct StoreShot {
         case .focus: return .focus
         case .paywall: return .plus
         case .websites: return .websites
-        case .home, .focusHome, .key: return nil
+        case .home, .focusHome, .key, .locked, .asked, .answer, .daily, .pact: return nil
         }
     }
 
     var path: [AppState.Route] {
-        guard scene == .key, let alex = snapshot.held.first else { return [] }
+        guard scene == .key || scene == .pact, let alex = snapshot.held.first else { return [] }
         return [.keys, .key(alex.id)]
     }
 
@@ -75,7 +91,9 @@ struct StoreShot {
     init(scene: Scene) {
         self.scene = scene
         let calendar = Calendar.current
-        let now = calendar.date(bySettingHour: 9, minute: 41, second: 0, of: Date()) ?? Date()
+        let clock = (UserDefaults.standard.string(forKey: "StoreTime") ?? "9:41").split(separator: ":").compactMap { Int($0) }
+        let (hour, minute) = clock.count == 2 ? (clock[0], clock[1]) : (9, 41)
+        let now = calendar.date(bySettingHour: hour, minute: minute, second: 0, of: Date()) ?? Date()
         self.now = now
         func ago(days: Double = 0, hours: Double = 0, minutes: Double = 0) -> Date {
             now.addingTimeInterval(-(days * 86_400 + hours * 3_600 + minutes * 60))
@@ -89,13 +107,17 @@ struct StoreShot {
         let morning = FocusSchedule.Moment.morning.window
         let evening = FocusSchedule.Moment.evening.window
         let deepWork = FocusWindow(days: FocusWindow.weekdays, start: 14 * 60, end: 16 * 60 + 30)
-        let schedule = FocusSchedule(on: true, windows: [morning, evening, deepWork])
+        // After noon the focus time going on is the afternoon's.
+        let isAfternoon = hour >= 13
+        let schedule = isAfternoon
+            ? FocusSchedule(on: true, windows: [FocusSchedule.Moment.afternoon.window, FocusSchedule.Moment.night.window])
+            : FocusSchedule(on: true, windows: [morning, evening, deepWork])
         focusSchedule = scene == .focus || scene == .focusHome ? schedule : .off
         focus = scene == .focusHome
-            ? DateInterval(start: calendar.date(bySettingHour: 8, minute: 0, second: 0, of: now) ?? now,
-                           end: calendar.date(bySettingHour: 12, minute: 0, second: 0, of: now) ?? now)
+            ? DateInterval(start: calendar.date(bySettingHour: isAfternoon ? 13 : 8, minute: 0, second: 0, of: now) ?? now,
+                           end: calendar.date(bySettingHour: isAfternoon ? 18 : 12, minute: 0, second: 0, of: now) ?? now)
             : nil
-        allowance = (total: 45, used: 15)
+        allowance = scene == .locked || scene == .asked || scene == .answer ? nil : (total: 45, used: 15)
 
         let meProfile = Profile(id: Self.me, displayName: "Jordan",
                                 createdAt: ago(days: 40),
@@ -104,7 +126,10 @@ struct StoreShot {
         let samProfile = Profile(id: Self.sam, displayName: "Sam")
         let alexProfile = Profile(id: Self.alex, displayName: "Alex")
 
-        let myKey = Key(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000021")!, holderId: Self.sam,
+        // In these two, Alex holds this phone's key as well: a pact.
+        let inPact = scene == .answer || scene == .pact
+        let myHolder = inPact ? alexProfile : samProfile
+        let myKey = Key(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000021")!, holderId: myHolder.id,
                         lockedId: Self.me, status: .active, createdAt: ago(days: 30), endedAt: nil, endedReason: nil)
         let alexKey = Key(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000022")!, holderId: Self.me,
                           lockedId: Self.alex, status: .active, createdAt: ago(days: 21), endedAt: nil, endedReason: nil)
@@ -123,13 +148,19 @@ struct StoreShot {
                                  allowanceMinutes: 30, allowanceDays: nil, allowanceSetAt: ago(days: 5),
                                  creditSeconds: nil, creditUsedSeconds: nil)
 
-        // Alex asks for 20 minutes on home and in the answer sheet only.
-        let asking = scene == .home || scene == .decide
+        // Alex asks on home, in the answer sheet and in the store's answer scene only.
+        let asking = scene == .home || scene == .decide || scene == .answer
         let alexRequest = UnlockRequest(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000031")!,
                                         blockId: Self.alexBlock, requesterId: Self.alex, holderId: Self.me,
-                                        requestedMinutes: 20, status: .pending, decision: nil, approvedMinutes: nil,
+                                        requestedMinutes: scene == .answer ? 30 : 20,
+                                        status: .pending, decision: nil, approvedMinutes: nil,
                                         unlockUntil: nil, createdAt: ago(minutes: 2), decidedAt: nil,
                                         kind: .time, change: nil)
+        let myRequest = UnlockRequest(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000032")!,
+                                      blockId: Self.myBlock, requesterId: Self.me, holderId: myHolder.id,
+                                      requestedMinutes: 30, status: .pending, decision: nil, approvedMinutes: nil,
+                                      unlockUntil: nil, createdAt: ago(minutes: 1), decidedAt: nil,
+                                      kind: .time, change: nil)
 
         let myStreak = StreakState(startedAt: block.startedAt, pausedSeconds: 3_600, pauseStartedAt: nil,
                                    pauseUntil: nil, bestSeconds: 12 * 86_400, graceUntil: nil)
@@ -141,8 +172,8 @@ struct StoreShot {
                            requestsThisWeek: 2)
 
         snapshot = Snapshot(serverTime: now, me: meProfile, streak: myStreak, block: block,
-                            keyholder: Keyholder(key: myKey, profile: samProfile),
-                            myPendingRequest: nil, myAppChange: nil, myAllowanceRequest: nil, held: [held],
+                            keyholder: Keyholder(key: myKey, profile: myHolder),
+                            myPendingRequest: scene == .asked ? myRequest : nil, myAppChange: nil, myAllowanceRequest: nil, held: [held],
                             access: AccessState(enforced: true, hasAccess: true, active: true, source: .subscription,
                                                 status: .active, productId: "keyholder.plus.annual.a",
                                                 expiresAt: now.addingTimeInterval(300 * 86_400), willRenew: true),

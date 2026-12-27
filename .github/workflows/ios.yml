@@ -16,9 +16,13 @@ on:
         description: With pages, one test of PagesUITests, such as testSwitch (all of them when empty)
         type: string
         default: ""
+      store:
+        description: Only photograph the App Store scenes (scripts/store_screenshots.sh)
+        type: boolean
+        default: false
 
 concurrency:
-  group: ios-${{ github.ref }}${{ inputs.pages && '-pages' || '' }}
+  group: ios-${{ github.ref }}${{ inputs.pages && '-pages' || '' }}${{ inputs.store && '-store' || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -27,7 +31,7 @@ permissions:
 jobs:
   build:
     name: Compile app and extensions (device SDK, unsigned)
-    if: ${{ !inputs.pages }}
+    if: ${{ !inputs.pages && !inputs.store }}
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -186,7 +190,7 @@ jobs:
     # with the made-up story of the store screenshots: no account, no network.
     # The result goes to ui-check.log on the ci-logs branch.
     name: UI tests in the simulator
-    if: ${{ !inputs.pages }}
+    if: ${{ !inputs.pages && !inputs.store }}
     runs-on: macos-15
     timeout-minutes: 50
     steps:
@@ -443,6 +447,53 @@ jobs:
           git config user.email github-actions@users.noreply.github.com
           git add -A pages
           git commit --quiet -m "pages ${{ matrix.folder }} $GITHUB_RUN_ID" || exit 0
+          for attempt in 1 2 3 4 5 6; do
+            git push --quiet origin ci-logs && exit 0
+            sleep $((attempt * 5))
+            git pull --quiet --rebase origin ci-logs
+          done
+          exit 1
+
+  store:
+    # The raw captures for the App Store pictures, in English and French:
+    #   gh api -X POST repos/OWNER/REPO/actions/workflows/ios.yml/dispatches -f ref=BRANCH -F 'inputs[store]=true'
+    # They go to store/<language>/ on the ci-logs branch.
+    name: App Store scenes
+    if: ${{ inputs.store }}
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          XCODE="$(ls -d /Applications/Xcode_*.app | grep -v beta | sort -V | tail -1)"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Photograph the scenes
+        run: |
+          brew install xcodegen
+          scripts/store_screenshots.sh
+
+      - name: Publish the pictures to ci-logs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git clone --quiet --depth 1 --branch ci-logs "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" ci-logs
+          rm -rf ci-logs/store
+          for lang in en fr; do
+            mkdir -p "ci-logs/store/$lang"
+            for name in locked asked answer focusing daily pact ask focus widget; do
+              cp "store/screenshots/raw/$lang/$name.png" "ci-logs/store/$lang/"
+            done
+          done
+          echo "run: $GITHUB_RUN_ID  sha: $GITHUB_SHA" > ci-logs/store/result.txt
+          cd ci-logs
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add -A store
+          git commit --quiet -m "store scenes $GITHUB_RUN_ID"
           for attempt in 1 2 3 4 5 6; do
             git push --quiet origin ci-logs && exit 0
             sleep $((attempt * 5))

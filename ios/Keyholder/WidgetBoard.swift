@@ -5,10 +5,11 @@ import SwiftUI
 /// UI tests to photograph (`PagesUITests`). Debug builds only:
 ///
 ///     -WidgetBoard small | medium | states | streak | lock
+///     -WidgetBoard store    the one on the App Store pictures
 ///
 /// The same views as in the widget extension, on their own skies.
 struct WidgetBoard: View {
-    enum Page: String { case small, medium, states, streak, lock }
+    enum Page: String { case small, medium, states, streak, lock, store }
 
     static let current = UserDefaults.standard.string(forKey: "WidgetBoard").flatMap(Page.init(rawValue:))
 
@@ -75,6 +76,9 @@ struct WidgetBoard: View {
                 streak(.over(record: 0), .night, wide: true)
             case .lock:
                 lockScreen
+            case .store:
+                time(.allowance(left: 30, of: 45), .sunset)
+                    .padding(.top, 100)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
