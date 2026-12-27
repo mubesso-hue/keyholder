@@ -212,9 +212,8 @@ RevenueCat (project "Keyholder Lock Apps": App Store app, `plus` entitlement,
 the site live on keyholderlock.com (Cloudflare Pages project
 `keyholder-7kn.pages.dev`); the Paid Apps agreement, bank account and tax
 forms submitted; the App Review demo keyholder (below); the store screenshots
-in English and French (`store/screenshots/`, redone 27 Dec 2026 as seven
-pictures from night to night, not uploaded yet: App Store Connect still has the
-six night ones); the paywall screenshot for the
+in English and French (`store/screenshots/`, redone and uploaded 27 Dec 2026
+as seven pictures from night to night); the paywall screenshot for the
 three products' review; `billing_enforced` on (19 Dec 2026). Version 1.0 in
 App Store Connect (20 Dec 2026): build 22, the screenshots, App Review details,
 manual release, 174 territories (no China mainland), and App Privacy published
