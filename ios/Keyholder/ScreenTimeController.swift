@@ -103,7 +103,7 @@ final class ScreenTimeController: ObservableObject {
             ShieldController.clearEverything()
             // Cleared first: the extension starts again what a block still wants.
             SharedStore.clearBlockState()
-            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit, .creditCheck)
             MonitorScheduler.ensureFocus()
             return
         }

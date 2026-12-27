@@ -21,6 +21,7 @@ enum ScreenTimeRepair {
         static let allowanceToday = "allowanceToday"
         static let heartbeat = "heartbeat"
         static let credit = "credit"
+        static let creditCheck = "creditCheck"
     }
 
     /// What Screen Time just told the extension.
@@ -31,7 +32,7 @@ enum ScreenTimeRepair {
 
     /// When an activity's current interval is meant to end.
     enum End: Equatable {
-        /// A one-off window: unlock, Break Glass, given time.
+        /// A one-off window: unlock, Break Glass, given time and its check.
         case at(Date)
         /// A daily interval, by minutes after midnight.
         case daily(minutes: Int)
@@ -44,6 +45,8 @@ enum ScreenTimeRepair {
         var breakGlassEndsAt: Date?
         /// When the given-time count ends; nil when it isn't counting.
         var creditEnd: Date?
+        /// When the clock next checks on given time; nil when it isn't counting.
+        var creditCheckEnd: Date?
         /// The block has an allowance with apps to count.
         var allowanceOn = false
         /// Today's allowance has run out.
@@ -87,6 +90,7 @@ enum ScreenTimeRepair {
         window(Activity.unlockWindow, state.unlockUntil)
         window(Activity.breakGlass, state.breakGlassEndsAt)
         window(Activity.credit, state.creditEnd)
+        window(Activity.creditCheck, state.creditCheckEnd)
         if state.allowanceOn {
             ends[Activity.allowance] = .daily(minutes: dayEndMinutes)
             // Today's cap runs to midnight of the day it was started, while there's

@@ -323,7 +323,7 @@ final class AppState: ObservableObject {
         if !lockedByAnotherAccount {
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
-            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit, .creditCheck)
             MonitorScheduler.ensureFocus()
             SharedStore.deviceID = nil
             SharedStore.deviceSecret = nil
@@ -515,7 +515,7 @@ final class AppState: ObservableObject {
             guard active == false, self.lockedByAnotherAccount else { return }
             ShieldController.clearEverything()
             SharedStore.clearBlockState()
-            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit)
+            MonitorScheduler.cancel(.unlockWindow, .breakGlass, .allowance, .allowanceToday, .credit, .creditCheck)
             MonitorScheduler.ensureFocus()
             self.lockedByAnotherAccount = false
             await self.registerDevice(apnsToken: nil)

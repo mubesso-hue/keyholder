@@ -139,6 +139,7 @@ extension SharedStore {
             unlockUntil: unlockUntil,
             breakGlassEndsAt: breakGlassEndsAt,
             creditEnd: isOpenForGivenTime ? scheduledEnd(for: .credit) : nil,
+            creditCheckEnd: isOpenForGivenTime ? scheduledEnd(for: .creditCheck) : nil,
             allowanceOn: allowanceMinutes > 0 && allowanceSelection.map { !AppChangePlan.isEmpty($0) } == true,
             allowanceUsedUp: allowanceExhaustedDay == today,
             allowanceTodayStartedAt: startedAt[DeviceActivityName.allowanceToday.rawValue],
@@ -169,6 +170,7 @@ extension SharedStore {
         creditBarBaseUsed = nil
         creditCountingTotal = nil
         creditCountedSelection = nil
+        creditMarkAt = nil
         creditExpiresAt = nil
         denyAppRemoval = false
     }

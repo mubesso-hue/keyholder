@@ -43,6 +43,7 @@ struct ScreenTimeRepairTests {
             unlockUntil: at(15, 0),
             breakGlassEndsAt: at(18, 0),
             creditEnd: at(23, 59),
+            creditCheckEnd: at(14, 31),
             allowanceOn: true,
             allowanceUsedUp: false,
             allowanceTodayStartedAt: at(9, 0)
@@ -58,7 +59,7 @@ struct ScreenTimeRepairTests {
         #expect(wanted(state, now: at(14, 0)).isEmpty)
     }
 
-    @Test("A block with everything on wants all six, each with its end")
+    @Test("A block with everything on wants all seven, each with its end")
     func everythingOn() {
         let ends = wanted(busyBlock(), now: at(14, 0))
         #expect(ends == [
@@ -68,6 +69,7 @@ struct ScreenTimeRepairTests {
             Activity.unlockWindow: .at(at(15, 0)),
             Activity.breakGlass: .at(at(18, 0)),
             Activity.credit: .at(at(23, 59)),
+            Activity.creditCheck: .at(at(14, 31)),
         ])
     }
 
@@ -122,14 +124,14 @@ struct ScreenTimeRepairTests {
         let ends = wanted(busyBlock(), now: at(14, 0))
         let running: Set = [Activity.heartbeat, Activity.breakGlass]
         #expect(toRearm(after: .started(Activity.heartbeat), running: running, wanted: ends, now: at(14, 0))
-            == [Activity.allowance, Activity.allowanceToday, Activity.unlockWindow, Activity.credit])
+            == [Activity.allowance, Activity.allowanceToday, Activity.unlockWindow, Activity.credit, Activity.creditCheck])
     }
 
     @Test("Unlock, given time and Break Glass cut short, even if still listed: started again")
     func cutShort() {
         let ends = wanted(busyBlock(), now: at(14, 0))
         let all = Set(ends.keys)
-        for name in [Activity.unlockWindow, Activity.credit, Activity.breakGlass] {
+        for name in [Activity.unlockWindow, Activity.credit, Activity.creditCheck, Activity.breakGlass] {
             #expect(toRearm(after: .ended(name), running: all, wanted: ends, now: at(14, 0)) == [name])
         }
     }
@@ -215,5 +217,6 @@ struct ScreenTimeRepairTests {
         #expect(Activity.allowanceToday == "allowanceToday")
         #expect(Activity.heartbeat == "heartbeat")
         #expect(Activity.credit == "credit")
+        #expect(Activity.creditCheck == "creditCheck")
     }
 }

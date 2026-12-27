@@ -55,14 +55,15 @@ final class MonitorExtension: DeviceActivityMonitor {
         }
         guard activity == .allowance || activity == .allowanceToday else { return }
         if event == .allowanceDone {
-            SharedStore.note("allowance used up")
             SharedStore.allowanceExhaustedDay = SharedStore.today
-            SharedStore.setAllowanceUsed(SharedStore.allowanceMinutes)
-            AllowanceLog.ranOut()
             // Given time comes after the allowance: from here its apps count
             // against whatever the keyholder gave, and stay open while that lasts.
             recountGivenTime()
             reapplyShieldsIfLocked()
+            // The records come after the lock, never before it.
+            SharedStore.note("allowance used up")
+            SharedStore.setAllowanceUsed(SharedStore.allowanceMinutes)
+            AllowanceLog.ranOut()
         } else if let minutes = event.allowanceUsedMinutes {
             SharedStore.setAllowanceUsed(max(SharedStore.allowanceUsedToday, minutes))
         }
@@ -99,13 +100,47 @@ final class MonitorExtension: DeviceActivityMonitor {
     private func creditMark(_ used: Int) {
         guard SharedStore.blockActive else { return }
         SharedStore.noteCreditUsed(used)
+        SharedStore.creditMarkAt = Date()
         if SharedStore.creditLeftSeconds <= 0 {
-            SharedStore.note("given time used up")
-            MonitorScheduler.stopCreditCounting()
-            ShieldController.applyStoredShieldsUnlessOpen()
+            endGivenTime()
+            return
+        }
+        MonitorScheduler.ensureCreditCheck()
+        if SharedStore.creditUsedSeconds - SharedStore.creditReportedSeconds >= 300 {
             reportCredit()
-        } else if SharedStore.creditUsedSeconds - SharedStore.creditReportedSeconds >= 300 {
-            reportCredit()
+        }
+    }
+
+    /// All the given time is used. The apps shut before anything else, and the
+    /// count is stopped last: on build 30 a phone recorded the last minute, got
+    /// no further than stopping the count, and the apps stayed open until
+    /// Keyholder was opened.
+    private func endGivenTime() {
+        ShieldController.applyStoredShieldsUnlessOpen()
+        // Marks can come several at once; the rest is for the first of them.
+        guard SharedStore.creditCountingTotal != nil else { return }
+        SharedStore.note("given time used up")
+        reportLastCredit()
+        WidgetRefresh.checkFromMonitor()
+        MonitorScheduler.stopCreditCounting(keepingCheck: true)
+    }
+
+    /// The clock's look at given time, when it could first all be used. iOS
+    /// can hand the marks over late while someone stays in one app, and until
+    /// this check that kept the apps open past their time.
+    private func checkGivenTime() {
+        guard SharedStore.blockActive else { return }
+        if let until = SharedStore.unlockUntil, until > Date() { return }
+        // Used up: shut already, or cut short on the way and shut now.
+        if SharedStore.creditLeftSeconds <= 0 { return endGivenTime() }
+        switch GivenTime.atCheck(left: SharedStore.creditLeftSeconds, lastMark: SharedStore.creditMarkAt,
+                                 markMinutes: SharedStore.creditMarkMinutes, now: Date()) {
+        case .checkAgain:
+            MonitorScheduler.ensureCreditCheck()
+        case .shut:
+            // Counting goes on, so marks still on their way are taken off what's left.
+            ShieldController.applyStoredShields()
+            SharedStore.note("given time check: shut, \(SharedStore.creditLeftSeconds) s left")
         }
     }
 
@@ -114,6 +149,17 @@ final class MonitorExtension: DeviceActivityMonitor {
         guard let blockID = SharedStore.blockID, used > SharedStore.creditReportedSeconds else { return }
         DeviceAPI.post(.creditUsed, payload: ["block_id": blockID, "used_seconds": used]) { ok in
             if ok { SharedStore.creditReportedSeconds = max(SharedStore.creditReportedSeconds, used) }
+        }
+    }
+
+    /// The last of it: waits for the answer, since no mark comes after this
+    /// one to keep the extension running while it's sent.
+    private func reportLastCredit() {
+        let used = SharedStore.creditUsedSeconds
+        guard let blockID = SharedStore.blockID, used > SharedStore.creditReportedSeconds else { return }
+        let status = DeviceAPI.postAndWait(.creditUsed, payload: ["block_id": blockID, "used_seconds": used], timeout: 4)
+        if let status, (200..<300).contains(status) {
+            SharedStore.creditReportedSeconds = max(SharedStore.creditReportedSeconds, used)
         }
     }
 
@@ -158,6 +204,13 @@ final class MonitorExtension: DeviceActivityMonitor {
                 // Not counting means not open: better blocked than uncounted.
                 ShieldController.applyStoredShieldsUnlessOpen()
             }
+
+        case .creditCheck:
+            // Cancelled, or moved later: not this one's end.
+            guard let end = SharedStore.scheduledEnd(for: .creditCheck),
+                  end.timeIntervalSinceNow <= ScreenTimeRepair.endTolerance else { return }
+            SharedStore.setScheduledEnd(nil, for: .creditCheck)
+            checkGivenTime()
 
         case .breakGlass:
             // Same for Break Glass: never lift the block before the wait is over.
@@ -246,7 +299,12 @@ final class MonitorExtension: DeviceActivityMonitor {
         }
         if names.contains(DeviceActivityName.unlockWindow.rawValue) { rearmUnlock() }
         if names.contains(DeviceActivityName.breakGlass.rawValue) { rearmBreakGlass() }
-        if names.contains(DeviceActivityName.credit.rawValue) { rearmCredit() }
+        if names.contains(DeviceActivityName.credit.rawValue) {
+            // Starts its check by the clock again too.
+            rearmCredit()
+        } else if names.contains(DeviceActivityName.creditCheck.rawValue) {
+            rearmCreditCheck()
+        }
         let focus = names.filter { FocusTrigger.minute($0) != nil }
         if !focus.isEmpty { MonitorScheduler.restartFocus(focus.map { DeviceActivityName($0) }) }
     }
@@ -297,6 +355,19 @@ final class MonitorExtension: DeviceActivityMonitor {
         if !MonitorScheduler.ensureCreditCounting() {
             // It stopped counting, so the apps aren't open any more.
             shieldAfterFailedRearm("credit")
+        }
+    }
+
+    /// With the same end, so being dropped never puts the check off.
+    private func rearmCreditCheck() {
+        guard let end = SharedStore.scheduledEnd(for: .creditCheck) else { return }
+        do {
+            SharedStore.setScheduledEnd(nil, for: .creditCheck)
+            try MonitorScheduler.schedule(.creditCheck, until: end)
+        } catch {
+            // The next mark tries again (`ensureCreditCheck`).
+            SharedStore.setScheduledEnd(nil, for: .creditCheck)
+            SharedStore.note("creditCheck restart failed: \(error)")
         }
     }
 
