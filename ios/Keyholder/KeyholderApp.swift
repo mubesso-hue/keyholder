@@ -41,14 +41,7 @@ struct KeyholderApp: App {
                 .onOpenURL { url in state.handle(url: url) }
                 .onChange(of: scenePhase) { _, phase in
                     if phase == .active {
-                        Task {
-                            await state.onForeground()
-                            // The habit test only reads when the lock started.
-                            let lockedAt = state.snapshot?.block?.startedAt
-                            Task.detached(priority: .utility) { HabitWatch.noteLock(lockedAt) }
-                        }
-                        // The habit test, if it's on: started again if iOS dropped it.
-                        Task.detached(priority: .utility) { HabitWatch.keepGoing() }
+                        Task { await state.onForeground() }
                     } else if phase == .background {
                         PushRegistrar.scheduleBackgroundHeartbeat()
                         // Whatever was changed while the app was open.
@@ -141,6 +134,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         // TestFlight build 24 had a website test with its own settings
         // store. Cleared here so a site left blocked there doesn't stay blocked.
         ManagedSettingsStore(named: ManagedSettingsStore.Name("keyholder.websitetest")).clearAllSettings()
+        Task.detached(priority: .utility) { Self.clearHabitTest() }
         UNUserNotificationCenter.current().delegate = self
         PushRegistrar.configureCategories()
         // Also for background launches (a push, a background refresh), where no view appears.
@@ -157,6 +151,21 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             task.expirationHandler = { work.cancel() }
         }
         return true
+    }
+
+    /// TestFlight builds 31 to 36 had a habit test. Where it was on, iOS keeps
+    /// counting for it after an update: stopped here, with its numbers and any
+    /// message still waiting.
+    private nonisolated static func clearHabitTest() {
+        MonitorScheduler.stopRetired()
+        if let group = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedConfig.appGroupID) {
+            try? FileManager.default.removeItem(at: group.appendingPathComponent("HabitTest", isDirectory: true))
+        }
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { requests in
+            let ids = requests.map(\.identifier).filter { $0.hasPrefix("habit.") }
+            if !ids.isEmpty { center.removePendingNotificationRequests(withIdentifiers: ids) }
+        }
     }
 
     func application(_ application: UIApplication,

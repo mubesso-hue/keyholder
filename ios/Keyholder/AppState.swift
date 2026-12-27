@@ -26,12 +26,6 @@ final class AppState: ObservableObject {
         case feedback
         /// "Your time": what was asked for, given and used.
         case statistics
-        /// TestFlight only: which apps are becoming a habit (`HabitWatch`).
-        case habitTest
-        /// "Want less of this?", for one app by its place in `HabitWatch.apps`.
-        case habitAsk(Int)
-        /// The minutes behind it, day by day.
-        case habitTime
     }
 
     enum Sheet: Identifiable {
@@ -944,7 +938,6 @@ final class AppState: ObservableObject {
         checkInFailed = PageCheck.situation == .quiet
         if shot.scene == .paywall { plus.showStoreShotPlans() }
         if let sky = shot.sky { SkyClock.shared.setMode(sky) }
-        if ProcessInfo.processInfo.arguments.contains("-HabitSample") { HabitSample.install() }
         let story = PageCheck.changed(shot.snapshot, now: shot.now)
         snapshot = story
         latestTimeRequest = PageCheck.refusal(in: story, now: shot.now)
@@ -1306,14 +1299,6 @@ final class AppState: ObservableObject {
                 tour.stop()
                 sheet = nil
                 path = []
-            } else if category == HabitWatch.notificationCategory {
-                // The tap can be what opened the app.
-                await waitUntilReady()
-                guard phase == .signedIn else { return }
-                tour.stop()
-                sheet = nil
-                path = [.settings, .habitTest]
-                if let app = userInfo[HabitWatch.notificationApp] as? Int { path.append(.habitAsk(app)) }
             }
         }
     }

@@ -177,6 +177,16 @@ enum ShieldController {
 enum MonitorScheduler {
     static let minimumInterval: TimeInterval = 15 * 60 + 30
 
+    /// The habit test's activities, in TestFlight builds 31 to 36 only. iOS
+    /// keeps them running after an update; they were never the lock's.
+    static let retired: Set<DeviceActivityName> = [DeviceActivityName("habitTest"), DeviceActivityName("habitNight")]
+
+    static func stopRetired() {
+        let center = DeviceActivityCenter()
+        let running = center.activities.filter { retired.contains($0) }
+        if !running.isEmpty { center.stopMonitoring(running) }
+    }
+
     /// Starts a one-off window that ends at `end`. Does nothing if that same
     /// window is already running: iOS reports a restarted window as ended,
     /// which made the extension put the shields back during time the

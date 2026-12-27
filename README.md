@@ -254,8 +254,10 @@ categories to count recommended above Apple's picker, a page that shows which
 app and why, and a list of useful apps it never mentions. It still blocks
 nothing. It uses two Screen Time activities (iOS allows 20, locks use 18 at
 most) and at most 500 signals.
-Not for the App Store: take it out before submitting a build by reverting the
-commits whose titles start with "Habit test".
+Taken out for the App Store on 27 Dec 2026, so build 36 is the last one with
+it. Where it was on, the app and the monitor stop its two activities and the app
+deletes its folder (`clearHabitTest`, `MonitorScheduler.retired`). To bring it
+back, revert the commit "Take the habit test out for the App Store".
 Switching keyholders: `0028_switch_keyholder.sql` applied and `send-push`
 deployed with its French (version 21, 25 Dec 2026). Build 33 (d735181, Testers
 only) has the app side of it, the widgets and the "said no" note on the home

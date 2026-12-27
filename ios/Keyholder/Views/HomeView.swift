@@ -18,9 +18,6 @@ struct HomeView: View {
                     case .account: AccountView()
                     case .feedback: FeedbackView()
                     case .statistics: StatisticsView()
-                    case .habitTest: HabitTestView()
-                    case .habitAsk(let app): HabitAskView(app: app)
-                    case .habitTime: HabitTimeView()
                     }
                 }
         }

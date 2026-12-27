@@ -16,8 +16,7 @@ final class MonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidStart(for activity: DeviceActivityName) {
         super.intervalDidStart(for: activity)
-        // The habit test has nothing to do with the lock: written down, and nothing else.
-        if HabitWatch.owns(activity) { return HabitWatch.began(activity) }
+        if MonitorScheduler.retired.contains(activity) { return MonitorScheduler.stopRetired() }
         SharedStore.note("intervalDidStart \(activity.rawValue)")
         // The widgets come last of all, after what keeps the lock.
         defer { WidgetRefresh.checkFromMonitor() }
@@ -48,7 +47,7 @@ final class MonitorExtension: DeviceActivityMonitor {
 
     override func eventDidReachThreshold(_ event: DeviceActivityEvent.Name, activity: DeviceActivityName) {
         super.eventDidReachThreshold(event, activity: activity)
-        if HabitWatch.owns(activity) { return HabitWatch.reached(event.rawValue) }
+        if MonitorScheduler.retired.contains(activity) { return MonitorScheduler.stopRetired() }
         defer { WidgetRefresh.checkFromMonitor() }
         if activity == .credit, let used = event.creditUsedSeconds {
             creditMark(used)
@@ -120,7 +119,7 @@ final class MonitorExtension: DeviceActivityMonitor {
 
     override func intervalDidEnd(for activity: DeviceActivityName) {
         super.intervalDidEnd(for: activity)
-        if HabitWatch.owns(activity) { return HabitWatch.ended(activity) }
+        if MonitorScheduler.retired.contains(activity) { return }
         SharedStore.note("intervalDidEnd \(activity.rawValue)")
         defer { WidgetRefresh.checkFromMonitor() }
         // After the end is handled, so a block that just finished wants nothing.

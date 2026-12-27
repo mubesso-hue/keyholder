@@ -223,7 +223,6 @@ targets:
       - path: Shared
         excludes:
           - AppChangePlan.swift
-          - HabitWatch.swift
           - SharedStore+ScreenTime.swift
           - ShieldController.swift
           - ShieldPage.swift
