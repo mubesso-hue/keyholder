@@ -143,25 +143,33 @@ Première version.
 
 ## Screenshots
 
-Six designed panels per language, iPhone 6.9" (1320 x 2868), in
-`store/screenshots/en/` and `store/screenshots/fr/`: one long night scene cut
-into six, each with a headline, a phone and one part of its screen brought
-forward. Drag each folder into App Store Connect › 1.0 › Previews and
-Screenshots › iPhone 6.9", for its language, in the files' order (the first
-three show in search results).
+Seven designed pictures per language, iPhone 6.9" (1320 x 2868), in
+`store/screenshots/en/` and `store/screenshots/fr/`: one long scene cut into
+seven, from night through the day and back to night, in the app's own skies.
+Each has a headline, a phone and one part of its screen brought forward. Drag
+each folder into App Store Connect › 1.0 › Previews and Screenshots ›
+iPhone 6.9", for its language, in the files' order (the first three show in
+search results, so they explain the idea by themselves).
 
 How they are made:
 
-1. `scripts/store_screenshots.sh` on the Mac builds a Debug copy for the
-   simulator and captures each scene of `ios/Keyholder/StoreShots.swift`
-   (made-up people at 9:41, no account) into `store/screenshots/raw/<lang>/`.
-   It sets the simulator's own region per language, so the status bar reads
-   9:41 in English and 09:41 in French. Only Debug builds have the scenes.
+1. The app is photographed in the simulator: `scripts/store_screenshots.sh` on
+   a Mac, or on GitHub with the "iOS build" workflow and its `store` input
+   (results on the `ci-logs` branch, under `store/`). It captures each scene of
+   `ios/Keyholder/StoreShots.swift` (made-up people, no account) at its time of
+   day into `store/screenshots/raw/<lang>/`, with the simulator's region set
+   per language, so the status bar reads 4:41 in English and 16:41 in French.
+   Only Debug builds have the scenes.
 2. `node store/design/render.js` (Playwright with Chromium) renders
-   `store/design/carousel.html` from those captures. The headlines are in
-   `store/design/copy.js`; the pixel art in `store/design/sprites.js` comes
-   from the app's Swift drawings. After new captures, check the `CROPS` in
-   `carousel.html` still frame the right cards.
+   `store/design/carousel.html` from those captures. The words are in
+   `store/design/copy.js`, the landscape in `store/design/scene.js`, and the
+   pixel art in `store/design/sprites.js` comes from the app's Swift drawings.
+   After new captures, check the `CROPS` in `carousel.html` still frame the
+   right cards.
+
+The phone of the second picture is drawn in `carousel.html`, because the
+simulator can't show the page iOS puts over a blocked app. Its words are the
+app's (`ios/Shared/ShieldPage.swift`): change them there too if they change.
 
 ## In-App Purchases
 
@@ -171,7 +179,7 @@ languages (App Store Connect › Subscriptions › the group › Localization).
 Each product: Display Name [30] and Description [45], English then French.
 Review screenshot: the paywall, the same image for all three. Until
 `billing_enforced` is on the paywall doesn't show on a phone, so it comes
-from the screenshot scenes: `scripts/store_screenshots.sh paywall` writes
+from the screenshot scenes: `scripts/store_screenshots.sh review-paywall` writes
 `store/screenshots/raw/en/review-paywall.png` (sample plans at the launch
 prices, with the free week).
 

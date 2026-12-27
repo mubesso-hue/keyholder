@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Makes the website's phone screens from the store captures.
 
-Reads store/screenshots/raw/<lang>/*.png (scripts/store_screenshots.sh) and
+Reads store/screenshots/raw/<lang>/*.png (scripts/store_screenshots.sh site) and
 writes site/img/<lang>/:
   <screen>.webp       the whole screen, 720 px wide, for the phone frames
   <part>.webp         one part of a screen, brought forward on the page
 
-The parts are cut where store/design/carousel.html cuts them (same CROPS), so
-the site and the App Store screenshots show the same things. Run it again
-after new captures:  python3 scripts/site_images.py
+The site has its own captures, all at night; the App Store pictures use others,
+one per time of day. Run it again after new captures:
+  python3 scripts/site_images.py
 """
 from pathlib import Path
 from PIL import Image
