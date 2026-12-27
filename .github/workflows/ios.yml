@@ -484,7 +484,7 @@ jobs:
           rm -rf ci-logs/store
           for lang in en fr; do
             mkdir -p "ci-logs/store/$lang"
-            for name in locked asked answer focusing daily pact ask focus widget; do
+            for name in locked asking answer focusing daily pact ask focus widget; do
               cp "store/screenshots/raw/$lang/$name.png" "ci-logs/store/$lang/"
             done
           done

@@ -25,8 +25,6 @@ struct StoreShot {
         case key
         /// The store's own: locked, nobody asking, no allowance to explain yet.
         case locked
-        /// The same, just after asking Sam for 30 minutes.
-        case asked
         /// The other side: Alex asks for 30 minutes. Alex holds this phone's key too.
         case answer
         /// Locked with today's allowance, nobody asking.
@@ -71,7 +69,7 @@ struct StoreShot {
         case .focus: return .focus
         case .paywall: return .plus
         case .websites: return .websites
-        case .home, .focusHome, .key, .locked, .asked, .answer, .daily, .pact: return nil
+        case .home, .focusHome, .key, .locked, .answer, .daily, .pact: return nil
         }
     }
 
@@ -117,7 +115,7 @@ struct StoreShot {
             ? DateInterval(start: calendar.date(bySettingHour: isAfternoon ? 13 : 8, minute: 0, second: 0, of: now) ?? now,
                            end: calendar.date(bySettingHour: isAfternoon ? 18 : 12, minute: 0, second: 0, of: now) ?? now)
             : nil
-        allowance = scene == .locked || scene == .asked || scene == .answer ? nil : (total: 45, used: 15)
+        allowance = scene == .locked || scene == .answer ? nil : (total: 45, used: 15)
 
         let meProfile = Profile(id: Self.me, displayName: "Jordan",
                                 createdAt: ago(days: 40),
@@ -156,11 +154,6 @@ struct StoreShot {
                                         status: .pending, decision: nil, approvedMinutes: nil,
                                         unlockUntil: nil, createdAt: ago(minutes: 2), decidedAt: nil,
                                         kind: .time, change: nil)
-        let myRequest = UnlockRequest(id: UUID(uuidString: "5A000000-0000-4000-8000-000000000032")!,
-                                      blockId: Self.myBlock, requesterId: Self.me, holderId: myHolder.id,
-                                      requestedMinutes: 30, status: .pending, decision: nil, approvedMinutes: nil,
-                                      unlockUntil: nil, createdAt: ago(minutes: 1), decidedAt: nil,
-                                      kind: .time, change: nil)
 
         let myStreak = StreakState(startedAt: block.startedAt, pausedSeconds: 3_600, pauseStartedAt: nil,
                                    pauseUntil: nil, bestSeconds: 12 * 86_400, graceUntil: nil)
@@ -173,7 +166,7 @@ struct StoreShot {
 
         snapshot = Snapshot(serverTime: now, me: meProfile, streak: myStreak, block: block,
                             keyholder: Keyholder(key: myKey, profile: myHolder),
-                            myPendingRequest: scene == .asked ? myRequest : nil, myAppChange: nil, myAllowanceRequest: nil, held: [held],
+                            myPendingRequest: nil, myAppChange: nil, myAllowanceRequest: nil, held: [held],
                             access: AccessState(enforced: true, hasAccess: true, active: true, source: .subscription,
                                                 status: .active, productId: "keyholder.plus.annual.a",
                                                 expiresAt: now.addingTimeInterval(300 * 86_400), willRenew: true),

@@ -56,6 +56,9 @@
                   background: #CBC3F0; color: #22263F; font-size: 17px; font-weight: 600; }
   .blocked .close { position: absolute; left: 0; right: 0; top: 866px; font-size: 17px; font-weight: 500; color: #CFD0EE; }
 
+  /* The row just tapped. */
+  .tapped { position: absolute; left: 0; right: 0; height: 25%; background: rgba(203, 195, 240, 0.22); }
+
   .app { position: absolute; width: 208px; height: 208px; border-radius: 50px; box-shadow: 0 30px 70px rgba(6, 7, 18, 0.5); }
   .app canvas { position: absolute; left: 44px; top: 44px; width: 120px; height: 120px; image-rendering: pixelated; }
   .app .shut { position: absolute; right: -30px; bottom: -30px; width: 92px; height: 92px; border-radius: 50%; background: #22263F;
@@ -79,8 +82,8 @@ const raw = name => `../screenshots/raw/${lang}/${name}.png`;
 // Where the brought-forward parts sit in their captures: x, y, width, height,
 // in the capture's pixels.
 const CROPS = {
-  en: { howLong: [48, 560, 1224, 966], request: [72, 982, 1176, 355], hours: [60, 1006, 1200, 440], widget: [405, 300, 510, 510], stats: [72, 1682, 1176, 217] },
-  fr: { howLong: [48, 560, 1224, 966], request: [72, 982, 1176, 355], hours: [60, 1123, 1200, 440], widget: [405, 300, 510, 510], stats: [72, 1682, 1176, 217] },
+  en: { howLong: [60, 527, 1200, 622], request: [72, 982, 1176, 355], hours: [60, 1006, 1200, 836], widget: [405, 486, 510, 510], stats: [72, 1682, 1176, 217] },
+  fr: { howLong: [60, 527, 1200, 622], request: [72, 982, 1176, 355], hours: [60, 1123, 1200, 836], widget: [405, 486, 510, 510], stats: [72, 1682, 1176, 217] },
 }[lang];
 
 // Picture by picture: the time of day, which capture, and what comes forward
@@ -88,10 +91,10 @@ const CROPS = {
 const PANELS = [
   { phase: 'night', shot: 'locked' },
   { phase: 'dawn', blocked: true, apps: true },
-  { phase: 'morning', shot: 'asked', crops: [{ key: 'howLong', from: 'ask', x: 130, y: 1420, k: 0.8, rot: -2 }] },
+  { phase: 'morning', shot: 'asking', crops: [{ key: 'howLong', from: 'ask', x: 440, y: 1400, k: 0.68, rot: 3, radius: 80, row: 1 }] },
   { phase: 'midday', shot: 'answer', crops: [{ key: 'request', x: 70, y: 'over', k: 1, rot: -2 }] },
-  { phase: 'afternoon', shot: 'focusing', crops: [{ key: 'hours', from: 'focus', x: 140, y: 1500, k: 0.86, rot: 2 }] },
-  { phase: 'sunset', shot: 'daily', crops: [{ key: 'widget', from: 'widget', x: 640, y: 1230, k: 1.05, rot: 3, plain: true, radius: 70 }] },
+  { phase: 'afternoon', shot: 'focusing', crops: [{ key: 'hours', from: 'focus', x: 50, y: 1385, k: 0.7, rot: -3, radius: 80 }] },
+  { phase: 'sunset', shot: 'daily', crops: [{ key: 'widget', from: 'widget', x: 690, y: 1330, k: 1.05, rot: 4, plain: true, radius: 66 }] },
   { phase: 'night', shot: 'pact', crops: [{ key: 'stats', x: 46, y: 1900, k: 0.86, rot: -2 }] },
 ];
 const scene = Scene(PANELS.map(p => p.phase));
@@ -154,6 +157,7 @@ PANELS.forEach((p, i) => {
       backgroundImage: `url(${raw(c.from || p.shot)})`, backgroundSize: `${PW * c.k}px ${PH * c.k}px`,
       backgroundPosition: `${-cx * c.k}px ${-cy * c.k}px`,
     });
+    if (c.row !== undefined) { pop.style.overflow = 'hidden'; el('div', 'tapped', pop).style.top = c.row * 25 + '%'; }
   }
 });
 
@@ -190,8 +194,9 @@ function paintFront() {
   // Asking on one side of the cut, the friend with the key on the other.
   bear(3 * PW - 290, { upTo: NO_KEY });
   bear(3 * PW + 20, { recolor: HONEY, flip: true });
-  // At the end you hold theirs.
-  bear(6 * PW + 960, {});
+  // At the end each holds the other's.
+  bear(6 * PW + 30, { recolor: HONEY });
+  bear(6 * PW + 970, { flip: true });
   scene.rows(ctx, SPRITES.owlFlying, PW - 135, 1500, 10);
   scene.rows(ctx, SPRITES.owl, 6 * PW + 850, 830 - 14 * 10 + 20, 10);
   scene.rows(ctx, SPRITES.bird, 2 * PW + 60, 1330, 9);

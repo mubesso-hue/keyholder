@@ -20,7 +20,7 @@ cd "$(dirname "$0")/.."
 # From night through the day and back to night, as on the store.
 STORE=(
   "locked|-StoreShot locked|22:41|night"
-  "asked|-StoreShot asked|9:41|morning"
+  "asking|-StoreShot locked|9:41|morning"
   "answer|-StoreShot answer|12:41|midday"
   "focusing|-StoreShot focusHome|16:41|afternoon"
   "daily|-StoreShot daily|19:41|sunset"
@@ -95,7 +95,7 @@ use_language() {
 
 status_bar() {
   xcrun simctl status_bar "$udid" override --time "$1" --dataNetwork wifi --wifiMode active --wifiBars 3 \
-    --cellularMode active --cellularBars 4 --operatorName "" --batteryState charged --batteryLevel 100
+    --cellularMode active --cellularBars 4 --operatorName "" --batteryState discharging --batteryLevel 100
 }
 
 for lang in "${LANGS[@]}"; do
