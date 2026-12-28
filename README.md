@@ -272,6 +272,10 @@ minute puts the shields back first and stops the count last, and a second check
 goes by the clock (`creditCheck`, `GivenTime.atCheck`), because iOS can hand
 Screen Time's marks over late. The habit test is not meant for version 1.0:
 that line is `claude/adoring-planck-11vcsa`.
+Build 41 (branch `testflight/build41-habit`, TestFlight only) is build 39 plus
+what build 40 adds: 5 minutes can be asked for and given, a blocked app knows
+about given time at once (`KeyholderNotification`), and the allowance on the
+home page opens to be changed. Build 40 is the same without the habit test.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
