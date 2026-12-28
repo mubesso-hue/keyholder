@@ -307,7 +307,7 @@ now the main button; a bigger amount says "Ask Sam for 1 h a day" in place of
 | 38 | 03285cb | fcf14e5c-916f-4fea-861c-d34d25de303a | Testers | no |
 | 39 | 7626a9b, `testflight/build39-habit` | 1f10817d-bb69-4156-a78d-5d69e65d1ceb | Testers, Friends | yes |
 | 40 | 780e1c3 | b7d62aaf-ca31-42b2-b22e-af8f04402863 | Testers | no |
-| 41 | c7eefd5, `testflight/build41-habit` | b190973d-97ae-4447-8e41-e9c24de9557e | Testers | yes |
+| 41 | c7eefd5, `testflight/build41-habit` | b190973d-97ae-4447-8e41-e9c24de9557e | Testers, Friends | yes |
 
 After them, for the next build:
 - The month's calendar in the statistics goes from green to light green, yellow
