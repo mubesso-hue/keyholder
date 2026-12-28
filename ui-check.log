@@ -1,183 +1,179 @@
-run: 52194807062  sha: c692ec17ee0be5fe6cafcb0b1996840efcab79ce  2026-12-28T00:51:42Z
+run: 52198297438  sha: cd7e5f773ace718c28592ef47ff4cde17ebe005b  2026-12-28T01:27:15Z
 simulator: iPhone 17 Pro Max (iOS 26.2.0)
-status=65
+status=0
 
 === tests ===
-Test Case '-[KeyholderUITests.AllowanceUITests testLessIsSavedAlone]' passed (38.416 seconds).
-Test Case '-[KeyholderUITests.AllowanceUITests testMoreIsARequest]' passed (22.399 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testQuickFlickFromTheMiddleGoesBack]' passed (9.758 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testScrollingUpAndDownStaysOnThePage]' passed (10.758 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeFromTheLeftEdgeStillGoesBack]' passed (9.469 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeRightFromTheMiddleGoesBackOnePage]' passed (10.681 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testSwipingLeftStaysOnThePage]' passed (8.881 seconds).
-Test Case '-[KeyholderUITests.BackSwipeUITests testTwoSwipesGoBackToHome]' passed (12.624 seconds).
-Test Case '-[KeyholderUITests.FeedbackUITests testSendingClearsTheBoxAndSaysThanks]' passed (25.047 seconds).
-Test Case '-[KeyholderUITests.FeedbackUITests testSendStaysOffUntilSomethingIsWritten]' passed (28.215 seconds).
-Test Case '-[KeyholderUITests.FeedbackUITests testSwipeRightFromTheMiddleGoesBackToSettings]' passed (23.109 seconds).
-ios/KeyholderUITests/StatisticsScrollUITests.swift:44: error: -[KeyholderUITests.StatisticsScrollUITests testAFlickOnTheReportScrollsThePage] : XCTAssertLessThan failed: ("500.3333333333333") is not less than ("478.0") - The page's edge doesn't scroll it
-Test Case '-[KeyholderUITests.StatisticsScrollUITests testAFlickOnTheReportScrollsThePage]' failed (72.109 seconds).
-Test Case '-[KeyholderUITests.StatisticsScrollUITests testReportsStayLoaded]' passed (42.398 seconds).
-ios/KeyholderUITests/StatisticsScrollUITests.swift:44: error: -[KeyholderUITests.StatisticsScrollUITests testSwipingRightOnTheReportGoesBack] : XCTAssertLessThan failed: ("500.3333333333333") is not less than ("478.0") - The page's edge doesn't scroll it
-Test Case '-[KeyholderUITests.StatisticsScrollUITests testSwipingRightOnTheReportGoesBack]' failed (98.901 seconds).
-Test Case '-[KeyholderUITests.StatisticsScrollUITests testTheChartsScrollThePage]' passed (86.823 seconds).
-ios/KeyholderUITests/StatisticsScrollUITests.swift:44: error: -[KeyholderUITests.StatisticsScrollUITests testTheReportScrollsThePage] : XCTAssertLessThan failed: ("500.3333333333333") is not less than ("478.0") - The page's edge doesn't scroll it
-Test Case '-[KeyholderUITests.StatisticsScrollUITests testTheReportScrollsThePage]' failed (94.739 seconds).
-ios/KeyholderUITests/StatisticsScrollUITests.swift:44: error: -[KeyholderUITests.StatisticsScrollUITests testWithoutTheLayerTheReportTakesTheTouches] : XCTAssertLessThan failed: ("500.3333333333333") is not less than ("478.0") - The page's edge doesn't scroll it
-Test Case '-[KeyholderUITests.StatisticsScrollUITests testWithoutTheLayerTheReportTakesTheTouches]' failed (76.447 seconds).
-Test Case '-[KeyholderUITests.WebsitesUITests testAnAddressNotInTheListCanBeTyped]' passed (22.732 seconds).
-Test Case '-[KeyholderUITests.WebsitesUITests testPopularSitesShowBeforeTyping]' passed (11.965 seconds).
-Test Case '-[KeyholderUITests.WebsitesUITests testSearchFindsListedSites]' passed (14.134 seconds).
-Test Case '-[KeyholderUITests.WebsitesUITests testWarningSaysWebsitesStayBlocked]' passed (8.731 seconds).
-** TEST FAILED **
+Test Case '-[KeyholderUITests.AllowanceUITests testLessIsSavedAlone]' passed (41.780 seconds).
+Test Case '-[KeyholderUITests.AllowanceUITests testMoreIsARequest]' passed (21.152 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testQuickFlickFromTheMiddleGoesBack]' passed (8.891 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testScrollingUpAndDownStaysOnThePage]' passed (11.329 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeFromTheLeftEdgeStillGoesBack]' passed (8.973 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testSwipeRightFromTheMiddleGoesBackOnePage]' passed (9.680 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testSwipingLeftStaysOnThePage]' passed (7.752 seconds).
+Test Case '-[KeyholderUITests.BackSwipeUITests testTwoSwipesGoBackToHome]' passed (10.492 seconds).
+Test Case '-[KeyholderUITests.FeedbackUITests testSendingClearsTheBoxAndSaysThanks]' passed (33.073 seconds).
+Test Case '-[KeyholderUITests.FeedbackUITests testSendStaysOffUntilSomethingIsWritten]' passed (20.826 seconds).
+Test Case '-[KeyholderUITests.FeedbackUITests testSwipeRightFromTheMiddleGoesBackToSettings]' passed (17.279 seconds).
+Test Case '-[KeyholderUITests.StatisticsScrollUITests testAFlickOnTheReportScrollsThePage]' passed (62.270 seconds).
+Test Case '-[KeyholderUITests.StatisticsScrollUITests testReportsStayLoaded]' passed (29.199 seconds).
+Test Case '-[KeyholderUITests.StatisticsScrollUITests testSwipingRightOnTheReportGoesBack]' passed (53.189 seconds).
+Test Case '-[KeyholderUITests.StatisticsScrollUITests testTheChartsScrollThePage]' passed (98.359 seconds).
+Test Case '-[KeyholderUITests.StatisticsScrollUITests testTheReportScrollsThePage]' passed (89.580 seconds).
+Test Case '-[KeyholderUITests.StatisticsScrollUITests testWithoutTheLayerTheReportTakesTheTouches]' passed (73.664 seconds).
+Test Case '-[KeyholderUITests.WebsitesUITests testAnAddressNotInTheListCanBeTyped]' passed (17.476 seconds).
+Test Case '-[KeyholderUITests.WebsitesUITests testPopularSitesShowBeforeTyping]' passed (8.671 seconds).
+Test Case '-[KeyholderUITests.WebsitesUITests testSearchFindsListedSites]' passed (11.635 seconds).
+Test Case '-[KeyholderUITests.WebsitesUITests testWarningSaysWebsitesStayBlocked]' passed (8.597 seconds).
+** TEST SUCCEEDED **
 
 === last 150 lines of the log ===
-    t =    58.89s         Find the Target Application 'com.keyholder.app'
-    t =    59.21s         Find the Target Application 'com.keyholder.app'
-    t =    59.47s         Find the Target Application 'com.keyholder.app'
-    t =    59.74s         Find the Target Application 'com.keyholder.app'
-    t =    60.05s         Find the Target Application 'com.keyholder.app'
-    t =    61.69s     Wait for com.keyholder.app to idle
-    t =    62.89s Find the "Screen time, whole iPhone" StaticText
-    t =    63.27s Find the "Screen time, whole iPhone" StaticText
-    t =    63.66s Find the "Screen time, whole iPhone" StaticText
-    t =    64.03s Find the "Screen time, whole iPhone" StaticText
-    t =    64.37s Press Target Application 'com.keyholder.app'[0.00, 0.00] -> (8.0, 717.0) for 0.1 seconds, then drag to Target Application 'com.keyholder.app'[0.00, 0.00] -> (8.0, 503.5) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
-    t =    64.37s     Wait for com.keyholder.app to idle
-    t =    64.38s     Find the Target Application 'com.keyholder.app'
-    t =    64.64s     Check for interrupting elements affecting "Keyholder" Application
-    t =    64.92s     Synthesize event
-    t =    64.93s         Find the Target Application 'com.keyholder.app'
-    t =    65.20s         Find the Target Application 'com.keyholder.app'
-    t =    65.56s         Find the Target Application 'com.keyholder.app'
-    t =    65.94s         Find the Target Application 'com.keyholder.app'
-    t =    66.27s         Find the Target Application 'com.keyholder.app'
-    t =    67.93s     Wait for com.keyholder.app to idle
-    t =    69.14s Find the "Screen time, whole iPhone" StaticText
-    t =    69.65s Find the "Screen time, whole iPhone" StaticText
-/Users/runner/work/keyholder/keyholder/ios/KeyholderUITests/StatisticsScrollUITests.swift:44: error: -[KeyholderUITests.StatisticsScrollUITests testWithoutTheLayerTheReportTakesTheTouches] : XCTAssertLessThan failed: ("500.3333333333333") is not less than ("478.0") - The page's edge doesn't scroll it
-    t =    70.50s Added attachment named 'statistics-report-bare'
-    t =    70.50s Find the Target Application 'com.keyholder.app'
-    t =    70.79s Find the "Screen time, whole iPhone" StaticText
-    t =    71.25s Find the "Screen time, whole iPhone" StaticText
-    t =    71.73s Press Target Application 'com.keyholder.app'[0.00, 0.00] -> (220.0, 658.7) for 0.1 seconds, then drag to Target Application 'com.keyholder.app'[0.00, 0.00] -> (220.0, 768.7) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
-    t =    71.73s     Wait for com.keyholder.app to idle
-    t =    71.74s     Find the Target Application 'com.keyholder.app'
-    t =    71.99s     Check for interrupting elements affecting "Keyholder" Application
-    t =    72.27s     Synthesize event
-    t =    72.28s         Find the Target Application 'com.keyholder.app'
-    t =    72.55s         Find the Target Application 'com.keyholder.app'
-    t =    72.84s         Find the Target Application 'com.keyholder.app'
-    t =    73.12s         Find the Target Application 'com.keyholder.app'
-    t =    73.43s         Find the Target Application 'com.keyholder.app'
-    t =    74.63s     Wait for com.keyholder.app to idle
-    t =    75.43s Find the "Screen time, whole iPhone" StaticText
-    t =    75.88s Tear Down
-Test Case '-[KeyholderUITests.StatisticsScrollUITests testWithoutTheLayerTheReportTakesTheTouches]' failed (76.447 seconds).
-Test Suite 'StatisticsScrollUITests' failed at 2026-12-28 00:49:22.891.
-	 Executed 6 tests, with 4 failures (0 unexpected) in 471.418 (471.424) seconds
-Test Suite 'WebsitesUITests' started at 2026-12-28 00:49:22.893.
+    t =    56.53s     Synthesize event
+    t =    56.54s         Find the Target Application 'com.keyholder.app'
+    t =    56.81s         Find the Target Application 'com.keyholder.app'
+    t =    57.09s         Find the Target Application 'com.keyholder.app'
+    t =    57.36s         Find the Target Application 'com.keyholder.app'
+    t =    57.63s         Find the Target Application 'com.keyholder.app'
+    t =    59.27s     Wait for com.keyholder.app to idle
+    t =    60.47s Find the "Screen time, whole iPhone" StaticText
+    t =    60.93s Find the "Screen time, whole iPhone" StaticText
+    t =    61.34s Find the "Screen time, whole iPhone" StaticText
+    t =    61.82s Find the "Screen time, whole iPhone" StaticText
+    t =    62.28s Press Target Application 'com.keyholder.app'[0.00, 0.00] -> (8.0, 717.0) for 0.1 seconds, then drag to Target Application 'com.keyholder.app'[0.00, 0.00] -> (8.0, 503.5) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    62.28s     Wait for com.keyholder.app to idle
+    t =    62.29s     Find the Target Application 'com.keyholder.app'
+    t =    62.70s     Check for interrupting elements affecting "Keyholder" Application
+    t =    63.01s     Synthesize event
+    t =    63.02s         Find the Target Application 'com.keyholder.app'
+    t =    63.32s         Find the Target Application 'com.keyholder.app'
+    t =    63.69s         Find the Target Application 'com.keyholder.app'
+    t =    64.01s         Find the Target Application 'com.keyholder.app'
+    t =    64.28s         Find the Target Application 'com.keyholder.app'
+    t =    65.90s     Wait for com.keyholder.app to idle
+    t =    67.08s Find the "Screen time, whole iPhone" StaticText
+    t =    67.53s Find the "Screen time, whole iPhone" StaticText
+    t =    68.12s Added attachment named 'statistics-report-bare'
+    t =    68.12s Find the Target Application 'com.keyholder.app'
+    t =    68.38s Find the "Screen time, whole iPhone" StaticText
+    t =    68.79s Find the "Screen time, whole iPhone" StaticText
+    t =    69.19s Press Target Application 'com.keyholder.app'[0.00, 0.00] -> (220.0, 658.7) for 0.1 seconds, then drag to Target Application 'com.keyholder.app'[0.00, 0.00] -> (220.0, 768.7) with velocity of 250.00 pixels per second, and then hold for 0.2 seconds 
+    t =    69.19s     Wait for com.keyholder.app to idle
+    t =    69.19s     Find the Target Application 'com.keyholder.app'
+    t =    69.42s     Check for interrupting elements affecting "Keyholder" Application
+    t =    69.66s     Synthesize event
+    t =    69.67s         Find the Target Application 'com.keyholder.app'
+    t =    69.92s         Find the Target Application 'com.keyholder.app'
+    t =    70.20s         Find the Target Application 'com.keyholder.app'
+    t =    70.47s         Find the Target Application 'com.keyholder.app'
+    t =    70.73s         Find the Target Application 'com.keyholder.app'
+    t =    71.93s     Wait for com.keyholder.app to idle
+    t =    72.74s Find the "Screen time, whole iPhone" StaticText
+    t =    73.11s Tear Down
+Test Case '-[KeyholderUITests.StatisticsScrollUITests testWithoutTheLayerTheReportTakesTheTouches]' passed (73.664 seconds).
+Test Suite 'StatisticsScrollUITests' passed at 2026-12-28 01:25:10.444.
+	 Executed 6 tests, with 0 failures (0 unexpected) in 406.261 (406.267) seconds
+Test Suite 'WebsitesUITests' started at 2026-12-28 01:25:10.445.
 Test Case '-[KeyholderUITests.WebsitesUITests testAnAddressNotInTheListCanBeTyped]' started.
-    t =     0.00s Start Test at 2026-12-28 00:49:22.896
-    t =     0.13s Set Up
-    t =     0.14s     Open com.keyholder.app
-    t =     0.14s         Launch com.keyholder.app
-    t =     0.14s             Terminate com.keyholder.app:46519
-    t =     4.59s             Setting up automation session
-    t =     9.11s             Wait for com.keyholder.app to idle
-    t =    13.26s     Waiting 20.0s for TextField (First Match) to exist
-    t =    14.28s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
-    t =    14.28s             Checking existence of `TextField (First Match)`
-    t =    16.11s Tap TextField (First Match)
-    t =    16.11s     Wait for com.keyholder.app to idle
-    t =    16.12s     Find the TextField (First Match)
-    t =    16.67s     Check for interrupting elements affecting "Block another website" TextField
-    t =    16.88s     Synthesize event
-    t =    17.23s     Wait for com.keyholder.app to idle
-    t =    18.43s Type 'https://www.myforu...' into TextField (First Match)
-    t =    18.43s     Wait for com.keyholder.app to idle
-    t =    18.92s     Find the TextField (First Match)
-    t =    19.81s     Check for interrupting elements affecting "Block another website" TextField
-    t =    19.94s     Synthesize event
-    t =    20.71s     Wait for com.keyholder.app to idle
-    t =    20.73s Waiting 3.0s for Any (First Match) to exist
-    t =    21.77s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
-    t =    21.77s         Checking existence of `Any (First Match)`
-    t =    22.06s Checking existence of `Button (First Match)`
-    t =    22.37s Tear Down
-Test Case '-[KeyholderUITests.WebsitesUITests testAnAddressNotInTheListCanBeTyped]' passed (22.732 seconds).
+    t =     0.00s Start Test at 2026-12-28 01:25:10.447
+    t =     0.09s Set Up
+    t =     0.10s     Open com.keyholder.app
+    t =     0.10s         Launch com.keyholder.app
+    t =     0.10s             Terminate com.keyholder.app:43698
+    t =     3.22s             Setting up automation session
+    t =     5.34s             Wait for com.keyholder.app to idle
+    t =     8.23s     Waiting 20.0s for TextField (First Match) to exist
+    t =     9.29s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =     9.29s             Checking existence of `TextField (First Match)`
+    t =     9.59s Tap TextField (First Match)
+    t =     9.59s     Wait for com.keyholder.app to idle
+    t =     9.61s     Find the TextField (First Match)
+    t =     9.84s     Check for interrupting elements affecting "Block another website" TextField
+    t =     9.93s     Synthesize event
+    t =    10.24s     Wait for com.keyholder.app to idle
+    t =    11.31s Type 'https://www.myforu...' into TextField (First Match)
+    t =    11.31s     Wait for com.keyholder.app to idle
+    t =    11.82s     Find the TextField (First Match)
+    t =    13.41s     Check for interrupting elements affecting "Block another website" TextField
+    t =    13.55s     Synthesize event
+    t =    14.32s     Wait for com.keyholder.app to idle
+    t =    14.32s Waiting 3.0s for Any (First Match) to exist
+    t =    15.34s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    15.34s         Checking existence of `Any (First Match)`
+    t =    15.90s Checking existence of `Button (First Match)`
+    t =    17.01s Tear Down
+Test Case '-[KeyholderUITests.WebsitesUITests testAnAddressNotInTheListCanBeTyped]' passed (17.476 seconds).
 Test Case '-[KeyholderUITests.WebsitesUITests testPopularSitesShowBeforeTyping]' started.
-    t =     0.00s Start Test at 2026-12-28 00:49:45.631
-    t =     0.11s Set Up
-    t =     0.12s     Open com.keyholder.app
-    t =     0.12s         Launch com.keyholder.app
-    t =     0.12s             Terminate com.keyholder.app:49202
-    t =     3.69s             Setting up automation session
-    t =     7.35s             Wait for com.keyholder.app to idle
-    t =    10.01s     Waiting 20.0s for TextField (First Match) to exist
-    t =    11.05s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
-    t =    11.05s             Checking existence of `TextField (First Match)`
-    t =    11.39s Checking existence of `Any (First Match)`
-    t =    11.56s Checking existence of `"Instagram" Button`
-    t =    11.65s Tear Down
-Test Case '-[KeyholderUITests.WebsitesUITests testPopularSitesShowBeforeTyping]' passed (11.965 seconds).
+    t =     0.00s Start Test at 2026-12-28 01:25:27.923
+    t =     0.03s Set Up
+    t =     0.04s     Open com.keyholder.app
+    t =     0.04s         Launch com.keyholder.app
+    t =     0.04s             Terminate com.keyholder.app:45797
+    t =     2.09s             Setting up automation session
+    t =     3.71s             Wait for com.keyholder.app to idle
+    t =     6.35s     Waiting 20.0s for TextField (First Match) to exist
+    t =     7.41s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =     7.41s             Checking existence of `TextField (First Match)`
+    t =     8.06s Checking existence of `Any (First Match)`
+    t =     8.34s Checking existence of `"Instagram" Button`
+    t =     8.42s Tear Down
+Test Case '-[KeyholderUITests.WebsitesUITests testPopularSitesShowBeforeTyping]' passed (8.671 seconds).
 Test Case '-[KeyholderUITests.WebsitesUITests testSearchFindsListedSites]' started.
-    t =     0.00s Start Test at 2026-12-28 00:49:57.595
-    t =     0.04s Set Up
-    t =     0.04s     Open com.keyholder.app
-    t =     0.04s         Launch com.keyholder.app
-    t =     0.04s             Terminate com.keyholder.app:50147
-    t =     1.93s             Setting up automation session
-    t =     4.65s             Wait for com.keyholder.app to idle
-    t =     7.28s     Waiting 20.0s for TextField (First Match) to exist
-    t =     8.29s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
-    t =     8.29s             Checking existence of `TextField (First Match)`
-    t =     8.58s Tap TextField (First Match)
-    t =     8.58s     Wait for com.keyholder.app to idle
-    t =     8.60s     Find the TextField (First Match)
-    t =     8.82s     Check for interrupting elements affecting "Block another website" TextField
-    t =     8.95s     Synthesize event
-    t =     9.26s     Wait for com.keyholder.app to idle
-    t =     9.97s Type 'insta' into TextField (First Match)
-    t =     9.97s     Wait for com.keyholder.app to idle
-    t =    10.29s     Find the TextField (First Match)
-    t =    10.98s     Check for interrupting elements affecting "Block another website" TextField
-    t =    11.06s     Synthesize event
-    t =    11.35s     Wait for com.keyholder.app to idle
-    t =    11.36s Waiting 3.0s for Any (First Match) to exist
-    t =    12.40s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
-    t =    12.40s         Checking existence of `Any (First Match)`
-    t =    12.87s Checking existence of `Button (First Match)`
-    t =    13.36s Checking existence of `Any (First Match)`
-    t =    13.88s Tear Down
-Test Case '-[KeyholderUITests.WebsitesUITests testSearchFindsListedSites]' passed (14.134 seconds).
+    t =     0.00s Start Test at 2026-12-28 01:25:36.594
+    t =     0.03s Set Up
+    t =     0.03s     Open com.keyholder.app
+    t =     0.03s         Launch com.keyholder.app
+    t =     0.03s             Terminate com.keyholder.app:46408
+    t =     1.95s             Setting up automation session
+    t =     3.36s             Wait for com.keyholder.app to idle
+    t =     5.75s     Waiting 20.0s for TextField (First Match) to exist
+    t =     6.79s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =     6.80s             Checking existence of `TextField (First Match)`
+    t =     7.07s Tap TextField (First Match)
+    t =     7.07s     Wait for com.keyholder.app to idle
+    t =     7.09s     Find the TextField (First Match)
+    t =     7.26s     Check for interrupting elements affecting "Block another website" TextField
+    t =     7.35s     Synthesize event
+    t =     7.66s     Wait for com.keyholder.app to idle
+    t =     8.13s Type 'insta' into TextField (First Match)
+    t =     8.13s     Wait for com.keyholder.app to idle
+    t =     8.41s     Find the TextField (First Match)
+    t =     9.04s     Check for interrupting elements affecting "Block another website" TextField
+    t =     9.13s     Synthesize event
+    t =     9.42s     Wait for com.keyholder.app to idle
+    t =     9.43s Waiting 3.0s for Any (First Match) to exist
+    t =    10.44s     Checking `Expect predicate `existsNoRetry == 1` for object Any (First Match)`
+    t =    10.44s         Checking existence of `Any (First Match)`
+    t =    10.73s Checking existence of `Button (First Match)`
+    t =    11.05s Checking existence of `Any (First Match)`
+    t =    11.35s Tear Down
+Test Case '-[KeyholderUITests.WebsitesUITests testSearchFindsListedSites]' passed (11.635 seconds).
 Test Case '-[KeyholderUITests.WebsitesUITests testWarningSaysWebsitesStayBlocked]' started.
-    t =     0.00s Start Test at 2026-12-28 00:50:11.731
-    t =     0.04s Set Up
-    t =     0.04s     Open com.keyholder.app
-    t =     0.04s         Launch com.keyholder.app
-    t =     0.04s             Terminate com.keyholder.app:50446
-    t =     1.58s             Setting up automation session
-    t =     4.24s             Wait for com.keyholder.app to idle
-    t =     6.75s     Waiting 20.0s for TextField (First Match) to exist
-    t =     7.84s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
-    t =     7.84s             Checking existence of `TextField (First Match)`
-    t =     8.09s Checking existence of `Any (First Match)`
-    t =     8.27s Find the Any (First Match)
-    t =     8.45s Tear Down
-Test Case '-[KeyholderUITests.WebsitesUITests testWarningSaysWebsitesStayBlocked]' passed (8.731 seconds).
-Test Suite 'WebsitesUITests' passed at 2026-12-28 00:50:20.461.
-	 Executed 4 tests, with 0 failures (0 unexpected) in 57.563 (57.568) seconds
-Test Suite 'KeyholderUITests.xctest' failed at 2026-12-28 00:50:20.462.
-	 Executed 33 tests, with 12 tests skipped and 4 failures (0 unexpected) in 729.763 (729.798) seconds
-Test Suite 'All tests' failed at 2026-12-28 00:50:20.462.
-	 Executed 33 tests, with 12 tests skipped and 4 failures (0 unexpected) in 729.763 (729.800) seconds
-2026-12-28 00:51:22.263 xcodebuild[1565:7933] [MT] IDETestOperationsObserverDebug: 845.193 elapsed -- Testing started completed.
-2026-12-28 00:51:22.264 xcodebuild[1565:7933] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
-2026-12-28 00:51:22.264 xcodebuild[1565:7933] [MT] IDETestOperationsObserverDebug: 845.194 sec, +845.194 sec -- end
+    t =     0.00s Start Test at 2026-12-28 01:25:48.230
+    t =     0.03s Set Up
+    t =     0.03s     Open com.keyholder.app
+    t =     0.03s         Launch com.keyholder.app
+    t =     0.03s             Terminate com.keyholder.app:46742
+    t =     1.49s             Setting up automation session
+    t =     3.64s             Wait for com.keyholder.app to idle
+    t =     5.90s     Waiting 20.0s for TextField (First Match) to exist
+    t =     6.94s         Checking `Expect predicate `existsNoRetry == 1` for object TextField (First Match)`
+    t =     6.94s             Checking existence of `TextField (First Match)`
+    t =     7.34s Checking existence of `Any (First Match)`
+    t =     7.95s Find the Any (First Match)
+    t =     8.35s Tear Down
+Test Case '-[KeyholderUITests.WebsitesUITests testWarningSaysWebsitesStayBlocked]' passed (8.597 seconds).
+Test Suite 'WebsitesUITests' passed at 2026-12-28 01:25:56.827.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 46.380 (46.382) seconds
+Test Suite 'KeyholderUITests.xctest' passed at 2026-12-28 01:25:56.828.
+	 Executed 33 tests, with 12 tests skipped and 0 failures (0 unexpected) in 645.097 (645.125) seconds
+Test Suite 'All tests' passed at 2026-12-28 01:25:56.828.
+	 Executed 33 tests, with 12 tests skipped and 0 failures (0 unexpected) in 645.097 (645.132) seconds
+2026-12-28 01:26:52.711 xcodebuild[1656:8195] [MT] IDETestOperationsObserverDebug: 741.542 elapsed -- Testing started completed.
+2026-12-28 01:26:52.711 xcodebuild[1656:8195] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+2026-12-28 01:26:52.711 xcodebuild[1656:8195] [MT] IDETestOperationsObserverDebug: 741.542 sec, +741.542 sec -- end
 
 Test session results, code coverage, and logs:
 	/Users/runner/work/keyholder/keyholder/ios/ui.xcresult
 
-** TEST FAILED **
+** TEST SUCCEEDED **
 
 Testing started
