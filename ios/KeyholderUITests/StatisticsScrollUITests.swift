@@ -36,12 +36,14 @@ final class StatisticsScrollUITests: XCTestCase {
     }
 
     /// The card near the top of the screen, dragged there by the page's edge.
+    /// On a Monday the page is shorter: no day of the week is over, so the card
+    /// has no "That's 3 whole days" yet, and it stops a little lower.
     private func bringUpTheCard() {
         let height = app.frame.height
         for _ in 0..<6 where cardTitle.frame.minY > height * 0.4 {
             _ = drag(from: 8, height * 0.75, up: min(cardTitle.frame.minY - height * 0.3, height * 0.5))
         }
-        XCTAssertLessThan(cardTitle.frame.minY, height * 0.5, "The page's edge doesn't scroll it")
+        XCTAssertLessThan(cardTitle.frame.minY, height * 0.55, "The page's edge doesn't scroll it")
     }
 
     private func picture(_ name: String) {
