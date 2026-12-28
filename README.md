@@ -300,6 +300,20 @@ allowance on the home screen opens its page, where "Change your allowance" is
 now the main button; a bigger amount says "Ask Sam for 1 h a day" in place of
 "Save". 0030 and `send-push` (version 23) are live.
 
+**Builds 38 to 41 on TestFlight (27 and 28 Dec 2026):**
+
+| Build | Commit | Build id | Groups | Habit test |
+|---|---|---|---|---|
+| 38 | 03285cb | fcf14e5c-916f-4fea-861c-d34d25de303a | Testers | no |
+| 39 | 7626a9b, `testflight/build39-habit` | 1f10817d-bb69-4156-a78d-5d69e65d1ceb | Testers, Friends | yes |
+| 40 | 780e1c3 | b7d62aaf-ca31-42b2-b22e-af8f04402863 | Testers | no |
+| 41 | c7eefd5, `testflight/build41-habit` | b190973d-97ae-4447-8e41-e9c24de9557e | Testers | yes |
+
+40 is the one for version 1.0. A build without the habit test deletes its
+results the first time it opens. Archiving 40 through the Apple account created
+the id `com.keyholder.app.notification`, so Apple's permission for it can be
+requested now.
+
 **Left:** build 40 on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
