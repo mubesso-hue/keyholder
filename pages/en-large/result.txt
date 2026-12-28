@@ -1,4 +1,3 @@
-run: 52194809518  sha: c692ec17ee0be5fe6cafcb0b1996840efcab79ce
-ios/KeyholderUITests/PagesUITests.swift:196: error: -[KeyholderUITests.PagesUITests testAllowance] : Failed to tap "15 min" Button: No matches found for Elements matching predicate '"15 min" IN identifiers' from input {(
-Test Case '-[KeyholderUITests.PagesUITests testAllowance]' failed (27.094 seconds).
-** TEST FAILED **
+run: 52261032249  sha: 780e1c3b575023cc4d9a8114f9a95d17681855f7
+Test Case '-[KeyholderUITests.PagesUITests testAllowance]' passed (38.194 seconds).
+** TEST SUCCEEDED **
