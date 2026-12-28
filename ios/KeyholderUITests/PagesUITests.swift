@@ -188,9 +188,9 @@ final class PagesUITests: XCTestCase {
         button(app, "Plan your allowance", "Planifier").tap()
         Thread.sleep(forTimeInterval: 1)
         picture("allowance-plan")
-        for (name, amount) in [("less", "15 min"), ("more", "1 h")] {
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", french ? "Chaque jour" : "Each day")).allElementsBoundByIndex
-                .last?.tap()
+        // The row is found by its amount: "Each day" is also the name of a tab above it.
+        for (name, now, amount) in [("less", "45 min", "15 min"), ("more", "15 min", "1 h")] {
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", now)).firstMatch.tap()
             Thread.sleep(forTimeInterval: 1)
             if name == "less" { picture("allowance-amounts") }
             app.buttons[amount].tap()
