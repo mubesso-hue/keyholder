@@ -39,6 +39,8 @@ enum PageCheck {
         case quiet
         /// The person you hold asks for time, for apps and for more allowance.
         case requests
+        /// The person you hold has 25 minutes left of the time you gave.
+        case given
         /// iOS hasn't been asked about notifications.
         case offer
         /// Switching keyholders: asked, agreed, handed back, invite sent, refused,
@@ -195,6 +197,11 @@ enum PageCheck {
         case .switchAsks: heldSwitch(keySwitch("pending"))
         case .switchLeaves: heldSwitch(keySwitch("approved"))
         case .switchLeavesBack: heldSwitch(keySwitch("approved", ["askedBy": "holder"]))
+        case .given:
+            guard var held = story["held"] as? [[String: Any]], var block = held.first?["block"] as? [String: Any] else { break }
+            block["creditSeconds"] = 1_500
+            held[0]["block"] = block
+            story["held"] = held
         case .nobody:
             story["keyholder"] = nil
             story["block"] = nil

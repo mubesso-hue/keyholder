@@ -63,17 +63,16 @@ Decisions already made:
   takes over when today's allowance is used up.
 - **Everything except:** Screen Time can't be handed "everything" to count, so
   the allowance covers apps picked for it (Daily allowance → Apps it covers).
-- The keyholder can set it to any size at any time (key page → Change). The
-  locked person can turn it down or off, and can ask for more (tap the
-  allowance on the home screen, or Settings → Daily allowance, then Change your
-  allowance); the keyholder approves or says no. A week with more on any day
+- It belongs to the locked person. They can turn it down or off alone, and can
+  ask for more (tap the allowance on the home screen, or Settings → Daily
+  allowance, then Change your allowance). The keyholder can't change it: they
+  approve what's asked or say no (migration 0031). A week with more on any day
   says in red that it's a request, and its button says Ask instead of Save.
 - A change mid-day keeps the minutes already used today.
 - It can differ by day: the same every day, one amount for weekdays and one for
   the weekend, or each day by itself (`blocks.allowance_days`, Monday first;
-  empty when every day is alike). The same rule holds day by day: the keyholder
-  sets anything, the locked person lowers any day alone and asks for anything
-  bigger. The locked phone picks today's amount by its own calendar, at midnight
+  empty when every day is alike). The same rule holds day by day: the locked
+  person lowers any day alone and asks for anything bigger. The locked phone picks today's amount by its own calendar, at midnight
   or the next time the app or the monitor extension wakes.
 - A keyholder may resign only when the person they guard has no active block.
 
@@ -213,8 +212,10 @@ plus `device_event` (service role) and `cron_tick`.
    you've been locked, and the emergency unlock sign.
 4. **Keys in your hand** (key icon in the header) — one card per held key, status
    only, plus Invite someone / Enter a code.
-5. **Profile** (a held key) — their block, daily allowance (Change), this week's
-   history, End their block. Give time and Stop holding sit in the ⋯ menu.
+5. **Profile** (a held key) — their block, what's left of the time given with
+   Give time beside it, this week's history, Stop holding, End their block. The ⋯
+   menu has Give time, Rename and Stop holding. Their daily allowance is on the
+   card in Keys in your hand.
 6. **Lock flow** — how to lock → apps (Apple's picker) → daily allowance → emergency
    unlock wait → confirm.
 7. **Request unlock** sheet — 15 / 30 / 60 min, 2 hours, custom.

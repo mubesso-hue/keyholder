@@ -850,11 +850,6 @@ final class AppState: ObservableObject {
         await run { _ = try await self.api.decideAllowance(requestID: requestID, approve: approve) }
     }
 
-    /// Keyholder sets someone's daily allowance, day by day. All zero turns it off.
-    func setAllowance(for held: HeldKey, schedule: AllowanceSchedule) async {
-        await run { _ = try await self.api.holderSetAllowance(lockedID: held.profile.id, days: schedule.days) }
-    }
-
     private func reapplyShieldsUnlessUnlocked() {
         guard snapshot?.block?.isActive == true,
               snapshot?.block?.isTemporarilyUnlocked(at: serverNow) != true else { return }

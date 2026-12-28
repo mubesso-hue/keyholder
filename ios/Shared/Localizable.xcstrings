@@ -271,16 +271,6 @@
         }
       }
     },
-    "%@ gave you this allowance. Choose which apps it covers to start using it." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce quota vous a été accordé par %@. Choisissez les apps concernées pour commencer à l’utiliser."
-          }
-        }
-      }
-    },
     "%@ gave you time until midnight." : {
       "localizations" : {
         "fr" : {
@@ -2287,16 +2277,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Résilier d’abord mon abonnement"
-          }
-        }
-      }
-    },
-    "Change" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Modifier"
           }
         }
       }
@@ -4321,26 +4301,6 @@
         }
       }
     },
-    "Minutes a day on the apps %@ chose for it." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minutes par jour sur les apps choisies par %@ pour ce quota."
-          }
-        }
-      }
-    },
-    "Minutes a day, shared by all the apps %@ blocks." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Minutes par jour, partagées entre toutes les apps que %@ verrouille."
-          }
-        }
-      }
-    },
     "Moments of the day" : {
       "localizations" : {
         "fr" : {
@@ -4557,16 +4517,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun achat Keyholder Plus trouvé pour ce compte Apple."
-          }
-        }
-      }
-    },
-    "No allowance: your blocked apps stay blocked all day. %@ can give you one later." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de quota : vos apps verrouillées le restent toute la journée. Un quota pourra vous être accordé plus tard par %@."
           }
         }
       }
@@ -6857,16 +6807,6 @@
         }
       }
     },
-    "Those apps block right away. Only %@ can turn it back on." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ces apps se ferment tout de suite. Il n’y aura que %@ pour le réactiver."
-          }
-        }
-      }
-    },
     "Those apps open again at midnight." : {
       "localizations" : {
         "fr" : {
@@ -6907,32 +6847,12 @@
         }
       }
     },
-    "Time left to use" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temps restant"
-          }
-        }
-      }
-    },
     "Time limit" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Limite de temps"
-          }
-        }
-      }
-    },
-    "Time saved" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Temps mis de côté"
           }
         }
       }
@@ -7403,16 +7323,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Week-end"
-          }
-        }
-      }
-    },
-    "Weekends can have their own amount, or each day its own. It counts what they've already used today, and they're told right away." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Le week-end peut avoir sa propre durée, ou chaque jour la sienne. Le temps déjà utilisé aujourd’hui est pris en compte, et la personne est prévenue aussitôt."
           }
         }
       }
@@ -8263,16 +8173,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre verrouillage prendra fin le %@, dans %lld heures."
-          }
-        }
-      }
-    },
-    "Your blocked apps block right away. Only %@ can turn it back on." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Vos apps verrouillées se ferment tout de suite. Il n’y aura que %@ pour le réactiver."
           }
         }
       }
@@ -9207,6 +9107,86 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Une baisse s’applique tout de suite."
+          }
+        }
+      }
+    },
+    "Time from you" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Temps accordé"
+          }
+        }
+      }
+    },
+    "None right now" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun pour l’instant"
+          }
+        }
+      }
+    },
+    "In use until %@" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En cours, jusqu’à %@"
+          }
+        }
+      }
+    },
+    "%@ saved" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ de côté"
+          }
+        }
+      }
+    },
+    "Your blocked apps block right away. To turn it back on, you ask %@, who decides." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vos apps verrouillées se ferment tout de suite. Pour le réactiver, vous devrez le demander à %@."
+          }
+        }
+      }
+    },
+    "Those apps block right away. To turn it back on, you ask %@, who decides." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ces apps se ferment tout de suite. Pour le réactiver, vous devrez le demander à %@."
+          }
+        }
+      }
+    },
+    "%@ approved this allowance. Choose which apps it covers to start using it." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ a approuvé ce quota. Choisissez les apps concernées pour commencer à l’utiliser."
+          }
+        }
+      }
+    },
+    "No allowance: your blocked apps stay blocked all day. You can ask %@ for one later." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de quota : vos apps verrouillées le restent toute la journée. Vous pourrez en demander un à %@ plus tard."
           }
         }
       }

@@ -181,7 +181,7 @@ struct AllowanceSheet: View {
                     } footer: {
                         Text(hasApps
                              ? String(localized: "Everything is blocked, so the allowance is for the apps you pick here. Changing them keeps the time you've already used today.")
-                             : String(localized: "\(holder) gave you this allowance. Choose which apps it covers to start using it."))
+                             : String(localized: "\(holder) approved this allowance. Choose which apps it covers to start using it."))
                     }
                 }
 
@@ -221,15 +221,14 @@ struct AllowanceSheet: View {
                             .disabled(state.busy)
                     } footer: {
                         Text(coversBlocked
-                             ? String(localized: "Your blocked apps block right away. Only \(holder) can turn it back on.")
-                             : String(localized: "Those apps block right away. Only \(holder) can turn it back on."))
+                             ? String(localized: "Your blocked apps block right away. To turn it back on, you ask \(holder), who decides.")
+                             : String(localized: "Those apps block right away. To turn it back on, you ask \(holder), who decides."))
                     }
                 }
             }
             .navigationDestination(isPresented: $changing) {
                 AllowanceScheduleEditor(
                     initial: schedule,
-                    title: String(localized: "Your allowance"),
                     footer: footer(schedule),
                     lessFooter: schedule.isUniform
                         ? String(localized: "You have \(UnlockDuration.format(minutes: schedule.biggest)) now. Less starts right away.")
@@ -250,8 +249,8 @@ struct AllowanceSheet: View {
                 Button("Turn off", role: .destructive) { Task { await state.turnOffAllowance() } }
             } message: {
                 Text(coversBlocked
-                     ? String(localized: "Your blocked apps block right away. Only \(holder) can turn it back on.")
-                     : String(localized: "Those apps block right away. Only \(holder) can turn it back on."))
+                     ? String(localized: "Your blocked apps block right away. To turn it back on, you ask \(holder), who decides.")
+                     : String(localized: "Those apps block right away. To turn it back on, you ask \(holder), who decides."))
             }
         }
         // The tour opens this page for "Change your allowance" and closes it itself.
@@ -315,10 +314,9 @@ struct AllowanceAppsPicker: View {
 }
 
 /// Sets the allowance for the week: the same every day, one amount for
-/// weekdays and one for the weekend, or each day by itself. Used by the
-/// keyholder (who can set anything, with Save at the top) and the locked person
-/// (whose increases become a request: said in red under the amounts as soon as
-/// one is chosen, and on the button under them).
+/// weekdays and one for the weekend, or each day by itself. Only the locked
+/// person has it, and more becomes a request: said in red under the amounts as
+/// soon as one is chosen, and on the button under them.
 /// Pushed inside a NavigationStack.
 struct AllowanceScheduleEditor: View {
     enum Shape: String, CaseIterable, Identifiable {
@@ -342,12 +340,11 @@ struct AllowanceScheduleEditor: View {
     @State private var days: [Int]
 
     private let initial: AllowanceSchedule
-    private let title: String
     private let footer: String
     /// In place of the footer once a smaller week is chosen.
-    private let lessFooter: String?
-    /// What the button under the amounts says. Without it, Save is at the top.
-    private let button: ((AllowanceSchedule) -> NameLabel)?
+    private let lessFooter: String
+    /// What the button under the amounts says.
+    private let button: (AllowanceSchedule) -> NameLabel
     /// A sentence shown in red, in place of the footer, for a week that won't simply be saved.
     private let warning: (AllowanceSchedule) -> String?
     private let onSave: (AllowanceSchedule) -> Void
@@ -359,12 +356,11 @@ struct AllowanceScheduleEditor: View {
     ]
     private static let steps = [0, 15, 30, 45, 60, 90, 120, 180, 240]
 
-    init(initial: AllowanceSchedule, title: String = String(localized: "Daily allowance"), footer: String, lessFooter: String? = nil,
-         button: ((AllowanceSchedule) -> NameLabel)? = nil,
-         warning: @escaping (AllowanceSchedule) -> String? = { _ in nil },
+    init(initial: AllowanceSchedule, footer: String, lessFooter: String,
+         button: @escaping (AllowanceSchedule) -> NameLabel,
+         warning: @escaping (AllowanceSchedule) -> String?,
          onSave: @escaping (AllowanceSchedule) -> Void) {
         self.initial = initial
-        self.title = title
         self.footer = footer
         self.lessFooter = lessFooter
         self.button = button
@@ -415,32 +411,22 @@ struct AllowanceScheduleEditor: View {
                         .font(Theme.sans(14, .semibold))
                         .foregroundStyle(Theme.danger)
                         .fixedSize(horizontal: false, vertical: true)
-                } else if let lessFooter, schedule != initial {
+                } else if schedule != initial {
                     Text(lessFooter)
                 } else {
                     Text(footer)
                 }
             }
-            if let button {
-                Section {
-                    Button { save() } label: { button(schedule) }
-                        .buttonStyle(PrimaryButtonStyle(inForm: true))
-                        .disabled(schedule == initial)
-                        .listRowBackground(Color.clear)
-                        .listRowInsets(EdgeInsets())
-                }
+            Section {
+                Button { save() } label: { button(schedule) }
+                    .buttonStyle(PrimaryButtonStyle(inForm: true))
+                    .disabled(schedule == initial)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
             }
         }
-        .navigationTitle(title)
+        .navigationTitle("Your allowance")
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            if button == nil {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .disabled(schedule == initial)
-                }
-            }
-        }
     }
 
     private func save() {

@@ -11,7 +11,6 @@ struct KeyDetailView: View {
     @State private var confirmEnd = false
     @State private var confirmStop = false
     @State private var confirmHandBack = false
-    @State private var choosingAllowance = false
     @State private var weekOpen = true
 
     private var held: HeldKey? { state.snapshot?.held.first { $0.id == keyID } }
@@ -212,50 +211,35 @@ struct KeyDetailView: View {
 
     private func blockSection(_ held: HeldKey, block: Block) -> some View {
         let mutual = state.snapshot?.keyholder?.profile.id == held.profile.id
-        let allowance = block.allowance
         return PanelSection(String(localized: "Their block")) {
             InfoRow(String(localized: "Blocking"), blockingText(block))
             RowDivider()
+            // Their allowance is theirs: asked for, never set from here.
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Daily allowance").font(Theme.body).foregroundStyle(.skyMuted)
-                    Text(allowance.summary)
+                    Text("Time from you").font(Theme.body).foregroundStyle(.skyMuted)
+                    Text(timeGiven(block))
                         .font(Theme.sans(15, .semibold))
                 }
-                Spacer()
-                Button("Change") { choosingAllowance = true }
-                    .buttonStyle(SecondaryButtonStyle())
+                Spacer(minLength: 0)
+                Button("Give time") { state.sheet = .decide(held) }
+                    .buttonStyle(PrimaryButtonStyle(fullWidth: false, compact: true))
                     .disabled(state.busy)
             }
             .padding(.vertical, 12)
-            .sheet(isPresented: $choosingAllowance) {
-                NavigationStack {
-                    AllowanceScheduleEditor(
-                        initial: allowance,
-                        footer: (block.isAllExcept
-                                 ? String(localized: "Minutes a day on the apps \(held.profile.displayName) chose for it.")
-                                 : String(localized: "Minutes a day, shared by all the apps \(held.profile.displayName) blocks."))
-                            + " " + String(localized: "Weekends can have their own amount, or each day its own. It counts what they've already used today, and they're told right away.")
-                    ) { new in
-                        Task { await state.setAllowance(for: held, schedule: new) }
-                    }
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) { Button("Cancel") { choosingAllowance = false } }
-                    }
-                }
-                .nightSheet()
-                .presentationDetents([.medium, .large])
-            }
-            if block.credit > 0 {
-                RowDivider()
-                InfoRow(block.isAllExcept ? String(localized: "Time saved") : String(localized: "Time left to use"),
-                        UnlockDuration.format(seconds: block.credit))
-            }
             RowDivider()
             InfoRow(String(localized: "Emergency unlock wait"), String(localized: "\(block.coolingOffHours) hours"))
             RowDivider()
             InfoRow(String(localized: "Pact"), mutual ? String(localized: "You hold each other's keys") : String(localized: "You hold their key"))
         }
+    }
+
+    /// What's left of the time given, or that there is none.
+    private func timeGiven(_ block: Block) -> String {
+        if let until = block.unlockUntil, until > state.serverNow { return String(localized: "In use until \(until.shortTime)") }
+        guard block.credit > 0 else { return String(localized: "None right now") }
+        let left = UnlockDuration.format(seconds: block.credit)
+        return block.isAllExcept ? String(localized: "\(left) saved") : String(localized: "\(left) left")
     }
 
     private func weekSection(_ held: HeldKey) -> some View {

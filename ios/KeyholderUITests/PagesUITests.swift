@@ -163,6 +163,7 @@ final class PagesUITests: XCTestCase {
     func testPages() {
         shoot("keys", ["-StoreShot", "home", "-PageOpen", "keys"])
         shoot("key", ["-StoreShot", "key"], screens: 3)
+        shoot("key-given", ["-StoreShot", "key", "-PageState", "given"])
         shoot("settings", ["-StoreShot", "home", "-PageOpen", "settings", "-ScreenTimeAllowed"], screens: 5)
         shoot("settings-ready", ["-StoreShot", "home", "-PageState", "nobody", "-PageOpen", "settings"], screens: 2)
         shoot("account", ["-StoreShot", "home", "-PageOpen", "account"], screens: 3)

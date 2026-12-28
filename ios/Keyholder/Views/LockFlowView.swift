@@ -603,7 +603,7 @@ struct LockFlowView: View {
                 }
                 .panel(padding: 18)
             } else {
-                Text("No allowance: your blocked apps stay blocked all day. \(holder) can give you one later.")
+                Text("No allowance: your blocked apps stay blocked all day. You can ask \(holder) for one later.")
                     .font(Theme.label)
                     .foregroundStyle(Theme.muted)
                     .padding(.horizontal, 4)
