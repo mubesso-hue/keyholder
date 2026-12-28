@@ -18,11 +18,11 @@ already have theirs. If the form asks something not covered here, stop there.
 > already have Family Controls (Distribution).
 >
 > This request is for our notification service extension. When the keyholder
-> gives time, the phone receives a push notification. The extension uses
-> ManagedSettings to remove the shield for that time, and DeviceActivity to put
-> it back when the time is used up. Without the entitlement, someone who was
-> given time still sees their apps blocked until they open Keyholder, because
-> iOS doesn't always start an app in the background for a push.
+> gives time, the phone receives a push notification. The extension would
+> use ManagedSettings to remove the shield for that time, and DeviceActivity to
+> put it back when the time is used up. Without the entitlement, someone who was
+> given time still finds their apps blocked and has to open them by hand,
+> because iOS doesn't always start an app in the background for a push.
 >
 > The extension only acts on the choice the person made on their own device,
 > with individual authorization. It doesn't read which apps they use, and it
