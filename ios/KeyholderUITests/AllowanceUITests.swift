@@ -9,17 +9,22 @@ final class AllowanceUITests: XCTestCase {
 
     override func setUp() {
         continueAfterFailure = false
+    }
+
+    private func open(_ page: [String]) {
         app = XCUIApplication()
-        app.launchArguments = ["-StoreShot", "home", "-PageOpen", "allowance", "-ScreenTimeAllowed", "-PageAllowance", "45",
-                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launchArguments = ["-StoreShot", "home", "-ScreenTimeAllowed", "-PageAllowance", "45",
+                               "-AppleLanguages", "(en)", "-AppleLocale", "en_US"] + page
         app.launch()
-        XCTAssertTrue(plan.waitForExistence(timeout: 20), "The Daily allowance page didn't open")
+    }
+
+    private func openAllowance() {
+        open(["-PageOpen", "allowance"])
+        XCTAssertTrue(change.waitForExistence(timeout: 20), "The Daily allowance page didn't open")
         XCTAssertTrue(text("45 min").exists, "It doesn't say 45 minutes a day")
     }
 
-    private var plan: XCUIElement {
-        app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Plan your allowance")).firstMatch
-    }
+    private var change: XCUIElement { app.buttons["Change your allowance"] }
 
     private func text(_ words: String) -> XCUIElement {
         app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@", words)).firstMatch
@@ -27,8 +32,9 @@ final class AllowanceUITests: XCTestCase {
 
     /// Opens the week, then its list of amounts, and picks one.
     private func choose(_ amount: String) {
-        plan.tap()
-        let save = app.navigationBars.buttons["Save"]
+        openAllowance()
+        change.tap()
+        let save = app.buttons["Save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5), "The week didn't open")
         XCTAssertFalse(save.isEnabled, "Nothing changed yet, but it can be saved")
         // The row, below the choice of the same name ("Every day, Weekends, Each day").
@@ -40,23 +46,31 @@ final class AllowanceUITests: XCTestCase {
         choice.tap()
     }
 
+    func testTheHomeCardOpensIt() {
+        open([])
+        let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Daily allowance: ")).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 20), "No allowance on the home screen")
+        card.tap()
+        XCTAssertTrue(change.waitForExistence(timeout: 5), "Tapping the allowance opens nothing")
+    }
+
     func testLessIsSavedAlone() {
         choose("15 min")
-        let save = app.navigationBars.buttons["Save"]
+        let save = app.buttons["Save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5) && save.isEnabled, "Less can't be saved")
         XCTAssertFalse(text("request to Sam").exists, "Less says it's a request")
         save.tap()
-        XCTAssertTrue(plan.waitForExistence(timeout: 5), "The week stayed open")
+        XCTAssertTrue(change.waitForExistence(timeout: 5), "The week stayed open")
         XCTAssertTrue(text("15 min").waitForExistence(timeout: 5), "The page still shows the old amount")
     }
 
     func testMoreIsARequest() {
         choose("1 h")
-        let ask = app.navigationBars.buttons["Ask"]
+        let ask = app.buttons["Ask Sam for 1 h a day"]
         XCTAssertTrue(ask.waitForExistence(timeout: 5) && ask.isEnabled, "More can't be asked for")
         XCTAssertTrue(text("request to Sam").exists, "More doesn't say it's a request")
         ask.tap()
-        XCTAssertTrue(plan.waitForExistence(timeout: 5), "The week stayed open")
+        XCTAssertTrue(change.waitForExistence(timeout: 5), "The week stayed open")
         XCTAssertTrue(text("45 min").exists, "The amount changed before Sam approved")
     }
 }

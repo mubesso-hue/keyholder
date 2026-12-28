@@ -10,6 +10,8 @@ struct AllowanceBar: View {
     var title = String(localized: "Today's allowance")
     /// The phone's date or time looks set by hand: the apps stay shut until it's right.
     var clockMoved = false
+    /// Inside a button that opens the Daily allowance page.
+    var opens = false
 
     private var left: Int { available ? max(0, total - min(used, total)) : 0 }
     private var leftText: String {
@@ -26,6 +28,11 @@ struct AllowanceBar: View {
                     .font(Theme.sans(14, .semibold))
                     .foregroundStyle(available ? SkyInkStyle(tone: .text) : SkyInkStyle(tone: .allowance))
                     .monospacedDigit()
+                if opens {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundStyle(.skyMuted)
+                }
             }
             AllowanceBlocks(fraction: total > 0 ? Double(left) / Double(total) : 0)
             if !available {
@@ -113,14 +120,15 @@ struct GivenTimeBar: View {
     }
 }
 
-/// The locked person's allowance: what they have, planning the week or asking
-/// for more, and turning it off. On picked apps it covers every blocked app;
+/// The locked person's allowance: what they have, changing it (less alone,
+/// more by asking), and turning it off. On picked apps it covers every blocked app;
 /// on everything-except, the apps chosen for it here.
 struct AllowanceSheet: View {
     @EnvironmentObject private var state: AppState
     @EnvironmentObject private var tour: TourController
     @Environment(\.dismiss) private var dismiss
     @State private var confirmOff = false
+    @State private var changing = false
 
     private var holder: String { state.snapshot?.keyholder?.profile.displayName ?? String(localized: "your keyholder") }
 
@@ -183,32 +191,27 @@ struct AllowanceSheet: View {
                         Button("Withdraw request") { Task { await state.withdrawAllowanceRequest() } }
                             .disabled(state.busy)
                     } else {
-                        NavigationLink {
-                            AllowanceScheduleEditor(
-                                initial: schedule,
-                                title: String(localized: "Plan your allowance"),
-                                footer: String(localized: "Less takes effect right away. More is sent to \(holder), who decides. Weekends can have their own amount, or each day its own."),
-                                saveLabel: { $0.isAtMost(schedule) ? String(localized: "Save") : String(localized: "Ask") },
-                                warning: { $0.isAtMost(schedule) ? nil
-                                    : String(localized: "This is more than you have now, so it's a request to \(holder). Nothing changes until they approve.") }
-                            ) { new in
-                                Task { await state.changeAllowance(to: new) }
+                        Button { changing = true } label: {
+                            if schedule.isOff {
+                                NameLabel(String(localized: "Ask \(holder) for an allowance"), short: String(localized: "Ask for an allowance"))
+                            } else {
+                                Text("Change your allowance")
                             }
-                        } label: {
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text("Plan your allowance")
-                                Text("Set each day's amount, or ask \(holder) for more")
-                                    .font(Theme.small)
-                                    .foregroundStyle(.skyMuted)
-                            }
-                            .padding(.vertical, 2)
-                            .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .buttonStyle(PrimaryButtonStyle())
                         .disabled(state.busy)
                         .tourAnchor(.allowancePlan)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                     }
                 } footer: {
-                    Text("\(holder) decides how much. Turning it down is always up to you.")
+                    if pending != nil {
+                        Text("Nothing changes until \(holder) approves. Withdraw it to choose another amount.")
+                    } else if schedule.isOff {
+                        Text("\(holder) decides how much. Turning it down is always up to you.")
+                    } else {
+                        Text("Less starts right away. More is a request to \(holder), who decides.")
+                    }
                 }
 
                 if !schedule.isOff {
@@ -220,6 +223,21 @@ struct AllowanceSheet: View {
                              ? String(localized: "Your blocked apps block right away. Only \(holder) can turn it back on.")
                              : String(localized: "Those apps block right away. Only \(holder) can turn it back on."))
                     }
+                }
+            }
+            .navigationDestination(isPresented: $changing) {
+                AllowanceScheduleEditor(
+                    initial: schedule,
+                    title: String(localized: "Your allowance"),
+                    footer: footer(schedule),
+                    lessFooter: schedule.isUniform
+                        ? String(localized: "You have \(UnlockDuration.format(minutes: schedule.biggest)) now. Less starts right away.")
+                        : String(localized: "Less starts right away."),
+                    button: { button(for: $0, now: schedule) },
+                    warning: { $0.isAtMost(schedule) ? nil
+                        : String(localized: "This is more than you have now, so it's a request to \(holder). Nothing changes until they approve.") }
+                ) { new in
+                    Task { await state.changeAllowance(to: new) }
                 }
             }
             .navigationTitle("Daily allowance")
@@ -235,10 +253,25 @@ struct AllowanceSheet: View {
                      : String(localized: "Those apps block right away. Only \(holder) can turn it back on."))
             }
         }
-        // The tour opens this page for "Plan your allowance" and closes it itself.
+        // The tour opens this page for "Change your allowance" and closes it itself.
         .overlay { TourOverlay(onAllowancePage: true) }
         .interactiveDismissDisabled(tour.current?.opensAllowance == true)
         .nightSheet()
+    }
+
+    /// Under the amounts, until one is chosen.
+    private func footer(_ schedule: AllowanceSchedule) -> String {
+        if schedule.isOff { return String(localized: "\(holder) decides how much. Turning it down is always up to you.") }
+        guard schedule.isUniform else { return String(localized: "Less starts right away. More is a request to \(holder), who decides.") }
+        return String(localized: "You have \(UnlockDuration.format(minutes: schedule.biggest)) now. Less starts right away. More is a request to \(holder), who decides.")
+    }
+
+    /// "Save" for less, "Ask Sam for 1 h a day" for more.
+    private func button(for new: AllowanceSchedule, now: AllowanceSchedule) -> NameLabel {
+        guard !new.isAtMost(now) else { return NameLabel(String(localized: "Save"), short: String(localized: "Save")) }
+        guard new.isUniform else { return NameLabel(String(localized: "Ask \(holder)"), short: String(localized: "Ask")) }
+        let amount = UnlockDuration.format(minutes: new.biggest)
+        return NameLabel(String(localized: "Ask \(holder) for \(amount) a day"), short: String(localized: "Ask for \(amount) a day"))
     }
 
     private func appsSummary(_ s: FamilyActivitySelection) -> String {
@@ -282,8 +315,9 @@ struct AllowanceAppsPicker: View {
 
 /// Sets the allowance for the week: the same every day, one amount for
 /// weekdays and one for the weekend, or each day by itself. Used by the
-/// keyholder (who can set anything) and the locked person (whose increases
-/// become a request, said in red under the amounts as soon as one is chosen).
+/// keyholder (who can set anything, with Save at the top) and the locked person
+/// (whose increases become a request: said in red under the amounts as soon as
+/// one is chosen, and on the button under them).
 /// Pushed inside a NavigationStack.
 struct AllowanceScheduleEditor: View {
     enum Shape: String, CaseIterable, Identifiable {
@@ -309,8 +343,11 @@ struct AllowanceScheduleEditor: View {
     private let initial: AllowanceSchedule
     private let title: String
     private let footer: String
-    private let saveLabel: (AllowanceSchedule) -> String
-    /// A sentence shown in red for a week that won't simply be saved.
+    /// In place of the footer once a smaller week is chosen.
+    private let lessFooter: String?
+    /// What the button under the amounts says. Without it, Save is at the top.
+    private let button: ((AllowanceSchedule) -> NameLabel)?
+    /// A sentence shown in red, in place of the footer, for a week that won't simply be saved.
     private let warning: (AllowanceSchedule) -> String?
     private let onSave: (AllowanceSchedule) -> Void
 
@@ -321,14 +358,15 @@ struct AllowanceScheduleEditor: View {
     ]
     private static let steps = [0, 15, 30, 45, 60, 90, 120, 180, 240]
 
-    init(initial: AllowanceSchedule, title: String = String(localized: "Daily allowance"), footer: String,
-         saveLabel: @escaping (AllowanceSchedule) -> String = { _ in String(localized: "Save") },
+    init(initial: AllowanceSchedule, title: String = String(localized: "Daily allowance"), footer: String, lessFooter: String? = nil,
+         button: ((AllowanceSchedule) -> NameLabel)? = nil,
          warning: @escaping (AllowanceSchedule) -> String? = { _ in nil },
          onSave: @escaping (AllowanceSchedule) -> Void) {
         self.initial = initial
         self.title = title
         self.footer = footer
-        self.saveLabel = saveLabel
+        self.lessFooter = lessFooter
+        self.button = button
         self.warning = warning
         self.onSave = onSave
         _days = State(initialValue: initial.days)
@@ -371,28 +409,42 @@ struct AllowanceScheduleEditor: View {
                     ForEach(0..<7, id: \.self) { i in row(Self.dayNames[i], [i]) }
                 }
             } footer: {
-                VStack(alignment: .leading, spacing: 8) {
-                    if let asking = warning(schedule) {
-                        Text(asking)
-                            .font(Theme.sans(14, .semibold))
-                            .foregroundStyle(Theme.danger)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                if let asking = warning(schedule) {
+                    Text(asking)
+                        .font(Theme.sans(14, .semibold))
+                        .foregroundStyle(Theme.danger)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if let lessFooter, schedule != initial {
+                    Text(lessFooter)
+                } else {
                     Text(footer)
+                }
+            }
+            if let button {
+                Section {
+                    Button { save() } label: { button(schedule) }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .disabled(schedule == initial)
+                        .listRowBackground(Color.clear)
+                        .listRowInsets(EdgeInsets())
                 }
             }
         }
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button(saveLabel(schedule)) {
-                    onSave(schedule)
-                    dismiss()
+            if button == nil {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .disabled(schedule == initial)
                 }
-                .disabled(schedule == initial)
             }
         }
+    }
+
+    private func save() {
+        onSave(schedule)
+        dismiss()
     }
 
     /// One amount for the days at `indexes`.
