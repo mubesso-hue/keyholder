@@ -181,6 +181,24 @@ final class PagesUITests: XCTestCase {
         shoot("paywall", ["-StoreShot", "paywall"], screens: 2)
     }
 
+    /// Changing the daily allowance: what a smaller and a bigger one say.
+    func testAllowance() {
+        let app = open(["-StoreShot", "home", "-PageOpen", "allowance", "-ScreenTimeAllowed", "-PageAllowance", "45"])
+        picture("allowance-set")
+        button(app, "Plan your allowance", "Planifier").tap()
+        Thread.sleep(forTimeInterval: 1)
+        picture("allowance-plan")
+        for (name, amount) in [("less", "15 min"), ("more", "1 h")] {
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", french ? "Chaque jour" : "Each day")).allElementsBoundByIndex
+                .last?.tap()
+            Thread.sleep(forTimeInterval: 1)
+            if name == "less" { picture("allowance-amounts") }
+            app.buttons[amount].tap()
+            Thread.sleep(forTimeInterval: 1)
+            picture("allowance-\(name)")
+        }
+    }
+
     /// Everything-except, as it needs no apps picked: the simulator has none.
     func testLocking() {
         shoot("lock-permission", ["-StoreShot", "home", "-PageState", "ready", "-PageOpen", "lock"])

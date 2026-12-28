@@ -10,6 +10,7 @@ import SwiftUI
 ///     -StoreShot home -PageOpen settings            a page or sheet, open
 ///     -PageHolder "Grand-mère Marie ❤️"             another name for the keyholder
 ///     -ScreenTimeAllowed                            as if Screen Time access was given
+///     -PageAllowance 45                             45 minutes a day on the Daily allowance page (off without it)
 ///     -PageHeavy                                    a lot more screen time on the statistics page
 ///     -PageReport                                   something another process draws, in place of that page's report
 ///     -PageBareReport                               the same, without what keeps its touches in the app
@@ -59,6 +60,13 @@ enum PageCheck {
 
     static let screenTimeAllowed = StoreShot.current != nil
         && ProcessInfo.processInfo.arguments.contains("-ScreenTimeAllowed")
+
+    /// The allowance the Daily allowance page starts from, on picked apps.
+    static func setAllowance() {
+        SharedStore.allowanceDays = nil
+        SharedStore.allowanceMinutes = UserDefaults.standard.integer(forKey: "PageAllowance")
+        if SharedStore.allowanceMinutes > 0 { SharedStore.blockMode = .selected }
+    }
 
     static let heavy = ProcessInfo.processInfo.arguments.contains("-PageHeavy")
 

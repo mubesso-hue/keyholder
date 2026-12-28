@@ -808,6 +808,17 @@ final class AppState: ObservableObject {
         guard !lockedByAnotherAccount else { return }
         let current = SharedStore.allowanceSchedule
         guard schedule != current else { return }
+        #if DEBUG
+        // A made-up lock: no Screen Time and no server.
+        if storeShot != nil {
+            if schedule.isAtMost(current) {
+                SharedStore.allowanceDays = schedule.storedDays
+                SharedStore.allowanceMinutes = schedule.minutes(on: serverNow)
+                objectWillChange.send()
+            }
+            return
+        }
+        #endif
         if schedule.isAtMost(current) {
             guard mayTighten() else { return }
             SharedStore.allowanceSetAt = serverNow
@@ -940,6 +951,7 @@ final class AppState: ObservableObject {
         storeShot = shot
         UserDefaults.standard.set(true, forKey: "askedForRating")
         SharedStore.focusSchedule = shot.focusSchedule
+        PageCheck.setAllowance()
         notificationStatus = PageCheck.situation == .offer ? .notDetermined : .authorized
         checkInFailed = PageCheck.situation == .quiet
         if shot.scene == .paywall { plus.showStoreShotPlans() }
