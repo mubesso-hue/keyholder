@@ -183,14 +183,20 @@ final class PagesUITests: XCTestCase {
 
     /// Changing the daily allowance: what a smaller and a bigger one say.
     func testAllowance() {
-        let app = open(["-StoreShot", "home", "-PageOpen", "allowance", "-ScreenTimeAllowed", "-PageAllowance", "45"])
+        let app = open(["-StoreShot", "home", "-ScreenTimeAllowed", "-PageAllowance", "45"])
+        picture("allowance-home")
+        // The allowance on the home screen opens its page.
+        button(app, "Daily allowance: ", "Quota quotidien").tap()
+        Thread.sleep(forTimeInterval: 1.5)
         picture("allowance-set")
         button(app, "Change your allowance", "Modifier votre quota").tap()
         Thread.sleep(forTimeInterval: 1)
         picture("allowance-plan")
-        // The row is found by its amount: "Each day" is also the name of a tab above it.
+        // The row is found by its amount: "Each day" is also the name of a tab
+        // above it. The home screen behind says its amount too.
         for (name, now, amount) in [("less", "45 min", "15 min"), ("more", "15 min", "1 h")] {
-            app.buttons.matching(NSPredicate(format: "label CONTAINS %@", now)).firstMatch.tap()
+            app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS[c] 'allowance' AND NOT label CONTAINS[c] 'quota'", now))
+                .firstMatch.tap()
             Thread.sleep(forTimeInterval: 1)
             if name == "less" { picture("allowance-amounts") }
             app.buttons[amount].tap()

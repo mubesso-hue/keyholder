@@ -37,8 +37,9 @@ final class AllowanceUITests: XCTestCase {
         let save = app.buttons["Save"]
         XCTAssertTrue(save.waitForExistence(timeout: 5), "The week didn't open")
         XCTAssertFalse(save.isEnabled, "Nothing changed yet, but it can be saved")
-        // The row, below the choice of the same name ("Every day, Weekends, Each day").
-        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "45 min")).firstMatch
+        // The row, not the choice of the same name above it ("Every day, Weekends,
+        // Each day") nor the allowance on the home screen behind the page.
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS 'allowance'", "45 min")).firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5), "No amount to change")
         row.tap()
         let choice = app.buttons[amount]
@@ -50,6 +51,10 @@ final class AllowanceUITests: XCTestCase {
         open([])
         let card = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Daily allowance: ")).firstMatch
         XCTAssertTrue(card.waitForExistence(timeout: 20), "No allowance on the home screen")
+        let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        picture.name = "allowance-home"
+        picture.lifetime = .keepAlways
+        add(picture)
         card.tap()
         XCTAssertTrue(change.waitForExistence(timeout: 5), "Tapping the allowance opens nothing")
     }

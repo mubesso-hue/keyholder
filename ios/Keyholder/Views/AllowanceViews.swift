@@ -198,7 +198,7 @@ struct AllowanceSheet: View {
                                 Text("Change your allowance")
                             }
                         }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(PrimaryButtonStyle(inForm: true))
                         .disabled(state.busy)
                         .tourAnchor(.allowancePlan)
                         .listRowBackground(Color.clear)
@@ -217,6 +217,7 @@ struct AllowanceSheet: View {
                 if !schedule.isOff {
                     Section {
                         Button("Turn off allowance", role: .destructive) { confirmOff = true }
+                            .foregroundStyle(Theme.danger)
                             .disabled(state.busy)
                     } footer: {
                         Text(coversBlocked
@@ -423,7 +424,7 @@ struct AllowanceScheduleEditor: View {
             if let button {
                 Section {
                     Button { save() } label: { button(schedule) }
-                        .buttonStyle(PrimaryButtonStyle())
+                        .buttonStyle(PrimaryButtonStyle(inForm: true))
                         .disabled(schedule == initial)
                         .listRowBackground(Color.clear)
                         .listRowInsets(EdgeInsets())
