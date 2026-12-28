@@ -49,6 +49,8 @@ final class ShieldActionExtension: ShieldActionDelegate {
         switch page {
         case .timeReady(_, saved: false):
             if ShieldUnlock.useKnownTime() { return true }
+            // A clock that already runs (everything-except), or figures the server has moved on from.
+            if let answer = DeviceAPI.answer(to: .status), ShieldUnlock.apply(answer) == true { return true }
             SharedStore.shieldNotice = String(localized: "Couldn't start your time from here. Open Keyholder once and it starts.")
             return false
 

@@ -170,7 +170,7 @@ struct DecideRequestSheet: View {
     }
 }
 
-/// "Custom…" row that expands into hour and minute wheels, from 15 minutes to 24 hours.
+/// "Custom…" row that expands into hour and minute wheels, from 5 minutes to 24 hours.
 struct CustomDurationPicker: View {
     let actionTitle: (Int) -> String
     var disabled = false
@@ -216,7 +216,7 @@ struct CustomDurationPicker: View {
                 .labelsHidden()
 
                 Button(isValid ? actionTitle(total)
-                       : (total < UnlockDuration.minimumMinutes ? String(localized: "At least 15 minutes") : String(localized: "At most 24 hours"))) {
+                       : (total < UnlockDuration.minimumMinutes ? String(localized: "At least 5 minutes") : String(localized: "At most 24 hours"))) {
                     action(total)
                 }
                 .buttonStyle(PrimaryButtonStyle())

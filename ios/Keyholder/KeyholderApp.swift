@@ -63,6 +63,7 @@ struct KeyholderApp: App {
 
 enum PushRegistrar {
     enum Action {
+        static let approve5 = "APPROVE_5"
         static let approve15 = "APPROVE_15"
         static let approve60 = "APPROVE_60"
         static let deny = "DENY"
@@ -84,6 +85,8 @@ enum PushRegistrar {
 
     static func configureCategories() {
         // authenticationRequired: nobody approves from someone else's lock screen.
+        let approve5 = UNNotificationAction(identifier: Action.approve5, title: String(localized: "Give 5 min"),
+                                            options: [.authenticationRequired])
         let approve15 = UNNotificationAction(identifier: Action.approve15, title: String(localized: "Give 15 min"),
                                              options: [.authenticationRequired])
         let approve60 = UNNotificationAction(identifier: Action.approve60, title: String(localized: "Give 1 hour"),
@@ -91,7 +94,7 @@ enum PushRegistrar {
         let deny = UNNotificationAction(identifier: Action.deny, title: String(localized: "Say no"),
                                         options: [.authenticationRequired, .destructive])
         let category = UNNotificationCategory(identifier: unlockRequestCategory,
-                                              actions: [approve15, approve60, deny],
+                                              actions: [approve5, approve15, approve60, deny],
                                               intentIdentifiers: [], options: [])
 
         let approveApps = UNNotificationAction(identifier: Action.approveApps, title: String(localized: "Approve"),

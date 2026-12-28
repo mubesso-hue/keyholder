@@ -163,6 +163,7 @@ extension SharedStore {
         allowanceExhaustedDay = nil
         allowanceSetAt = nil
         creditSeconds = 0
+        givenClockUntil = nil
         creditBlockID = nil
         creditTotalSeconds = 0
         creditUsedSeconds = 0

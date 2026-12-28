@@ -106,7 +106,13 @@ final class MonitorExtension: DeviceActivityMonitor {
             endGivenTime()
             return
         }
-        MonitorScheduler.ensureCreditCheck()
+        if let counting = SharedStore.creditCountingTotal, counting != SharedStore.creditTotalSeconds {
+            // More was given since this count began, and only the notification
+            // helper heard: count on to the new end.
+            if !MonitorScheduler.ensureCreditCounting() { ShieldController.applyStoredShieldsUnlessOpen() }
+        } else {
+            MonitorScheduler.ensureCreditCheck()
+        }
         if SharedStore.creditUsedSeconds - SharedStore.creditReportedSeconds >= 300 {
             reportCredit()
         }

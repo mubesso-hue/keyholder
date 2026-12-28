@@ -13,8 +13,11 @@ enum ShieldPage: Equatable {
     case focus(until: Date)
 
     static func current(mode: BlockMode, creditLeft: Int, savedCredit: Int, askedAt: Date?,
-                        focusUntil: Date? = nil, now: Date = Date()) -> ShieldPage {
+                        focusUntil: Date? = nil, clockUntil: Date? = nil, now: Date = Date()) -> ShieldPage {
         if let focusUntil, focusUntil > now { return .focus(until: focusUntil) }
+        if let clockUntil, clockUntil.timeIntervalSince(now) >= 60 {
+            return .timeReady(seconds: Int(clockUntil.timeIntervalSince(now)), saved: false)
+        }
         if mode == .selected, creditLeft >= 60 { return .timeReady(seconds: creditLeft, saved: false) }
         if mode == .allExcept, savedCredit >= 60 { return .timeReady(seconds: savedCredit, saved: true) }
         if let askedAt, now.timeIntervalSince(askedAt) < 3600 { return .asked(at: askedAt) }
@@ -24,7 +27,7 @@ enum ShieldPage: Equatable {
     static var current: ShieldPage {
         current(mode: SharedStore.blockMode, creditLeft: SharedStore.creditLeftSeconds,
                 savedCredit: SharedStore.savedCreditSeconds, askedAt: SharedStore.pendingShieldRequestAt,
-                focusUntil: SharedStore.currentFocus()?.end)
+                focusUntil: SharedStore.currentFocus()?.end, clockUntil: SharedStore.givenClockUntil)
     }
 
     struct Text: Equatable {
@@ -136,6 +139,7 @@ enum ShieldUnlock {
                     return false
                 }
                 SharedStore.unlockUntil = until
+                SharedStore.givenClockUntil = nil
                 SharedStore.pendingShieldRequestAt = nil
                 // During a focus time the clock waits; the focus end opens the apps.
                 if SharedStore.inFocus() { return false }
@@ -143,22 +147,9 @@ enum ShieldUnlock {
                 return true
             }
         }
-        let credit = (answer["credit_seconds"] as? NSNumber)?.intValue ?? 0
-        let used = (answer["credit_used_seconds"] as? NSNumber)?.intValue ?? 0
-        // Judged before the new figures: time arriving when none was left starts a new bar.
-        let barAfresh = SharedStore.creditBarStartsAfresh
-        // When it ends: midnight on the day it was given. Absent from older
-        // servers (nothing ends), null when nothing is left.
-        if answer.keys.contains("credit_expires_at") {
-            SharedStore.creditExpiresAt = (answer["credit_expires_at"] as? NSNumber)
-                .map { Date(timeIntervalSince1970: $0.doubleValue) }
-        }
-        SharedStore.creditSeconds = credit
-        guard SharedStore.blockMode == .selected, SharedStore.creditBlockID?.lowercased() == blockID.lowercased() else { return false }
-        SharedStore.noteCreditUsed(used)
-        SharedStore.creditReportedSeconds = max(SharedStore.creditReportedSeconds, used)
-        SharedStore.creditTotalSeconds = used + credit
-        if barAfresh { SharedStore.startCreditBar() }
+        SharedStore.givenClockUntil = nil
+        guard let news = GivenTimeNews(answer, blockID: blockID, now: now),
+              news.takeFigures(blockID: blockID) else { return false }
         return useKnownTime()
     }
 }
