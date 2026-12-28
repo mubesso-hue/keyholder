@@ -226,6 +226,14 @@ struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.skyInk) private var ink
     var fullWidth = true
     var compact = false
+    /// As a row of a form. From iOS 26 a row's corners are much rounder and
+    /// cut off whatever is square in them, so the button is as round.
+    var inForm = false
+
+    private var corner: CGFloat {
+        if inForm, #available(iOS 26, *) { return 26 }
+        return compact ? 10 : 12
+    }
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -234,8 +242,8 @@ struct PrimaryButtonStyle: ButtonStyle {
             .lineLimit(1)
             .minimumScaleFactor(0.8)
             .padding(.horizontal, compact ? 14 : 18)
-            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: compact ? 40 : 44)
-            .background(RoundedRectangle(cornerRadius: compact ? 10 : 12, style: .continuous).fill(ink.buttonFill.color))
+            .frame(maxWidth: fullWidth ? .infinity : nil, minHeight: compact ? 40 : inForm ? 50 : 44)
+            .background(RoundedRectangle(cornerRadius: corner, style: .continuous).fill(ink.buttonFill.color))
             .opacity(isEnabled ? (configuration.isPressed ? 0.8 : 1) : 0.45)
     }
 }
