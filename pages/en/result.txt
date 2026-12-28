@@ -1,4 +1,3 @@
-run: 52257185511  sha: 8ad408e38e7e1ac62ea23832d8af9668b9b431d5
-ios/KeyholderUITests/PagesUITests.swift:193: error: -[KeyholderUITests.PagesUITests testAllowance] : Failed to not hittable: Button, {{28.0, 435.5}, {319.0, 56.5}}, label: 'Daily allowance: 30 of 45 min left'
-Test Case '-[KeyholderUITests.PagesUITests testAllowance]' failed (33.508 seconds).
-** TEST FAILED **
+run: 52261032249  sha: 780e1c3b575023cc4d9a8114f9a95d17681855f7
+Test Case '-[KeyholderUITests.PagesUITests testAllowance]' passed (45.998 seconds).
+** TEST SUCCEEDED **
