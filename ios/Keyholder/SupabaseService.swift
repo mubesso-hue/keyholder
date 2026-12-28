@@ -392,17 +392,6 @@ final class SupabaseService {
         let pDays: [Int]
     }
 
-    private struct HolderAllowanceDaysParams: Encodable {
-        let pLockedId: String
-        let pDays: [Int]
-    }
-
-    /// The keyholder sets the allowance for each day, Monday first.
-    func holderSetAllowance(lockedID: UUID, days: [Int]) async throws -> Block {
-        try await client.rpc("holder_set_allowance_days", params: HolderAllowanceDaysParams(
-            pLockedId: lockedID.uuidString, pDays: days)).execute().value
-    }
-
     /// The locked person lowers days of their own allowance.
     @discardableResult
     func setBlockAllowance(days: [Int]) async throws -> Block {

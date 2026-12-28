@@ -309,9 +309,14 @@ now the main button; a bigger amount says "Ask Sam for 1 h a day" in place of
 | 40 | 780e1c3 | b7d62aaf-ca31-42b2-b22e-af8f04402863 | Testers | no |
 | 41 | c7eefd5, `testflight/build41-habit` | b190973d-97ae-4447-8e41-e9c24de9557e | Testers | yes |
 
-After them, for the next build: the month's calendar in the statistics goes
-from green to light green, yellow and red, in place of four golds that looked
-alike.
+After them, for the next build:
+- The month's calendar in the statistics goes from green to light green, yellow
+  and red, in place of four golds that looked alike.
+- A keyholder can't change the locked person's daily allowance any more, only
+  answer a request for more. Their page has Give time where the allowance and
+  Change were. Migration 0031 refuses the change on the server too. It's **not
+  live yet**: put it live with the build, because Change in older builds then
+  only shows an error.
 
 40 is the one for version 1.0. A build without the habit test deletes its
 results the first time it opens. Archiving 40 through the Apple account created

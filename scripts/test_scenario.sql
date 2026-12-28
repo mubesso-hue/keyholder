@@ -462,14 +462,20 @@ select pg_temp.as_user(:'sarah');
 select pg_temp.assert_raises($$select public.key_history('$$ || :'tom' || $$')$$, 'do not hold');
 select pg_temp.as_user(:'marc');
 
--- Keyholder controls the allowance --------------------------------------------------
-select allowance_minutes as holder_set from public.holder_set_allowance(:'tom', 45) \gset
-select pg_temp.ok(:holder_set = 45, 'keyholder sets the allowance');
-select pg_temp.ok((select allowance_set_at is not null from public.blocks where id = :'tom_block'), 'allowance change is time-stamped');
+-- The allowance is the locked person's: the keyholder only answers -------------------
+select allowance_minutes as before_try from public.blocks where id = :'tom_block' \gset
+select pg_temp.assert_raises($$select public.holder_set_allowance('$$ || :'tom' || $$', 45)$$, 'only they can change their allowance');
+select pg_temp.assert_raises($$select public.holder_set_allowance('$$ || :'tom' || $$', 0)$$, 'only they can change their allowance');
+select pg_temp.assert_raises($$select public.holder_set_allowance_days('$$ || :'tom' || $$', array[30,30,30,30,30,120,120])$$, 'only they can change their allowance');
+select pg_temp.ok((select allowance_minutes = :before_try and allowance_days is null from public.blocks where id = :'tom_block'), 'a keyholder can''t change the allowance');
+
+select pg_temp.as_user(:'tom');
+select id as allow_req0 from public.request_allowance(45) \gset
+select pg_temp.as_user(:'marc');
+select public.decide_allowance(:'allow_req0', true);
+select pg_temp.ok((select allowance_minutes = 45 and allowance_set_at is not null from public.blocks where id = :'tom_block'), 'the keyholder''s yes sets it, time-stamped');
 select pg_temp.ok((select user_id = :'tom' and body = 'It''s now 45 min a day.' from public.notifications
                     where category = 'ALLOWANCE_CHANGED' order by id desc limit 1), 'locked person told of the new allowance');
-select pg_temp.as_user(:'sarah');
-select pg_temp.assert_raises($$select public.holder_set_allowance('$$ || :'tom' || $$', 10)$$, 'do not hold an active block');
 
 select pg_temp.as_user(:'tom');
 select pg_temp.assert_raises('select public.request_allowance(30)', 'more than you have now');
@@ -495,25 +501,30 @@ select pg_temp.ok((select allowance_minutes = 60 from public.blocks where id = :
 select pg_temp.assert_raises($$select public.decide_allowance('$$ || :'allow_req2' || $$', true)$$, 'already decided');
 
 select pg_temp.as_user(:'tom');
-select id as allow_req3 from public.request_allowance(90) \gset
-select pg_temp.as_user(:'marc');
-select public.holder_set_allowance(:'tom', 120);
-select pg_temp.ok((select status = 'approved' from public.allowance_requests where id = :'allow_req3'), 'a bigger setting answers the open request');
-
-select pg_temp.as_user(:'tom');
 select allowance_minutes as tom_down from public.set_block_allowance(30) \gset
 select pg_temp.ok(:tom_down = 30, 'locked person can turn it down');
 select pg_temp.assert_raises('select public.set_block_allowance(60)', 'only your keyholder');
+
+-- Turned off alone, it comes back only by asking.
+select public.set_block_allowance(0);
+select pg_temp.ok((select allowance_minutes = 0 from public.blocks where id = :'tom_block'), 'locked person can turn it off');
+select pg_temp.assert_raises('select public.set_block_allowance(30)', 'only your keyholder');
+select id as allow_back from public.request_allowance(30) \gset
 select pg_temp.as_user(:'marc');
+select public.decide_allowance(:'allow_back', true);
+select pg_temp.ok((select allowance_minutes = 30 from public.blocks where id = :'tom_block'), 'and have it back once the keyholder approves');
 
 -- A different allowance on different days (Monday first) ------------------------------
-select public.holder_set_allowance_days(:'tom', array[30,30,30,30,30,120,120]);
+select pg_temp.as_user(:'tom');
+select pg_temp.assert_raises('select public.request_allowance_days(array[30,30])', 'seven amounts');
+select pg_temp.assert_raises('select public.request_allowance_days(array[30,30,30,30,30,30,500])', 'seven amounts');
+select id as week_req0 from public.request_allowance_days(array[30,30,30,30,30,120,120]) \gset
+select pg_temp.as_user(:'marc');
+select public.decide_allowance(:'week_req0', true);
 select pg_temp.ok((select allowance_days = array[30,30,30,30,30,120,120] and allowance_minutes = 120
-                     from public.blocks where id = :'tom_block'), 'keyholder sets a week; minutes holds the biggest day');
+                     from public.blocks where id = :'tom_block'), 'a week is approved; minutes holds the biggest day');
 select pg_temp.ok((select body = 'It''s now 30 min on weekdays, 2 h at weekends.' from public.notifications
                     where category = 'ALLOWANCE_CHANGED' order by id desc limit 1), 'locked person told of the week');
-select pg_temp.assert_raises($$select public.holder_set_allowance_days('$$ || :'tom' || $$', array[30,30])$$, 'seven amounts');
-select pg_temp.assert_raises($$select public.holder_set_allowance_days('$$ || :'tom' || $$', array[30,30,30,30,30,30,500])$$, 'seven amounts');
 
 select pg_temp.as_user(:'tom');
 select pg_temp.ok((public.me_snapshot() -> 'block' -> 'allowance_days') = '[30,30,30,30,30,120,120]'::jsonb, 'snapshot shows the week');
@@ -530,14 +541,8 @@ select public.decide_allowance(:'week_req1', true);
 select pg_temp.ok((select allowance_days = array[30,30,30,30,30,90,120] from public.blocks where id = :'tom_block'), 'approval applies the week asked for');
 
 select pg_temp.as_user(:'tom');
-select id as week_req2 from public.request_allowance_days(array[60,60,60,60,60,90,120]) \gset
-select pg_temp.as_user(:'marc');
-select public.holder_set_allowance_days(:'tom', array[60,60,60,60,60,60,60]);
-select pg_temp.ok((select status = 'cancelled' from public.allowance_requests where id = :'week_req2'), 'a setting that gives less on some day does not approve the request');
-select pg_temp.ok((select allowance_days is null and allowance_minutes = 60 from public.blocks where id = :'tom_block'), 'the same every day is stored as one amount');
-select pg_temp.as_user(:'tom');
-select allowance_minutes as tom_back from public.set_block_allowance(30) \gset
-select pg_temp.ok(:tom_back = 30, 'back to 30 min a day');
+select public.set_block_allowance_days(array[30,30,30,30,30,30,30]);
+select pg_temp.ok((select allowance_days is null and allowance_minutes = 30 from public.blocks where id = :'tom_block'), 'the same every day is stored as one amount');
 select pg_temp.as_user(:'marc');
 
 -- Time is a balance ------------------------------------------------------------------
