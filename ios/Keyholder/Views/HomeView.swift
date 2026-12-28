@@ -409,10 +409,17 @@ private struct HomeContent: View {
             // The allowance while it lasts (and while it's paused by a moved
             // clock); after it, or without one, the time the keyholder gave.
             if hasAllowance && (today.available || SharedStore.clockLooksMoved || given == nil) {
-                AllowanceBar(total: total, used: today.used,
-                             available: today.available,
-                             clockMoved: SharedStore.clockLooksMoved)
-                    .tourAnchor(.allowance)
+                // Opens the page where it's changed.
+                Button { state.sheet = .allowance } label: {
+                    AllowanceBar(total: total, used: today.used,
+                                 available: today.available,
+                                 clockMoved: SharedStore.clockLooksMoved,
+                                 opens: true)
+                        .contentShape(Rectangle().inset(by: -10))
+                }
+                .buttonStyle(.plain)
+                .accessibilityHint("Opens your daily allowance")
+                .tourAnchor(.allowance)
                 if givenTimeWaiting {
                     line(String(localized: "Plus \(UnlockDuration.format(seconds: SharedStore.creditLeftSeconds)) from \(holderName), for when today's allowance is used up."))
                 }

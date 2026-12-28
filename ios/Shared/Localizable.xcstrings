@@ -4001,16 +4001,6 @@
         }
       }
     },
-    "Less takes effect right away. More is sent to %@, who decides. Weekends can have their own amount, or each day its own." : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Une baisse s’applique tout de suite. Une hausse est envoyée à %@, qui décide. Le week-end peut avoir sa propre durée, ou chaque jour la sienne."
-          }
-        }
-      }
-    },
     "Let the scene move" : {
       "localizations" : {
         "fr" : {
@@ -5241,16 +5231,6 @@
         }
       }
     },
-    "Plan your allowance" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Planifier votre quota"
-          }
-        }
-      }
-    },
     "Plus %@ from %@, for when today's allowance is used up." : {
       "localizations" : {
         "fr" : {
@@ -5757,16 +5737,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous fixez une limite, puis touchez « Ignorer la limite » ? C’est pour vous."
-          }
-        }
-      }
-    },
-    "Set each day's amount, or ask %@ for more" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Réglez la durée de chaque jour, ou demandez plus à %@"
           }
         }
       }
@@ -9117,6 +9087,126 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Votre temps d’écran, mis bout à bout depuis le début du mois."
+          }
+        }
+      }
+    },
+    "Change your allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Modifier votre quota"
+          }
+        }
+      }
+    },
+    "Your allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre quota"
+          }
+        }
+      }
+    },
+    "Ask %@ for an allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander un quota à %@"
+          }
+        }
+      }
+    },
+    "Ask for an allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander un quota"
+          }
+        }
+      }
+    },
+    "Ask %@ for %@ a day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander %2$@ par jour à %1$@"
+          }
+        }
+      }
+    },
+    "Ask for %@ a day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Demander %@ par jour"
+          }
+        }
+      }
+    },
+    "Less starts right away. More is a request to %@, who decides." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une baisse s’applique tout de suite. Une hausse est une demande envoyée à %@, qui décide."
+          }
+        }
+      }
+    },
+    "You have %@ now. Less starts right away. More is a request to %@, who decides." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez %1$@ actuellement. Une baisse s’applique tout de suite. Une hausse est une demande envoyée à %2$@, qui décide."
+          }
+        }
+      }
+    },
+    "Nothing changes until %@ approves. Withdraw it to choose another amount." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne change sans l’accord de %@. Retirez la demande pour choisir une autre durée."
+          }
+        }
+      }
+    },
+    "Opens your daily allowance" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouvre votre quota quotidien"
+          }
+        }
+      }
+    },
+    "You have %@ now. Less starts right away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vous avez %@ actuellement. Une baisse s’applique tout de suite."
+          }
+        }
+      }
+    },
+    "Less starts right away." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une baisse s’applique tout de suite."
           }
         }
       }

@@ -11,7 +11,7 @@ enum TourAnchor: String, Hashable {
     case yourBlock
     case subscription
     case account
-    /// "Plan your allowance" on the Daily allowance page.
+    /// "Change your allowance" on the Daily allowance page.
     case allowancePlan
     // One-time tips, for things that only appear later.
     case requestCard
@@ -293,13 +293,13 @@ final class TourController: ObservableObject {
         if locked, !AppState.shared.lockedByAnotherAccount {
             // The real page, unless a request for more is already waiting there.
             if snapshot.myAllowanceRequest == nil {
-                steps.append(TourStep(anchor: .allowancePlan, route: [.settings], title: String(localized: "Plan your allowance"),
+                steps.append(TourStep(anchor: .allowancePlan, route: [.settings], title: String(localized: "Change your allowance"),
                                       text: String(localized: "Give weekends their own amount, or each day its own. Less takes effect right away. More is a request to \(holderName), who decides."),
                                       opensAllowance: true))
             }
         } else if !locked {
             // Before a first lock there's nothing to plan yet: say where it will be.
-            steps.append(TourStep(anchor: nil, route: [.settings], title: String(localized: "Plan your allowance"),
+            steps.append(TourStep(anchor: nil, route: [.settings], title: String(localized: "Change your allowance"),
                                   text: String(localized: "Once you're locked, Daily allowance appears here. Give weekends their own amount, or each day its own, and ask \(holderName) for more.")))
         }
         steps.append(TourStep(anchor: .account, route: [.settings], title: String(localized: "Your account"),

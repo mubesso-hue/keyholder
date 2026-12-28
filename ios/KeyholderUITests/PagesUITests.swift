@@ -185,7 +185,7 @@ final class PagesUITests: XCTestCase {
     func testAllowance() {
         let app = open(["-StoreShot", "home", "-PageOpen", "allowance", "-ScreenTimeAllowed", "-PageAllowance", "45"])
         picture("allowance-set")
-        button(app, "Plan your allowance", "Planifier").tap()
+        button(app, "Change your allowance", "Modifier votre quota").tap()
         Thread.sleep(forTimeInterval: 1)
         picture("allowance-plan")
         // The row is found by its amount: "Each day" is also the name of a tab above it.

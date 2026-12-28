@@ -294,7 +294,10 @@ minutes heard of them only when Keyholder was opened, a minute later.
 so the page over a locked app says "You have 30 min" and its button opens the
 apps. Once Apple grants its id Family Controls (Distribution), it can open them
 itself: see the note in `ios/project.yml`. That part is not yet proven on a
-phone. Migration 0030 lowers the shortest request from 15 minutes to 5.
+phone. Migration 0030 lowers the shortest request from 15 minutes to 5. The
+allowance on the home screen opens its page, where "Change your allowance" is
+now the main button; a bigger amount says "Ask Sam for 1 h a day" in place of
+"Save". 0030 and `send-push` (version 23) are live.
 
 **Left:** build 40 on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the

@@ -64,9 +64,10 @@ Decisions already made:
 - **Everything except:** Screen Time can't be handed "everything" to count, so
   the allowance covers apps picked for it (Daily allowance → Apps it covers).
 - The keyholder can set it to any size at any time (key page → Change). The
-  locked person can turn it down or off, and can ask for more (Daily allowance
-  → Plan your allowance); the keyholder approves or says no. While planning, a
-  week with more on any day says in red that saving it is a request.
+  locked person can turn it down or off, and can ask for more (tap the
+  allowance on the home screen, or Settings → Daily allowance, then Change your
+  allowance); the keyholder approves or says no. A week with more on any day
+  says in red that it's a request, and its button says Ask instead of Save.
 - A change mid-day keeps the minutes already used today.
 - It can differ by day: the same every day, one amount for weekdays and one for
   the weekend, or each day by itself (`blocks.allowance_days`, Monday first;
