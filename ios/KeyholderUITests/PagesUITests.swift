@@ -149,7 +149,10 @@ final class PagesUITests: XCTestCase {
         for (period, tap) in [("lastweek", ("Earlier", "Avant")), ("month", ("Month", "Mois"))] {
             button(heavy, tap.0, tap.1).tap()
             Thread.sleep(forTimeInterval: 1)
-            for _ in 1...2 { scroll(heavy) }
+            scroll(heavy)
+            // The month's calendar, with all four colours.
+            if period == "month" { picture("statistics-heavy-calendar") }
+            scroll(heavy)
             picture("statistics-heavy-\(period)")
             for _ in 1...2 { heavy.swipeDown(velocity: .fast) }
             Thread.sleep(forTimeInterval: 1)

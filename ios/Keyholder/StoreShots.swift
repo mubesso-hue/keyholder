@@ -194,7 +194,7 @@ struct StoreShot {
     }
 
     /// 45 minutes a day, asking Sam for more now and then: a little less this
-    /// month than the one before.
+    /// month than the one before. Some days over an hour and a half with `-PageHeavy`.
     private static func usage(now: Date, holder: UUID, calendar: Calendar) -> UsageHistory {
         var usage = UsageHistory()
         let today = calendar.startOfDay(for: now)
@@ -216,7 +216,7 @@ struct StoreShot {
                 if evening == 45 { day.ranOut(at: 12 * 60 + 40) }
                 // Sam's time comes after the allowance.
                 if evening == 45, ago % 3 != 0 {
-                    for (minute, minutes) in [(13 * 60 + 5, 20), (21 * 60 + 30, ago % 2 == 0 ? 10 : 25)] {
+                    for (minute, minutes) in [(13 * 60 + 5, 20), (21 * 60 + 30, ago % 2 == 0 ? 10 : PageCheck.heavy ? 45 : 25)] {
                         usage.asks.append(.init(at: moment(ago, minute), answeredAt: moment(ago, minute + 2), holderID: holder,
                                                 asked: minutes + 10, given: minutes, answer: .yes))
                         usage.uses.append(.init(interval: DateInterval(start: moment(ago, minute + 4), duration: Double(minutes) * 60),

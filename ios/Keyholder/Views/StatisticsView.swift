@@ -525,7 +525,8 @@ private struct SplitBar: View {
     }
 }
 
-/// A month as a calendar: the brighter the day, the more was used.
+/// A month as a calendar: green for a day with little use, then light green,
+/// yellow and red.
 private struct MonthGrid: View {
     let period: StatsPeriod
     let days: [UsageHistory.Day]
@@ -533,10 +534,10 @@ private struct MonthGrid: View {
     let calendar: Calendar
     let open: (Date) -> Void
 
-    /// One gold, from dim to full.
-    private static let steps: [(upTo: Int, color: Color, ink: Color)] = [
-        (30, Color(hex: 0x4B4A5F), Theme.text), (60, Color(hex: 0x7F7064), Theme.text),
-        (90, Color(hex: 0xBA9E6E), Theme.night), (.max, Theme.allowance, Theme.night),
+    /// Picked to be as far from each other as they can be, also for eyes that
+    /// don't tell red from green, with the day's number readable on each.
+    private static let steps: [(upTo: Int, color: Color)] = [
+        (30, Color(hex: 0x45A780)), (60, Color(hex: 0x95CB54)), (90, Color(hex: 0xFADC7D)), (.max, Color(hex: 0xF75D57)),
     ]
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 5), count: 7)
@@ -573,7 +574,7 @@ private struct MonthGrid: View {
             Button { open(start) } label: {
                 Text(number)
                     .font(Theme.sans(13, .medium))
-                    .foregroundStyle(step.ink)
+                    .foregroundStyle(Theme.night)
                     .frame(maxWidth: .infinity, minHeight: 34)
                     .background(RoundedRectangle(cornerRadius: 6, style: .continuous).fill(step.color))
                     .contentShape(Rectangle())
