@@ -106,6 +106,13 @@ enum SharedStore {
         set { defaults.set(newValue, forKey: "creditSeconds") }
     }
 
+    /// Everything-except: a clock of given time this phone heard of from a
+    /// notification, before anything opened the apps. For the page over them.
+    static var givenClockUntil: Date? {
+        get { defaults.object(forKey: "givenClockUntil") as? Date }
+        set { defaults.set(newValue, forKey: "givenClockUntil") }
+    }
+
     // MARK: Given time counted by Screen Time (blocks of picked apps)
 
     /// The block the counts below belong to.

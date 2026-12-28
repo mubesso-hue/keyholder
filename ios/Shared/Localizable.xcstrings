@@ -2011,12 +2011,12 @@
         }
       }
     },
-    "At least 15 minutes" : {
+    "At least 5 minutes" : {
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "15 minutes minimum"
+            "value" : "5 minutes minimum"
           }
         }
       }
@@ -3317,6 +3317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accorder 15 min"
+          }
+        }
+      }
+    },
+    "Give 5 min" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Accorder 5 min"
           }
         }
       }

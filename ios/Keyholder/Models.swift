@@ -568,10 +568,10 @@ struct InvitePreview: Codable {
 enum UnlockDuration: Hashable, Identifiable {
     case minutes(Int)
     case restOfDay
-    /// Any length the person dials in, from 15 minutes to 24 hours.
+    /// Any length the person dials in, from 5 minutes to 24 hours.
     case custom(Int)
 
-    static let minimumMinutes = 15
+    static let minimumMinutes = 5
     static let maximumMinutes = 1440
 
     var id: String {
@@ -582,7 +582,7 @@ enum UnlockDuration: Hashable, Identifiable {
         }
     }
 
-    static let presets: [UnlockDuration] = [.minutes(15), .minutes(30), .minutes(60), .minutes(120)]
+    static let presets: [UnlockDuration] = [.minutes(5), .minutes(15), .minutes(30), .minutes(60), .minutes(120)]
 
     var label: String {
         switch self {
@@ -609,7 +609,7 @@ enum UnlockDuration: Hashable, Identifiable {
         return "\(h) h \(m) min"
     }
 
-    /// Minutes to send to the server, always within 15 minutes to 24 hours.
+    /// Minutes to send to the server, always within 5 minutes to 24 hours.
     func minutes(now: Date = Date()) -> Int {
         switch self {
         case .minutes(let m):

@@ -60,6 +60,8 @@ targets:
         embed: true
       - target: KeyholderWidget
         embed: true
+      - target: KeyholderNotification
+        embed: true
       # Needs Apple's Family Controls (Distribution) for its own id before a
       # TestFlight build. Without it, take these two lines out: the statistics
       # page then leaves out the whole phone's screen time.
@@ -209,6 +211,44 @@ targets:
       path: KeyholderShieldAction/KeyholderShieldAction.entitlements
       properties:
         com.apple.developer.family-controls: true
+        com.apple.security.application-groups: ["$(APP_GROUP_ID)"]
+
+  # Runs when a notification about given time arrives, even after Keyholder was
+  # swiped away, and writes the time down for the page over a locked app. No
+  # Screen Time access yet, so none of the files that use its types, as with
+  # the widgets. To open the apps from here, once Apple grants this id Family
+  # Controls (Distribution): take the excludes out, add
+  # com.apple.developer.family-controls: true to the entitlements, and
+  # SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) OPENS_APPS to the settings.
+  KeyholderNotification:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: KeyholderNotification
+      - path: WidgetRefresh
+      - path: Shared
+        excludes:
+          - AppChangePlan.swift
+          - SharedStore+ScreenTime.swift
+          - ShieldController.swift
+          - ShieldPage.swift
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).notification
+    info:
+      path: KeyholderNotification/Info.plist
+      properties:
+        CFBundleDisplayName: Keyholder
+        CFBundleLocalizations: [en, fr]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+        APP_GROUP_ID: $(APP_GROUP_ID)
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+    entitlements:
+      path: KeyholderNotification/KeyholderNotification.entitlements
+      properties:
         com.apple.security.application-groups: ["$(APP_GROUP_ID)"]
 
   # The Home Screen and Lock Screen widgets. They read what the app saved and

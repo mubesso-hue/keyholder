@@ -97,7 +97,7 @@ select pg_temp.assert_raises(
   'while a block is active');
 
 -- Request + decide ---------------------------------------------------------------
-select pg_temp.assert_raises('select public.request_unlock(5)', 'between 15 and 1440');
+select pg_temp.assert_raises('select public.request_unlock(4)', 'between 5 and 1440');
 select id as req1 from public.request_unlock(30) \gset
 select id as req1_again from public.request_unlock(60) \gset
 select pg_temp.ok(:'req1' = :'req1_again', 'second request while pending is idempotent');
@@ -118,7 +118,7 @@ select pg_temp.as_user(:'tom');
 select pg_temp.assert_raises($$select public.decide_unlock('$$ || :'req1' || $$', 'approved_timed', 15)$$, 'not your key');
 
 select pg_temp.as_user(:'sarah');
-select pg_temp.assert_raises($$select public.decide_unlock('$$ || :'req1' || $$', 'approved_timed', 5)$$, 'between 15 and 1440');
+select pg_temp.assert_raises($$select public.decide_unlock('$$ || :'req1' || $$', 'approved_timed', 4)$$, 'between 5 and 1440');
 select status as req1_status from public.decide_unlock(:'req1', 'approved_timed', 15) \gset
 select pg_temp.ok(:'req1_status' = 'approved', 'approved');
 select pg_temp.ok((select unlock_until is not null from public.blocks where id = :'marc_block'), 'block carries unlock window');
@@ -1602,6 +1602,21 @@ set role authenticated;
 select pg_temp.assert_raises($$select public._switch_ran_out('$$ || :'dl4' || $$', now())$$, 'permission denied');
 select pg_temp.assert_raises($$select public._remind_switch('$$ || :'dl4' || $$', now())$$, 'permission denied');
 reset role;
+select pg_temp.as_nobody();
+
+-- Five minutes (0030): asked for, given, and answered from an older app -------------
+select pg_temp.as_user(:'zoe');
+select public.start_block(24, 2, 0, 'selected', 0);
+select id as five1 from public.request_unlock(5) \gset
+select pg_temp.ok((select body = 'They are asking for 5 min.' from public.notifications where user_id = :'ivy' and category = 'UNLOCK_REQUEST' order by id desc limit 1), 'five minutes are asked for');
+select pg_temp.as_user(:'ivy');
+select credit_seconds as five_left from public.give_credit(:'zoe', 5) \gset
+select pg_temp.ok(:five_left = 300, 'and given');
+select pg_temp.ok((select status = 'approved' and approved_minutes = 5 from public.unlock_requests where id = :'five1'), 'the request is answered');
+select pg_temp.as_user(:'zoe');
+select id as five2 from public.request_unlock(5) \gset
+select pg_temp.as_user(:'ivy');
+select pg_temp.ok((select approved_minutes = 5 from public.decide_unlock(:'five2', 'approved_timed', 5)), 'an older app can answer with five minutes too');
 select pg_temp.as_nobody();
 
 -- Nothing is callable without signing in.

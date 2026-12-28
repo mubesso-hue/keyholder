@@ -17,13 +17,14 @@ keyholder/
 │   └── test_scenario.sql
 ├── site/                             website: home, help and legal pages, the invite page (/invite/CODE)
 └── ios/
-    ├── project.yml                   XcodeGen spec: app + 5 extensions
+    ├── project.yml                   XcodeGen spec: app + 6 extensions
     ├── Config.xcconfig               team, bundle id, Supabase URL/key
     ├── Keyholder/                    SwiftUI app
     ├── Shared/                       code compiled into the app and every extension
     ├── KeyholderMonitor/             DeviceActivityMonitor: re-shield / lift / heartbeat
     ├── KeyholderShield/              custom shield UI ("Phone down. Look up. Ask Sarah.")
     ├── KeyholderShieldAction/        "Ask" button on the shield → unlock request
+    ├── KeyholderNotification/        notes given time when its notification arrives, app running or not
     ├── KeyholderWidget/              the Home Screen and Lock Screen widgets
     ├── KeyholderReport/              draws the whole phone's screen time on the statistics page
     ├── Statistics/                   the statistics page's calendar, words and charts (app + report)
@@ -83,8 +84,9 @@ PGHOST=localhost PGPORT=5432 PGUSER=postgres scripts/test_schema.sh
    **App Groups**, **Push Notifications**, **Sign in with Apple**. Create ids for
    the three Screen Time extensions (`.monitor`, `.shield`, `.shieldaction`)
    with Family Controls and the same App Group, one for the screen time report
-   (`.report`) with Family Controls only, and one for the widgets
-   (`.widget`) with the App Group only. Automatic signing can create a missing
+   (`.report`) with Family Controls only, and one each for the widgets
+   (`.widget`) and the notification helper (`.notification`) with the App Group
+   only. Automatic signing can create a missing
    id, but only when Xcode is signed in to the Apple account: the archive of
    build 33, with the App Store Connect key, was refused ("Authentication
    failed") until the widget's id existed. For a new extension, archive once
@@ -283,7 +285,18 @@ unless marks are coming in. After a long pause that can shut them with time
 left; "Use my time" on the page over the app opens them again. Not yet proven
 on a phone.
 
-**Left:** build 38 on version 1.0 once it's checked on a phone, the DAC7
+**After build 39, for build 40:** given time is known at once, and 5 minutes
+can be asked for and given. A push doesn't start an app that was swiped away,
+and iOS may leave one in the background asleep: on 27 Dec 2026 a phone given 30
+minutes heard of them only when Keyholder was opened, a minute later.
+`KeyholderNotification` runs for every notification about given time
+(`mutable-content` in `send-push`) and writes the time down (`GivenTimeNews`),
+so the page over a locked app says "You have 30 min" and its button opens the
+apps. Once Apple grants its id Family Controls (Distribution), it can open them
+itself: see the note in `ios/project.yml`. That part is not yet proven on a
+phone. Migration 0030 lowers the shortest request from 15 minutes to 5.
+
+**Left:** build 40 on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
 

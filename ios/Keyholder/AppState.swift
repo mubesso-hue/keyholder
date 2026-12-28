@@ -1269,6 +1269,8 @@ final class AppState: ObservableObject {
         let requestID = (data?["request_id"] as? String).flatMap(UUID.init(uuidString:))
 
         switch actionIdentifier {
+        case PushRegistrar.Action.approve5:
+            if let requestID { await decide(requestID: requestID, decision: .approvedTimed, minutes: 5) }
         case PushRegistrar.Action.approve15:
             if let requestID { await decide(requestID: requestID, decision: .approvedTimed, minutes: 15) }
         case PushRegistrar.Action.approve60:

@@ -112,6 +112,7 @@ final class ScreenTimeController: ObservableObject {
         SharedStore.blockActive = true
         SharedStore.blockOwnerID = userID
         SharedStore.creditSeconds = block.credit
+        SharedStore.givenClockUntil = nil
         syncCredit(block)
         // Settled first: which apps the allowance covers decides what the
         // shields leave open and what given time counts.

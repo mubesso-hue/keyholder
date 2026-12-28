@@ -187,6 +187,18 @@ struct ShieldPageTests {
                 == .timeReady(seconds: 600, saved: true))
     }
 
+    @Test("A clock the notification helper heard of is time to use, after a focus time")
+    func clockHeardOf() {
+        let until = now.addingTimeInterval(900)
+        #expect(ShieldPage.current(mode: .allExcept, creditLeft: 0, savedCredit: 0, askedAt: now, clockUntil: until, now: now)
+                == .timeReady(seconds: 900, saved: false))
+        #expect(ShieldPage.current(mode: .allExcept, creditLeft: 0, savedCredit: 0, askedAt: nil,
+                                   clockUntil: now.addingTimeInterval(-1), now: now) == .locked)
+        let focus = now.addingTimeInterval(600)
+        #expect(ShieldPage.current(mode: .allExcept, creditLeft: 0, savedCredit: 0, askedAt: nil,
+                                   focusUntil: focus, clockUntil: until, now: now) == .focus(until: focus))
+    }
+
     @Test("Less than a minute is not offered")
     func scraps() {
         #expect(ShieldPage.current(mode: .selected, creditLeft: 40, savedCredit: 40, askedAt: nil, now: now) == .locked)
@@ -243,6 +255,65 @@ struct ShieldPageTests {
 
 /// A phone that never hears its lock ended (no notifications, app not opened)
 /// lets go when it checks in. Anything less than a clear answer keeps the lock.
+@Suite("Time heard of from a notification")
+struct GivenTimeNewsTests {
+    private let now = Date(timeIntervalSince1970: 1_800_000_000)
+    private let block = "9D812E98-0000-4000-8000-000000000001"
+
+    private func answer(_ values: [String: Any]) -> [String: Any] {
+        ["ok": true, "active": true, "block_id": block.lowercased()].merging(values) { _, new in new }
+    }
+
+    @Test("Picked apps: what's left, what's used and when it ends")
+    func pickedApps() throws {
+        let news = try #require(GivenTimeNews(answer([
+            "credit_seconds": 300, "credit_used_seconds": 1200, "credit_expires_at": 1_800_050_000.0,
+            "unlock_until": NSNull(), "waiting": false,
+        ]), blockID: block, now: now))
+        #expect(news.left == 300)
+        #expect(news.used == 1200)
+        #expect(news.saysExpiry)
+        #expect(news.expiresAt == Date(timeIntervalSince1970: 1_800_050_000))
+        #expect(news.clockUntil == nil)
+        #expect(news.waiting == false)
+    }
+
+    @Test("Everything-except: a clock that runs; one that's over is nothing")
+    func clock() throws {
+        let running = try #require(GivenTimeNews(answer(["unlock_until": 1_800_000_900.0]), blockID: block, now: now))
+        #expect(running.clockUntil == now.addingTimeInterval(900))
+        let over = try #require(GivenTimeNews(answer(["unlock_until": 1_799_999_000.0]), blockID: block, now: now))
+        #expect(over.clockUntil == nil)
+    }
+
+    @Test("Nothing about another block, no lock, or no answer worth reading")
+    func notOurs() {
+        #expect(GivenTimeNews(answer(["credit_seconds": 300]), blockID: UUID().uuidString, now: now) == nil)
+        #expect(GivenTimeNews(answer(["credit_seconds": 300]), blockID: nil, now: now) == nil)
+        #expect(GivenTimeNews(["ok": true, "active": false], blockID: block, now: now) == nil)
+        #expect(GivenTimeNews([:], blockID: block, now: now) == nil)
+    }
+}
+
+@Suite("How much time can be asked for or given")
+struct UnlockDurationTests {
+    @Test("From 5 minutes, offered first, to 24 hours")
+    func limits() {
+        #expect(UnlockDuration.presets.first == .minutes(5))
+        #expect(UnlockDuration.custom(5).minutes() == 5)
+        #expect(UnlockDuration.custom(0).minutes() == 5)
+        #expect(UnlockDuration.custom(2000).minutes() == 1440)
+        #expect(UnlockDuration.minutes(5).label == "5 min")
+    }
+
+    @Test("Five minutes are counted minute by minute, and shut a minute after they could be used up")
+    func counted() {
+        #expect(UsageMarks.marks(minutes: 5) == [1, 2, 3, 4])
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(GivenTime.checkTime(left: 300, now: now) == now.addingTimeInterval(360))
+    }
+}
+
 @Suite("Letting go of a lock the server has ended")
 struct LockEndedTests {
     @Test("Only a clear answer ends it")

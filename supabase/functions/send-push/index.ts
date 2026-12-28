@@ -114,6 +114,10 @@ const WAKES_APP = new Set(["UNLOCK_DECIDED", "BLOCK_ENDED", "KEY_ENDED", "APP_CH
   // Someone new holds the key (0028): their name is on the shield of a blocked app.
   "KEY_SWITCHED"]);
 
+// About time given or refused: the phone's notification helper runs first, even
+// when Keyholder was swiped away, and notes it for the page over a locked app.
+const HEARD_FIRST = new Set(["CREDIT_GIVEN", "UNLOCK_DECIDED"]);
+
 type SendResult = { ok: boolean; status: number; reason?: string; host?: string };
 type PushKind = "alert" | "background";
 
@@ -151,6 +155,7 @@ async function sendToDevice(token: string, n: NotificationRow, lang: PushLang): 
     "thread-id": n.category,
   };
   if (WAKES_APP.has(n.category)) aps["content-available"] = 1;
+  if (HEARD_FIRST.has(n.category)) aps["mutable-content"] = 1;
   const body = JSON.stringify({ aps, category: n.category, data: n.data ?? {}, notification_id: n.id });
 
   return await sendWithFallback(token, body, "alert");
