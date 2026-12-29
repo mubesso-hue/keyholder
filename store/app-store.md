@@ -59,7 +59,7 @@ FOCUS TIMES
 Choose the hours when every blocked app stays shut, even with time left: your mornings, your work, your nights. Time your keyholder gives you during one starts when it ends.
 
 DAILY ALLOWANCE
-If you like, keep a few minutes a day in the apps you pick, without asking. It can differ between weekdays and weekends. Your keyholder sets it; you can always lower it, and ask for more.
+If you like, keep a few minutes a day in the apps you pick, without asking. It can differ between weekdays and weekends. You can always lower it yourself. To have more, you ask, and your keyholder approves or says no.
 
 WIDGETS
 See whether you're locked, how much time you have left and how long your streak is, right on your Home Screen. The time left fits on your Lock Screen too.
@@ -130,7 +130,7 @@ PLAGES DE CONCENTRATION
 Choisissez les heures où toutes les apps bloquées restent fermées, même s’il vous reste du temps : le matin, au travail, la nuit. Le temps que votre keyholder vous accorde pendant une plage commence à sa fin.
 
 QUOTA QUOTIDIEN
-Si vous le souhaitez, gardez quelques minutes par jour dans les apps de votre choix, sans rien demander. Il peut changer entre la semaine et le week-end. Votre keyholder le fixe ; vous pouvez toujours le réduire, et demander plus.
+Si vous le souhaitez, gardez quelques minutes par jour dans les apps de votre choix, sans rien demander. Il peut changer entre la semaine et le week-end. Vous pouvez toujours le réduire vous-même. Pour en avoir plus, vous demandez, et votre keyholder accepte ou refuse.
 
 WIDGETS
 Voyez si vos apps sont verrouillées, le temps qu’il vous reste et la durée de votre série, directement sur l’écran d’accueil. Le temps restant s’affiche aussi sur l’écran verrouillé.
