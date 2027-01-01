@@ -157,6 +157,7 @@ extension SharedStore {
         breakGlassEndsAt = nil
         pendingShieldRequestAt = nil
         shieldNotice = nil
+        shieldPageOfferedTime = false
         pendingAppChange = nil
         allowanceMinutes = 0
         allowanceDays = nil

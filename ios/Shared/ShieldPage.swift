@@ -30,6 +30,18 @@ enum ShieldPage: Equatable {
                 focusUntil: SharedStore.currentFocus()?.end, clockUntil: SharedStore.givenClockUntil)
     }
 
+    var offersTime: Bool {
+        if case .timeReady = self { return true }
+        return false
+    }
+
+    /// Whether the main button sends the keyholder a request. Not when the page
+    /// on screen still says "Use my time" from before that time was used up
+    /// (`SharedStore.shieldPageOfferedTime`): nobody meant to ask.
+    func asks(afterOfferingTime: Bool) -> Bool {
+        self == .locked && !afterOfferingTime
+    }
+
     struct Text: Equatable {
         let title: String
         let subtitle: String
@@ -140,6 +152,8 @@ enum ShieldUnlock {
                 }
                 SharedStore.unlockUntil = until
                 SharedStore.givenClockUntil = nil
+                // Time saved went into this clock: none of it is left to offer after.
+                SharedStore.creditSeconds = (answer["credit_seconds"] as? NSNumber)?.intValue ?? 0
                 SharedStore.pendingShieldRequestAt = nil
                 // During a focus time the clock waits; the focus end opens the apps.
                 if SharedStore.inFocus() { return false }

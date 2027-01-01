@@ -28,8 +28,9 @@ final class ShieldConfigurationExtension: ShieldConfigurationDataSource {
         let gold = Self.color(ink.allowanceFull)
 
         // Gold when there is time to use, as time is everywhere in the app.
-        var ready = false
-        if case .timeReady = page { ready = true }
+        let ready = page.offersTime
+        // For the button: this drawing can outlive the time it offers.
+        SharedStore.shieldPageOfferedTime = ready
 
         return ShieldConfiguration(
             backgroundBlurStyle: ink.isLight ? .systemUltraThinMaterialDark : .systemUltraThinMaterialLight,

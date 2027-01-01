@@ -44,7 +44,8 @@ final class ShieldActionExtension: ShieldActionDelegate {
     private func primaryPressed() -> Bool {
         let holder = SharedStore.holderName ?? String(localized: "your keyholder")
         let page = ShieldPage.current
-        SharedStore.note("page button: \(page)")
+        let offeredTime = SharedStore.shieldPageOfferedTime
+        SharedStore.note("page button: \(page)\(offeredTime && !page.offersTime ? ", drawn with time" : "")")
 
         switch page {
         case .timeReady(_, saved: false):
@@ -63,11 +64,27 @@ final class ShieldActionExtension: ShieldActionDelegate {
             return checkForAnswer(holder: holder, asking: false)
 
         case .locked:
-            return checkForAnswer(holder: holder, asking: true)
+            if page.asks(afterOfferingTime: offeredTime) { return checkForAnswer(holder: holder, asking: true) }
+            // Drawn before the time was used up, so what was pressed is "Use my
+            // time". Cleared here too, so the next press always asks.
+            SharedStore.shieldPageOfferedTime = false
+            return timeIsOver()
 
         case .focus:
             return false
         }
+    }
+
+    /// "Use my time" was pressed on a page that outlived that time. Opens the
+    /// apps if more was given since; otherwise the page is drawn again, says
+    /// so, and its button asks. Nothing is sent to the keyholder.
+    private func timeIsOver() -> Bool {
+        let answer = DeviceAPI.answer(to: .status)
+        if ShieldUnlock.letGoIfEnded(answer) { return true }
+        if let answer, ShieldUnlock.apply(answer) == true { return true }
+        SharedStore.shieldNotice = ShieldPage.current.offersTime
+            ? nil : String(localized: "Your time is over. You can ask for more.")
+        return false
     }
 
     /// Looks for time the keyholder has given since this phone last heard.

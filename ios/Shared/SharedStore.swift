@@ -409,6 +409,14 @@ enum SharedStore {
         }
     }
 
+    /// Whether the page over a locked app offered time the last time iOS had
+    /// it drawn. iOS keeps showing that drawing when the apps shut again while
+    /// one of them is open, so "Use my time" can still be there once it's used.
+    static var shieldPageOfferedTime: Bool {
+        get { defaults.bool(forKey: "shieldPageOfferedTime") }
+        set { defaults.set(newValue, forKey: "shieldPageOfferedTime") }
+    }
+
     /// Debug breadcrumb from the extensions, visible in Settings.
     static var lastExtensionEvent: String? {
         get { defaults.string(forKey: Key.lastExtensionEvent) }

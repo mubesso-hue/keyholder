@@ -8397,6 +8397,16 @@
         }
       }
     },
+    "Your time is over. You can ask for more." : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre temps est écoulé. Vous pouvez en redemander."
+          }
+        }
+      }
+    },
     "Yours for good. Nothing more to pay." : {
       "localizations" : {
         "fr" : {
