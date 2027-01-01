@@ -139,8 +139,12 @@ check(hours[12].given == 10 && hours[13].given == 10, "given time was in use up 
 check(hours.reduce(0) { $0 + $1.total } == when.days(of: wednesday, now: friday, calendar: calendar)[0].total, "the hours add up to the day")
 check(when.hours(of: StatsPeriod(.day, containing: at(12, 24), calendar: calendar), now: friday, calendar: calendar)[0].given == 5, "a report just after midnight stays on its day")
 check(when.hours(of: wednesday.next(calendar: calendar).next(calendar: calendar).next(calendar: calendar), now: friday, calendar: calendar).isEmpty, "no hours for a day to come")
-check(when.parts(of: at(12, 23), calendar: calendar) == [20, 45, 10, 26], "morning, afternoon, evening, and the night until five")
-check(when.parts(of: at(12, 24), calendar: calendar) == [0, 0, 0, 0], "the hours after midnight aren't counted twice")
+let thursday = wednesday.next(calendar: calendar)
+check(when.parts(of: wednesday, now: friday, calendar: calendar) == [0, 20, 45, 21], "night, morning, afternoon, evening")
+check(when.parts(of: thursday, now: friday, calendar: calendar) == [15, 0, 0, 0], "what was used after midnight is on the new day, as in the week's bars")
+for day in [wednesday, thursday] {
+    check(when.parts(of: day, now: friday, calendar: calendar).reduce(0, +) == when.days(of: day, now: friday, calendar: calendar)[0].total, "a day's parts add up to its bar")
+}
 for day in [at(3, 29), at(10, 25)] {
     var change = UsageHistory()
     change.uses = [.init(interval: DateInterval(start: day, end: calendar.date(byAdding: .day, value: 1, to: day)!), seconds: 3_600)]

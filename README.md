@@ -318,14 +318,15 @@ After them, for the next build:
   live yet**: put it live with the build, because Change in older builds then
   only shows an error.
 
-**In no build yet (branch `claude/project-thread-qme343`):** the statistics say
+**In TestFlight build 43 (branch `claude/project-thread-qme343`):** the statistics say
 when in the day the blocked apps were used. Day: a bar for each hour, to touch
 or slide along, with the hour and its minutes written above. Week: each day in
-four parts (morning, afternoon, evening, night) with the minutes in each. It
+four parts of six hours (night, morning, afternoon, evening, from midnight)
+with the minutes in each, which add up to the day's bar. It
 reads what the phone already keeps (`AllowanceLog`) and the server's record of
-given time, so past days show too. The night goes on until five the next
-morning, so a day's squares can differ from its bar. Nothing changes on the
-server.
+given time, so past days show too. Nothing changes on the server.
+Build 43 counts the hours after midnight with the evening before, and colors the
+squares from yellow to red: both are corrected for the next build.
 
 40 is the one for version 1.0. A build without the habit test deletes its
 results the first time it opens. Archiving 40 through the Apple account created

@@ -9230,16 +9230,6 @@
           }
         }
       }
-    },
-    "%@ night" : {
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "nuit de %@"
-          }
-        }
-      }
     }
   },
   "version" : "1.0"
