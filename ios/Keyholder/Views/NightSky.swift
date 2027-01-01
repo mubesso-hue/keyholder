@@ -612,9 +612,9 @@ final class BackSwipe: NSObject, UIGestureRecognizerDelegate {
         return Self.headsRight(pan.velocity(in: view), slope: 1)
     }
 
-    /// Switches and sliders keep their own drags.
+    /// Switches, sliders and the chart to slide along keep their own drags.
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        !(touch.view is UISwitch || touch.view is UISlider)
+        !(touch.view is UISwitch || touch.view is UISlider || touch.view is SlideSurface.Surface)
     }
 
     /// The page may scroll a little while the swipe goes on: only a swipe

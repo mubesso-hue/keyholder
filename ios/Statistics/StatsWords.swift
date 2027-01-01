@@ -96,6 +96,31 @@ enum StatsWords {
         words.prefix(1).localizedUppercase + words.dropFirst()
     }
 
+    // MARK: Hours
+
+    /// Whether this phone says "1 PM" rather than "13".
+    static var saysPM: Bool {
+        DateFormatter.dateFormat(fromTemplate: "j", options: 0, locale: .current)?.contains("a") ?? false
+    }
+
+    /// Under a bar: "8", "12", "2", or "14".
+    static func hourNumber(_ hour: Int) -> String {
+        saysPM ? "\((hour + 11) % 12 + 1)" : "\(hour % 24)"
+    }
+
+    /// "9 – 10 PM", "11 PM – 12 AM", "21 h – 22 h". Hours past 24 are the next day's.
+    static func hours(_ from: Int, _ to: Int) -> String {
+        let end = to % 24
+        guard saysPM, (from < 12) == (end < 12), from < end else { return "\(hour(from)) – \(hour(end))" }
+        return "\(hourNumber(from)) – \(hour(end))"
+    }
+
+    private static func hour(_ hour: Int) -> String {
+        // Any day without a change of clocks.
+        let day = DateComponents(calendar: StatsPeriod.calendar, year: 2026, month: 1, day: 15, hour: hour).date ?? Date()
+        return day.formatted(.dateTime.hour())
+    }
+
     /// M T W T F S S, from Monday.
     static func weekdayLetters(calendar: Calendar = StatsPeriod.calendar) -> [String] {
         let letters = calendar.veryShortStandaloneWeekdaySymbols

@@ -9200,6 +9200,56 @@
           }
         }
       }
+    },
+    "When in the day" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À quel moment"
+          }
+        }
+      }
+    },
+    "%@ morning" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ matin"
+          }
+        }
+      }
+    },
+    "%@ afternoon" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ après-midi"
+          }
+        }
+      }
+    },
+    "%@ evening" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ soir"
+          }
+        }
+      }
+    },
+    "%@ night" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nuit de %@"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

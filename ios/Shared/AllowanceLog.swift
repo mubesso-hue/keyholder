@@ -14,6 +14,23 @@ struct AllowanceDay: Codable, Equatable {
     /// Minutes used by a minute of the day.
     func used(by minute: Int) -> Int { marks.last { $0[0] <= minute }?[1] ?? 0 }
 
+    /// Minutes used between two minutes of the day. A mark says how much was
+    /// used by then, so its minutes are the ones just before it. Marks can come
+    /// late and all at once: then they fill the time since the one before.
+    func used(from: Int, to: Int) -> Double {
+        var sum = 0.0, before = 0, used = 0
+        for mark in marks {
+            let minutes = mark[1] - used, start = max(before, mark[0] - minutes)
+            if mark[0] > start {
+                sum += Double(minutes * max(0, min(mark[0], to) - max(start, from))) / Double(mark[0] - start)
+            } else if mark[0] >= from, mark[0] < to {
+                sum += Double(minutes)
+            }
+            (before, used) = (mark[0], mark[1])
+        }
+        return sum
+    }
+
     /// Screen Time has counted `used` minutes since the count started.
     mutating func note(used: Int, at minute: Int) {
         let sum = base + used

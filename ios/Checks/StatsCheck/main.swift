@@ -115,6 +115,39 @@ var unlocked = history
 unlocked.locks = [.init(start: at(12, 1), end: at(12, 15)), .init(start: at(12, 17), end: nil)]
 check(unlocked.compared(week, now: friday, calendar: calendar) == nil, "no comparison with a week partly without a lock")
 
+// When in the day
+var marks = AllowanceDay()
+marks.note(used: 5, at: 490); marks.note(used: 20, at: 545); marks.note(used: 45, at: 760)
+check(marks.used(from: 480, to: 540) == 15 && marks.used(from: 540, to: 600) == 5, "a mark's minutes are the ones before it, across the hour")
+check(marks.used(from: 720, to: 780) == 25 && marks.used(from: 0, to: 1440) == 45, "and none are lost")
+var lateMarks = AllowanceDay()
+lateMarks.note(used: 1, at: 530); lateMarks.note(used: 31, at: 550)
+check(lateMarks.used(from: 480, to: 540) == 16 && lateMarks.used(from: 540, to: 600) == 15, "marks that come late fill the time since the last")
+var clock = AllowanceDay()
+clock.note(used: 4, at: 0)
+check(clock.used(from: 0, to: 60) == 4, "a mark at midnight")
+var when = UsageHistory()
+when.allowance["2026-12-23"] = marks
+when.allowance["2026-12-24"] = { var one = AllowanceDay(); one.note(used: 10, at: 70); return one }()
+when.uses = [.init(interval: DateInterval(start: at(12, 23, 13, 10), duration: 0), seconds: 1200),
+             .init(interval: DateInterval(start: at(12, 23, 21, 50), duration: 1230), seconds: 1230),
+             .init(interval: DateInterval(start: at(12, 24, 0, 2), duration: 0), seconds: 300)]
+let wednesday = StatsPeriod(.day, containing: at(12, 23), calendar: calendar)
+let hours = when.hours(of: wednesday, now: friday, calendar: calendar)
+check(hours.count == 24 && hours[8].allowance == 15 && hours[9].allowance == 5 && hours[12].allowance == 25, "the allowance in its hours")
+check(hours[12].given == 10 && hours[13].given == 10, "given time was in use up to when it was reported")
+check(hours.reduce(0) { $0 + $1.total } == when.days(of: wednesday, now: friday, calendar: calendar)[0].total, "the hours add up to the day")
+check(when.hours(of: StatsPeriod(.day, containing: at(12, 24), calendar: calendar), now: friday, calendar: calendar)[0].given == 5, "a report just after midnight stays on its day")
+check(when.hours(of: wednesday.next(calendar: calendar).next(calendar: calendar).next(calendar: calendar), now: friday, calendar: calendar).isEmpty, "no hours for a day to come")
+check(when.parts(of: at(12, 23), calendar: calendar) == [20, 45, 10, 26], "morning, afternoon, evening, and the night until five")
+check(when.parts(of: at(12, 24), calendar: calendar) == [0, 0, 0, 0], "the hours after midnight aren't counted twice")
+for day in [at(3, 29), at(10, 25)] {
+    var change = UsageHistory()
+    change.uses = [.init(interval: DateInterval(start: day, end: calendar.date(byAdding: .day, value: 1, to: day)!), seconds: 3_600)]
+    let period = StatsPeriod(.day, containing: day, calendar: calendar)
+    check(change.hours(of: period, now: friday, calendar: calendar).reduce(0) { $0 + $1.total } == 60, "the day the clocks change adds up too")
+}
+
 typealias Ask = UsageHistory.Ask
 history.asks = [
     Ask(at: at(12, 23, 9), answeredAt: at(12, 23, 9, 2), holderID: sam, asked: 15, given: 10, answer: .yes),

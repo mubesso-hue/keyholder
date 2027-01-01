@@ -104,6 +104,47 @@ final class StatisticsScrollUITests: XCTestCase {
         }
     }
 
+    /// The day's bars: a tap or a slide along them picks the hour, a slide to
+    /// the right doesn't go back a page, and up and down still scrolls.
+    func testTheDaysBarsFollowTheFinger() {
+        app.buttons["Day"].tap()
+        // Two days ago: an allowance used up, and time given twice after it.
+        app.buttons["Earlier"].tap()
+        app.buttons["Earlier"].tap()
+        let chart = app.descendants(matching: .any)["dayHours"].firstMatch
+        XCTAssertTrue(chart.waitForExistence(timeout: 5), "No bars")
+        // iOS puts a narrow space before PM.
+        func value() -> String { (chart.value as? String ?? "").replacingOccurrences(of: "\u{202F}", with: " ") }
+        XCTAssertTrue(value().hasPrefix("12 – 1 PM, 25 min"), "Not on the fullest hour first: \(value())")
+        let bars = { (x: CGFloat) in chart.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.6)) }
+        // 16 hours, from seven to eleven.
+        bars(1.5 / 16).tap()
+        XCTAssertTrue(value().hasPrefix("8 – 9 AM, 15 min"), "A tap on eight: \(value())")
+        bars(1.5 / 16).press(forDuration: 0.05, thenDragTo: bars(14.5 / 16), withVelocity: .slow, thenHoldForDuration: 0.2)
+        XCTAssertTrue(chart.exists, "A slide to the right went back")
+        XCTAssertTrue(value().hasPrefix("9 – 10 PM, 10 min"), "A slide to nine in the evening: \(value())")
+        picture("statistics-day-touched")
+        let moved = drag(from: chart.frame.midX, chart.frame.minY + chart.frame.height * 0.6, up: 90)
+        XCTAssertGreaterThan(moved, 40, "A finger on the bars doesn't scroll the page")
+    }
+
+    /// The week's squares: a touch says the day, the part of it and the minutes.
+    func testTheWeeksSquaresSayTheirMinutes() {
+        app.buttons["Earlier"].tap()
+        let squares = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " morning, 5"))
+        XCTAssertTrue(squares.firstMatch.waitForExistence(timeout: 5), "No squares")
+        XCTAssertEqual(squares.count, 7, "Not a morning for each day")
+        for _ in 0..<4 where !squares.element(boundBy: 2).isHittable {
+            _ = drag(from: 8, app.frame.height * 0.75, up: app.frame.height * 0.3)
+        }
+        let wednesday = squares.element(boundBy: 2)
+        wednesday.tap()
+        XCTAssertTrue(wednesday.isSelected, "The touched square isn't marked")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Wednesday morning, 5")).firstMatch.exists,
+                      "Its day isn't written above")
+        picture("statistics-week-touched")
+    }
+
     /// iOS takes seconds to bring a report up: it isn't thrown away on going
     /// to another day, or from the week to the month and back.
     func testReportsStayLoaded() {
