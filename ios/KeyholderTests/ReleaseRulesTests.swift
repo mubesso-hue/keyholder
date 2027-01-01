@@ -212,6 +212,19 @@ struct ShieldPageTests {
                                    askedAt: now.addingTimeInterval(-3700), now: now) == .locked)
     }
 
+    @Test("A page still saying Use my time once it's used up doesn't ask the keyholder")
+    func outlivedItsTime() {
+        #expect(!ShieldPage.locked.asks(afterOfferingTime: true))
+        #expect(ShieldPage.locked.asks(afterOfferingTime: false))
+        #expect(!ShieldPage.asked(at: now).asks(afterOfferingTime: false))
+        #expect(!ShieldPage.timeReady(seconds: 720, saved: false).asks(afterOfferingTime: true))
+        #expect(ShieldPage.timeReady(seconds: 720, saved: true).offersTime)
+        #expect(!ShieldPage.locked.offersTime)
+        let text = ShieldPage.locked.text(holder: "Sarah", notice: "Your time is over. You can ask for more.")
+        #expect(text.subtitle == "Your time is over. You can ask for more.")
+        #expect(text.primary == "Ask Sarah")
+    }
+
     @Test("Title, one line and the buttons: nothing else")
     func words() {
         let locked = ShieldPage.locked.text(holder: "Sarah")
@@ -282,6 +295,8 @@ struct GivenTimeNewsTests {
     func clock() throws {
         let running = try #require(GivenTimeNews(answer(["unlock_until": 1_800_000_900.0]), blockID: block, now: now))
         #expect(running.clockUntil == now.addingTimeInterval(900))
+        // Time saved went into it: nothing is left to offer when it ends.
+        #expect(running.left == 0)
         let over = try #require(GivenTimeNews(answer(["unlock_until": 1_799_999_000.0]), blockID: block, now: now))
         #expect(over.clockUntil == nil)
     }

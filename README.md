@@ -285,6 +285,17 @@ unless marks are coming in. After a long pause that can shut them with time
 left; "Use my time" on the page over the app opens them again. Not yet proven
 on a phone.
 
+**For the next build:** "Use my time" doesn't outlive the time. iOS draws the
+page over a locked app when the app opens or its button is pressed, and shows
+that same drawing again when the apps shut while one is open; nothing makes it
+draw a new one. So a page drawn with "You have 30 min" came back once they were
+used, and pressing it sent the keyholder a request (on 1 Jan 2027 the server
+had one 30 seconds after the last of 30 minutes). The page now notes whether it offered time
+(`shieldPageOfferedTime`), and a press on such an old drawing sends nothing: the
+page is drawn again and says the time is over, and the next press asks. On
+everything-except, time saved and then used was still offered after its clock
+ended; that is gone too. Not yet proven on a phone.
+
 **After build 39, for build 40:** given time is known at once, and 5 minutes
 can be asked for and given. A push doesn't start an app that was swiped away,
 and iOS may leave one in the background asleep: on 27 Dec 2026 a phone given 30

@@ -56,7 +56,12 @@ struct GivenTimeNews: Equatable {
         guard SharedStore.blockActive, let blockID = SharedStore.blockID,
               let news = GivenTimeNews(answer, blockID: blockID, now: now) else { return }
         SharedStore.givenClockUntil = news.clockUntil
-        if news.clockUntil == nil { _ = news.takeFigures(blockID: blockID) }
+        if news.clockUntil == nil {
+            _ = news.takeFigures(blockID: blockID)
+        } else {
+            // Time saved went into the clock that runs: none of it is left to offer after.
+            SharedStore.creditSeconds = news.left
+        }
         // Answered, with time or with no: the page stops saying "Waiting".
         if news.waiting == false {
             SharedStore.pendingShieldRequestAt = nil
