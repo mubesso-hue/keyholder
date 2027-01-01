@@ -129,7 +129,7 @@ struct DayHours: View {
 }
 
 /// A week's days side by side, each in four parts, with the minutes used in
-/// each. A stronger colour is more time.
+/// each: from yellow for little time to red for a lot.
 struct WeekParts: View {
     struct Day {
         let start: Date
@@ -147,9 +147,10 @@ struct WeekParts: View {
 
     @State private var touched: Cell?
 
+    /// From yellow to red, the month's own two.
     private static let steps: [(upTo: Int, color: Color, text: Color)] = [
-        (0, Theme.divider, Theme.muted), (15, Color(hex: 0x6F6654), Theme.text), (30, Color(hex: 0xBD9F6A), Theme.night),
-        (60, Color(hex: 0xDDB872), Theme.night), (.max, Color(hex: 0xFFD98F), Theme.night),
+        (0, Theme.divider, Theme.muted), (15, Color(hex: 0xFADC7D), Theme.night), (30, Color(hex: 0xFBB565), Theme.night),
+        (60, Color(hex: 0xFA8B58), Theme.night), (.max, Color(hex: 0xF75D57), Theme.night),
     ]
 
     private func minutes(_ cell: Cell) -> Int { days[cell.day].minutes?[cell.part.rawValue] ?? 0 }
