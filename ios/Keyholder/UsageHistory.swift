@@ -174,18 +174,11 @@ struct UsageHistory {
         var total: Int { allowance + given }
     }
 
-    /// The four parts of a day, in hours. The hours after midnight are still
-    /// the night of the evening before.
+    /// The four parts of a day, six hours each. A day starts at midnight here
+    /// as everywhere else, so its parts add up to the day's own minutes.
     enum DayPart: Int, CaseIterable {
-        case morning, afternoon, evening, night
-        var hours: Range<Int> {
-            switch self {
-            case .morning: 5..<12
-            case .afternoon: 12..<18
-            case .evening: 18..<22
-            case .night: 22..<29
-            }
-        }
+        case night, morning, afternoon, evening
+        var hours: Range<Int> { rawValue * 6..<(rawValue + 1) * 6 }
     }
 
     /// Each of a day's 24 hours. They add up to the day's own minutes.
@@ -197,16 +190,10 @@ struct UsageHistory {
         return zip(allowance, given).map { Slot(allowance: $0, given: $1) }
     }
 
-    /// Minutes in each part of a day.
-    func parts(of start: Date, calendar: Calendar) -> [Int] {
-        DayPart.allCases.map { part in
-            var sum = seconds(on: start, from: part.hours.lowerBound, to: min(part.hours.upperBound, 24), calendar: calendar)
-            if part.hours.upperBound > 24, let next = calendar.date(byAdding: .day, value: 1, to: start) {
-                let later = seconds(on: next, from: 0, to: part.hours.upperBound - 24, calendar: calendar)
-                sum = (sum.allowance + later.allowance, sum.given + later.given)
-            }
-            return Int(((sum.allowance + sum.given) / 60).rounded())
-        }
+    /// Minutes in each part of a day: its hours put together.
+    func parts(of day: StatsPeriod, now: Date, calendar: Calendar) -> [Int] {
+        let hours = hours(of: day, now: now, calendar: calendar)
+        return DayPart.allCases.map { part in hours.isEmpty ? 0 : hours[part.hours].reduce(0) { $0 + $1.total } }
     }
 
     /// Seconds used between two hours of a day, by the clock on the wall.

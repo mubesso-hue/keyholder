@@ -131,7 +131,7 @@ final class StatisticsScrollUITests: XCTestCase {
     /// The week's squares: a touch says the day, the part of it and the minutes.
     func testTheWeeksSquaresSayTheirMinutes() {
         app.buttons["Earlier"].tap()
-        let squares = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " morning, 5"))
+        let squares = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", " morning, 6"))
         XCTAssertTrue(squares.firstMatch.waitForExistence(timeout: 5), "No squares")
         XCTAssertEqual(squares.count, 7, "Not a morning for each day")
         for _ in 0..<4 where !squares.element(boundBy: 2).isHittable {
@@ -140,7 +140,7 @@ final class StatisticsScrollUITests: XCTestCase {
         let wednesday = squares.element(boundBy: 2)
         wednesday.tap()
         XCTAssertTrue(wednesday.isSelected, "The touched square isn't marked")
-        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Wednesday morning, 5")).firstMatch.exists,
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Wednesday morning, 6")).firstMatch.exists,
                       "Its day isn't written above")
         picture("statistics-week-touched")
     }

@@ -189,7 +189,7 @@ struct StatisticsView: View {
         VStack(alignment: .leading, spacing: 0) {
             cardTitle(String(localized: "When in the day"))
             WeekParts(days: period.days(calendar: calendar).map {
-                .init(start: $0, minutes: $0 > now ? nil : history.parts(of: $0, calendar: calendar))
+                .init(start: $0, minutes: $0 > now ? nil : history.parts(of: StatsPeriod(.day, containing: $0, calendar: calendar), now: now, calendar: calendar))
             }, letters: StatsWords.weekdayLetters(calendar: calendar))
             // Another week starts again from its fullest square.
             .id(period)

@@ -129,11 +129,11 @@ struct DayHours: View {
 }
 
 /// A week's days side by side, each in four parts, with the minutes used in
-/// each: from yellow for little time to red for a lot.
+/// each: from lilac for little time to red for a lot.
 struct WeekParts: View {
     struct Day {
         let start: Date
-        /// Morning, afternoon, evening, night. Nil for a day to come.
+        /// Night, morning, afternoon, evening. Nil for a day to come.
         let minutes: [Int]?
     }
 
@@ -147,10 +147,11 @@ struct WeekParts: View {
 
     @State private var touched: Cell?
 
-    /// From yellow to red, the month's own two.
+    /// From the app's lilac to the month's red. No yellow or green: on this
+    /// page those are the allowance and the given time.
     private static let steps: [(upTo: Int, color: Color, text: Color)] = [
-        (0, Theme.divider, Theme.muted), (15, Color(hex: 0xFADC7D), Theme.night), (30, Color(hex: 0xFBB565), Theme.night),
-        (60, Color(hex: 0xFA8B58), Theme.night), (.max, Color(hex: 0xF75D57), Theme.night),
+        (0, Theme.divider, Theme.muted), (15, Theme.accent, Theme.night), (30, Color(hex: 0xDDA3CC), Theme.night),
+        (60, Color(hex: 0xEB829A), Theme.night), (.max, Color(hex: 0xF75D57), Theme.night),
     ]
 
     private func minutes(_ cell: Cell) -> Int { days[cell.day].minutes?[cell.part.rawValue] ?? 0 }
@@ -160,7 +161,7 @@ struct WeekParts: View {
         if let touched { return touched }
         let cells = days.indices.flatMap { day in UsageHistory.DayPart.allCases.map { Cell(day: day, part: $0) } }
         let most = cells.map(minutes).max() ?? 0
-        return cells.first { minutes($0) == most } ?? Cell(day: 0, part: .morning)
+        return cells.first { minutes($0) == most } ?? Cell(day: 0, part: .night)
     }
 
     var body: some View {
@@ -231,14 +232,15 @@ struct WeekParts: View {
         }
     }
 
-    /// "Wednesday evening, 6 – 10 PM".
+    /// "Wednesday evening, 6 PM – 12 AM". After midnight it's only "Wednesday,
+    /// 12 – 6 AM": "Wednesday night" could be either end of the day.
     private func when(_ cell: Cell) -> String {
         let day = days[cell.day].start.formatted(.dateTime.weekday(.wide))
         let words = switch cell.part {
         case .morning: String(localized: "\(day) morning")
         case .afternoon: String(localized: "\(day) afternoon")
         case .evening: String(localized: "\(day) evening")
-        case .night: String(localized: "\(day) night")
+        case .night: day
         }
         let hours = cell.part.hours
         return "\(words.prefix(1).localizedUppercase + words.dropFirst()), \(StatsWords.hours(hours.lowerBound, hours.upperBound))"
