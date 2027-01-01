@@ -287,6 +287,9 @@ press on a page drawn before the time was used up sends the keyholder nothing,
 and the page then says the time is over. And the statistics say when in the day
 the blocked apps were used: a bar for each hour of a day, four parts for each
 day of a week. Neither is proven on a phone yet.
+Build 44 (branch `testflight/build44-habit`, TestFlight only) is build 43, habit
+test included, with two corrections to the statistics' week: each day's squares
+start at midnight and add up to its bar, and they go from light pink to red.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
