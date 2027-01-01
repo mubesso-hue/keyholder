@@ -1401,7 +1401,20 @@ select pg_temp.as_user(:'sol');
 select pg_temp.ok(public.get_invite(:'swcode2') is null, 'its link stops working');
 select pg_temp.assert_raises($$select public.accept_invite('$$ || :'swcode2' || $$')$$, 'invite expired');
 select pg_temp.as_user(:'mia');
+select expires_at as sw5end from public.key_switches where id = :'sw5' \gset
 select public.cancel_break_glass();
+-- Starting one and changing your mind is no way to refuse a key handed back (0030).
+select pg_temp.ok((select status = 'approved' and closed_at is null and expires_at = :'sw5end' from public.key_switches where id = :'sw5'), 'the key is still handed back, with the same deadline');
+select pg_temp.ok((public.create_switch_invite() ->> 'code') = :'swcode2', 'and its invite works again');
+select public.start_break_glass();
+select public.cancel_break_glass();
+select pg_temp.ok((select status = 'approved' and expires_at = :'sw5end' from public.key_switches where id = :'sw5'), 'however many times');
+-- A switch she asked for herself does end there.
+update public.key_switches set asked_by = 'locked' where id = :'sw5';
+select public.start_break_glass();
+select public.cancel_break_glass();
+select pg_temp.ok((select status = 'cancelled' from public.key_switches where id = :'sw5'), 'her own switch does not come back');
+update public.key_switches set asked_by = 'holder' where id = :'sw5';
 
 -- A yes nobody used in 7 days runs out.
 select id as sw6 from public.request_key_switch() \gset
