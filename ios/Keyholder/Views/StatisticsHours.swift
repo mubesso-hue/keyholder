@@ -129,7 +129,7 @@ struct DayHours: View {
 }
 
 /// A week's days side by side, each in four parts, with the minutes used in
-/// each: from lilac for little time to red for a lot.
+/// each: from light pink for little time to red for a lot.
 struct WeekParts: View {
     struct Day {
         let start: Date
@@ -147,11 +147,11 @@ struct WeekParts: View {
 
     @State private var touched: Cell?
 
-    /// From the app's lilac to the month's red. No yellow or green: on this
+    /// From light pink to the month's red. No yellow or green: on this
     /// page those are the allowance and the given time.
     private static let steps: [(upTo: Int, color: Color, text: Color)] = [
-        (0, Theme.divider, Theme.muted), (15, Theme.accent, Theme.night), (30, Color(hex: 0xDDA3CC), Theme.night),
-        (60, Color(hex: 0xEB829A), Theme.night), (.max, Color(hex: 0xF75D57), Theme.night),
+        (0, Theme.divider, Theme.muted), (15, Color(hex: 0xFBDDE0), Theme.night), (30, Color(hex: 0xF9B3B6), Theme.night),
+        (60, Color(hex: 0xF8888C), Theme.night), (.max, Color(hex: 0xF75D57), Theme.night),
     ]
 
     private func minutes(_ cell: Cell) -> Int { days[cell.day].minutes?[cell.part.rawValue] ?? 0 }
