@@ -253,6 +253,7 @@ struct SlideSurface: UIViewRepresentable {
 
     final class Surface: UIView, UIGestureRecognizerDelegate {
         var moved: (CGFloat) -> Void = { _ in }
+        private weak var slide: UIPanGestureRecognizer?
 
         init() {
             super.init(frame: .zero)
@@ -262,6 +263,7 @@ struct SlideSurface: UIViewRepresentable {
             pan.maximumNumberOfTouches = 1
             pan.delegate = self
             addGestureRecognizer(pan)
+            slide = pan
             addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(handle(_:))))
         }
 
@@ -272,9 +274,11 @@ struct SlideSurface: UIViewRepresentable {
             moved(gesture.location(in: self).x / bounds.width)
         }
 
+        /// iOS asks the view under the finger about the page's gestures too:
+        /// only the slide has to head sideways, or the page wouldn't scroll.
         override func gestureRecognizerShouldBegin(_ gesture: UIGestureRecognizer) -> Bool {
-            guard let pan = gesture as? UIPanGestureRecognizer else { return true }
-            let speed = pan.velocity(in: self)
+            guard let slide, gesture === slide else { return super.gestureRecognizerShouldBegin(gesture) }
+            let speed = slide.velocity(in: self)
             return abs(speed.x) > abs(speed.y)
         }
     }
