@@ -180,8 +180,21 @@ struct StatisticsView: View {
             let moments = history.moments(on: period, calendar: calendar)
             if !moments.isEmpty { list(moments) }
         } else {
+            if span == .week, days.contains(where: { $0.total > 0 }) { partsCard(history) }
             askedCard(history.asked(in: period))
         }
+    }
+
+    private func partsCard(_ history: UsageHistory) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            cardTitle(String(localized: "When in the day"))
+            WeekParts(days: period.days(calendar: calendar).map {
+                .init(start: $0, minutes: $0 > now ? nil : history.parts(of: $0, calendar: calendar))
+            }, letters: StatsWords.weekdayLetters(calendar: calendar))
+            // Another week starts again from its fullest square.
+            .id(period)
+        }
+        .panel(padding: 18)
     }
 
     private func usedCard(_ history: UsageHistory, days: [UsageHistory.Day]) -> some View {
@@ -199,7 +212,9 @@ struct StatisticsView: View {
                 switch span {
                 case .day:
                     if allowance + given > 0 {
-                        SplitBar(first: allowance, second: given).padding(.top, 14)
+                        DayHours(hours: history.hours(of: period, now: now, calendar: calendar), givenBy: givenBy(history))
+                            .id(period)
+                            .padding(.top, 16)
                         legend(history, allowance: allowance, given: given).padding(.top, 12)
                     }
                 case .week:
@@ -504,26 +519,6 @@ private extension View {
 }
 
 // MARK: - Charts
-
-/// A day's allowance and given time in one bar.
-private struct SplitBar: View {
-    let first: Int
-    let second: Int
-
-    var body: some View {
-        GeometryReader { bar in
-            let gap: CGFloat = first > 0 && second > 0 ? 2 : 0
-            let width = (bar.size.width - gap) * CGFloat(first) / CGFloat(max(first + second, 1))
-            HStack(spacing: gap) {
-                if first > 0 { Rectangle().fill(Theme.allowance).frame(width: width) }
-                if second > 0 { Rectangle().fill(Theme.givenChart) }
-            }
-        }
-        .frame(height: 12)
-        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-        .accessibilityHidden(true)
-    }
-}
 
 /// A month as a calendar: green for a day with little use, then light green,
 /// yellow and red.

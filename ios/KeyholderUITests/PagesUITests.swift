@@ -137,7 +137,7 @@ final class PagesUITests: XCTestCase {
         let earlier = button(app, "Earlier", "Avant")
         earlier.tap()
         Thread.sleep(forTimeInterval: 1)
-        both("statistics-lastweek", screens: 3)
+        both("statistics-lastweek", screens: 4)
         button(app, "Day", "Jour").tap()
         Thread.sleep(forTimeInterval: 1)
         both("statistics-day")

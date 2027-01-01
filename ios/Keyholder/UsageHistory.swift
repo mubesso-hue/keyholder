@@ -165,6 +165,81 @@ struct UsageHistory {
         return days.contains { $0.locked && AllowanceLog.key($0.start, calendar: calendar) < since }
     }
 
+    // MARK: When in the day
+
+    /// Minutes in one stretch of a day.
+    struct Slot: Equatable {
+        var allowance = 0
+        var given = 0
+        var total: Int { allowance + given }
+    }
+
+    /// The four parts of a day, in hours. The hours after midnight are still
+    /// the night of the evening before.
+    enum DayPart: Int, CaseIterable {
+        case morning, afternoon, evening, night
+        var hours: Range<Int> {
+            switch self {
+            case .morning: 5..<12
+            case .afternoon: 12..<18
+            case .evening: 18..<22
+            case .night: 22..<29
+            }
+        }
+    }
+
+    /// Each of a day's 24 hours. They add up to the day's own minutes.
+    func hours(of day: StatsPeriod, now: Date, calendar: Calendar) -> [Slot] {
+        guard let whole = days(of: day, now: now, calendar: calendar).first else { return [] }
+        let hours = (0..<24).map { seconds(on: day.start, from: $0, to: $0 + 1, calendar: calendar) }
+        let allowance = Self.minutes(hours.map(\.allowance), sum: whole.allowance)
+        let given = Self.minutes(hours.map(\.given), sum: whole.given)
+        return zip(allowance, given).map { Slot(allowance: $0, given: $1) }
+    }
+
+    /// Minutes in each part of a day.
+    func parts(of start: Date, calendar: Calendar) -> [Int] {
+        DayPart.allCases.map { part in
+            var sum = seconds(on: start, from: part.hours.lowerBound, to: min(part.hours.upperBound, 24), calendar: calendar)
+            if part.hours.upperBound > 24, let next = calendar.date(byAdding: .day, value: 1, to: start) {
+                let later = seconds(on: next, from: 0, to: part.hours.upperBound - 24, calendar: calendar)
+                sum = (sum.allowance + later.allowance, sum.given + later.given)
+            }
+            return Int(((sum.allowance + sum.given) / 60).rounded())
+        }
+    }
+
+    /// Seconds used between two hours of a day, by the clock on the wall.
+    private func seconds(on start: Date, from: Int, to: Int, calendar: Calendar) -> (allowance: Double, given: Double) {
+        func moment(_ hour: Int) -> Date {
+            hour < 24 ? calendar.date(bySettingHour: hour, minute: 0, second: 0, of: start) ?? start
+                : calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        }
+        let log = allowance[AllowanceLog.key(start, calendar: calendar)]
+        let stretch = DateInterval(start: moment(from), end: max(moment(from), moment(to)))
+        let given = uses.reduce(0) { $0 + Self.spread($1, calendar: calendar).share(of: $1.seconds, in: stretch) }
+        return ((log?.used(from: from * 60, to: to * 60) ?? 0) * 60, given)
+    }
+
+    /// A phone reports given time after it was used: it was in use up to then,
+    /// and on the day it's counted on.
+    private static func spread(_ use: Use, calendar: Calendar) -> DateInterval {
+        guard use.interval.duration == 0 else { return use.interval }
+        let start = max(use.interval.start.addingTimeInterval(-use.seconds), calendar.startOfDay(for: use.interval.start))
+        return DateInterval(start: start, end: use.interval.start)
+    }
+
+    /// Whole minutes that still add up: what rounding down leaves goes to the
+    /// stretches it took the most from.
+    private static func minutes(_ seconds: [Double], sum: Int) -> [Int] {
+        var minutes = seconds.map { Int($0 / 60) }
+        let order = seconds.indices.filter { seconds[$0] > 0 }.sorted {
+            seconds[$0] / 60 - Double(minutes[$0]) > seconds[$1] / 60 - Double(minutes[$1])
+        }
+        for index in order.prefix(max(0, sum - minutes.reduce(0, +))) { minutes[index] += 1 }
+        return minutes
+    }
+
     // MARK: Requests
 
     struct Asked: Equatable {
