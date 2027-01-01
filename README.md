@@ -281,6 +281,12 @@ Give time on the key page, with what's left of the time given, a daily allowance
 the keyholder can't change any more, only answer a request for more, and a
 statistics month that goes from green to light green, yellow and red. Migration
 0031, which refuses the change on the server too, is not live yet, on purpose.
+Build 43 (branch `testflight/build43-habit`, TestFlight only) is build 42, habit
+test included, plus two things. "Use my time" no longer outlives the time: a
+press on a page drawn before the time was used up sends the keyholder nothing,
+and the page then says the time is over. And the statistics say when in the day
+the blocked apps were used: a bar for each hour of a day, four parts for each
+day of a week. Neither is proven on a phone yet.
 **Left:** a build on version 1.0 once it's checked on a phone, the DAC7
 form, then the submission of version 1.0 with the subscription group and the
 three products.
